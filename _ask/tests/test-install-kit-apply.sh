@@ -72,4 +72,11 @@ test "$(grep -cxF '/_ask/' "$TMP/.gitignore")" -eq 1
 test "$(grep -cxF '# BEGIN AskIt local installation' "$TMP/.gitignore")" -eq 1
 "$TMP/ask" --help >/dev/null
 "$TMP/ask" sync >/dev/null
+revision="$(git -C "$ROOT" rev-parse HEAD)"
+"$ROOT/_ask/scripts/upgrade-kit.sh" --version "$revision" --source "$ROOT" --skip-prepare --target "$TMP"
+for path in tests guide spec OWNED-PATHS.md docs/demo docs/research; do
+  test ! -e "$TMP/_ask/$path"
+done
+test -f "$TMP/_ask/ui/streamlit_app.py"
+grep -qx 'client instructions' AGENTS.md
 echo "PASS: install-kit apply leaves docs/ intact and does not overlay root scripts/ or kit tests/"

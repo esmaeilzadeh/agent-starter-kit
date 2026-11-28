@@ -24,6 +24,16 @@ bash -s -- --source "$ROOT" --ref "$REF" --expected-commit "$REF" \
 [[ -L "$HOME/.local/bin/askit" ]]
 [[ -x "$HOME/.local/bin/askit" ]]
 [[ "$(git -C "$HOME/.cache/askit/kit" rev-parse --is-shallow-repository)" == true ]]
+cache="$HOME/.cache/askit/kit"
+test -f "$cache/_ask/scripts/install-kit.sh"
+test ! -e "$cache/work"
+test ! -e "$cache/_ask/tests"
+"$HOME/.local/bin/askit" verify-release-cache
+git -C "$cache" show HEAD:README.md > "$cache/README.md"
+if "$HOME/.local/bin/askit" verify-release-cache; then
+  echo 'FAIL: cached release accepted a file outside the runtime list' >&2
+  exit 1
+fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$HOME" "$TMP"' EXIT

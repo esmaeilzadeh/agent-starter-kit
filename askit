@@ -32,6 +32,7 @@ import hashlib, json, os, re, stat, subprocess, sys, tempfile
 from pathlib import Path
 
 cache, action, commit = Path(sys.argv[1]).resolve(strict=True), sys.argv[2], sys.argv[3]
+os.environ["GIT_NO_REPLACE_OBJECTS"] = "1"
 config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config").expanduser().absolute()
 for part in (config, *config.parents):
     if part != part.parent and part.is_symlink():
@@ -71,7 +72,7 @@ head = subprocess.run(["git", "-C", str(cache), "rev-parse", "--verify", "HEAD"]
                       text=True, capture_output=True, check=True).stdout.strip()
 tree = subprocess.run(["git", "-C", str(cache), "rev-parse", "HEAD^{tree}"],
                       text=True, capture_output=True, check=True).stdout.strip()
-index_tree = subprocess.run(["git", "-C", str(cache), "write-tree"],
+index_tree = subprocess.run(["git", "-C", str(cache), "write-tree", "--missing-ok"],
                             text=True, capture_output=True, check=True).stdout.strip()
 status = subprocess.run(["git", "-C", str(cache), "status", "--porcelain", "--untracked-files=all"],
                         text=True, capture_output=True, check=True).stdout
@@ -80,8 +81,18 @@ if not re.fullmatch(r"[0-9a-f]{40}", head) or tree != index_tree or status:
 
 object_format = subprocess.run(["git", "-C", str(cache), "rev-parse", "--show-object-format"],
                                text=True, capture_output=True, check=True).stdout.strip()
-entries = subprocess.run(["git", "-C", str(cache), "ls-tree", "-rz", "--full-tree", "HEAD"],
+git = ["git", "-C", str(cache)]
+sparse = subprocess.run([*git, "config", "--bool", "core.sparseCheckout"],
+                        text=True, capture_output=True).stdout.strip() == "true"
+paths = []
+if sparse:
+    manifest = subprocess.check_output(
+        [*git, "show", "HEAD:_ask/scripts/client-runtime-paths.txt"], text=True)
+    paths = ["askit", *manifest.splitlines()]
+entries = subprocess.run([*git, "--literal-pathspecs", "ls-tree", "-rz", "--full-tree", "HEAD",
+                          "--", *paths],
                          capture_output=True, check=True).stdout.split(b"\0")
+verified = set()
 for entry in entries:
     if not entry:
         continue
@@ -108,8 +119,21 @@ for entry in entries:
     blob = hashlib.new(object_format, b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
     if kind != "blob" or blob != expected:
         raise SystemExit("askit: cached release contents differ from the trusted commit; reinstall a verified commit")
+    verified.add(target)
 
-untracked = subprocess.run(["git", "-C", str(cache), "ls-files", "--others", "-z"],
+if sparse:
+    def scan_error(error):
+        raise error
+
+    for directory, dirs, files in os.walk(cache, onerror=scan_error):
+        here = Path(directory)
+        if here == cache and ".git" in dirs:
+            dirs.remove(".git")
+        for name in files + [name for name in dirs if (here / name).is_symlink()]:
+            if here / name not in verified:
+                raise SystemExit("askit: cached release contains unexpected files; reinstall a verified commit")
+
+untracked = subprocess.run([*git, "ls-files", "--others", "-z"],
                            capture_output=True, check=True).stdout
 if untracked:
     raise SystemExit("askit: cached release contains untracked files; reinstall a verified commit")
@@ -189,7 +213,11 @@ askit_self_install() {
 
   local CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/askit/kit"
   local BIN="$PREFIX/bin"
-  local CACHE_PARENT STAGING BACKUP=""
+  local CACHE_PARENT STAGING BACKUP="" RELEASE FETCHED_REF ACTUAL_COMMIT RUNTIME_PATHS
+
+  if [[ -d "$SOURCE" ]]; then
+    SOURCE="$(cd "$SOURCE" && pwd -P)"
+  fi
 
   echo "askit: kit $SOURCE @ $REF"
   echo "askit: cache $CACHE"
@@ -198,30 +226,35 @@ askit_self_install() {
   mkdir -p "$CACHE_PARENT"
   STAGING="$(mktemp -d "$CACHE_PARENT/kit.XXXXXX")"
   trap '[[ -z "${STAGING:-}" ]] || rm -rf "$STAGING"' RETURN
-  if [[ "$REF" =~ ^[0-9a-f]{40}$ ]] \
-    && git init -q "$STAGING/commit" \
-    && git -C "$STAGING/commit" remote add -- origin "$SOURCE" \
-    && git -C "$STAGING/commit" fetch --depth 1 --no-tags origin "$REF" \
-    && git -C "$STAGING/commit" checkout --detach FETCH_HEAD; then
-    mv "$STAGING/commit" "$STAGING/repo"
-  elif ! git clone --depth 1 --branch "$REF" "$SOURCE" "$STAGING/repo" 2>/dev/null; then
-    if ! git clone "$SOURCE" "$STAGING/repo" \
-      || ! git -C "$STAGING/repo" checkout --detach "$REF"; then
+  RELEASE="$STAGING/repo"
+  git init -q "$RELEASE"
+  git -C "$RELEASE" remote add -- origin "$SOURCE"
+  if git -C "$RELEASE" fetch --depth 1 --no-tags --filter=blob:none origin "$REF"; then
+    FETCHED_REF=FETCH_HEAD
+  else
+    RELEASE="$STAGING/fallback"
+    if ! git clone --no-checkout -- "$SOURCE" "$RELEASE"; then
       echo "askit: unable to fetch selected source revision $REF" >&2
       return 1
     fi
+    FETCHED_REF="$REF"
   fi
-  local ACTUAL_COMMIT
-  ACTUAL_COMMIT="$(git -C "$STAGING/repo" rev-parse --verify HEAD 2>/dev/null || true)"
+  ACTUAL_COMMIT="$(git -C "$RELEASE" rev-parse --verify "$FETCHED_REF^{commit}" 2>/dev/null || true)"
   if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
     echo "askit: release revision mismatch (expected $EXPECTED_COMMIT, fetched $ACTUAL_COMMIT)" >&2
     return 1
   fi
-  if [[ -n "$(git -C "$STAGING/repo" status --porcelain --untracked-files=all)" ]]; then
+  # Older launchers verify a full checkout. The committed path list opts in to a slim cache.
+  if RUNTIME_PATHS="$(git -C "$RELEASE" show "$ACTUAL_COMMIT:_ask/scripts/client-runtime-paths.txt" 2>/dev/null)"; then
+    { printf '/askit\n'; sed 's#^#/#' <<< "$RUNTIME_PATHS"; } |
+      git -C "$RELEASE" sparse-checkout set --no-cone --stdin
+  fi
+  git -C "$RELEASE" checkout -q --detach "$ACTUAL_COMMIT"
+  if [[ -n "$(git -C "$RELEASE" status --porcelain --untracked-files=all)" ]]; then
     echo "askit: fetched release working tree is not clean" >&2
     return 1
   fi
-  if [[ ! -x "$STAGING/repo/askit" ]]; then
+  if [[ ! -x "$RELEASE/askit" ]]; then
     echo "askit: verified release is missing askit" >&2
     return 1
   fi
@@ -230,13 +263,13 @@ askit_self_install() {
     BACKUP="$CACHE.previous.$$"
     mv "$CACHE" "$BACKUP"
   fi
-  if ! mv "$STAGING/repo" "$CACHE"; then
+  if ! mv "$RELEASE" "$CACHE"; then
     [[ -z "$BACKUP" ]] || mv "$BACKUP" "$CACHE"
     echo "askit: cannot publish verified release cache" >&2
     return 1
   fi
   if ! askit_release_record "$CACHE" store "$ACTUAL_COMMIT"; then
-    mv "$CACHE" "$STAGING/repo"
+    mv "$CACHE" "$RELEASE"
     [[ -z "$BACKUP" ]] || mv "$BACKUP" "$CACHE"
     return 1
   fi

@@ -3,6 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+mapfile -t runtime_paths < "$ROOT/_ask/scripts/client-runtime-paths.txt"
 TARGET=""
 DRY_RUN=0
 FORCE=0
@@ -34,10 +35,8 @@ if [[ "${ASKIT_TRANSACTION_ACTIVE:-0}" != "1" && "$DRY_RUN" -eq 0 ]]; then
     args+=(--refresh-prepared-skills)
   fi
   for rel in \
-    _ask/agents _ask/bindings _ask/cursor-commands _ask/policies _ask/scripts \
-    _ask/skills _ask/templates _ask/ui _ask/docs .agents/ask .agents/ask.local \
-    .agents/skills .cursor .codex/agents .codex/hooks.json .claude/agents .opencode/agents \
-    .gitignore ask .ask.env.example .ask; do
+    "${runtime_paths[@]}" .agents/ask.local .agents/skills \
+    .codex/agents .claude/agents .opencode/agents; do
     args+=(--path "$rel")
   done
   args+=(-- bash "$ROOT/_ask/scripts/install-kit.sh")
@@ -92,33 +91,7 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
 fi
 
 # Consumer runtime only; kit specs, tests, authoring guides and local environments stay here.
-for rel in \
-  _ask/agents \
-  _ask/bindings \
-  _ask/cursor-commands \
-  _ask/policies \
-  _ask/scripts \
-  _ask/skills \
-  _ask/templates \
-  _ask/ui \
-  _ask/docs/codex-integration.md \
-  _ask/docs/codex-model-routing.md \
-  _ask/docs/engineering-model.md \
-  _ask/docs/inner-loop-evidence.md \
-  _ask/docs/spec-test-traceability.md \
-  _ask/docs/workflow-references.md \
-  _ask/docs/adr/0016-grilling-load-bearing-and-skill-before.md \
-  _ask/docs/adr/0017-humanizer-docs-specs.md \
-  .agents/ask \
-  .cursor \
-  .codex/hooks.json \
-  .gitignore \
-  ask \
-  .ask.env.example \
-  .ask/README.md
- do
-  # never overlay product-generic names
-  [[ "$rel" == docs || "$rel" == scripts || "$rel" == tests ]] && continue
+for rel in "${runtime_paths[@]}"; do
   copy_path "$rel"
 done
 

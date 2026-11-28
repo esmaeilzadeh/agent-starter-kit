@@ -35,17 +35,30 @@ if [[ "$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null || true)" != "$ROO
   exit 2
 fi
 
+mapfile -t runtime_paths < "$(dirname "$SCRIPT_PATH")/client-runtime-paths.txt"
+refresh_paths=()
+for rel in "${runtime_paths[@]}"; do
+  case "$rel" in
+    .gitignore|.cursor|.codex/hooks.json|.ask.env.example|.ask/README.md) ;;
+    *) refresh_paths+=("$rel") ;;
+  esac
+done
+refresh_paths+=(.cursor/hooks/access-preflight.sh .cursor/rules/starter-kit-bootstrap.mdc)
+SOURCE_CHECKOUT=0
+if [[ -x "$ROOT/askit" && -f "$ROOT/_ask/OWNED-PATHS.md" ]]; then
+  SOURCE_CHECKOUT=1
+  refresh_paths+=(_ask/guide _ask/spec _ask/tests _ask/docs _ask/OWNED-PATHS.md
+    _ask/MAPPING.md _ask/README.md ai-agent-engineering-guide.md ai-agent-starter-kit-spec.md)
+fi
+
 if [[ "${ASKIT_TRANSACTION_ACTIVE:-0}" != "1" ]]; then
   args=(python3 "$(dirname "$SCRIPT_PATH")/write-transaction.py" run --root "$ROOT")
   if [[ "$SKIP_PREPARE" -eq 0 && "${SKIP_INSTALL:-0}" != 1 ]]; then
     args+=(--refresh-prepared-skills)
   fi
   for rel in \
-    _ask/skills _ask/guide _ask/spec _ask/agents _ask/templates _ask/scripts \
-    _ask/tests _ask/docs _ask/cursor-commands _ask/bindings _ask/OWNED-PATHS.md \
-    _ask/MAPPING.md _ask/README.md .agents/ask .agents/ask.local .agents/skills \
-    .cursor .codex/agents .codex/hooks.json .claude/agents .opencode/agents .gitignore ask \
-    ai-agent-engineering-guide.md ai-agent-starter-kit-spec.md; do
+    "${refresh_paths[@]}" .agents/ask.local .agents/skills \
+    .cursor .codex/agents .codex/hooks.json .claude/agents .opencode/agents .gitignore; do
     args+=(--path "$rel")
   done
   args+=(--input-path askit --input-path AGENTS.md --input-path .ask.env.example --input-path .ask/README.md)
@@ -58,26 +71,39 @@ fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-if ! git clone --depth 1 --branch "$VERSION" "$SOURCE_REPO" "$TMP/kit" 2>/dev/null; then
-  if ! git clone "$SOURCE_REPO" "$TMP/kit" \
-    || ! git -C "$TMP/kit" checkout --detach "$VERSION"; then
+if [[ -d "$SOURCE_REPO" ]]; then
+  SOURCE_REPO="$(cd "$SOURCE_REPO" && pwd -P)"
+fi
+TMP_KIT="$TMP/kit"
+git init -q "$TMP_KIT"
+git -C "$TMP_KIT" remote add -- origin "$SOURCE_REPO"
+if git -C "$TMP_KIT" fetch --depth 1 --no-tags --filter=blob:none origin "$VERSION"; then
+  FETCHED_REF=FETCH_HEAD
+else
+  TMP_KIT="$TMP/fallback"
+  if ! git clone --no-checkout -- "$SOURCE_REPO" "$TMP_KIT"; then
     echo "upgrade-kit: unable to fetch selected source revision $VERSION" >&2
     exit 1
   fi
+  FETCHED_REF="$VERSION"
 fi
-ACTUAL_COMMIT="$(git -C "$TMP/kit" rev-parse --verify HEAD 2>/dev/null || true)"
+ACTUAL_COMMIT="$(git -C "$TMP_KIT" rev-parse --verify "$FETCHED_REF^{commit}" 2>/dev/null || true)"
 if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
   echo "upgrade-kit: release revision mismatch (expected $EXPECTED_COMMIT, fetched $ACTUAL_COMMIT)" >&2
   exit 1
 fi
-if [[ -n "$(git -C "$TMP/kit" status --porcelain --untracked-files=all)" ]]; then
+if [[ "$SOURCE_CHECKOUT" -eq 0 ]]; then
+  printf '/%s\n' "${runtime_paths[@]}" | git -C "$TMP_KIT" sparse-checkout set --no-cone --stdin
+fi
+git -C "$TMP_KIT" checkout -q --detach "$ACTUAL_COMMIT"
+if [[ -n "$(git -C "$TMP_KIT" status --porcelain --untracked-files=all)" ]]; then
   echo "upgrade-kit: fetched release working tree is not clean" >&2
   exit 1
 fi
 
 # Copy legacy settings before refreshing the kit trees.
-if [[ -f "$TMP/kit/_ask/scripts/copy-project-config.sh" ]]; then
-  bash "$TMP/kit/_ask/scripts/copy-project-config.sh" "$ROOT" "$TMP/kit/_ask/skills/manifest.yaml"
+if [[ -f "$TMP_KIT/_ask/scripts/copy-project-config.sh" ]]; then
+  bash "$TMP_KIT/_ask/scripts/copy-project-config.sh" "$ROOT" "$TMP_KIT/_ask/skills/manifest.yaml"
 fi
 
 # Consumer-owned paths to preserve
@@ -94,13 +120,11 @@ for p in "${preserve[@]}"; do
 done
 
 # Refresh kit-owned trees
-for rel in _ask/skills _ask/guide _ask/spec _ask/agents _ask/templates _ask/scripts _ask/tests _ask/docs _ask/cursor-commands _ask/bindings .agents/ask \
-           .cursor/hooks/access-preflight.sh .cursor/rules/starter-kit-bootstrap.mdc \
-           ai-agent-engineering-guide.md ai-agent-starter-kit-spec.md _ask/OWNED-PATHS.md _ask/MAPPING.md _ask/README.md ask; do
-  if [[ -e "$TMP/kit/$rel" ]]; then
+for rel in "${refresh_paths[@]}"; do
+  if [[ -e "$TMP_KIT/$rel" ]]; then
     mkdir -p "$ROOT/$(dirname "$rel")"
     rm -rf "$ROOT/$rel"
-    cp -a "$TMP/kit/$rel" "$ROOT/$rel"
+    cp -a "$TMP_KIT/$rel" "$ROOT/$rel"
   fi
 done
 
@@ -122,10 +146,10 @@ if [[ "$SKIP_PREPARE" -eq 0 ]]; then
 fi
 "$ROOT/_ask/scripts/sync-cursor-binding.sh"
 python3 "$ROOT/_ask/scripts/client-hooks.py" "$ROOT"
-if [[ -x "$ROOT/askit" && -f "$ROOT/_ask/OWNED-PATHS.md" ]]; then
+if [[ "$SOURCE_CHECKOUT" -eq 1 ]]; then
   python3 "$ROOT/_ask/scripts/sync-codex-skills.py" --update-ignore
   python3 "$ROOT/_ask/scripts/sync-codex-skills.py" --check-trackability
 else
-  python3 "$(dirname "$SCRIPT_PATH")/client_ignores.py" "$ROOT" "$TMP/kit"
+  python3 "$(dirname "$SCRIPT_PATH")/client_ignores.py" "$ROOT" "$TMP_KIT"
 fi
 echo "upgrade-kit: refreshed kit-owned paths from $VERSION"
