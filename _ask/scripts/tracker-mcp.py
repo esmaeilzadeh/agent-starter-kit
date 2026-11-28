@@ -44,7 +44,7 @@ def main() -> int:
     try:
         root = config.canonical_root(args.root)
         launcher = resolve_uvx(root)
-        pins = distribution.read_pins(root / "_ask/skills/dependency-pins.json")
+        pins = distribution.read_pins(Path(__file__).resolve().parents[2] / "_ask/skills/dependency-pins.json")
         package = pins["packages"]["mcp-atlassian"]
         wheel, digest = package["wheel"], package["wheel_sha256"]
         if (package.get("version") != "0.24.6" or not wheel.startswith("https://")

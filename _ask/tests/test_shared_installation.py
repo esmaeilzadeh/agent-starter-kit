@@ -29,7 +29,7 @@ class SharedInstallationTests(unittest.TestCase):
 
     def run_cmd(self, argv, cwd=None, success=True, env=None):
         result = subprocess.run(list(map(str, argv)), cwd=cwd or self.base,
-                                env=env or self.env, text=True, capture_output=True)
+                                env=env or self.env, text=True, capture_output=True, timeout=60)
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
@@ -90,5 +90,5 @@ class SharedInstallationTests(unittest.TestCase):
             self.skipTest('dpkg-deb is unavailable')
         self.run_cmd(['git', 'tag', '-a', 'v99.0.0', '-m', 'fixture'], self.source)
         out = self.base / 'packages'
-        self.run_cmd([self.source / '.github/scripts/build-deb.sh', 'v99.0.0', out], self.source)
-        self.run_cmd([self.source / '.github/scripts/test-deb.sh', out / 'askit_99.0.0_all.deb'])
+        self.run_cmd(['bash', self.source / '.github/scripts/build-deb.sh', 'v99.0.0', out], self.source)
+        self.run_cmd(['bash', self.source / '.github/scripts/test-deb.sh', out / 'askit_99.0.0_all.deb'])

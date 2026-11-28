@@ -3,10 +3,10 @@
 set -euo pipefail
 
 ASK_RUNTIME="$(cd "$(dirname "$0")" && pwd -P)"
+if [[ -n "${ASK_ROOT:-}" ]]; then cd "$ASK_ROOT"; fi
 ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 export ASK_ROOT="$ROOT" ASK_RUNTIME PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$ASK_RUNTIME/_ask/scripts:$ASK_RUNTIME/.agents/ask${PYTHONPATH:+:$PYTHONPATH}"
-cd "$ROOT"
 SCRIPTS="$ASK_RUNTIME/_ask/scripts"
 SKILLS="$ASK_RUNTIME/_ask/skills"
 COMPLETION="$SCRIPTS/ask-complete.sh"

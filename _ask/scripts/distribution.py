@@ -341,7 +341,8 @@ def approve_sources(entries: list[dict], pins: dict, root: Path, *, validate_onl
 
 def apply_tdd_override(root: Path) -> None:
     start, end = "<!-- ASK TDD OVERRIDE START -->", "<!-- ASK TDD OVERRIDE END -->"
-    override = root / "_ask/skills/tdd-override.md"
+    runtime = Path(__file__).resolve().parents[2] if (root / '.ask/binding.json').is_file() else root
+    override = runtime / "_ask/skills/tdd-override.md"
     if not override.is_file():
         raise DistributionError(f"missing repository TDD override: {override}")
     block = f"{start}\n{override.read_text(encoding='utf-8').strip()}\n{end}"
@@ -367,7 +368,7 @@ def apply_tdd_override(root: Path) -> None:
 def prepare(root: Path, manifest: Path, pin_path: Path, installer=None, source_resolver=None) -> int:
     pins = read_pins(pin_path)
     entries = read_manifest(manifest)
-    bundled = read_manifest(root / "_ask/skills/manifest.yaml")
+    bundled = read_manifest(pin_path.with_name("manifest.yaml"))
     if set(pins["skills"]) != {entry["id"] for entry in bundled}:
         raise DistributionError("bundled manifest and reviewed skill identities do not match")
     for entry in entries:
@@ -389,7 +390,7 @@ def prepare(root: Path, manifest: Path, pin_path: Path, installer=None, source_r
     from client_ignores import BEGIN, update
     ignore = root / ".gitignore"
     if ignore.is_file() and BEGIN in ignore.read_bytes().splitlines():
-        update(root, root)
+        update(root, Path(__file__).resolve().parents[2])
 
     failed = False
     with tempfile.TemporaryDirectory(prefix="askit-skills-") as temporary:

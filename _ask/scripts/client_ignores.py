@@ -121,6 +121,8 @@ def update(target: Path, source: Path) -> None:
                      for directory in (".agents/skills", ".cursor/skills"))
     rules = (*RUNTIME, *COMMANDS, *prepared,
              *(rule for rule in SHARED if stock_file(target, source, rule, owned)))
+    if (target / '.ask/binding.json').is_file():
+        rules = (*(rule for rule in RUNTIME if rule.startswith(('/work/', '!/work/', '/.ask.env', '/skills-lock.json'))), *prepared)
     path = target / ".gitignore"
     client = consumer_rules(path.read_bytes() if path.exists() else b"")
     block = b"\n".join((BEGIN, *(rule.encode() for rule in rules), END, b""))

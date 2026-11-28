@@ -41,7 +41,7 @@ class SharedRuntimeTests(unittest.TestCase):
 
     def run_askit(self, root, *args, success=True, env=None):
         result = subprocess.run([str(ROOT / 'askit'), *args], cwd=root,
-                                env=env or self.env, capture_output=True, text=True)
+                                env=env or self.env, capture_output=True, text=True, timeout=60)
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
@@ -110,6 +110,10 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
             self.assertIn(f'Client {index} skill additions', stage)
             self.assertIn('askit stage 00-explore', (root / '.agents/skills/kit-00-explore/SKILL.md').read_text())
             self.assertIn('Explore', stage)
+            shadow = root / '.agents/ask/stages/00-explore.md'
+            shadow.parent.mkdir(parents=True)
+            shadow.write_text('REPLACEMENT KIT SKILL\n')
+            self.assertNotIn('REPLACEMENT KIT SKILL', self.run_askit(root, 'stage', '00-explore').stdout)
         with ThreadPoolExecutor() as pool:
             sessions = list(pool.map(lambda r: self.run_askit(r, 'session').stdout, clients))
         for index, text in enumerate(sessions):
@@ -122,10 +126,14 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         root = self.client()
         other = self.client('other')
         self.install(root)
+        (root / 'app.py').write_text('def total(a, b): return a + b\n')
+        (root / 'tests').mkdir()
+        (root / 'tests/test_app.py').write_text('import unittest\nfrom app import total\nclass AppTest(unittest.TestCase):\n def test_total(self): self.assertEqual(total(2, 3), 5)\n')
         plan = root / '.agents/verification.yaml'
         plan.write_text('schema: ask-checkplan/v1\nno_production_datastore: true\nadapters: []\nchecks:\n'
                         '  - id: client-root\n    tier: mandatory\n'
                         '    command: "test -f README.md && test ! -d _ask && test -n \\"$ASK_RUNTIME\\""\n')
+        plan.write_text(plan.read_text() + '  - id: client-tests\n    tier: mandatory\n    command: python3 -m unittest discover -s tests\n')
         self.git(root, 'add', '.')
         self.git(root, 'commit', '-qm', 'bind')
         self.trust(root)
@@ -138,6 +146,10 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         self.run_askit(root, 'verify')
         self.assertTrue((root / 'verification-result.json').exists())
         self.assertFalse((other / 'verification-result.json').exists())
+        (root / 'app.py').write_text('def total(a, b): return a - b\n')
+        self.trust(root)
+        failed = self.run_askit(root, 'verify', success=False)
+        self.assertIn('required candidate verification failed', failed.stderr)
 
     def test_hooks_load_shared_context_and_fail_closed(self):
         root = self.client()
@@ -197,3 +209,22 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         prior = adapter.read_bytes()
         self.run_askit(root, 'upgrade', success=False)
         self.assertEqual(adapter.read_bytes(), prior)
+
+    def test_linked_worktree_and_source_product_use_external_runtime(self):
+        root = self.client()
+        self.install(root)
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-qm', 'binding')
+        linked = self.base / 'linked worktree'
+        self.git(root, 'worktree', 'add', '-qb', 'linked', str(linked), 'HEAD')
+        context = self.run_askit(linked, 'session').stdout
+        self.assertIn('Client root: ' + str(linked), context)
+        source = self.base / 'source-product'
+        self.git(ROOT, 'clone', '-q', '--shared', str(ROOT), str(source))
+        preserved = {name: (source / name).read_bytes() for name in (
+            'ask', '_ask/scripts/install-kit.sh', '.agents/ask/stages/00-explore.md',
+            '.agents/skills/kit-00-explore/SKILL.md')}
+        self.install(source)
+        for name, content in preserved.items():
+            self.assertEqual((source / name).read_bytes(), content)
+        self.assertIn('editable product code', self.run_askit(source, 'session').stdout)
