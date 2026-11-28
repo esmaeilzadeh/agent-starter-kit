@@ -17,3 +17,6 @@ checks:
   - id: access-preflight
     tier: mandatory
     command: "python3 -m unittest discover -s _ask/tests -p 'test_access_check.py'"
+  - id: shared-installation-e2e
+    tier: mandatory
+    command: "python3 -m unittest discover -s _ask/tests -p 'test_shared_*.py'"
