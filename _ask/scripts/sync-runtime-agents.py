@@ -433,12 +433,15 @@ def bindings_dir(root: Path) -> Path:
     return root / "_ask" / "bindings"
 
 
-def main() -> int:
-    root = (Path(__file__).resolve().parents[2] if os.environ.get("ASKIT_TRANSACTION_ACTIVE") == "1"
-            else Path(os.environ.get("ASK_ROOT") or Path(__file__).resolve().parents[2]))
+def main(root: Path | None = None) -> int:
+    shared = root is not None
+    if root is None:
+        root = (Path(__file__).resolve().parents[2] if os.environ.get("ASKIT_TRANSACTION_ACTIVE") == "1"
+                else Path(os.environ.get("ASK_ROOT") or Path(__file__).resolve().parents[2]))
     root = root.resolve()
     os.chdir(root)
-    bind = bindings_dir(root)
+    runtime = Path(os.environ.get("ASK_RUNTIME") or root) if shared else root
+    bind = bindings_dir(runtime)
     defaults = load_yaml(bind / "models.defaults.yaml")
     models = root / ".agents" / "ask.local" / "bindings" / "models.yaml"
     if not models.is_file():
@@ -500,6 +503,10 @@ def main() -> int:
                 )
                 dest = out_dir / f"{name}.md"
             validate_rendered_model(text, runtime, slug, stage)
+            if shared:
+                text = text.replace(f".agents/ask/stages/{stage}.md", f"askit stage {stage}")
+                text = text.replace("Follow that protocol file.", "Run that command and follow its complete instructions.")
+                text = text.replace(".agents/ask/bindings/", "the shared defaults and .agents/ask.local/bindings/")
             outputs.append((dest, text))
     # Preflight every assignment before touching any runtime's existing output.
     for dest, text in outputs:

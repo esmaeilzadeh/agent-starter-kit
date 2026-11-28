@@ -15,6 +15,9 @@ def load_plan(root: Path) -> dict:
 
 
 def preset_path(root: Path, name: str) -> Path:
+    override = root / '.agents/ask.local/verification/presets' / f'{name}.yaml'
+    if override.is_file():
+        return override
     candidate = root / ".agents" / "ask" / "verification" / "presets" / f"{name}.yaml"
     if candidate.is_file():
         return candidate

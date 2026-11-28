@@ -2,7 +2,8 @@
 # Verify workstream preconditions before delegated implement/review/refactor.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 cd "$ROOT"
 
 if [[ $# -lt 1 || -z "${1:-}" ]]; then
@@ -24,8 +25,8 @@ for arg in "$@"; do
 done
 
 # Document refusal must precede branch/cleanliness/completion-policy refusals.
-if [[ -f "$ROOT/_ask/scripts/engineering_model/workflow.py" ]]; then
-  PYTHONPATH="$ROOT/_ask/scripts${PYTHONPATH:+:$PYTHONPATH}" \
+if [[ -f "$ASK_RUNTIME/_ask/scripts/engineering_model/workflow.py" ]]; then
+  PYTHONPATH="$ASK_RUNTIME/_ask/scripts${PYTHONPATH:+:$PYTHONPATH}" \
     python3 -m engineering_model.workflow --root "$ROOT" --work-id "$WORK_ID"
 else
   echo 'EM007_ADMISSION: workstreams require the shared document workflow module and Engineering Model' >&2
@@ -40,11 +41,11 @@ if [[ "$BRANCH" != "$EXPECTED" ]]; then
 fi
 
 if [[ "$ACCEPTANCE" -eq 1 ]]; then
-  exec "$ROOT/_ask/scripts/traceability.sh" --root "$ROOT" check-acceptance "$WORK_ID"
+  exec "$ASK_RUNTIME/_ask/scripts/traceability.sh" --root "$ROOT" check-acceptance "$WORK_ID"
 fi
 
 if [[ "$ALLOW_DIRTY" -eq 0 ]]; then
-  "$ROOT/_ask/scripts/check-clean-worktree.sh"
+  "$ASK_RUNTIME/_ask/scripts/check-clean-worktree.sh"
 fi
 
 WS="work/${WORK_ID}"
@@ -82,7 +83,7 @@ if [[ ! -f "${WS}/plan.md" ]]; then
   exit 1
 fi
 
-if ! python3 "$ROOT/_ask/scripts/intent-confirmation.py" validate --root "$ROOT" --work-id "$WORK_ID"; then
+if ! python3 "$ASK_RUNTIME/_ask/scripts/intent-confirmation.py" validate --root "$ROOT" --work-id "$WORK_ID"; then
   echo "check-workstream: human confirmation of the complete intent and assumptions is required before implementation." >&2
   exit 1
 fi
@@ -95,7 +96,7 @@ if [[ -f "${WS}/spec-challenge.md" ]] && ! grep -qiE '^## Model' "${WS}/spec-cha
 fi
 
 if [[ "$IMPLEMENTATION" -eq 1 ]]; then
-  python3 "$ROOT/_ask/scripts/orchestrator-handoff.py" preflight --work-id "$WORK_ID"
+  python3 "$ASK_RUNTIME/_ask/scripts/orchestrator-handoff.py" preflight --work-id "$WORK_ID"
 fi
 
 echo "check-workstream: ok work-id=${WORK_ID} branch=${BRANCH}"

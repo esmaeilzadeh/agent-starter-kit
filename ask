@@ -2,9 +2,13 @@
 # ask — Agent Starter Kit. Thin dispatcher; logic lives under _ask/.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-SCRIPTS="$ROOT/_ask/scripts"
-SKILLS="$ROOT/_ask/skills"
+ASK_RUNTIME="$(cd "$(dirname "$0")" && pwd -P)"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
+export ASK_ROOT="$ROOT" ASK_RUNTIME PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$ASK_RUNTIME/_ask/scripts:$ASK_RUNTIME/.agents/ask${PYTHONPATH:+:$PYTHONPATH}"
+cd "$ROOT"
+SCRIPTS="$ASK_RUNTIME/_ask/scripts"
+SKILLS="$ASK_RUNTIME/_ask/skills"
 COMPLETION="$SCRIPTS/ask-complete.sh"
 
 usage() {
@@ -257,6 +261,15 @@ fi
 shift
 
 case "$cmd" in
+  session)
+    exec python3 "$SCRIPTS/session-start.py" "$@"
+    ;;
+  stage)
+    exec python3 "$SCRIPTS/session-start.py" --stage "${1:?stage required}"
+    ;;
+  uninstall|unbind)
+    exec python3 "$SCRIPTS/shared-binding.py" uninstall --skip-prepare --root "$ROOT" "$@"
+    ;;
   access-check)
     exec "$SCRIPTS/access-check.sh" "$@"
     ;;
@@ -298,12 +311,16 @@ case "$cmd" in
     exec "$SCRIPTS/record-run.sh" "$@"
     ;;
   sync|sync-cursor-binding)
+    if [[ -f "$ROOT/.ask/binding.json" ]]; then
+      exec python3 "$SCRIPTS/shared-binding.py" sync --skip-prepare --root "$ROOT" "$@"
+    fi
     exec "$SCRIPTS/sync-cursor-binding.sh" "$@"
     ;;
   install|install-kit)
     exec "$SCRIPTS/install-kit.sh" "$@"
     ;;
   upgrade|upgrade-kit)
+    if [[ -f "$ROOT/.ask/binding.json" ]]; then exec "$SCRIPTS/upgrade-kit.sh" "$@"; fi
     launcher=/usr/bin/askit
     if [[ ! -x "$launcher" ]] && ! launcher="$(command -v askit)"; then
       echo 'ask: install the AskIt package first, then run ./ask upgrade.' >&2

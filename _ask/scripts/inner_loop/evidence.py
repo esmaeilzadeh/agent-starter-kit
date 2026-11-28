@@ -225,7 +225,7 @@ def _validate_adopted_early_red_result(result: dict, root: Path | None,
     if root is None or not candidate_sha:
         raise NotIntegrable('CSH-10 early-Red validation requires repository candidate identity')
     import shlex
-    sys.path.insert(0, str(root / '.agents' / 'ask'))
+    sys.path.insert(0, str(Path(os.environ.get('ASK_RUNTIME') or root) / '.agents' / 'ask'))
     from verification.traceability.evidence import (
         load_accepted, load_historical_accepted, read_at,
         retained_adoption_context, validate_historical_continuity,
@@ -290,7 +290,7 @@ def _execution_row(root: Path, work_id: str, task_id: str, run_id: str,
     import re
     if not isinstance(run_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', run_id):
         raise NotIntegrable('invalid traceability run ID')
-    sys.path.insert(0, str(root / '.agents' / 'ask'))
+    sys.path.insert(0, str(Path(os.environ.get('ASK_RUNTIME') or root) / '.agents' / 'ask'))
     from verification.traceability.evidence import load_accepted
     from verification.traceability.evidence import load_historical_accepted, retained_adoption_context
     from verification.traceability.contracts import Invalid as TraceabilityInvalid
@@ -906,7 +906,7 @@ def _authorized_cr3_migration(root: Path, candidate: Candidate) -> dict:
         or identity.get('base_sha')!='2c508ff4248f16a3e3121d33a0fae7297c9b378e'):
         raise NotIntegrable('coordinator migration is limited to the approved CR-3 base and scope')
     pinned_migration = _pinned_cr3_verifier_sources(root, identity['work_id'])
-    sys.path.insert(0,str(root/'.agents'/'ask'))
+    sys.path.insert(0,str(Path(os.environ.get('ASK_RUNTIME') or root)/'.agents'/'ask'))
     try:
         from verification.traceability.evidence import load_accepted
         accepted=load_accepted(root,'continuation-recovery',identity['candidate_sha'],

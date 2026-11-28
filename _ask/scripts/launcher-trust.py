@@ -45,7 +45,7 @@ SOURCE_SUFFIXES = {
 }
 SOURCE_EXCLUDES = {".git", "__pycache__"}
 RUNTIME_FILES = (
-    "ask", "askit", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
+    "ask", "askit", "AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "GEMINI.md", ".ask/binding.json",
     ".agents/AGENTS.md", ".agents/CLAUDE.md", ".agents/GEMINI.md",
     ".agents/verification.yaml", ".agents/verification.yml",
 )
@@ -59,7 +59,7 @@ def project_root(path: Path) -> Path:
     if result.returncode:
         raise ValueError("selected directory is not inside a Git checkout")
     root = Path(result.stdout.strip()).resolve(strict=True)
-    if not (root / "ask").is_file() or not (root / "_ask").is_dir():
+    if not (root / ".ask/binding.json").is_file() and (not (root / "ask").is_file() or not (root / "_ask").is_dir()):
         raise ValueError("selected checkout is not Ask-based")
     return root
 

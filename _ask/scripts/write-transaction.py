@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from client_ignores import SHARED, STAGES, consumer_rules
-from client_instructions import INSTRUCTION_FILES, with_bootstrap
+from client_instructions import INSTRUCTION_FILES, with_bootstrap, without_bootstrap
 
 
 def fail(message: str) -> None:
@@ -335,9 +335,9 @@ def shared_hook_update(name: str, before: bytes, after: bytes) -> bool:
             handlers = config.get("hooks", {}).get(event, [])
             if name == ".cursor/hooks.json":
                 return [entry for entry in handlers
-                        if entry.get("command") != ".cursor/hooks/access-preflight.sh"]
+                        if entry.get("command") not in {".cursor/hooks/access-preflight.sh", "askit session --runtime cursor"}]
             return [entry for entry in handlers
-                    if not any(item.get("type") == "command" and "session-start.py" in item.get("command", "")
+                    if not any(item.get("type") == "command" and ("session-start.py" in item.get("command", "") or item.get("command") == "askit session --runtime codex")
                                for item in entry.get("hooks", []))]
         except (KeyError, TypeError, ValueError):
             return None
@@ -403,7 +403,7 @@ def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skil
         if name in INSTRUCTION_FILES:
             original = target.read_bytes() if prior else b""
             if (not new or (prior and prior[1] != new[1])
-                    or (stage / rel).read_bytes() != with_bootstrap(original)):
+                    or (stage / rel).read_bytes() not in (with_bootstrap(original), without_bootstrap(original))):
                 fail(f"refusing to replace client instructions: {target}")
             next_files.pop(name, None)
             continue
@@ -416,7 +416,11 @@ def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skil
             recorded = known.get(name)
             if recorded is not None and recorded != {"sha256": prior[0], "mode": prior[1]}:
                 fail(f"installed file was edited since the last update: {target}")
-            if recorded is None and not generated(target, name):
+            stock = Path(__file__).resolve().parents[2] / name
+            legacy_stock = (name == 'ask' or name.startswith(('_ask/', '.agents/ask/', '.cursor/'))) and (
+                stock.is_file() and stock.read_bytes() == target.read_bytes()
+                and stat.S_IMODE(stock.stat().st_mode) == prior[1])
+            if recorded is None and not generated(target, name) and not legacy_stock:
                 fail(f"unowned destination collision: {target}")
         if shared_ignore or shared_hook or name in prepared_outputs:
             next_files.pop(name, None)

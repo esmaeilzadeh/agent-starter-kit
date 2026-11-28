@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -50,7 +51,7 @@ from engineering_model.workflow import adopted, branch_work_id, guarded_workflow
 def repo_root(ns_root: str | None) -> Path:
     if ns_root:
         return Path(ns_root).resolve()
-    return HERE.parents[2]
+    return Path(os.environ.get("ASK_ROOT") or HERE.parents[2]).resolve()
 
 
 def cmd_validate(root: Path, work_id: str) -> int:

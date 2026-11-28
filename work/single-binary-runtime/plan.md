@@ -1,6 +1,6 @@
 # Shared AskIt Installation and Repository Bindings Plan
 
-Status: revised planning handoff; implementation has not started.
+Status: implementation authorized and in progress.
 Date: 2026-11-28
 Route: feature; replaces the single-binary client runtime design.
 Scope: one independent AskIt Git repository on the client system, containing
@@ -17,8 +17,9 @@ every client repository.
 
 The human's 2026-11-28 direction replaces the binary design with this shared
 codebase model. Keep this workstream directory so existing references survive.
-The previous plan's handoff-only endpoint remains in effect: this change
-revises the plan; implementation requires an explicit extension of that endpoint.
+The human's continuation authorizes implementation in this repository and
+supersedes the previous handoff-only endpoint. Preserve the shared-installation
+scope and existing independent model choices.
 Develop AskIt with the kit disabled unless deliberately using the separately
 pinned frozen dogfood checkout.
 
@@ -35,6 +36,10 @@ pinned frozen dogfood checkout.
 - Install a mandatory, minimal workflow pointer per selected repository, plus
   native bindings where its agent runtime needs them. Use `AGENTS.md` (plural)
   and supported runtime-specific instruction files.
+- Keep defaults under the home-folder installation; keep each repository's
+  skill/stage customizations, session flows, policy overrides, and role/model
+  mappings under `.agents/ask.local/`. Project customizations take precedence
+  over shared defaults and survive shared updates.
 - Keep client settings and engineering state in the client repository. The
   shared checkout contains kit code, defaults, and protocol, never client work.
 - Replace PyInstaller, binary extraction, the Python shim, and architecture
@@ -307,4 +312,4 @@ implementation is published to `main`.
 This replaces the single-binary plan in full. Implement root separation/shared
 dispatch first, bindings/adapters second, migration/packaging third. Do not begin
 by copying a new shared runtime into each project. This planning change contains
-no installer or runtime implementation.
+the implementation described above.

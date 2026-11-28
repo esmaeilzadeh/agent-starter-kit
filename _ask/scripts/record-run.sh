@@ -2,7 +2,8 @@
 # Record an experiment run; refuse dirty tree, missing SHA, or SHA != HEAD.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 cd "$ROOT"
 RUN_ID="" SHA="" METRIC="" NOTES="" OUT=""
 while [[ $# -gt 0 ]]; do
@@ -18,7 +19,7 @@ done
 [[ -n "$RUN_ID" ]] || { echo 'record-run: --run-id required' >&2; exit 2; }
 [[ -n "$SHA" ]] || { echo 'record-run: refusing — --commit-sha is required (missing commit SHA)' >&2; exit 1; }
 [[ -n "$METRIC" ]] || { echo 'record-run: --metric required' >&2; exit 2; }
-"$ROOT/_ask/scripts/check-clean-worktree.sh"
+"$ASK_RUNTIME/_ask/scripts/check-clean-worktree.sh"
 HEAD_FULL="$(git rev-parse HEAD)"
 HEAD_SHORT="$(git rev-parse --short HEAD)"
 if [[ "$SHA" != "$HEAD_FULL" && "$SHA" != "$HEAD_SHORT" ]]; then

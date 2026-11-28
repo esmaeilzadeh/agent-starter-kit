@@ -343,6 +343,9 @@ askit_home() {
 }
 
 ASKIT_DIR="$(askit_home)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$ASKIT_DIR/_ask/scripts:$ASKIT_DIR/.agents/ask"
+unset ASK_ROOT ASK_RUNTIME ASKIT_TRANSACTION_ACTIVE
 if [[ "${1:-}" == "verify-release-cache" ]]; then
   askit_release_record "$ASKIT_DIR" check
   exit
@@ -358,7 +361,7 @@ askit_git_root() {
 
 askit_is_ask_repo() {
   local root="$1"
-  [[ -n "$root" && -d "$root/_ask" && -x "$root/ask" ]]
+  [[ -n "$root" && ( -f "$root/.ask/binding.json" || ( -d "$root/_ask" && -x "$root/ask" ) ) ]]
 }
 
 askit_confirm_add() {
@@ -366,11 +369,11 @@ askit_confirm_add() {
     return 0
   fi
   if [[ ! -t 0 || ! -t 1 ]]; then
-    echo "askit: this git repo is not ask-based (need _ask/ and ./ask)." >&2
+    echo "askit: this git repo is not ask-based (run askit install to bind this repository)." >&2
     echo "askit: re-run in a terminal and confirm to add ask capability." >&2
     return 1
   fi
-  echo "askit: this git repo is not ask-based (need _ask/ and ./ask)."
+  echo "askit: this git repo is not ask-based (run askit install to bind this repository)."
   printf "Add ask capability to this repo? [y/N] "
   local ans=""
   read -r ans || true
@@ -480,14 +483,36 @@ if [[ "$cmd" == "completion" ]]; then
   exit 2
 fi
 
+if [[ "$cmd" == "install" ]]; then
+  shift
+  exec "$ASKIT_DIR/_ask/scripts/install-kit.sh" "$@"
+fi
+if [[ "$cmd" == "session" || "$cmd" == "stage" ]] && [[ ! -f "${git_root:-/nonexistent}/.ask/binding.json" ]]; then
+  echo 'STOP: AskIt is not bound to this repository; run askit install explicitly.' >&2
+  exit 1
+fi
+
 if [[ -z "$git_root" ]]; then
   echo "askit: ask is not applicable in a non-git folder." >&2
   exit 1
 fi
 
 if [[ "$ask_repo" -eq 1 ]]; then
-  askit_project_trust check || exit $?
-  exec "$git_root/ask" "$@"
+  if [[ -f "$git_root/.ask/binding.json" ]]; then
+    python3 -c 'import sys; from pathlib import Path; from shared_runtime import binding; binding(Path(sys.argv[1]))' "$git_root"
+    if [[ "$cmd" != "session" && "$cmd" != "stage" && "$cmd" != "access-check" ]]; then
+      askit_project_trust check || exit $?
+    fi
+    export ASK_ROOT="$git_root" ASK_RUNTIME="$ASKIT_DIR"
+    cd "$git_root"
+    exec "$ASKIT_DIR/ask" "$@"
+  fi
+  if [[ "$git_root" == "$ASKIT_DIR" ]]; then
+    export ASK_ROOT="$git_root" ASK_RUNTIME="$ASKIT_DIR"
+    exec "$ASKIT_DIR/ask" "$@"
+  fi
+  echo 'askit: legacy runtime detected; run askit upgrade to migrate repository bindings.' >&2
+  exit 1
 fi
 
 # Git repo, but not ask-based: never dump kit commands; never overlay silently.
@@ -497,8 +522,8 @@ fi
 
 askit_add_kit
 git_root="$(askit_git_root)"
-if [[ ! -x "$git_root/ask" ]]; then
-  echo "askit: overlay did not produce ./ask" >&2
+if [[ ! -f "$git_root/.ask/binding.json" ]]; then
+  echo "askit: installation did not produce a repository binding" >&2
   exit 1
 fi
 

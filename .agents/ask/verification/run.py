@@ -26,7 +26,7 @@ def workflow_context(root, work_id, *, code_root=None, selected_task_id=None,
     """Require shared document admission for every named workstream."""
     if work_id is None:
         return nullcontext()
-    scripts=Path(code_root or root)/'_ask/scripts'
+    scripts=Path(os.environ.get('ASK_RUNTIME') or code_root or root)/'_ask/scripts'
     if (scripts/'engineering_model/workflow.py').is_file():
         sys.path.insert(0,str(scripts))
     try:
@@ -101,6 +101,7 @@ def main():
                 else:
                     env=build_environment(os.environ, check.get('env_allow', []), {
                         'ASK_ROOT':str(check_root), 'PYTHONDONTWRITEBYTECODE':'1',
+                        **({'ASK_RUNTIME':os.environ['ASK_RUNTIME']} if os.environ.get('ASK_RUNTIME') else {}),
                         'ASK_TRACEABILITY_RUNTIME_ROOT':str(runtime),
                         **({'ASK_TRACEABILITY_RUN_DIR':str(static_dir)} if static_dir else {}),
                     })

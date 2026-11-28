@@ -270,7 +270,7 @@ def store(project_root: Path, credential_root: Path, record: dict) -> None:
 
 
 def transactional(root: Path, outputs: list[str], inputs: list[str], command: list[str]) -> int:
-    helper = root / "_ask/scripts/write-transaction.py"
+    helper = Path(__file__).with_name("write-transaction.py")
     args = [sys.executable, str(helper), "run", "--root", str(root)]
     for path in outputs:
         args.extend(["--path", path])
@@ -407,7 +407,7 @@ def main() -> int:
             if os.environ.get("ASKIT_TRANSACTION_ACTIVE") != "1":
                 root = canonical_root(args.root)
                 return transactional(root, [".ask/tracker-context.md"], ["_ask/scripts"], [
-                    sys.executable, "{target}/_ask/scripts/tracker-config.py", "context",
+                    sys.executable, str(Path(__file__).resolve()), "context",
                     "--root", "{target}", "--stdin",
                 ])
             record = json.load(sys.stdin)
@@ -427,7 +427,7 @@ def main() -> int:
             if args.opt_in == "no":
                 print("MCP configuration unchanged")
                 return 0
-            spec = {"command": "python3", "args": [str(root / "_ask/scripts/tracker-mcp.py"),
+            spec = {"command": "python3", "args": [str(Path(__file__).with_name("tracker-mcp.py")),
                                                               "--root", str(root)]}
             merge_mcp(Path(args.config).expanduser(), "askit-tracker", spec)
             print("tracker MCP configured without credentials in the MCP file")

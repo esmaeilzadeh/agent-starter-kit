@@ -212,7 +212,8 @@ finish() {
 # Replace the example below. Set TOTAL_STAGES to match the stages you write.
 # ──────────────────────────────────────────────────────────────────────────
 
-ASK_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ASK_ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 cd "$ASK_ROOT"
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "setup: not a git repository" >&2
@@ -224,13 +225,13 @@ TOTAL_STAGES=4
 
 _store_tracker() {
   printf '%s\0' "$ASK_TRACKER" "$ASK_TRACKER_URL" "${TRACKER_TOKEN:-}" |
-    python3 "$ASK_ROOT/_ask/scripts/tracker-config.py" store --root "$ASK_ROOT" --stdin-fields
+    python3 "$ASK_RUNTIME/_ask/scripts/tracker-config.py" store --root "$ASK_ROOT" --stdin-fields
 }
 
 _add_memory_mcp() {
   local name="$1" command="$2"
   python3 -c 'import json,sys; print(json.dumps({"command":sys.argv[1]}))' "$command" |
-    python3 "$ASK_ROOT/_ask/scripts/tracker-config.py" merge-mcp --config "$MCP_JSON" --name "$name"
+    python3 "$ASK_RUNTIME/_ask/scripts/tracker-config.py" merge-mcp --config "$MCP_JSON" --name "$name"
 }
 
 banner "Ask setup (human-only)"
@@ -255,7 +256,7 @@ if [[ "$ASK_TRACKER" != none ]]; then
   say "Prefill: $prefill"
   ask ASK_TRACKER_URL "HTTPS tracker URL:"
   [[ -n "$ASK_TRACKER_URL" ]] || ASK_TRACKER_URL="$prefill"
-  if ! printf '%s' "$ASK_TRACKER_URL" | python3 "$ASK_ROOT/_ask/scripts/tracker-config.py" validate-url --stdin >/dev/null; then
+  if ! printf '%s' "$ASK_TRACKER_URL" | python3 "$ASK_RUNTIME/_ask/scripts/tracker-config.py" validate-url --stdin >/dev/null; then
     warn "Tracker URL must use HTTPS and must not contain credentials."
     exit 2
   fi
@@ -307,7 +308,7 @@ ask ASK_EPIC "Current epic (optional):"
 ask ASK_STORY "Current story (optional):"
 _store_tracker
 if [[ "$CONFIGURE_TRACKER_MCP" == yes ]]; then
-  python3 "$ASK_ROOT/_ask/scripts/tracker-config.py" mcp \
+  python3 "$ASK_RUNTIME/_ask/scripts/tracker-config.py" mcp \
     --root "$ASK_ROOT" --config "$MCP_JSON" --opt-in yes
 fi
 if [[ -n "$MEMORY_MCP_NAME" ]]; then
@@ -316,7 +317,7 @@ fi
 printf '{"epic":%s,"story":%s}\n' \
   "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]), end="")' "${ASK_EPIC:-}")" \
   "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]), end="")' "${ASK_STORY:-}")" |
-  python3 "$ASK_ROOT/_ask/scripts/tracker-config.py" context --root "$ASK_ROOT" --stdin
+  python3 "$ASK_RUNTIME/_ask/scripts/tracker-config.py" context --root "$ASK_ROOT" --stdin
 note "Credentials are private; public tracker settings are local to this checkout."
 note "Restart Cursor (or toggle MCP servers) after changing MCP servers."
 finish

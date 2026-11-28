@@ -2,7 +2,8 @@
 # Create a dedicated work branch and workstream skeleton for <work-id>.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 cd "$ROOT"
 
 if [[ $# -lt 1 || -z "${1:-}" ]]; then
@@ -12,15 +13,15 @@ fi
 WORK_ID="$1"
 BRANCH="agent/${WORK_ID}"
 
-"$ROOT/_ask/scripts/check-clean-worktree.sh"
-"$ROOT/_ask/scripts/access-check.sh"
+"$ASK_RUNTIME/_ask/scripts/check-clean-worktree.sh"
+"$ASK_RUNTIME/_ask/scripts/access-check.sh"
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "start-work: not a git repository" >&2
   exit 2
 fi
 
-TPL="$ROOT/_ask/templates"
+TPL="$ASK_RUNTIME/_ask/templates"
 for required in intent.md plan.md review.md verification.json acceptance.md engineering-model.json; do
   if [[ ! -f "$TPL/$required" ]]; then
     echo "start-work: required template is missing: $TPL/$required" >&2

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Argument translation only; Python owns provenance and completion policy.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 WORK_ID="" SHA="" RESULT="" NOTES=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -14,4 +15,4 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$WORK_ID" && -n "$RESULT" ]] || { echo 'record-result: work-id and result required' >&2; exit 2; }
 [[ -n "$SHA" ]] || { echo 'record-result: refusing — missing commit SHA' >&2; exit 1; }
-exec "$ROOT/_ask/scripts/traceability.sh" --root "$ROOT" record-result "$WORK_ID" --candidate-sha "$SHA" --result "$RESULT" --notes "$NOTES"
+exec "$ASK_RUNTIME/_ask/scripts/traceability.sh" --root "$ROOT" record-result "$WORK_ID" --candidate-sha "$SHA" --result "$RESULT" --notes "$NOTES"

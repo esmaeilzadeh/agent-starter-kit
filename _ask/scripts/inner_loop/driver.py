@@ -5,6 +5,7 @@ Hidden: ready-set scheduling, TaskResult TDD/exemption gate, CAS SHA fold.
 from __future__ import annotations
 
 import json
+import os
 import hashlib
 import subprocess
 import sys
@@ -42,7 +43,7 @@ def _is_git(root: Path) -> bool:
 
 
 def _implementation_handoff(root: Path, work_id: str) -> None:
-    helper = root / "_ask/scripts/orchestrator-handoff.py"
+    helper = Path(os.environ.get("ASK_RUNTIME") or root) / "_ask/scripts/orchestrator-handoff.py"
     if not helper.is_file():
         # Compatibility for pre-handoff fixtures/workspaces with no saved plan.
         if (root / "work" / work_id / "models.yaml").exists():

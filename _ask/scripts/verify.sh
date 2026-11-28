@@ -13,6 +13,7 @@ EOF
 fi
 if (($#)); then echo 'verify: unsupported argument' >&2; exit 2; fi
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 export ASK_ROOT="${ASK_ROOT:-$ROOT}"
-exec python3 "$ROOT/.agents/ask/verification/run.py"
+exec python3 "$ASK_RUNTIME/.agents/ask/verification/run.py"

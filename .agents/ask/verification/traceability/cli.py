@@ -38,7 +38,7 @@ def main(argv=None):
             # Refuse invalid adopted definitions before reporting an input
             # scope mismatch, but do not publish a workflow generation until
             # the actual review target has been resolved.
-            scripts=root/'_ask/scripts'
+            scripts=Path(os.environ.get('ASK_RUNTIME') or root)/'_ask/scripts'
             if scripts.is_dir():sys.path.insert(0,str(scripts))
             try:
                 from engineering_model.workflow import adopted
@@ -110,7 +110,7 @@ def execute(args,root):
         if (args.scope=='task' and args.task_id and runtime==root
                 and os.environ.get('ASK_INNER_LOOP_ROLE','coordinator')!='worker'
                 and (state.exists() or state.is_symlink() or retained.returncode==0)):
-            scripts=root/'_ask'/'scripts'
+            scripts=Path(os.environ.get('ASK_RUNTIME') or root)/'_ask'/'scripts'
             env=dict(os.environ)
             env['PYTHONPATH']=os.pathsep.join(
                 part for part in (str(scripts),env.get('PYTHONPATH','')) if part

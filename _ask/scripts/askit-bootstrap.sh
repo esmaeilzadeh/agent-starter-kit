@@ -29,7 +29,7 @@ fi
 # shellcheck disable=SC2086
 "$KIT/ask" install ${ASKIT_INSTALL_FLAGS:---skip-prepare} "$TARGET"
 
-if [[ ! -x "$TARGET/ask" || ! -d "$TARGET/_ask" ]]; then
-  echo "askit: overlay did not produce ./ask and _ask/" >&2
+if [[ ! -f "$TARGET/.ask/binding.json" ]]; then
+  echo "askit: installation did not produce repository bindings" >&2
   exit 1
 fi

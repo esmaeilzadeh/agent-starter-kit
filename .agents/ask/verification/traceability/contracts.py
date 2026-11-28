@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from typing import Any
@@ -68,3 +69,11 @@ def indexed(value,field,errors,key='id'):
 def scenario(value):
     return (isinstance(value,dict) and text(value.get('given')) and text(value.get('when'))
             and string_list(value.get('then')))
+
+
+def policy_path(root):
+    root = Path(root)
+    for path in (root / '.agents/ask.local/policies/delegation.md', root / POLICY):
+        if path.is_file():
+            return path
+    return Path(os.environ.get('ASK_RUNTIME') or Path(__file__).resolve().parents[4]) / POLICY

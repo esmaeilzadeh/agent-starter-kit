@@ -17,7 +17,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --references)
       ROOT="$(git rev-parse --show-toplevel)"
-      exec "$ROOT/_ask/scripts/references.sh" status
+      exec "$ASK_RUNTIME/_ask/scripts/references.sh" status
       ;;
     --work-id)
       WORK_ID_SET=1

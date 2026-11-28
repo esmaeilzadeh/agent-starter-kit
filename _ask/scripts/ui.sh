@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 PYTHON_BIN="${ASK_PYTHON:-python3}"
 
 declare -a streamlit_args=()
@@ -56,4 +57,4 @@ except ImportError:
     print("ask ui: Streamlit is unavailable; install _ask/ui/requirements.txt first.", file=sys.stderr)
     raise SystemExit(127)
 main(prog_name="streamlit")
-' run "$ROOT/_ask/ui/streamlit_app.py" "${streamlit_args[@]}"
+' run "$ASK_RUNTIME/_ask/ui/streamlit_app.py" "${streamlit_args[@]}"

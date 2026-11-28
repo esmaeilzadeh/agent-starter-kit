@@ -1,0 +1,192 @@
+"""Two projects share defaults without sharing their state or customizations."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class SharedRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='askit-shared-')
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        bindir = self.base / 'bin'
+        bindir.mkdir()
+        (bindir / 'askit').symlink_to(ROOT / 'askit')
+        self.env = dict(os.environ, PATH=str(bindir) + os.pathsep + os.environ['PATH'],
+                        XDG_CONFIG_HOME=str(self.base / 'config'), PYTHONDONTWRITEBYTECODE='1')
+        for key in ('ASK_ROOT', 'ASK_RUNTIME', 'ASK_WORK_ID', 'ASKIT_TRANSACTION_ACTIVE'):
+            self.env.pop(key, None)
+
+    def git(self, root, *args):
+        return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
+
+    def client(self, name='client'):
+        root = self.base / name
+        root.mkdir()
+        self.git(root, 'init', '-q', '-b', 'develop')
+        self.git(root, 'config', 'user.email', 'fixture@example.invalid')
+        self.git(root, 'config', 'user.name', 'Fixture')
+        (root / 'README.md').write_text('Client project\n')
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-qm', 'initial')
+        return root
+
+    def run_askit(self, root, *args, success=True, env=None):
+        result = subprocess.run([str(ROOT / 'askit'), *args], cwd=root,
+                                env=env or self.env, capture_output=True, text=True)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def install(self, root):
+        return self.run_askit(root, 'install', '--skip-prepare', str(root))
+
+    def trust(self, root):
+        code = '''import importlib.util,sys
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('trust',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+root=Path(sys.argv[2]);path,_=m._record_paths(root)
+m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'digest':m.identity(root)['digest']})'''
+        subprocess.run(['python3', '-c', code, str(ROOT / '_ask/scripts/launcher-trust.py'), str(root)],
+                       env=self.env, check=True)
+
+    def test_explicit_opt_in_and_minimal_portable_layout(self):
+        root = self.client('spaces in client')
+        self.run_askit(root, 'session', success=False)
+        self.assertFalse((root / '.ask').exists())
+        self.install(root)
+        self.assertFalse((root / '_ask').exists())
+        self.assertFalse((root / '.agents/ask').exists())
+        self.assertFalse(list(root.rglob('*.py')))
+        for file in ('AGENTS.md', '.agents/skills/kit-00-explore/SKILL.md', '.codex/agents/kit-00-explore.toml'):
+            text = (root / file).read_text()
+            self.assertIn('askit ', text)
+            self.assertNotIn(str(ROOT), text)
+        self.assertEqual(len((root / 'AGENTS.md').read_text().splitlines()), 3)
+        (root / 'nested').mkdir()
+        context = self.run_askit(root / 'nested', 'session').stdout
+        self.assertIn(str(root), context)
+        self.assertIn(str(ROOT), context)
+        self.assertIn('askit access-check', context)
+        other = self.client('unbound')
+        self.run_askit(other, 'session', success=False)
+        self.assertFalse((other / 'AGENTS.md').exists())
+
+    def test_two_clients_keep_independent_flows_skills_and_model_mappings(self):
+        clients = [self.client('one'), self.client('two')]
+        for index, root in enumerate(clients):
+            self.install(root)
+            local = root / '.agents/ask.local'
+            (local / 'session.md').write_text(f'Client {index} flow customization\n')
+            (local / 'stages').mkdir()
+            (local / 'stages/00-explore.md').write_text(f'Client {index} exploration\n')
+            (local / 'policies').mkdir()
+            (local / 'policies/workflow.md').write_text(f'Client {index} policy\n')
+            (local / 'bindings/models.yaml').write_text(f'codex:\n  00-explore: project-{index}-model\n')
+            skill = local / 'skills/custom/SKILL.md'
+            skill.parent.mkdir()
+            skill.write_text(f'Client {index} skill\n')
+            self.trust(root)
+            self.run_askit(root, 'sync')
+            model = (root / '.codex/agents/kit-00-explore.toml').read_text()
+            self.assertIn(f'project-{index}-model', model)
+            self.assertIn('.agents/ask.local/skills/custom/SKILL.md',
+                          (root / '.agents/skills/custom/SKILL.md').read_text())
+            stage = self.run_askit(root, 'stage', '00-explore').stdout
+            self.assertIn(f'Client {index} exploration', stage)
+        with ThreadPoolExecutor() as pool:
+            sessions = list(pool.map(lambda r: self.run_askit(r, 'session').stdout, clients))
+        for index, text in enumerate(sessions):
+            self.assertIn(f'Client {index} flow customization', text)
+            self.assertNotIn(f'Client {1-index} flow customization', text)
+            self.assertIn(str(clients[index] / '.agents/ask.local/policies/workflow.md'), text)
+
+    def test_shared_commands_select_client_and_ignore_stale_roots(self):
+        root = self.client()
+        other = self.client('other')
+        self.install(root)
+        plan = root / '.agents/verification.yaml'
+        plan.write_text('schema: ask-checkplan/v1\nno_production_datastore: true\nadapters: []\nchecks:\n'
+                        '  - id: client-root\n    tier: mandatory\n'
+                        '    command: "test -f README.md && test ! -d _ask && test -n \\"$ASK_RUNTIME\\""\n')
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-qm', 'bind')
+        self.trust(root)
+        env = dict(self.env, ASK_ROOT=str(other), ASK_RUNTIME=str(other))
+        status = self.run_askit(root, 'status', '--json', env=env)
+        self.assertEqual(json.loads(status.stdout)['default_branch'], 'develop')
+        self.run_askit(root, 'refs', '--help')
+        self.run_askit(root, 'model', '--help')
+        self.run_askit(root, 'inner-loop', '--help')
+        self.run_askit(root, 'verify')
+        self.assertTrue((root / 'verification-result.json').exists())
+        self.assertFalse((other / 'verification-result.json').exists())
+
+    def test_hooks_load_shared_context_and_fail_closed(self):
+        root = self.client()
+        self.install(root)
+        for runtime in ('cursor', 'codex'):
+            result = self.run_askit(root, 'session', '--runtime', runtime)
+            payload = json.loads(result.stdout)
+            context = payload['additional_context'] if runtime == 'cursor' else payload['hookSpecificOutput']['additionalContext']
+            self.assertIn('AskIt session instructions', context)
+        (root / '.ask/binding.json').write_text('{"schema":"future"}')
+        self.run_askit(root, 'session', success=False)
+
+    def test_safe_legacy_migration_preserves_customizations(self):
+        root = self.client()
+        (root / '_ask/scripts').mkdir(parents=True)
+        stock = ROOT / '_ask/scripts/access-check.sh'
+        shutil.copy2(stock, root / '_ask/scripts/access-check.sh')
+        (root / '_ask/scripts/custom.py').write_text('client code\n')
+        (root / '_ask/policies').mkdir()
+        (root / '_ask/policies/workflow.md').write_text('My flow\n')
+        shutil.copy2(ROOT / 'ask', root / 'ask')
+        self.install(root)
+        self.assertFalse((root / '_ask/scripts/access-check.sh').exists())
+        self.assertEqual((root / '_ask/scripts/custom.py').read_text(), 'client code\n')
+        self.assertEqual((root / '.agents/ask.local/policies/workflow.md').read_text(), 'My flow\n')
+        before = (root / '.agents/ask.local/policies/workflow.md').read_bytes()
+        self.install(root)
+        self.assertEqual((root / '.agents/ask.local/policies/workflow.md').read_bytes(), before)
+
+    def test_unbinding_preserves_client_instructions_settings_and_hooks(self):
+        root = self.client()
+        (root / 'AGENTS.md').write_text('Client instruction\n')
+        self.install(root)
+        hook = root / '.cursor/hooks.json'
+        config = json.loads(hook.read_text())
+        config['hooks']['sessionStart'].append({'command': 'client-hook'})
+        hook.write_text(json.dumps(config))
+        self.trust(root)
+        self.run_askit(root, 'unbind')
+        self.assertFalse((root / '.ask/binding.json').exists())
+        self.assertFalse((root / 'ask').exists())
+        self.assertIn('Client instruction', (root / 'AGENTS.md').read_text())
+        self.assertNotIn('askit session', (root / 'AGENTS.md').read_text())
+        self.assertTrue((root / '.agents/ask.local/bindings/models.yaml').exists())
+        self.assertEqual(json.loads(hook.read_text())['hooks']['sessionStart'], [{'command': 'client-hook'}])
+        self.run_askit(root, 'session', success=False)
+
+    def test_failed_install_is_atomic_and_edited_binding_is_protected(self):
+        root = self.client()
+        (root / 'AGENTS.md').write_text('<!-- BEGIN AskIt workflow -->\n')
+        self.run_askit(root, 'install', '--skip-prepare', str(root), success=False)
+        self.assertFalse((root / '.ask/binding.json').exists())
+        (root / 'AGENTS.md').write_text('Client instructions\n')
+        self.install(root)
+        adapter = root / '.agents/skills/kit-00-explore/SKILL.md'
+        adapter.write_text(adapter.read_text() + 'edited\n')
+        prior = adapter.read_bytes()
+        self.run_askit(root, 'upgrade', success=False)
+        self.assertEqual(adapter.read_bytes(), prior)

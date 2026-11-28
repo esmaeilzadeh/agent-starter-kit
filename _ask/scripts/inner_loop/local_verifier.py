@@ -72,15 +72,22 @@ def pin_for_task(root: Path, revision: str) -> None:
         read_pin(root, revision)
         return
     sources = {}
-    for name, identity in installed_ownership(root).items():
-        if local_source(name):
-            file = root / name
-            if file.resolve() != file:
-                raise ValueError(f"installed verifier path contains a symlink: {name}")
-            data = file.read_bytes()
-            if hashlib.sha256(data).hexdigest() != identity.get("sha256"):
-                raise ValueError(f"installed verifier changed since installation: {name}")
-            sources[name] = data.decode()
+    runtime = Path(os.environ.get('ASK_RUNTIME') or root).resolve()
+    if runtime != root and (root / '.ask/binding.json').is_file():
+        for file in (runtime / PREFIX).rglob('*'):
+            name = file.relative_to(runtime).as_posix()
+            if file.is_file() and local_source(name):
+                sources[name] = file.read_text()
+    else:
+        for name, identity in installed_ownership(root).items():
+            if local_source(name):
+                file = root / name
+                if file.resolve() != file:
+                    raise ValueError(f"installed verifier path contains a symlink: {name}")
+                data = file.read_bytes()
+                if hashlib.sha256(data).hexdigest() != identity.get("sha256"):
+                    raise ValueError(f"installed verifier changed since installation: {name}")
+                sources[name] = data.decode()
     if ENTRYPOINT not in sources:
         raise ValueError("missing installed verifier ownership; reinstall AskIt before starting the task")
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".verifier-", mode="w", encoding="utf-8") as stream:
