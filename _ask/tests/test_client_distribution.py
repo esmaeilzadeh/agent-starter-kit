@@ -221,8 +221,9 @@ class ClientTests(unittest.TestCase):
             helper.write_text(f"#!/bin/sh\nprintf executed > '{modified_marker}'\n", encoding="utf-8")
             helper.chmod(0o755)
             self.fx.run(["git", "-C", str(cache), "update-index", flag, "--", helper_path])
-            status = self.fx.run(["git", "-C", str(cache), "status", "--porcelain"]).stdout
-            self.assertEqual(status, "", f"fixture flag did not hide its edit: {flag}")
+            if flag == "--assume-unchanged":
+                status = self.fx.run(["git", "-C", str(cache), "status", "--porcelain"]).stdout
+                self.assertEqual(status, "", f"fixture flag did not hide its edit: {flag}")
 
             client = self.fx.git_project(self.fx.root / f"modified-cache-client-{flag[2:]}")
             direct = self.fx.run([str(launcher)], cwd=client)

@@ -18,7 +18,10 @@ out="$(env -u KIT_REF -u KIT_COMMIT bash -s <"$ROOT/askit" 2>&1)" || code=$?
 [[ ! -e "$HOME/.local/bin/askit" ]]
 
 # Exercise the installer entry point with a pinned source revision.
-bash -s -- --source "$ROOT" --ref "$REF" --expected-commit "$REF" \
+source_repo="$HOME/source.git"
+git clone -q --bare --shared "$ROOT" "$source_repo"
+git -C "$source_repo" config uploadpack.allowFilter true
+bash -s -- --source "$source_repo" --ref "$REF" --expected-commit "$REF" \
   --prefix "$HOME/.local" <"$ROOT/askit"
 
 [[ -L "$HOME/.local/bin/askit" ]]
@@ -28,6 +31,7 @@ cache="$HOME/.cache/askit/kit"
 test -f "$cache/_ask/scripts/install-kit.sh"
 test ! -e "$cache/work"
 test ! -e "$cache/_ask/tests"
+git -C "$cache" rev-list --objects --missing=print HEAD | grep '^?' >/dev/null
 "$HOME/.local/bin/askit" verify-release-cache
 git -C "$cache" show HEAD:README.md > "$cache/README.md"
 if "$HOME/.local/bin/askit" verify-release-cache; then

@@ -597,7 +597,7 @@ def run(args: argparse.Namespace) -> int:
                 (stage / ".git").write_text(f"gitdir: {git_dir}\n", encoding="utf-8")
             else:
                 fail(f"transaction root has no Git metadata: {root}")
-            env = dict(os.environ, ASKIT_TRANSACTION_ACTIVE="1")
+            env = dict(os.environ, ASKIT_TRANSACTION_ACTIVE="1", PYTHONDONTWRITEBYTECODE="1")
             env.pop("GIT_DIR", None)
             env.pop("GIT_WORK_TREE", None)
             result = subprocess.run(args.command_stage(stage), cwd=root, env=env)
