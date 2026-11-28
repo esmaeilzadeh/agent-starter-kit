@@ -201,7 +201,12 @@ exclusions no longer apply.
    the shared installation leaves bound repositories reporting missing setup.
 
 Adapt `.deb` packaging and the Git bootstrap to provision the same independent
-Git-checkout model. Retain the existing supported platform/dependency boundary;
+Git-checkout model. Each release tag builds and tests the `.deb` in CI. Package
+only runtime scripts, Markdown skills, defaults, and supporting files in a fresh
+Git snapshot; exclude tests, product specs, and source development history.
+Seed the installation offline from that snapshot and record its source SHA.
+The human confirmed the existing `.deb` is sufficient; no ZIP is required.
+Retain the existing supported platform/dependency boundary;
 no PyInstaller artifacts, extraction cache, embedded interpreter, or new
 architecture matrix is needed. Follow the source release procedure when
 implementation is published to `main`.

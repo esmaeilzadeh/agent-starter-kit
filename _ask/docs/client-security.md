@@ -8,6 +8,10 @@ the downloaded version. APT manages the launcher and bundled runtime. The
 first invocation creates a user-owned independent Git checkout under
 `${XDG_DATA_HOME:-~/.local/share}/askit/kit/`. Client repositories receive only
 explicit opt-in bindings; shared defaults and scripts stay outside them.
+The package contains a runtime-only Git snapshot with no development history,
+tests, or product specs. Its `release-source-commit` records the tagged source
+revision; the snapshot commit verified during installation differs from it.
+Trust the release asset before running its launcher.
 
 For Git-based installations, use a reviewed full commit. Clone the repository,
 check out the full commit SHA you reviewed through a trusted channel, and pass

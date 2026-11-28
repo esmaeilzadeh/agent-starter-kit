@@ -175,6 +175,13 @@ sudo apt install ./askit_*_all.deb
 askit --version
 ```
 
+Each release tag builds and tests this package in CI. It includes only the
+runtime scripts, skills, defaults, and supporting files, with a fresh Git snapshot;
+tests, product specs, and source development history are excluded. Installation
+seeds the shared checkout from the package without downloading the source tree.
+`release-source-commit` in that checkout records the original tagged source SHA;
+the runtime snapshot has its own commit SHA.
+
 Run the following in each clone or worktree of your app.
 
 ```bash
