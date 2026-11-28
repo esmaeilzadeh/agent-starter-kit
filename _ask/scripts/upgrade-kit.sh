@@ -61,10 +61,11 @@ if [[ "${ASKIT_TRANSACTION_ACTIVE:-0}" != "1" ]]; then
   fi
   for rel in \
     "${refresh_paths[@]}" .agents/ask.local .agents/skills \
-    .cursor .codex/agents .codex/hooks.json .claude/agents .opencode/agents .gitignore; do
+    .cursor .codex/agents .codex/hooks.json .claude/agents .opencode/agents .gitignore \
+    AGENTS.md AGENTS.override.md .claude/rules/askit.md; do
     args+=(--path "$rel")
   done
-  args+=(--input-path askit --input-path AGENTS.md --input-path .ask.env.example --input-path .ask/README.md)
+  args+=(--input-path askit --input-path .ask.env.example --input-path .ask/README.md)
   args+=(-- bash "$SCRIPT_PATH" --version "$VERSION" --target "{target}")
   [[ -z "$EXPECTED_COMMIT" ]] || args+=(--expected-commit "$EXPECTED_COMMIT")
   [[ "$SKIP_PREPARE" -eq 0 ]] || args+=(--skip-prepare)

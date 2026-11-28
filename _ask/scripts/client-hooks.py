@@ -1,8 +1,11 @@
-"""Merge AskIt session handlers into Cursor and Codex project hook files."""
+"""Configure startup hooks and repository instructions for client agents."""
 
 import json
 from pathlib import Path
 import sys
+
+sys.dont_write_bytecode = True
+from client_instructions import install
 
 
 def update(path: Path, event: str, handler: dict) -> None:
@@ -35,6 +38,8 @@ def main(root: Path) -> None:
             "statusMessage": "Loading AskIt workflow",
         }],
     })
+    if not ((root / "askit").is_file() and (root / "_ask/OWNED-PATHS.md").is_file()):
+        install(root)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ contents in generated directories. Relocate a consumer skill out of the
 reserved namespace before retrying. Edit canonical stage files or overlays to
 change a generated stage skill.
 
-## Migrating a consumer installed before Codex stage skills
+## Migrating a consumer installed before repository startup instructions
 
 Check out the desired kit revision in a separate directory and verify its full
 commit SHA through a trusted channel. From that kit checkout, run its upgrader
@@ -44,10 +44,12 @@ migration while preserving the consumer manifest, Community Skills, overlays
 and verification config. `--skip-prepare` skips dependency installation;
 projections and ignore migration still run. Omit it to prepare dependencies.
 
-An older installed `./ask upgrade` executes its old script, which may skip the
-new migration even after replacing kit files. Use the target-checkout entrypoint
-for this first migration. Subsequent upgrades can use the updated consumer's
-`./ask upgrade` normally.
+An older installed `./ask upgrade` stages only the paths its script knows. Use
+the target-checkout entry point for the upgrade that adds `AGENTS.md` and the
+Claude Code rule. If you already ran an older upgrader, rerun from the updated
+kit checkout to publish the startup instructions. Commit the new instructions in
+the client and open a fresh Codex session. Subsequent upgrades can use the
+updated client's `./ask upgrade` normally.
 
 ## Validation and manual check
 

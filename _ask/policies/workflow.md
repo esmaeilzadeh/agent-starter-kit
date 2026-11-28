@@ -1,4 +1,4 @@
-# Workflow guidance (not a lock)
+# AskIt workflow policy
 
 The kit’s default feature path is Explore (when facts are missing) → Grill → Spec → Challenge → Plan → Implement → Review → Resolve findings (08 Refactor) → Verify → Accept.
 
@@ -33,7 +33,7 @@ invocation does not bypass this gate. Do not make a reported defect enter the
 feature path because the report mentions possible edge cases or because an
 accepted guard has no historical Red.
 
-That feature path is **guidance**. It must not feel like a lock, and it must not feel like optional paperwork you can omit while still “on the kit.” The request route gate remains mandatory for every path.
+The selected route determines which artifacts and approvals are required. The request route gate applies to every repository task in an installed client.
 
 ## Investigation, review, and maintenance
 
@@ -152,7 +152,7 @@ does not override an explicit stop; an explicit endpoint direction does.
 
 ## Off the path (this session only)
 
-Every new Cursor session starts **on-path**. There is no durable off-path flag in git.
+Every new client session starts **on-path**. There is no durable off-path flag in git.
 
 `/off-path` (`.cursor/commands/off-path.md`, source `_ask/cursor-commands/off-path.md`) switches **only the current chat**. Warn once, then follow the requested implementation style. It does not bypass request routing, reproduction of a reported bug, or the separation of mixed work. Do not write `work/*/kit-path` or record off-path in `intent.md`.
 

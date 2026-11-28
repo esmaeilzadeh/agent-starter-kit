@@ -27,6 +27,14 @@ install flow, use the target checkout's upgrader as described in
 
 ## Session hooks
 
+Commit the AskIt startup instructions in `AGENTS.md`, an existing
+`AGENTS.override.md`, and `.claude/rules/askit.md` after installing or upgrading.
+They require the AskIt workflow before starting or resuming repository work.
+Codex and OpenCode read `AGENTS.md`. Codex uses `AGENTS.override.md` when present.
+Cursor reads the root instructions and its always-applied rule. Claude Code
+loads `.claude/rules/askit.md`. In a fresh clone, run `askit` locally to restore
+the workflow files these instructions reference, then start a new agent session.
+
 Fresh installs and supported upgrades register AskIt in `.cursor/hooks.json`
 (`sessionStart`) and `.codex/hooks.json` (`SessionStart`). Both load
 `.agents/ask/session.md` through the shared bootstrap and report the access
@@ -36,13 +44,17 @@ context is unavailable.
 
 These are local editor hooks. Codex project hooks depend on the runtime's trust
 choice and supported hook execution. The commands require Python 3, Git, and
-the local shell. The installer does not configure other editors.
+the local shell.
 
-Client-owned `AGENTS.md`, unrelated hook events and handlers, and local editor
-settings are preserved. Repeating installation or upgrade adds no duplicate
-AskIt handler. Invalid hook configuration aborts the installation transaction
-without replacing client files. Legacy root instruction files remain in place;
-review them yourself if they duplicate the installed workflow.
+The installer appends one managed block to each startup file and preserves
+existing text, unrelated hook entries, and local editor settings. Invalid hook
+configuration or a malformed managed block aborts the installation transaction.
+Use the updated kit checkout's upgrader for clients installed before the root
+instruction migration. The previous upgrader cannot publish the new startup
+paths. See [Codex integration](codex-integration.md#migrating-a-consumer-installed-before-repository-startup-instructions).
+
+Repository instructions govern agents that load them. `./ask` commands check
+workflow gates, and Git or CI admission is separately configured by the project.
 
 ## Remove previously tracked kit files
 

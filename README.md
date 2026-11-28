@@ -190,11 +190,11 @@ askit
 askit trust
 ```
 
-`askit` prompts to install the kit in a Git checkout that needs it. The installation adds Git ignore rules for `./ask`, `_ask/`, `.agents/ask/`, stock instructions, and generated editor files. Commit your `.gitignore`, project settings, and project work. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
+`askit` prompts to install the kit in a Git checkout that needs it. The installation adds Git ignore rules for `./ask`, `_ask/`, `.agents/ask/`, and generated runtime files. Commit your `.gitignore`, repository startup instructions, project settings, and project work. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
 
 Releases with a client runtime manifest keep a shared runtime checkout under `${XDG_CACHE_HOME:-~/.cache}/askit/kit`. Client installs and upgrades use the runtime files and linked workflow documentation. AskIt's own tests, authoring guides, and workstream history live in the source repository. Older releases can still be installed by their reviewed commit.
 
-Fresh installs and upgrades register local Cursor and Codex startup hooks. These load the shared workflow and check write access before work begins. Your root `AGENTS.md` and unrelated hooks remain yours; AskIt preserves them and does not create a root instruction file. Cursor also has a fallback rule. See [session hooks](_ask/docs/client-security.md#session-hooks) for runtime trust and upgrades.
+Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/askit.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_ask/docs/client-security.md#session-hooks) for runtime trust and upgrades.
 
 Once installed, `askit` and `./ask` dispatch the same repository commands.
 
@@ -219,7 +219,7 @@ See [client acquisition and security](_ask/docs/client-security.md) for recovery
 
 ## Start here
 
-For development of AskIt itself, start with [AGENTS.md](AGENTS.md). It keeps the source rules short and links the [optional frozen-kit workflow checklist](_ask/docs/source-workflow.md). Installed clients receive their workflow through editor startup hooks. Use the [end-to-end demo](_ask/docs/demo/end-to-end-plan.md) to walk through a client workstream.
+For development of AskIt itself, start with [AGENTS.md](AGENTS.md). It keeps the source rules short and links the [optional frozen-kit workflow checklist](_ask/docs/source-workflow.md). Use the [end-to-end demo](_ask/docs/demo/end-to-end-plan.md) to walk through a client workstream.
 
 In a repository with the kit installed:
 

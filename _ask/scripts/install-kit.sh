@@ -39,9 +39,10 @@ if [[ "${ASKIT_TRANSACTION_ACTIVE:-0}" != "1" && "$DRY_RUN" -eq 0 ]]; then
   fi
   for rel in \
     "${runtime_paths[@]}" .agents/ask.local .agents/skills \
-    .codex/agents .claude/agents .opencode/agents; do
+    .codex/agents .claude/agents .opencode/agents AGENTS.md AGENTS.override.md .claude/rules/askit.md; do
     args+=(--path "$rel")
   done
+  args+=(--input-path askit --input-path _ask/OWNED-PATHS.md)
   args+=(-- bash "$ROOT/_ask/scripts/install-kit.sh")
   [[ "$FORCE" -eq 0 ]] || args+=(--force)
   [[ "$SKIP_PREPARE" -eq 0 ]] || args+=(--skip-prepare)

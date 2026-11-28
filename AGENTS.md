@@ -29,4 +29,4 @@ policies, stage prompts, skills, and workflow gates, including those below.
 
 For direct AskIt source changes, the kit stays disabled and the rule above applies. When deliberately enabling dogfooding, read the recorded frozen copy's instructions before choosing a stage. The [optional source workflow checklist](_ask/docs/source-workflow.md) preserves the detailed routing, decisions, artifacts, and stage gates for that path. The current frozen pin, location, and recreation command are recorded in [frozen-copy.md](work/dogfood-directory-persistence/frozen-copy.md).
 
-Installed clients receive [.agents/ask/session.md](.agents/ask/session.md) from their startup hook or Cursor fallback rule. Their root instructions remain client-owned. Protocol source of truth is `.agents/ask/`; `_ask/` holds scripts, policies, and documentation. See [README.md](README.md) for the human overview.
+Installed clients enter [.agents/ask/session.md](.agents/ask/session.md) through repository instructions or a startup hook. Protocol source of truth is `.agents/ask/`; `_ask/` holds scripts, policies, and documentation. See [README.md](README.md) for the human overview.

@@ -1,5 +1,7 @@
 # AskIt session instructions
 
+Every new client chat starts on the AskIt path. Apply the route gate to every repository task and follow the gates for that route before dependent work.
+
 - Start on the AskIt path. Before starting or resuming work, run `./ask access-check` unless the session hook already checked access. If it fails, report the blocked path and stop project work until access is restored.
 - In client projects, treat AskIt as installed workflow tooling: execute its code only through documented commands, and read its workflow instructions, configuration, and help as needed. Never inspect, debug, or modify AskIt implementation or kit tests in a client checkout. AskIt repairs belong in the AskIt source repository. If documented recovery cannot resolve a tooling failure, report the failing command and its diagnostic, pause the blocked work, and continue only independently authorized work; preserve workflow gates.
 - For a continuation request, inspect the branch, workstream artifacts, inner-loop state, and recent commits. Resolve an explicitly named workstream first. Otherwise prefer a matching checked-out `agent/<work-id>` or `maintenance/<work-id>`. Standalone maintenance resumes from its scope record without feature approval artifacts. Resume only the authorized stage or outcome. Report an explicit stop or terminal endpoint and preserve prior approvals. Ask if the target or authorization evidence is ambiguous.

@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from client_ignores import SHARED, STAGES, consumer_rules
+from client_instructions import INSTRUCTION_FILES, with_bootstrap
 
 
 def fail(message: str) -> None:
@@ -399,6 +400,13 @@ def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skil
             fail(f"refusing to replace project-owned setting: {target}")
         prior = before.get(name)
         new = after.get(name)
+        if name in INSTRUCTION_FILES:
+            original = target.read_bytes() if prior else b""
+            if (not new or (prior and prior[1] != new[1])
+                    or (stage / rel).read_bytes() != with_bootstrap(original)):
+                fail(f"refusing to replace client instructions: {target}")
+            next_files.pop(name, None)
+            continue
         shared_ignore = bool(name == '.gitignore' and prior and new and prior[1] == new[1]
                              and shared_ignore_update(target.read_bytes(), (stage / rel).read_bytes()))
         shared_hook = bool(name in {".cursor/hooks.json", ".codex/hooks.json"} and prior and new
@@ -417,7 +425,7 @@ def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skil
         else:
             next_files.pop(name, None)
     for name, current in after.items():
-        if protected(name) or name in prepared_outputs:
+        if protected(name) or name in INSTRUCTION_FILES or name in prepared_outputs:
             continue
         if name in changes and name not in before:
             next_files[name] = {"sha256": current[0], "mode": current[1]}

@@ -82,11 +82,24 @@ class ClientWorkflowHooksTests(unittest.TestCase):
             self.assertIn("project access preflight passed", context)
         self.assertIn(".agents/ask/session.md", (target / ".cursor/rules/starter-kit-bootstrap.mdc").read_text())
 
+    def assert_startup_instructions(self, target: Path) -> None:
+        instructions = target / "AGENTS.md"
+        self.assertTrue(instructions.is_file(), "Hookless sessions need root instructions")
+        for path in (instructions, target / ".claude/rules/askit.md"):
+            content = path.read_text(encoding="utf-8")
+            self.assertEqual(content.count("## Required AskIt workflow"), 1)
+            self.assertIn("Before starting or resuming any repository task", content)
+            self.assertIn(".agents/ask/session.md", content)
+            self.assertIn("stop project work", content)
+        result = subprocess.run(["git", "check-ignore", "AGENTS.md", ".claude/rules/askit.md"],
+                                cwd=target, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+
     def test_fresh_install_loads_workflow_in_both_runtimes(self) -> None:
         target = self.client("fresh")
         (target / "nested").mkdir()
         self.assertEqual(self.install(target, "--skip-prepare").returncode, 0)
-        self.assertFalse((target / "AGENTS.md").exists())
+        self.assert_startup_instructions(target)
         self.assert_loaded(target)
 
         (target / "ask").write_text("#!/bin/sh\necho 'write denied at .git' >&2\nexit 1\n", encoding="utf-8")
@@ -102,8 +115,14 @@ class ClientWorkflowHooksTests(unittest.TestCase):
     def test_reinstall_preserves_client_instructions_and_hooks(self) -> None:
         target = self.client("existing")
         (target / "nested").mkdir()
-        agents = "# Client instructions\n"
-        (target / "AGENTS.md").write_text(agents)
+        agents = b"# Client instructions\r\n\r\nPreserve the final line"
+        (target / "AGENTS.md").write_bytes(agents)
+        override = "# Client override\n"
+        (target / "AGENTS.override.md").write_text(override)
+        (target / "CLAUDE.md").symlink_to("AGENTS.md")
+        claude_rule = target / ".claude/rules/askit.md"
+        claude_rule.parent.mkdir(parents=True)
+        claude_rule.write_bytes(b"# Client Claude rule\r\n")
         cursor_config = {
             "version": 1,
             "hooks": {"sessionStart": [{"command": "client-cursor-hook"}],
@@ -120,7 +139,21 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         for flags in (("--skip-prepare",), ("--force", "--skip-prepare")):
             result = self.install(target, *flags)
             self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((target / "AGENTS.md").read_text(), agents)
+        self.assertTrue((target / "AGENTS.md").read_bytes().startswith(agents + b"\r\n\r\n"))
+        self.assertEqual((target / "CLAUDE.md").readlink(), Path("AGENTS.md"))
+        self.assert_startup_instructions(target)
+        override_after = (target / "AGENTS.override.md").read_text()
+        self.assertTrue(override_after.startswith(override))
+        self.assertEqual(override_after.count("## Required AskIt workflow"), 1)
+        self.assertTrue(claude_rule.read_bytes().startswith(b"# Client Claude rule\r\n\r\n"))
+        (target / "AGENTS.md").write_bytes((target / "AGENTS.md").read_bytes() + b"\nClient addition\n")
+        result = self.install(target, "--skip-prepare")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((target / "AGENTS.md").read_bytes().endswith(b"\nClient addition\n"))
+        ownership = json.loads((target / ".git/askit-transactions/owned-files.json").read_bytes())
+        self.assertNotIn("AGENTS.md", ownership["files"])
+        self.assertNotIn("AGENTS.override.md", ownership["files"])
+        self.assertNotIn(".claude/rules/askit.md", ownership["files"])
         cursor_after = json.loads((target / ".cursor/hooks.json").read_text())
         codex_after = json.loads((target / ".codex/hooks.json").read_text())
         self.assertEqual(cursor_after["hooks"]["afterFileEdit"], cursor_config["hooks"]["afterFileEdit"])
@@ -141,6 +174,28 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         self.assertIn("hook", (result.stderr + result.stdout).lower())
         self.assertEqual((target / ".codex/hooks.json").read_bytes(), prior)
         self.assertFalse((target / "ask").exists())
+
+    def test_malformed_workflow_block_aborts_install(self) -> None:
+        target = self.client("partial-instructions")
+        prior = b"# Client instructions\n<!-- BEGIN AskIt workflow -->\n"
+        (target / "AGENTS.md").write_bytes(prior)
+        result = self.install(target, "--skip-prepare")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid AskIt workflow block", result.stderr)
+        self.assertEqual((target / "AGENTS.md").read_bytes(), prior)
+        self.assertFalse((target / "ask").exists())
+
+    def test_install_leaves_source_checkout_instructions_alone(self) -> None:
+        target = self.client("source")
+        (target / "askit").touch(mode=0o755)
+        (target / "_ask").mkdir()
+        (target / "_ask/OWNED-PATHS.md").touch()
+        agents = b"# AskIt self-development\n"
+        (target / "AGENTS.md").write_bytes(agents)
+        result = self.install(target, "--skip-prepare")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((target / "AGENTS.md").read_bytes(), agents)
+        self.assertFalse((target / ".claude/rules/askit.md").exists())
 
     def test_install_preserves_hook_files_without_startup_events(self) -> None:
         target = self.client("other-events-only")
@@ -196,7 +251,8 @@ class ClientWorkflowHooksTests(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(upgraded.returncode, 0, upgraded.stderr)
-        self.assertEqual((target / "AGENTS.md").read_text(), "# Client-owned\n")
+        self.assertTrue((target / "AGENTS.md").read_text().startswith("# Client-owned\n\n"))
+        self.assert_startup_instructions(target)
         cursor_after = json.loads((target / ".cursor/hooks.json").read_text())
         codex_after = json.loads((target / ".codex/hooks.json").read_text())
         self.assertEqual(cursor_after["hooks"]["afterFileEdit"], cursor_config["hooks"]["afterFileEdit"])
