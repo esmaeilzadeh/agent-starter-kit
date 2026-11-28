@@ -15,8 +15,6 @@ _ask/docs/workflow-references.md
 _ask/docs/adr/0016-grilling-load-bearing-and-skill-before.md
 _ask/docs/adr/0017-humanizer-docs-specs.md
 .agents/ask
-.cursor
-.codex/hooks.json
 .gitignore
 ask
 .ask.env.example

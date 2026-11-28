@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # start-work must not seed explore-map.md (00 creates it; real skip leaves none)
 set -euo pipefail
+unset ASK_ROOT ASK_RUNTIME ASK_TRACEABILITY_RUNTIME_ROOT
 export PYTHONDONTWRITEBYTECODE=1
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TMP="$(mktemp -d)"

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+unset ASK_ROOT ASK_RUNTIME ASK_TRACEABILITY_RUNTIME_ROOT
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 chmod +x "$ROOT/_ask/scripts/record-run.sh"
 set +e
