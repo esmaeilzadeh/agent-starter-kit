@@ -2,14 +2,15 @@
 # Refresh bindings without copying the runtime into the project.
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")/../.." && pwd -P)"
-ROOT="$(git rev-parse --show-toplevel)"
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 args=(--skip-prepare)
-for arg in "$@"; do
-  case "$arg" in
-    --prepare) args=() ;;
-    --skip-prepare) args=(--skip-prepare) ;;
-    --dry-run) args+=(--dry-run) ;;
-    *) echo "askit upgrade: unknown argument $arg. Usage: askit upgrade [--prepare] [--dry-run]" >&2; exit 2 ;;
+while (($#)); do
+  case "$1" in
+    --target) ROOT="$(cd "${2:?target required}" && pwd -P)"; shift 2 ;;
+    --prepare) args=(); shift ;;
+    --skip-prepare) args=(--skip-prepare); shift ;;
+    --dry-run) args+=(--dry-run); shift ;;
+    *) echo "askit upgrade: unknown argument $1. Usage: askit upgrade [--prepare] [--dry-run]" >&2; exit 2 ;;
   esac
 done
 exec python3 "$KIT/_ask/scripts/shared-binding.py" upgrade --root "$ROOT" "${args[@]}"

@@ -26,8 +26,11 @@ class ClientFixture:
         self.tmp = self.root / "tmp"
         for path in (self.home, self.config, self.cache, self.prefix, self.tmp):
             path.mkdir()
+        self.bin = self.root / 'bin'
+        self.bin.mkdir()
+        (self.bin / 'askit').symlink_to(ROOT / 'askit')
         self.env = {
-            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"),
             "LANG": "C.UTF-8",
             "LC_ALL": "C.UTF-8",
             "TZ": "UTC",

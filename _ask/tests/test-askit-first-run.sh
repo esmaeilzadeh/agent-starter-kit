@@ -5,7 +5,7 @@ ASKIT="$ROOT/askit"
 # Verification sets ASK_ROOT to the candidate checkout. This test deliberately
 # exercises separate consumer directories, so let each command resolve from
 # its working directory instead of writing generated projections into the kit.
-unset ASK_ROOT
+unset ASK_ROOT ASK_RUNTIME
 export ASKIT_KIT_ROOT="$ROOT"
 export ASKIT_SKIP_SETUP=1
 export ASKIT_SKIP_COMPLETION_INSTALL=1
@@ -58,8 +58,9 @@ set -e
 [[ "$code" -ne 0 ]]
 printf '%s\n' "$out" | grep -q 'run askit trust'
 [[ -x "$TMP/ask" ]]
-[[ -d "$TMP/_ask" ]]
-git check-ignore -q ask
+[[ ! -d "$TMP/_ask" ]]
+[[ -f "$TMP/.ask/binding.json" ]]
+! git check-ignore -q ask
 if git check-ignore -q .codex/hooks.json; then
   echo 'FAIL: shared Codex hooks must stay trackable' >&2
   exit 1
@@ -68,12 +69,11 @@ fi
 git add . && git commit -qm 'Keep project configuration only'
 git clone -q . "$NONE/fresh"
 cd "$NONE/fresh"
-[[ ! -e ask && ! -d _ask && ! -e AGENTS.md ]]
-[[ "$(git ls-files -- .codex)" == .codex/hooks.json ]]
-[[ -z "$(git ls-files -- .cursor .claude .opencode .agents/ask .agents/skills)" ]]
-out="$(ASKIT_ADD_ASK=1 "$ASKIT" 2>&1 || true)"
-printf '%s\n' "$out" | grep -q 'run askit trust'
-./ask access-check
+[[ -x ask && ! -d _ask && -e AGENTS.md && -e .ask/binding.json ]]
+[[ -n "$(git ls-files -- .codex/hooks.json .cursor .claude .opencode .agents/skills)" ]]
+"$ASKIT" session > "$NONE/session"
+grep -q 'AskIt session instructions' "$NONE/session"
+"$ASKIT" access-check
 [[ -z "$(git status --porcelain)" ]]
 
-echo "PASS: first-run askit gates on Git and confirmation, then installs the ignored runtime per checkout"
+echo "PASS: first-run askit gates on Git and confirmation, then installs portable repository bindings"

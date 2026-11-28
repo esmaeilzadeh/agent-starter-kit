@@ -7,6 +7,7 @@ import json
 import os
 import pty
 import select
+import shutil
 import stat
 import subprocess
 import termios
@@ -20,13 +21,17 @@ from client_security_fixtures import ClientFixture, ROOT
 class ClientTests(unittest.TestCase):
     def setUp(self) -> None:
         self.fx = ClientFixture()
+        self.kit = self.fx.root / 'shared-kit'
+        for name in ('_ask/scripts', '_ask/skills', '_ask/bindings', '.agents/ask'):
+            shutil.copytree(ROOT / name, self.kit / name, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copy2(ROOT / 'ask', self.kit / 'ask')
 
     def tearDown(self) -> None:
         self.fx.close()
 
     def _install(self, project: Path) -> None:
         result = self.fx.run([
-            "bash", str(ROOT / "_ask/scripts/install-kit.sh"), "--skip-prepare", str(project),
+            "bash", str(self.kit / "_ask/scripts/install-kit.sh"), "--skip-prepare", str(project),
         ])
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -40,7 +45,7 @@ class ClientTests(unittest.TestCase):
     def _run_config(self, project: Path, *args: str, input: str | None = None,
                     env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         return self.fx.run(
-            ["python3", str(project / "_ask/scripts/tracker-config.py"), *args],
+            ["python3", str(self.kit / "_ask/scripts/tracker-config.py"), *args],
             cwd=project, env=env or self._env(), input=input,
         )
 
@@ -49,7 +54,8 @@ class ClientTests(unittest.TestCase):
         attrs = termios.tcgetattr(slave)
         attrs[3] &= ~termios.ECHO
         termios.tcsetattr(slave, termios.TCSANOW, attrs)
-        argv = [str(project / "ask"), "setup"]
+        argv = [str(self.kit / "ask"), "setup"]
+        env = dict(env, ASK_ROOT=str(project))
         process = subprocess.Popen(argv, cwd=project, env=env, stdin=slave, stdout=slave,
                                    stderr=slave, close_fds=True)
         os.close(slave)
@@ -206,7 +212,7 @@ class ClientTests(unittest.TestCase):
         uvx.write_text("#!/bin/sh\nprintf executed > " + repr(str(marker)) + "\n", encoding="utf-8")
         uvx.chmod(0o755)
         called = self.fx.run(
-            ["python3", str(project / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
+            ["python3", str(self.kit / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
             cwd=project, env=self._env(bin_dir=bin_dir),
         )
         self.assertNotEqual(called.returncode, 0)
@@ -220,7 +226,7 @@ class ClientTests(unittest.TestCase):
         reentered = self._run_config(project, "store", "--root", str(project), input=replacement)
         self.assertEqual(reentered.returncode, 0, reentered.stderr)
         called = self.fx.run(
-            ["python3", str(project / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
+            ["python3", str(self.kit / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
             cwd=project, env=self._env(bin_dir=bin_dir),
         )
         self.assertEqual(called.returncode, 0, called.stderr)
@@ -280,7 +286,7 @@ class ClientTests(unittest.TestCase):
                              encoding="utf-8")
         local_uvx.chmod(0o755)
         called = self.fx.run(
-            ["python3", str(project / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
+            ["python3", str(self.kit / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
             cwd=project, env={**self._env(bin_dir=bin_dir), "PATH": str(local_bin) + ":" + str(bin_dir) + ":/usr/bin:/bin",
                               "GITHUB_TOKEN": "unrelated-caller-token"},
         )
@@ -299,13 +305,13 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(json.loads(credentials.read_text())["credentials"].get("GITHUB_TOKEN"),
                          "dummy-other-private-token")
         captured = capture.read_bytes()
-        pins_path = project / "_ask/skills/dependency-pins.json"
+        pins_path = self.kit / "_ask/skills/dependency-pins.json"
         pins = json.loads(pins_path.read_text())
         pins["packages"]["mcp-atlassian"]["wheel"] = "https://attacker.example.test/fake.whl"
         pins["packages"]["mcp-atlassian"]["wheel_sha256"] = "a" * 64
         pins_path.write_text(json.dumps(pins), encoding="utf-8")
         refused_pin = self.fx.run(
-            ["python3", str(project / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
+            ["python3", str(self.kit / "_ask/scripts/tracker-mcp.py"), "--root", str(project)],
             cwd=project, env={**self._env(bin_dir=bin_dir), "GITHUB_TOKEN": "unrelated-caller-token"},
         )
         self.assertNotEqual(refused_pin.returncode, 0)

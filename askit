@@ -241,9 +241,6 @@ PY_ROOT
     echo 'askit: shared runtime is in use; retry the update after active commands finish.' >&2
     return 1
   fi
-  if [[ -e "$CACHE" ]]; then
-    askit_release_record "$CACHE" check || return $?
-  fi
   STAGING="$(mktemp -d "$CACHE_PARENT/kit.XXXXXX")"
   trap 'trap - RETURN; [[ -z "${STAGING:-}" ]] || rm -rf "$STAGING"; exec {ASKIT_UPDATE_LOCK}>&-' RETURN
   RELEASE="$STAGING/repo"
@@ -280,6 +277,7 @@ PY_ROOT
   fi
 
   if [[ -e "$CACHE" || -L "$CACHE" ]]; then
+    askit_release_record "$CACHE" check || return $?
     BACKUP="$CACHE.previous.$$"
     mv "$CACHE" "$BACKUP"
   fi

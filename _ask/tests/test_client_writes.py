@@ -114,7 +114,7 @@ class ClientTests(unittest.TestCase):
         valid = self.fx.git_project(self.fx.root / "reinstall-conflict")
         installed = self._install(valid, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)
-        owned = valid / "_ask/agents/00-explore.md"
+        owned = valid / ".agents/skills/kit-00-explore/SKILL.md"
         original = owned.read_bytes()
         original_gitignore = (valid / ".gitignore").read_bytes()
         unsafe = valid / ".cursor/commands"
@@ -129,7 +129,7 @@ class ClientTests(unittest.TestCase):
         attempts = [
             self._install(valid, "--skip-prepare"),
             self.fx.run([str(ROOT / "askit"), "upgrade"], cwd=valid),
-            self.fx.run(["bash", str(valid / "_ask/scripts/sync-cursor-binding.sh")], cwd=valid),
+            self.fx.run([str(ROOT / "ask"), "sync"], cwd=valid, env=self.fx.env | {"ASK_ROOT": str(valid)}),
         ]
         for attempt in attempts:
             self.assertNotEqual(attempt.returncode, 0, attempt.stdout)
@@ -140,12 +140,9 @@ class ClientTests(unittest.TestCase):
 
         standalone = self.fx.git_project(self.fx.root / "standalone-sync")
         self.assertEqual(self._install(standalone, "--skip-prepare").returncode, 0)
-        calls = [
-            self.fx.run(["bash", str(standalone / "_ask/scripts/sync-cursor-binding.sh")], cwd=standalone),
-            self.fx.run(["python3", str(standalone / "_ask/scripts/sync-codex-skills.py"), "--update-ignore"], cwd=standalone),
-            self.fx.run(["bash", str(standalone / "_ask/scripts/copy-project-config.sh"),
-                         str(standalone), str(standalone / "_ask/skills/manifest.yaml")], cwd=standalone),
-        ]
+        calls = [self.fx.run([str(ROOT / 'ask'), 'sync'], cwd=standalone,
+                            env=self.fx.env | {'ASK_ROOT': str(standalone)})]
+
         for call in calls:
             self.assertEqual(call.returncode, 0, call.stderr)
 
@@ -221,7 +218,7 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(upgraded.returncode, 0, upgraded.stderr)
         self.assertEqual(cursor_settings.read_text(encoding="utf-8"), '{"editor": "client"}\n')
         self.assertEqual(json.loads(cursor_hooks.read_text())["hooks"]["sessionStart"], [
-            client_hook, {"command": ".cursor/hooks/access-preflight.sh"},
+            client_hook, {"command": "askit session --runtime cursor"},
         ])
         self.assertEqual(self.fx.run(["git", "check-ignore", "-q", ".cursor/hooks.json"],
                                     cwd=project).returncode, 1)
@@ -237,7 +234,7 @@ class ClientTests(unittest.TestCase):
         script = kit / "_ask/skills/prepare-skills.sh"
         script.write_text(
             '#!/usr/bin/env bash\nset -euo pipefail\n'
-            'root="$(cd "$(dirname "$0")/../.." && pwd)"\n'
+            'root="${ASK_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"\n'
             'echo refreshed > "$root/.agents/skills/tdd/SKILL.md"\n',
             encoding="utf-8",
         )
@@ -290,7 +287,7 @@ class ClientTests(unittest.TestCase):
         receipt.write_text(json.dumps(ownership), encoding="utf-8")
         staged = self.fx.run(["git", "add", "-f", str(agents[1])], cwd=project)
         self.assertEqual(staged.returncode, 0, staged.stderr)
-        synced = self.fx.run(["./ask", "sync"], cwd=project)
+        synced = self.fx.run([str(ROOT / "ask"), "sync"], cwd=project, env=self.fx.env | {"ASK_ROOT": str(project)})
         self.assertEqual(synced.returncode, 0, synced.stdout + synced.stderr)
         self.assertTrue(all(marker in agent.read_text(encoding="utf-8") for agent in agents))
 
@@ -299,7 +296,7 @@ class ClientTests(unittest.TestCase):
         ownership["files"].pop(str(custom.relative_to(project)))
         receipt.write_text(json.dumps(ownership), encoding="utf-8")
         custom.write_text("Client agent\n", encoding="utf-8")
-        refused = self.fx.run(["./ask", "sync"], cwd=project)
+        refused = self.fx.run([str(ROOT / "ask"), "sync"], cwd=project, env=self.fx.env | {"ASK_ROOT": str(project)})
         self.assertNotEqual(refused.returncode, 0, refused.stdout)
         self.assertIn("unowned destination collision", refused.stderr)
         self.assertEqual(custom.read_text(encoding="utf-8"), "Client agent\n")
@@ -321,15 +318,15 @@ class ClientTests(unittest.TestCase):
             "    if _mode == 'edit' and target.name == 'journal.json':\n"
             "        data = json.loads(pathlib.Path(src).read_text())\n"
             "        if data.get('state') != 'committed':\n"
-            "            (_root / '_ask/agents/00-explore.md').write_text('concurrent client edit\\n')\n"
+            "            (_root / '.agents/skills/kit-00-explore/SKILL.md').write_text('concurrent client edit\\n')\n"
             "    result = _replace(src, dst, *args, **kwargs)\n"
             "    if _mode == 'finalize' and target.name == 'journal.json':\n"
             "        data = json.loads(target.read_text())\n"
             "        if data.get('state') == 'committed':\n"
             "            _marker.write_text('finalizing')\n"
             "            while True: time.sleep(1)\n"
-            "    if (not _triggered and target.name == '00-explore.md' and "
-            "target.parent == _root / '_ask/agents'):\n"
+            "    if (not _triggered and target.name == 'SKILL.md' and "
+            "target.parent == _root / '.agents/skills/kit-00-explore'):\n"
             "        _triggered = True\n"
             "        _marker.write_text('published')\n"
             "        if _mode == 'fail': raise OSError('injected publish failure')\n"
@@ -353,7 +350,7 @@ class ClientTests(unittest.TestCase):
 
     def test_caught_failure_restores(self) -> None:
         project = self.fx.git_project(self.fx.root / "caught-failure")
-        old = project / "_ask/agents/00-explore.md"
+        old = project / ".agents/skills/kit-00-explore/SKILL.md"
         old.parent.mkdir(parents=True)
         old.write_text("client bytes\n", encoding="utf-8")
         self._claim_existing(project, old)
@@ -368,7 +365,7 @@ class ClientTests(unittest.TestCase):
         self.assertTrue(marker.exists(), "injected publish failure did not run")
 
         concurrent = self.fx.git_project(self.fx.root / "concurrent-write")
-        old = concurrent / "_ask/agents/00-explore.md"
+        old = concurrent / ".agents/skills/kit-00-explore/SKILL.md"
         old.parent.mkdir(parents=True)
         old.write_text("kit bytes\n", encoding="utf-8")
         self._claim_existing(concurrent, old)
@@ -381,20 +378,22 @@ class ClientTests(unittest.TestCase):
 
     def test_kill_restart_recovers(self) -> None:
         project = self.fx.git_project(self.fx.root / "killed-install")
-        dispatcher = project / "ask"
-        dispatcher.write_text("#!/bin/sh\nprintf ran > \"$ASKIT_TEST_MARKER\"\n", encoding="utf-8")
-        dispatcher.chmod(0o755)
+        (project / '.agents').mkdir()
+        marker_file = self.fx.root / 'dispatcher-ran'
+        (project / '.agents/verification.yaml').write_text(
+            'schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n'
+            f'  - id: client-check\n    command: "touch {marker_file}"\n')
         installed = self._install(project, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)
-        old = project / "_ask/agents/00-explore.md"
+        old = project / ".agents/skills/kit-00-explore/SKILL.md"
         original = old.read_bytes()
         marker = self.fx.root / "publish-hit"
         env = self._fault_environment(project, marker, "pause")
-        helper = project / "_ask/scripts/write-transaction.py"
+        helper = ROOT / "_ask/scripts/write-transaction.py"
         process = subprocess.Popen(
-            ["python3", str(helper), "run", "--root", str(project), "--path", "_ask/agents", "--",
+            ["python3", str(helper), "run", "--root", str(project), "--path", ".agents/skills/kit-00-explore", "--",
              "python3", "-c", "import pathlib,sys; pathlib.Path(sys.argv[1]).write_text('interrupted\\n')",
-             "{target}/_ask/agents/00-explore.md"],
+             "{target}/.agents/skills/kit-00-explore/SKILL.md"],
             cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             start_new_session=True,
         )
@@ -423,14 +422,14 @@ class ClientTests(unittest.TestCase):
         finalizing = self.fx.git_project(self.fx.root / "finalize-restart")
         installed = self._install(finalizing, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)
-        path = finalizing / "_ask/agents/00-explore.md"
+        path = finalizing / ".agents/skills/kit-00-explore/SKILL.md"
         marker = self.fx.root / "finalize-hit"
         env = self._fault_environment(finalizing, marker, "finalize")
         process = subprocess.Popen(
-            ["python3", str(finalizing / "_ask/scripts/write-transaction.py"), "run",
-             "--root", str(finalizing), "--path", "_ask/agents", "--",
+            ["python3", str(ROOT / "_ask/scripts/write-transaction.py"), "run",
+             "--root", str(finalizing), "--path", ".agents/skills/kit-00-explore", "--",
              "python3", "-c", "import pathlib,sys; pathlib.Path(sys.argv[1]).write_text('committed\\n')",
-             "{target}/_ask/agents/00-explore.md"],
+             "{target}/.agents/skills/kit-00-explore/SKILL.md"],
             cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             start_new_session=True,
         )
@@ -450,7 +449,7 @@ class ClientTests(unittest.TestCase):
 
     def test_recovery_preserves_intervening_edits(self) -> None:
         project = self.fx.git_project(self.fx.root / "edited-during-recovery")
-        old = project / "_ask/agents/00-explore.md"
+        old = project / ".agents/skills/kit-00-explore/SKILL.md"
         old.parent.mkdir(parents=True)
         old.write_text("client bytes\n", encoding="utf-8")
         self._claim_existing(project, old)

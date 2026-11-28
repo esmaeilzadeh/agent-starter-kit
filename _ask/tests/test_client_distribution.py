@@ -290,7 +290,7 @@ class ClientTests(unittest.TestCase):
 
         wrong_root = self.fx.root / "wrong-root"
         (wrong_root / "_ask/skills").mkdir(parents=True)
-        script_env = self.fx.env | {"ASK_ROOT": str(wrong_root), "SKIP_INSTALL": "1"}
+        script_env = self.fx.env | {"ASK_ROOT": str(project), "SKIP_INSTALL": "1"}
         prepared = self.fx.run(["bash", str(project / "_ask/skills/prepare-skills.sh")],
                                cwd=project, env=script_env)
         self.assertEqual(prepared.returncode, 0, prepared.stderr)
@@ -379,7 +379,7 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(installed.returncode, 0, installed.stderr)
         overlay = project / ".agents/ask.local/skills/manifest.yaml"
         overlay.write_text(self._skill_manifest(source, tag), encoding="utf-8")
-        pin_path = project / "_ask/skills/dependency-pins.json"
+        pin_path = ROOT / "_ask/skills/dependency-pins.json"
         calls = []
 
         def install(entry, verified):
@@ -392,6 +392,8 @@ class ClientTests(unittest.TestCase):
             def isatty() -> bool:
                 return True
 
+        trusted = self.fx.run_tty([str(ROOT / 'askit'), 'trust'], cwd=project, env=self.fx.env, input='y\n')
+        self.assertEqual(trusted.returncode, 0, trusted.stderr)
         offline = self.fx.run(["./ask", "prepare"], cwd=project, env=self.fx.env)
         self.assertEqual(offline.returncode, 0, offline.stderr)
         with patch.dict("os.environ", env):

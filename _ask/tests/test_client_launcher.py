@@ -135,14 +135,14 @@ class ClientTests(unittest.TestCase):
     def test_delegation_requires_trust(self) -> None:
         launcher = self.fx.install_launcher()
         project = self.fx.git_project(self.fx.root / "untrusted-project")
-        (project / "_ask/scripts").mkdir(parents=True)
-        (project / "_ask/scripts/helper.py").write_text("print('original')\n", encoding="utf-8")
-        marker = self.fx.root / "dispatcher-ran"
-        dispatcher = project / "ask"
-        dispatcher.write_text(
-            "#!/bin/sh\nprintf executed > \"$ASKIT_TEST_MARKER\"\n", encoding="utf-8"
-        )
-        dispatcher.chmod(0o755)
+        installed = self.fx.run([str(ROOT / 'askit'), 'install', '--skip-prepare', str(project)])
+        self.assertEqual(installed.returncode, 0, installed.stderr)
+        helper = project / 'client-check.py'
+        marker = self.fx.root / 'dispatcher-ran'
+        helper.write_text('from pathlib import Path\nPath(' + repr(str(marker)) + ').write_text("executed")\n')
+        (project / '.agents/verification.yaml').write_text(
+            'schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n'
+            '  - id: client-check\n    command: python3 client-check.py\n')
         env = {**self.fx.env, "ASKIT_TEST_MARKER": str(marker)}
 
         refused = self.fx.run([str(launcher), "verify"], cwd=project, env=env)
@@ -168,7 +168,7 @@ class ClientTests(unittest.TestCase):
         )
         self.assertEqual(moved_approved.returncode, 0, moved_approved.stderr)
 
-        (moved / "_ask/scripts/helper.py").write_text("print('replacement')\n", encoding="utf-8")
+        (moved / "client-check.py").write_text("print('replacement')\n", encoding="utf-8")
         stale = self.fx.run([str(launcher), "verify"], cwd=moved, env=env)
         self.assertNotEqual(stale.returncode, 0)
         self.assertIn("trust", (stale.stdout + stale.stderr).lower())

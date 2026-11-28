@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Fresh repo with kit overlay
+# Fresh client with shared-runtime bindings
 git init -q "$TMP"
 cd "$TMP"
 git config user.email t@e.com
@@ -18,6 +18,7 @@ cd "$TMP"
 git add -A && git commit -q -m "install kit" || true
 git branch develop
 git checkout -q develop
+export ASK_ROOT="$TMP"
 
 # Seed accepted spec + start work
 mkdir -p specs/current
@@ -32,9 +33,9 @@ smoke
 SPEC
 git add specs && git commit -q -m "spec"
 
-./_ask/scripts/start-work.sh smoke-demo
+"$ROOT/ask" start-work smoke-demo
 # 00 creates the map (start-work does not seed it)
-cp _ask/templates/explore-map.md work/smoke-demo/explore-map.md
+cp "$ROOT/_ask/templates/explore-map.md" work/smoke-demo/explore-map.md
 # Fill handoff
 python3 - <<'PY'
 from pathlib import Path
@@ -59,22 +60,22 @@ print('handoff ok')
 PY
 
 git add work && git commit -q -m "explore handoff" || true
-if ./_ask/scripts/check-workstream.sh smoke-demo >/dev/null 2>&1; then
+if "$ROOT/ask" check-workstream smoke-demo >/dev/null 2>&1; then
   echo 'FAIL: implementation gate accepted an intent without explicit human confirmation' >&2
   exit 1
 fi
-./ask confirm-intent --work-id smoke-demo --response 'I approve these defaults are OK'
+"$ROOT/ask" confirm-intent --work-id smoke-demo --response 'I approve these defaults are OK'
 git add work && git commit -q -m "confirm complete intent and assumptions"
 test -n "$(git ls-files work/smoke-demo/traceability/model-state)"
-./_ask/scripts/check-workstream.sh smoke-demo
+"$ROOT/ask" check-workstream smoke-demo
 # Do not invoke full verify.sh here — it would re-run this smoke test.
 sha=$(git rev-parse HEAD)
 test -n "$sha"
 # Handoff smoke does not execute behavior verification and cannot record pass.
-if ./_ask/scripts/record-result.sh --work-id smoke-demo --commit-sha "$sha" --result pass >/dev/null 2>&1; then
+if "$ROOT/ask" record-result --work-id smoke-demo --commit-sha "$sha" --result pass >/dev/null 2>&1; then
   echo 'FAIL: bare handoff cannot record a verified pass' >&2
   exit 1
 fi
-./_ask/scripts/record-result.sh --work-id smoke-demo --commit-sha "$sha" --result handoff-checked
+"$ROOT/ask" record-result --work-id smoke-demo --commit-sha "$sha" --result handoff-checked
 test -f work/smoke-demo/result.json
 echo "PASS: workstream smoke Explore handoff to verify SHA"

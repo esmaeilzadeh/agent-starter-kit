@@ -67,7 +67,12 @@ def generated(path: Path, name: str) -> bool:
     if runtime != "codex":
         comment = "# " + comment
         protocol = f"`{protocol}`"
-    return {comment, f"Runtime: {runtime}", f"Protocol: {protocol}"}.issubset(text.splitlines())
+    shared_protocol = f'askit stage {stage}'
+    if runtime != 'codex':
+        shared_protocol = f'`{shared_protocol}`'
+    shared_comment = comment.replace('.agents/ask/bindings/', 'the shared defaults and .agents/ask.local/bindings/')
+    return any({label, f"Runtime: {runtime}", f"Protocol: {reference}"}.issubset(text.splitlines())
+               for label in (comment, shared_comment) for reference in (protocol, shared_protocol))
 
 
 def safe_root(path: Path) -> Path:

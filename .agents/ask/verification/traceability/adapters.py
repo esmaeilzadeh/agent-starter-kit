@@ -98,11 +98,11 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
                 test_root = (checkout / start).resolve()
                 if not test_root.is_relative_to(checkout):
                     raise Invalid('unittest collection root escapes candidate')
-                python_path = os.pathsep.join((str(Path(os.environ.get('ASK_RUNTIME') or checkout)/'.agents'/'ask'), str(test_root)))
+                python_path = os.pathsep.join((str((Path(os.environ['ASK_RUNTIME']) if os.environ.get('ASK_RUNTIME') and (root/'.ask/binding.json').is_file() else checkout)/'.agents'/'ask'), str(test_root)))
                 env=build_environment(os.environ, runner.get('env_allow', []), {
                     'PYTHONDONTWRITEBYTECODE':'1', 'PYTHONPATH':python_path,
                     'ASK_ROOT':str(checkout), 'ASK_TRACEABILITY_RUNTIME_ROOT':str(root),
-                    **({'ASK_RUNTIME':os.environ['ASK_RUNTIME']} if os.environ.get('ASK_RUNTIME') else {}),
+                    **({'ASK_RUNTIME':os.environ['ASK_RUNTIME']} if os.environ.get('ASK_RUNTIME') and (root/'.ask/binding.json').is_file() else {}),
                     'ASK_TRACEABILITY_RUN_DIR':str(directory),
                 })
                 # Coordinator/worker mode belongs to the outer CLI command.

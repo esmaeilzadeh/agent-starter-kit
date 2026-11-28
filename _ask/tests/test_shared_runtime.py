@@ -228,3 +228,31 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         for name, content in preserved.items():
             self.assertEqual((source / name).read_bytes(), content)
         self.assertIn('editable product code', self.run_askit(source, 'session').stdout)
+
+    def test_client_orchestration_uses_shared_tools_and_private_verifier_pin(self):
+        root = self.client()
+        self.install(root)
+        self.git(root, 'checkout', '-qb', 'agent/demo')
+        graph = root / 'work/demo/inner-loop/tasks.yaml'
+        graph.parent.mkdir(parents=True)
+        graph.write_text('schema: ask-inner-loop-tasks/v1\nwork_id: demo\ntasks:\n'
+                         '  - id: build\n    depends_on: []\n    owned_paths: [src/**]\n')
+        helper = ROOT / '_ask/tests/traceability_support.py'
+        subprocess.run(['python3', str(helper), 'seed', str(root), 'demo'], check=True, env=self.env,
+                       capture_output=True)
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-qm', 'disposable client contract')
+        subprocess.run(['python3', str(helper), 'accept', str(root), 'demo'], check=True, env=self.env,
+                       capture_output=True)
+        self.trust(root)
+        self.run_askit(root, 'model', 'validate', '--work-id', 'demo')
+        resolved = self.run_askit(root, 'model', 'decision', 'resolve', '--work-id', 'demo', '--stage', '00-explore')
+        self.assertTrue(resolved.stdout.strip())
+        self.run_askit(root, 'inner-loop', 'validate', 'demo')
+        self.run_askit(root, 'inner-loop', 'cas-init', 'demo')
+        self.run_askit(root, 'inner-loop', 'spawn-writer', 'demo', 'build')
+        pins = list((root / '.git/askit-verifiers').glob('*.json'))
+        self.assertEqual(len(pins), 1)
+        self.assertIn('.agents/ask/verification/run.py', json.loads(pins[0].read_text()))
+        self.assertTrue((root / 'work/demo/inner-loop/state.json').exists())
+        self.assertFalse((root / '_ask').exists())

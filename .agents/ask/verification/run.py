@@ -101,7 +101,7 @@ def main():
                 else:
                     env=build_environment(os.environ, check.get('env_allow', []), {
                         'ASK_ROOT':str(check_root), 'PYTHONDONTWRITEBYTECODE':'1',
-                        **({'ASK_RUNTIME':os.environ['ASK_RUNTIME']} if os.environ.get('ASK_RUNTIME') else {}),
+                        **({'ASK_RUNTIME':os.environ['ASK_RUNTIME']} if os.environ.get('ASK_RUNTIME') and (root/'.ask/binding.json').is_file() else {}),
                         'ASK_TRACEABILITY_RUNTIME_ROOT':str(runtime),
                         **({'ASK_TRACEABILITY_RUN_DIR':str(static_dir)} if static_dir else {}),
                     })

@@ -10,16 +10,10 @@ git config user.name t
 echo base > README.md
 git add README.md && git commit -q -m init
 git branch develop
-# install kit scripts minimally
-mkdir -p _ask/scripts _ask/templates
-cp "$ROOT/_ask/scripts/check-clean-worktree.sh" "$ROOT/_ask/scripts/start-work.sh" _ask/scripts/
-chmod +x _ask/scripts/*.sh
-cp "$ROOT/_ask/templates/"*.md "$ROOT/_ask/templates/"*.json _ask/templates/ 2>/dev/null || \
-  cp "$ROOT/_ask/templates/"* _ask/templates/
 # dirty tree
 echo dirty > dirty.txt
 set +e
-./_ask/scripts/start-work.sh should-fail >/tmp/sw-out.txt 2>/tmp/sw-err.txt
+ASK_ROOT="$TMP" "$ROOT/ask" start-work should-fail >/tmp/sw-out.txt 2>/tmp/sw-err.txt
 code=$?
 set -e
 if [[ "$code" -eq 0 ]]; then

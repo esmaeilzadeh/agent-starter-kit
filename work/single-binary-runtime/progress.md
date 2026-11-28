@@ -49,3 +49,27 @@ remains a separate check.
 The local OpenCode catalog lists the approved lightning-free model, but does not
 list beam-free, deepseek-v4.1-flash-free, or nemotron-3.5-super-vl-free. The
 independent Phase 0 model substitution is not applied: no silent replacements.
+
+## Client behavior and regression coverage
+
+The installed-runtime journeys cover a real client Python application: checks
+pass for correct code and fail for an intentionally broken implementation. Two
+clients keep separate role mappings, session/stage additions, and custom skills;
+a local replacement of the shared stage path cannot shadow the shared body.
+Linked worktrees resolve their own root. Source-project binding leaves product
+scripts and native skill files unchanged. Engineering Model commands and
+inner-loop state initialization use shared tools; accepted verifier bytes remain
+private evidence under Git metadata, not a copied client runtime.
+
+Updated old copied-runtime fixtures to exercise forwarding adapters. Targeted
+credential, launcher/trust, public model-flow, distribution, verification,
+transaction-failure/recovery, first-run, installation, stage parity, and workstream
+smoke checks pass. A broad pre-update Python run was interrupted after finding
+stale client-layout assertions; its generated browser artifacts were restored.
+Required repository verification and a final E2E rerun follow from the committed
+implementation.
+
+The package lifecycle check reproduced and caught an update-lock handoff
+deadlock. Closing the exclusive installer lock on return fixes it. The package
+journey now provisions the independent Git checkout offline and the shared-update
+journey passes dirty/in-use refusal without rewriting client files.

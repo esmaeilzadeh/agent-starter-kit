@@ -2,7 +2,7 @@
 # Public CLI contract: Codex and Cursor stages share sources and overlays.
 set -euo pipefail
 # Outer Verify exports ASK_ROOT; fixtures must resolve their own runtime root.
-unset ASK_ROOT
+unset ASK_ROOT ASK_RUNTIME
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -89,8 +89,7 @@ grep -q 'reserved' "$TMP/prepare.log"
 mv "$TMP/manifest.saved" "$TMP/_ask/skills/manifest.yaml"
 echo 'PASS: reserved preparation names rejected before any installer runs'
 
-# Install into a consumer with legacy ignore rules, then upgrade from a local
-# versioned source. Neither flow may copy or delete Community Skill bodies.
+# Installed clients discover forwarding skills and load shared bodies on demand.
 CONSUMER="$TMP/consumer"
 mkdir -p "$CONSUMER/.agents/skills/community" "$CONSUMER/.agents/ask.local/stages"
 git init -q "$CONSUMER"
@@ -98,62 +97,38 @@ printf '%s\n' '# consumer rules' 'consumer-private/' '.agents/skills/' > "$CONSU
 printf '%s\n' 'consumer-skill-canary' > "$CONSUMER/.agents/skills/community/SKILL.md"
 printf '%s\n' 'consumer-overlay-canary' > "$CONSUMER/.agents/ask.local/stages/06-implement.md"
 printf '%s\n' 'consumer-verification-canary' > "$CONSUMER/.agents/verification.yaml"
-SKIP_INSTALL=1 "$ROOT/_ask/scripts/install-kit.sh" "$CONSUMER" > "$TMP/install.log"
+SKIP_INSTALL=1 "$ROOT/_ask/scripts/install-kit.sh" --skip-prepare "$CONSUMER" > "$TMP/install.log"
 assert_consumer() {
   grep -q consumer-skill-canary "$CONSUMER/.agents/skills/community/SKILL.md"
-  grep -q consumer-overlay-canary "$CONSUMER/.agents/skills/kit-06-implement/SKILL.md"
+  grep -q 'askit stage 06-implement' "$CONSUMER/.agents/skills/kit-06-implement/SKILL.md"
+  (cd "$CONSUMER" && "$ROOT/askit" stage 06-implement) > "$TMP/stage"
+  grep -q consumer-overlay-canary "$TMP/stage"
   grep -q consumer-verification-canary "$CONSUMER/.agents/verification.yaml"
   grep -q '^consumer-private/$' "$CONSUMER/.gitignore"
-  git -C "$CONSUMER" check-ignore -q .agents/skills/kit-06-implement/SKILL.md
-  if git -C "$CONSUMER" check-ignore -q .agents/skills/community/SKILL.md; then
-    echo 'FAIL: consumer-authored skills must stay trackable' >&2
-    exit 1
-  fi
+  ! git -C "$CONSUMER" check-ignore -q .agents/skills/kit-06-implement/SKILL.md
+  ! git -C "$CONSUMER" check-ignore -q .agents/skills/community/SKILL.md
   test "$(find "$CONSUMER/.agents/skills" -maxdepth 1 -type d -name 'kit-*' | wc -l)" -eq 11
+  test ! -e "$CONSUMER/_ask/scripts"
 }
 assert_consumer
 cp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
-SKIP_INSTALL=1 "$CONSUMER/ask" sync >/dev/null
+ASK_ROOT="$CONSUMER" "$ROOT/ask" sync >/dev/null
 cmp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
-
-# Start with the previous upgrader to verify the launcher owns the migration.
-printf '%s\n' '# consumer rules' 'consumer-private/' '.agents/skills/' > "$CONSUMER/.gitignore"
-printf '%s\n' '#!/usr/bin/env bash' 'exit 0' > "$CONSUMER/_ask/skills/prepare-skills.sh"
-cp "$ROOT/_ask/tests/fixtures/codex-parity/upgrade-kit-before-parity.sh" "$CONSUMER/_ask/scripts/upgrade-kit.sh"
-python3 - "$CONSUMER" <<'PY'
-import hashlib, json, stat, sys
-from pathlib import Path
-root = Path(sys.argv[1])
-manifest = root / '.git/askit-transactions/owned-files.json'
-document = json.loads(manifest.read_text())
-for name in ('_ask/scripts/upgrade-kit.sh', '_ask/skills/prepare-skills.sh'):
-    script = root / name
-    document['files'][name].update(sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
-                                   mode=stat.S_IMODE(script.stat().st_mode))
-manifest.write_text(json.dumps(document, sort_keys=True, indent=2) + '\n')
-PY
-rm -rf "$CONSUMER/.agents/skills/kit-"*
-if ! (cd "$CONSUMER" && "$ROOT/askit" upgrade) > "$TMP/upgrade.log" 2>&1; then
-  cat "$TMP/upgrade.log" >&2
-  exit 1
-fi
+(cd "$CONSUMER" && "$ROOT/askit" upgrade) > "$TMP/upgrade.log" 2>&1
 assert_consumer
-cp "$CONSUMER/_ask/skills/manifest.yaml" "$TMP/consumer-manifest.saved"
-cat >> "$CONSUMER/_ask/skills/manifest.yaml" <<'YAML'
+cp "$CONSUMER/.agents/ask.local/skills/manifest.yaml" "$TMP/consumer-manifest.saved"
+cat >> "$CONSUMER/.agents/ask.local/skills/manifest.yaml" <<'YAML'
   reserved-fixture:
     source: example/skills
     revision: v1.0.0
     skill: kit-06-implement
     required: true
 YAML
-if SKIP_INSTALL=1 "$CONSUMER/ask" prepare > "$TMP/upgraded-prepare.log" 2>&1; then
-  echo 'FAIL: upgrade did not refresh preparation namespace guard' >&2; exit 1
+if SKIP_INSTALL=1 ASK_ROOT="$CONSUMER" "$ROOT/ask" prepare > "$TMP/upgraded-prepare.log" 2>&1; then
+  echo 'FAIL: preparation accepted a reserved stage skill name' >&2; exit 1
 fi
-mv "$TMP/consumer-manifest.saved" "$CONSUMER/_ask/skills/manifest.yaml"
-cp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
-(cd "$CONSUMER" && "$ROOT/askit" upgrade) > "$TMP/upgrade.log" 2>&1
-cmp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
-echo 'PASS: install/upgrade migrate ignore rules, preserve consumer skills/config/overlays and regenerate stages'
+mv "$TMP/consumer-manifest.saved" "$CONSUMER/.agents/ask.local/skills/manifest.yaml"
+echo 'PASS: client bindings load shared defaults plus additions and preserve community skills'
 
 # An existing broader ignore rule is compatible with local installations.
 BLOCKED="$TMP/blocked-consumer"

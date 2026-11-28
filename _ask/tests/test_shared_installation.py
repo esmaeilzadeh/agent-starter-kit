@@ -15,7 +15,7 @@ class SharedInstallationTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
         self.env = dict(os.environ, HOME=str(self.base / 'home'),
-                        XDG_DATA_HOME=str(self.base / 'data'),
+                        XDG_DATA_HOME=str(self.base / 'data with spaces'),
                         XDG_CONFIG_HOME=str(self.base / 'config'),
                         PYTHONDONTWRITEBYTECODE='1', GIT_CONFIG_GLOBAL=os.devnull)
         for key in ('ASK_ROOT', 'ASK_RUNTIME', 'ASKIT_TRANSACTION_ACTIVE', 'ASK_WORK_ID'):
@@ -25,7 +25,7 @@ class SharedInstallationTests(unittest.TestCase):
         self.run_cmd(['git', 'config', 'user.name', 'Fixture'], self.source)
         self.run_cmd(['git', 'config', 'user.email', 'fixture@example.invalid'], self.source)
         self.launcher = self.base / 'home/.local/bin/askit'
-        self.cache = self.base / 'data/askit/kit'
+        self.cache = self.base / 'data with spaces/askit/kit'
 
     def run_cmd(self, argv, cwd=None, success=True, env=None):
         result = subprocess.run(list(map(str, argv)), cwd=cwd or self.base,
@@ -46,7 +46,7 @@ class SharedInstallationTests(unittest.TestCase):
         return revision
 
     def test_shared_update_lock_dirty_refusal_and_client_customizations(self):
-        self.install()
+        original_revision = self.install()
         clients = []
         for name in ('one', 'two'):
             client = self.base / name
@@ -62,7 +62,7 @@ class SharedInstallationTests(unittest.TestCase):
         self.run_cmd(['git', 'commit', '-qm', 'updated shared defaults'], self.source)
         update = [self.launcher, 'update', '--source', self.source,
                   '--ref', self.revision(), '--expected-commit', self.revision()]
-        lock = self.base / 'data/askit/runtime.lock'
+        lock = self.base / 'data with spaces/askit/runtime.lock'
         code = 'import fcntl,sys; f=open(sys.argv[1],"w"); fcntl.flock(f,fcntl.LOCK_SH); print("locked",flush=True); sys.stdin.read()'
         holder = subprocess.Popen(['python3', '-u', '-c', code, str(lock)],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -79,6 +79,10 @@ class SharedInstallationTests(unittest.TestCase):
             self.assertIn(client.name + ' customization', result.stdout)
             self.assertEqual(snapshots[index], {p.relative_to(client): p.read_bytes()
                              for p in client.rglob('*') if p.is_file() and '.git' not in p.relative_to(client).parts})
+        rollback = [self.launcher, 'update', '--source', self.source, '--ref', original_revision, '--expected-commit', original_revision]
+        self.run_cmd(rollback)
+        self.assertNotIn('Shared update visible', self.run_cmd([self.launcher, 'session'], clients[0]).stdout)
+        self.run_cmd(update)
         default = self.cache / '.agents/ask/session.md'
         default.write_text(default.read_text() + 'local edit\n')
         result = self.run_cmd(update, success=False)

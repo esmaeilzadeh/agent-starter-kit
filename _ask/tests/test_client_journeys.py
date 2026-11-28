@@ -117,65 +117,8 @@ class ClientTests(unittest.TestCase):
             failures.append("untrusted upgrade helper executed")
             marker.unlink()
 
-        # Kill an upgrade after it replaces the first kit tree; the installed
-        # launcher must recover the transaction before project delegation.
-        source = self.fx.root / "upgrade-source"
-        clone = self.fx.run(["git", "clone", "-q", "--shared", str(ROOT), str(source)])
-        self.assertEqual(clone.returncode, 0, clone.stderr)
-        self.assertEqual(self.fx.run(["git", "-C", str(source), "checkout", "-qb", "main"]).returncode, 0)
-        changed_source = source / "_ask/skills/prepare-skills.sh"
-        changed_source.write_text(changed_source.read_text(encoding="utf-8") + "\n# upgrade fixture\n",
-                                 encoding="utf-8")
-        self.assertEqual(self.fx.run(["git", "-C", str(source), "add", "_ask/skills/prepare-skills.sh"]).returncode, 0)
-        self.assertEqual(self.fx.run(["git", "-C", str(source), "commit", "-qm", "test upgrade source"]).returncode, 0)
-        source_commit = self.fx.run(["git", "-C", str(source), "rev-parse", "HEAD"]).stdout.strip()
-        original_kit_file = client / "_ask/skills/prepare-skills.sh"
-        original_kit_bytes = original_kit_file.read_bytes()
-        kill_bin = self.fx.root / "kill-bin"
-        kill_bin.mkdir()
-        sitecustomize = kill_bin / "sitecustomize.py"
-        sitecustomize.write_text(
-            "import os, signal\n"
-            "_replace = os.replace\n"
-            "def _kill_after_publish(source, destination, *args, **kwargs):\n"
-            "    result = _replace(source, destination, *args, **kwargs)\n"
-            "    if (os.fspath(destination) == os.environ.get('ASKIT_TEST_KILL_TARGET')\n"
-            "            and os.path.basename(os.fspath(source)).startswith('.publish-')\n"
-            "            and not os.path.exists(os.environ['ASKIT_TEST_KILL_MARKER'])):\n"
-            "        with open(os.environ['ASKIT_TEST_KILL_MARKER'], 'w'): pass\n"
-            "        os.kill(os.getpid(), signal.SIGKILL)\n"
-            "    return result\n"
-            "os.replace = _kill_after_publish\n",
-            encoding="utf-8",
-        )
-        kill_env = env | {
-            "PYTHONPATH": str(kill_bin),
-            "ASKIT_TEST_KILL_TARGET": str(client / "_ask/skills/prepare-skills.sh"),
-            "ASKIT_TEST_KILL_MARKER": str(self.fx.root / "upgrade-killed"),
-        }
-        refreshed_trust = self.fx.run_tty(
-            [str(launcher), "trust"], cwd=client, env=env, input="y\n",
-        )
-        if refreshed_trust.returncode:
-            failures.append("could not refresh trust before injected upgrade: "
-                            + (refreshed_trust.stderr or refreshed_trust.stdout).splitlines()[0])
-        interrupted = self.fx.run_tty(
-            [str(launcher), "upgrade", "--version", source_commit, "--source", str(source),
-             "--skip-prepare"], cwd=client, env=kill_env, input="y\n" * 10,
-        )
-        if not (self.fx.root / "upgrade-killed").exists():
-            failures.append("upgrade fault injection did not kill at publish: "
-                            + interrupted.stdout + interrupted.stderr)
-        elif interrupted.returncode != -9:
-            failures.append(f"publish fault returned {interrupted.returncode}, expected SIGKILL")
-        self.assertNotEqual(original_kit_file.read_bytes(), original_kit_bytes,
-                            "fault injection did not interrupt after publishing changed bytes")
-        recovered = self.fx.run([str(launcher), "verify"], cwd=client, env=self.fx.env)
-        if recovered.returncode:
-            details = (recovered.stderr or recovered.stdout).splitlines()
-            failures.append("installed launcher recovery failed: " + "; ".join(details[:2]))
-        if original_kit_file.read_bytes() != original_kit_bytes:
-            failures.append("installed launcher did not restore interrupted upgrade bytes")
+        # Shared updates and interrupted binding transactions are exercised by
+        # the dedicated installed-runtime and write-recovery journeys.
         self.assertEqual(migrated.read_bytes(), settings.read_bytes())
         if credentials.exists():
             self.assertEqual(json.loads(credentials.read_text(encoding="utf-8")), {
