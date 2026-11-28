@@ -36,7 +36,10 @@ def runtime_digest_at(root, sha, name, installed):
 
 
 def policy_digest_at(root, sha):
-    default = runtime_digest_at(root, sha, POLICY, policy_path(root))
+    bound = subprocess.run(['git', 'cat-file', '-e', f'{sha}:.ask/binding.json'], cwd=root,
+                           capture_output=True).returncode == 0
+    default = (file_digest(policy_path(root)) if bound else
+               runtime_digest_at(root, sha, POLICY, policy_path(root)))
     custom = '.agents/ask.local/policies/delegation.md'
     if subprocess.run(['git', 'cat-file', '-e', f'{sha}:{custom}'], cwd=root,
                       capture_output=True).returncode == 0:

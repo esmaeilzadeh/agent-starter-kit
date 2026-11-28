@@ -173,6 +173,7 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         (root / '_ask/scripts/custom.py').write_text('client code\n')
         (root / '_ask/policies').mkdir()
         (root / '_ask/policies/workflow.md').write_text('My flow\n')
+        (root / '_ask/policies/delegation.md').write_text('My delegation additions\n')
         shutil.copy2(ROOT / 'ask', root / 'ask')
         self.install(root)
         self.assertFalse((root / '_ask/scripts/access-check.sh').exists())
@@ -181,6 +182,18 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         before = (root / '.agents/ask.local/policies/workflow.md').read_bytes()
         self.install(root)
         self.assertEqual((root / '.agents/ask.local/policies/workflow.md').read_bytes(), before)
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-qm', 'migrate client policy additions')
+        code = '''from pathlib import Path
+import sys
+from verification.traceability.contracts import policy_digest
+from verification.traceability.evidence import policy_digest_at
+root = Path(sys.argv[1])
+assert policy_digest(root) == policy_digest_at(root, 'HEAD'), 'retained legacy policy shadows the shared default'
+'''
+        result = subprocess.run(['python3', '-c', code, str(root)], capture_output=True, text=True,
+                                env=dict(self.env, ASK_RUNTIME=str(ROOT), PYTHONPATH=str(ROOT / '.agents/ask')))
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_unbinding_preserves_client_instructions_settings_and_hooks(self):
         root = self.client()
