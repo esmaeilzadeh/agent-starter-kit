@@ -26,7 +26,8 @@ mkdir -p "$package/DEBIAN" "$package/usr/bin" "$payload"
 snapshot="$scratch/runtime"
 mkdir "$snapshot"
 mapfile -t runtime_paths < <(git show "$commit:_ask/scripts/client-runtime-paths.txt")
-git archive "$commit" -- askit "${runtime_paths[@]}" | tar -x -C "$snapshot"
+mapfile -t runtime_files < <(git ls-tree -r --name-only "$commit" -- askit "${runtime_paths[@]}")
+git archive "$commit" -- "${runtime_files[@]}" | tar -x -C "$snapshot"
 rm -f "$snapshot/_ask/scripts/engineering_model/benchmark.py" \
   "$snapshot/.agents/ask/workflow_refs/benchmark.py" \
   "$snapshot/_ask/ui/benchmark_workbench.py" \
