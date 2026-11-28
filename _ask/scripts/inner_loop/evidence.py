@@ -757,6 +757,11 @@ def preflight_run(root: Path, work_id: str, task_id: str, run_id: str) -> dict:
 def artifact(root: Path, name: str) -> tuple[str, str]:
     path = (root / name).resolve()
     try:
+        if name == POLICY and (root / '.ask/binding.json').is_file():
+            runtime = Path(os.environ.get('ASK_RUNTIME') or Path(__file__).resolve().parents[3])
+            sys.path.insert(0, str(runtime / '.agents/ask'))
+            from verification.traceability.contracts import policy_digest
+            return name, policy_digest(root)
         relative = str(path.relative_to(root.resolve()))
         return relative, digest(path.read_bytes())
     except (OSError, ValueError) as exc:
