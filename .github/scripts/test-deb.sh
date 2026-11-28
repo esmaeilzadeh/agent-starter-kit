@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 deb="${1:?usage: test-deb.sh <package.deb>}"
 test "$(dpkg-deb --field "$deb" Package)" = askit
 test "$(dpkg-deb --field "$deb" Architecture)" = all
