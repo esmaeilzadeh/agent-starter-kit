@@ -73,3 +73,69 @@ The package lifecycle check reproduced and caught an update-lock handoff
 deadlock. Closing the exclusive installer lock on return fixes it. The package
 journey now provisions the independent Git checkout offline and the shared-update
 journey passes dirty/in-use refusal without rewriting client files.
+
+## Runtime-only release assets
+
+The human confirmed the existing `.deb` is sufficient; a ZIP is unnecessary.
+Each annotated release tag already triggers package CI. The builder now archives
+the runtime allowlist into a fresh, single-commit Git repository before creating
+the offline bundle. Neither excluded source files nor development history can
+remain in bundled Git objects. The snapshot records the tagged source SHA in
+`release-source-commit` and its version in `release-version`.
+
+Package checks inspect Git object paths, exclude tests, product specs, benchmarks,
+and source-only generated adapters, and retain production UI modules (including
+the test-detail renderer). The offline journey binds a real Python application,
+passes its checks, then rejects a deliberately broken implementation.
+
+## Final regression repairs
+
+Shell fixtures that copy tools into temporary repositories now clear inherited
+runtime/client roots. Their positive and negative checks pass with deliberately
+invalid outer roots. Session setup failures are checked in their emitted context.
+Rendered stage model commands use `askit model decision`, including installations
+whose home-folder path contains spaces.
+
+A focused regression reproduced a migrated, retained delegation policy shadowing
+the shared policy during historical verification. Historical bound revisions now
+use the required shared policy plus their committed local additions; legacy
+unbound revisions retain their existing behavior. The regression fails before
+the repair and passes afterward.
+
+The complete installed-client integration journey also reproduced a task-review
+lookup still requiring a client-local delegation policy. Task review recording
+and validation now use the shared policy digest and client additions. The
+journey passes through Red/Green evidence, delegated review, Verify, integration,
+and acceptance without a tracked kit runtime.
+
+## Final validation
+
+Final product commit: `1f4e1aa6e37bbc96b28d3808cce8585ef2e0aa3d`.
+
+- All 11 shared-installation/client E2E journeys pass at that commit, including
+  the offline runtime-only package, independent clients, update/rollback,
+  append-only skill additions, source-project preservation and broken-code
+  rejection.
+- All 37 traceability cases pass on rerun (three cases skipped because Node.js
+  22.18+ is unavailable), including the full installed-client integration journey.
+- A complete required CheckPlan run at `cab68a68` executed all 44 check entries.
+  It passed 41; the remaining entries were the consumer-overlay fixture, the
+  mutable-pin refusal fixture, and the traceability group. Those failures were
+  reproduced, repaired and their affected checks/groups rerun successfully.
+  The original aggregate result remains a failed run; it is not relabeled green.
+- That full run passed all 48 crash/recovery cases, 30 scheduler reliability
+  cases, 13 task-milestone cases, seven hook journeys, five access checks, and
+  the remaining shell checks. The separate transaction-failure/recovery suite
+  also passes all ten cases.
+
+The runtime change after the full CheckPlan run is limited to task review's
+canonical shared-policy lookup. Its installed-client integration journey and
+the entire traceability group pass after the repair. Fixture-only repairs also
+check native forwarding stubs and prevent ambient older launchers from being
+selected.
+
+Native adapter metadata and actual startup-hook commands were exercised;
+interactive Codex/Cursor/OpenCode/Claude sessions and live model spawning were
+not. The earlier interrupted broad Python/browser discovery run is not green
+evidence. Source dogfooding remains disabled with the existing frozen pin and
+location unchanged. No release was published.

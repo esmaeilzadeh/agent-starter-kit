@@ -1,6 +1,7 @@
 # Shared AskIt Installation and Repository Bindings Plan
 
-Status: implementation authorized and in progress.
+Status: shared-installation implementation complete; automated evidence and
+native-runtime limitations recorded in [progress.md](progress.md).
 Date: 2026-11-28
 Route: feature; replaces the single-binary client runtime design.
 Scope: one independent AskIt Git repository on the client system, containing
@@ -46,7 +47,7 @@ pinned frozen dogfood checkout.
   builds with runtime/client path separation and repository binding work.
 - Preserve the previously approved free-model work as an independent phase.
 
-## Current implementation and change surface
+## Implementation baseline and change surface
 
 `askit` already keeps a reviewed runtime outside projects through its Git
 self-install path, and packaged installs provide a local runtime. However,
@@ -214,6 +215,11 @@ implementation is published to `main`.
 ## Work breakdown
 
 ### Phase 0: independent boundary/model work
+
+The shared-installation implementation preserves the approved model choices.
+Unavailable provider catalog entries prevent the independent free-model
+substitution; see [progress.md](progress.md). No substitute models are selected
+without the recorded authority.
 
 - Revise the client boundary for an external installation: workflow/skill
   Markdown is readable and documented commands executable; implementation
