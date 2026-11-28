@@ -33,6 +33,7 @@ def project_root() -> Path:
 
 
 def render(text: str, root: Path) -> str:
+    text = text.replace('python3 _ask/scripts/model-decisions.py', 'askit model decision')
     # Match path tokens, leaving consumer-owned .agents/ask.local paths intact.
     def resolve(match):
         return str(RUNTIME / match.group())

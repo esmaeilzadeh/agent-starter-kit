@@ -78,6 +78,9 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         self.assertIn(str(root), context)
         self.assertIn(str(ROOT), context)
         self.assertIn('askit access-check', context)
+        review = self.run_askit(root, 'stage', '07-review').stdout
+        self.assertIn('askit model decision resolve', review)
+        self.assertNotIn('python3 ', review)
         other = self.client('unbound')
         self.run_askit(other, 'session', success=False)
         self.assertFalse((other / 'AGENTS.md').exists())

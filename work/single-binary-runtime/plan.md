@@ -37,7 +37,7 @@ pinned frozen dogfood checkout.
   native bindings where its agent runtime needs them. Use `AGENTS.md` (plural)
   and supported runtime-specific instruction files.
 - Keep defaults under the home-folder installation; keep each repository's
-  skill/stage customizations, session flows, policy overrides, and role/model
+  skill/stage customizations, session flows, policy additions, and role/model
   mappings under `.agents/ask.local/`. Skill/flow additions supplement shared instructions; configuration overrides
   take precedence over defaults and survive shared updates.
 - Keep client settings and engineering state in the client repository. The
