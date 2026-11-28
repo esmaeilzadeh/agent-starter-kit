@@ -31,13 +31,14 @@ PY
 runtime="$tmp/data/askit/kit"
 test -d "$runtime/.git"
 test -f "$runtime/_ask/scripts/shared-binding.py"
+test -f "$runtime/_ask/ui/workbench_tests.py"
 test "$(git -C "$runtime" rev-list --count HEAD)" = 1
 test "$("$launcher" --version)" = "askit v$(dpkg-deb --field "$deb" Version)"
 test -s "$runtime/release-source-commit"
 test ! -e "$runtime/.cursor"
 test ! -e "$runtime/.codex/hooks.json"
 objects="$(git -C "$runtime" rev-list --objects --all)"
-if grep -Eq ' (work|specs|_ask/tests|_ask/spec|\.github)(/|$)|/(benchmark[^/]*|workbench_tests\.py|requirements-test\.txt)$' <<< "$objects"; then
+if grep -Eq ' (work|specs|_ask/tests|_ask/spec|\.github)(/|$)|/(benchmark[^/]*|requirements-test\.txt)$' <<< "$objects"; then
   echo 'FAIL: package contains development files or source history' >&2
   exit 1
 fi

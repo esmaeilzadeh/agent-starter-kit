@@ -31,7 +31,7 @@ git archive "$commit" -- "${runtime_files[@]}" | tar -x -C "$snapshot"
 rm -f "$snapshot/_ask/scripts/engineering_model/benchmark.py" \
   "$snapshot/.agents/ask/workflow_refs/benchmark.py" \
   "$snapshot/_ask/ui/benchmark_workbench.py" \
-  "$snapshot/_ask/ui/workbench_tests.py" "$snapshot/_ask/ui/requirements-test.txt"
+  "$snapshot/_ask/ui/requirements-test.txt"
 printf '%s\n' "$tag" > "$snapshot/release-version"
 printf '%s\n' "$commit" > "$snapshot/release-source-commit"
 printf 'release-version\nrelease-source-commit\n' >> "$snapshot/_ask/scripts/client-runtime-paths.txt"
