@@ -74,8 +74,7 @@ test "$(grep -cxF '# BEGIN AskIt local installation' "$TMP/.gitignore")" -eq 1
 "$TMP/ask" sync >/dev/null
 mkdir -p _ask/ui/__pycache__
 echo 'local workbench cache' > _ask/ui/__pycache__/workbench.pyc
-revision="$(git -C "$ROOT" rev-parse HEAD)"
-"$ROOT/_ask/scripts/upgrade-kit.sh" --version "$revision" --source "$ROOT" --skip-prepare --target "$TMP"
+"$ROOT/askit" upgrade
 for path in tests guide spec OWNED-PATHS.md docs/demo docs/research; do
   test ! -e "$TMP/_ask/$path"
 done

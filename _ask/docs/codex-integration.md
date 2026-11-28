@@ -27,29 +27,18 @@ change a generated stage skill.
 
 ## Migrating a consumer installed before repository startup instructions
 
-Check out the desired kit revision in a separate directory and verify its full
-commit SHA through a trusted channel. From that kit checkout, run its upgrader
-against the existing consumer repository, passing the same full SHA as the
-expected commit:
+Install the desired AskIt `.deb` from the GitHub Release. From the root of the
+existing consumer, use the packaged launcher for the first migration:
 
 ```bash
-bash _ask/scripts/upgrade-kit.sh --target /absolute/path/to/consumer \
-  --version '<tag-or-sha>' --expected-commit '<full-sha>' \
-  --source '<kit-git-url>' --skip-prepare
+/usr/bin/askit upgrade
 ```
 
-Use the same revision for the checkout and `--version`. The target version's
-script verifies the fetched commit and clean tree before writes, then runs the
-migration while preserving the consumer manifest, Community Skills, overlays
-and verification config. `--skip-prepare` skips dependency installation;
-projections and ignore migration still run. Omit it to prepare dependencies.
-
-An older installed `./ask upgrade` stages only the paths its script knows. Use
-the target-checkout entry point for the upgrade that adds `AGENTS.md` and the
-Claude Code rule. If you already ran an older upgrader, rerun from the updated
-kit checkout to publish the startup instructions. Commit the new instructions in
-the client and open a fresh Codex session. Subsequent upgrades can use the
-updated client's `./ask upgrade` normally.
+The packaged launcher uses its own transaction and regenerates projections
+while preserving the consumer manifest, Community Skills, overlays, and
+verification config. Add `--prepare` to prepare project dependencies. Commit
+the startup instructions in the client and open a fresh Codex session.
+Subsequent upgrades can use the client's `./ask upgrade`.
 
 ## Validation and manual check
 

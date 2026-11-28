@@ -166,7 +166,38 @@ Scope changes, destructive data operations, production-impacting actions, contra
 
 ## Install AskIt
 
-Copy and paste this into a terminal:
+### Debian and Ubuntu
+
+Download `askit_<version>_all.deb` from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one AskIt package, run:
+
+```bash
+sudo apt install ./askit_*_all.deb
+askit --version
+```
+
+Run the following in each clone or worktree of your app.
+
+```bash
+cd /path/to/your/app
+askit
+# Confirm the install, then establish trust in your terminal:
+askit trust
+```
+
+`askit` prompts to install the bundled runtime in a Git checkout that needs it. Commit your `.gitignore`, repository startup instructions, project settings, and project work. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
+
+Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/askit.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_ask/docs/client-security.md#session-hooks).
+
+### Upgrade a project
+
+Install the newer `.deb` with APT, then run `./ask upgrade` inside the project. It refreshes kit-owned files from the installed runtime and preserves project settings. Use `./ask upgrade --prepare` to also prepare the project's pinned Community Skills.
+
+For a project installed with the older Git-based upgrader, run `/usr/bin/askit upgrade` once from the project root. This uses the packaged launcher even if an older `askit` is earlier on your `PATH`. Run `askit trust` again if the launcher reports a changed project identity.
+
+<details>
+<summary>Install on other platforms from a reviewed Git release</summary>
+
+Use a terminal with Bash, Git, Python, and rsync:
 
 ```bash
 (
@@ -181,25 +212,7 @@ Copy and paste this into a terminal:
 )
 ```
 
-The command resolves the pinned release tag, downloads the launcher from that exact commit, and installs the same verified commit. Run the following in each clone or worktree of your app.
-
-```bash
-cd /path/to/your/app
-askit
-# Confirm the install, then establish trust in your terminal:
-askit trust
-```
-
-`askit` prompts to install the kit in a Git checkout that needs it. The installation adds Git ignore rules for `./ask`, `_ask/`, `.agents/ask/`, and generated runtime files. Commit your `.gitignore`, repository startup instructions, project settings, and project work. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
-
-Releases with a client runtime manifest keep a shared runtime checkout under `${XDG_CACHE_HOME:-~/.cache}/askit/kit`. Client installs and upgrades use the runtime files and linked workflow documentation. AskIt's own tests, authoring guides, and workstream history live in the source repository. Older releases can still be installed by their reviewed commit.
-
-Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/askit.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_ask/docs/client-security.md#session-hooks) for runtime trust and upgrades.
-
-Once installed, `askit` and `./ask` dispatch the same repository commands.
-
-<details>
-<summary>Install a specific reviewed commit from a local checkout</summary>
+The installer caches the reviewed runtime locally. Run `askit` and confirm in each project. To use a specific reviewed revision, install from a separate checkout:
 
 ```bash
 # Review the source at the full commit SHA you trust before running it.
@@ -259,11 +272,11 @@ When developing the kit itself, keep its workflow disabled unless you use a sepa
 
 ## Releasing the kit
 
-Every source update published to `main` in the AskIt source repository includes a new annotated `vMAJOR.MINOR.PATCH` tag. After a tag is pushed, the **Pin release in README** workflow updates the installer pin on `main` and `develop`. These automatic README-only commits do not need another release tag.
+Every source update published to `main` includes a new annotated `vMAJOR.MINOR.PATCH` tag. **Package AskIt release** builds and tests a `.deb` from the exact tagged commit and attaches it to the GitHub Release. **Pin release in README** updates the Git fallback pin on `main` and `develop`. Its automatic README-only commits do not need another release tag.
 
 1. Verify and merge the release changes into `develop` and `main`, then annotate the `main` commit with the next unused version: `git tag -a "$tag" -m "Release $tag"`.
 2. Push both branches and the tag together with `git push --atomic origin main develop "refs/tags/$tag"`.
-3. Wait for **Pin release in README** to pass, then pull both branches. The workflow preserves other branch changes, publishes both README updates atomically, and never downgrades a newer pin. Verify the published tag and run the README installer.
+3. Wait for both workflows to pass, then pull both branches. Verify the published package with the README installation and project upgrade steps.
 
 ## Quick commands
 
@@ -283,7 +296,7 @@ Run `./ask --help` for commands and flags. `askit` is the PATH launcher; `./ask`
 | `./ask prepare` | Install pinned Community Skills. |
 | `./ask sync` | Regenerate runtime projections. |
 | `./ask install <repo>` | Overlay the kit into another repository. |
-| `./ask upgrade --version <tag-or-sha> --expected-commit <full-sha>` | Refresh kit-owned files from a revision you verified. |
+| `./ask upgrade [--prepare]` | Refresh kit-owned files from the local AskIt installation. |
 | `./ask setup` | Run the human-only tracker and MCP wizard. |
 
 Optional shell completion: `askit completion-install`. Use `./ask completion bash` or `./ask completion zsh` to print the snippet for inspection. `sta<Tab>` matches both `start-work` and `status`; `start<Tab>` selects `start-work`.

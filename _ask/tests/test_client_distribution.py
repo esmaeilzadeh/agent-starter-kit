@@ -192,13 +192,11 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(installed_ask.returncode, 0, installed_ask.stderr)
         before = (client / "README.md").read_bytes()
         upgrade = self.fx.run(
-            [str(ROOT / "_ask/scripts/upgrade-kit.sh"), "--version", "main",
-             "--source", str(source), "--expected-commit", wrong_commit,
-             "--target", str(client)],
+            [str(ROOT / "askit"), "upgrade", "--source", str(source)],
             cwd=client,
         )
         self.assertNotEqual(upgrade.returncode, 0)
-        self.assertIn("mismatch", upgrade.stderr.lower())
+        self.assertIn("unknown argument --source", upgrade.stderr)
         self.assertFalse(marker.exists(), "unverified upgrade helper ran")
         self.assertEqual((client / "README.md").read_bytes(), before)
         self.assertTrue((client / "ask").is_file())
@@ -361,14 +359,13 @@ class ClientTests(unittest.TestCase):
         self.assertNotEqual(bootstrap.returncode, 0, "bootstrap reported success after prepare failed")
         self.assertNotIn("askit: done", bootstrap.stdout)
 
-        source_commit = self.fx.run(["git", "rev-parse", "HEAD"], cwd=kit).stdout.strip()
         upgrade_client = self.fx.git_project(self.fx.root / "upgrade-failure-client")
         upgrade = self.fx.run(
-            [str(kit / "_ask/scripts/upgrade-kit.sh"), "--version", source_commit,
-             "--source", str(kit), "--target", str(upgrade_client)],
+            [str(kit / "_ask/scripts/upgrade-kit.sh"), "--prepare"],
             cwd=upgrade_client,
         )
         self.assertNotEqual(upgrade.returncode, 0, "upgrade reported success after prepare failed")
+        self.assertIn("fixture failure", upgrade.stderr)
         self.assertNotIn("upgrade-kit: refreshed", upgrade.stdout)
 
     def test_tag_resolution_and_approval_follow_the_exact_commit(self) -> None:

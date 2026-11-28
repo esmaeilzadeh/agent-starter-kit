@@ -2,7 +2,12 @@
 
 ## Acquire and trust the client
 
-Do not treat a mutable branch or tag as verified source. Clone the repository,
+On Debian and Ubuntu, obtain the `.deb` from the trusted AskIt GitHub Release
+and install it with `sudo apt install ./askit_<version>_all.deb`, substituting
+the downloaded version. APT manages the launcher and bundled runtime. The
+project receives its own copy when you run AskIt from the checkout.
+
+For Git-based installations, use a reviewed full commit. Clone the repository,
 check out the full commit SHA you reviewed through a trusted channel, and pass
 that same SHA as both `--ref` and `--expected-commit` to `askit self-install`.
 The installer fetches that revision again, checks the full commit and clean
@@ -14,16 +19,16 @@ The installed launcher records its accepted commit outside the project. If the
 cache is modified, or its revision differs from the recorded one, reinstall
 from a reviewed full SHA using the same `askit self-install` command. The
 previous cache is retained until the verified replacement is published. For
-an existing consumer, run:
+an existing consumer, install the desired package first, then run:
 
 ```sh
-./ask upgrade --version <tag-or-sha> --expected-commit <full-sha>
+./ask upgrade
 ```
 
-The upgrade refuses a fetched revision mismatch and uses a write transaction
-to preserve recoverable state. When migrating an older consumer to a new
-install flow, use the target checkout's upgrader as described in
-[Codex integration](codex-integration.md).
+The project upgrade uses the runtime alongside the local launcher and a write
+transaction to preserve recoverable state. Run `/usr/bin/askit upgrade` for
+the first migration of an older checkout. It selects the packaged launcher
+even if a Git-installed launcher takes precedence on `PATH`.
 
 ## Session hooks
 
@@ -49,9 +54,8 @@ the local shell.
 The installer appends one managed block to each startup file and preserves
 existing text, unrelated hook entries, and local editor settings. Invalid hook
 configuration or a malformed managed block aborts the installation transaction.
-Use the updated kit checkout's upgrader for clients installed before the root
-instruction migration. The previous upgrader cannot publish the new startup
-paths. See [Codex integration](codex-integration.md#migrating-a-consumer-installed-before-repository-startup-instructions).
+Use the local packaged launcher for clients installed before the root
+instruction migration. See [Codex integration](codex-integration.md#migrating-a-consumer-installed-before-repository-startup-instructions).
 
 Repository instructions govern agents that load them. `./ask` commands check
 workflow gates, and Git or CI admission is separately configured by the project.

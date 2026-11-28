@@ -27,7 +27,7 @@ printf '%s\n' "$out" | grep -q -- '--commit-sha'
 out="$("$ASK" --complete 2 ./ask start-work)"
 printf '%s\n' "$out" | grep -q -- '--help'
 out="$("$ASK" --complete 2 ./ask upgrade)"
-printf '%s\n' "$out" | grep -q -- '--version'
+printf '%s\n' "$out" | grep -q -- '--prepare'
 out="$("$ASK" completion bash)"
 printf '%s\n' "$out" | grep -q '_ask_kit_complete'
 out="$("$ASK" completion zsh)"

@@ -126,14 +126,9 @@ class ClientTests(unittest.TestCase):
         unsafe_sentinel.write_text("keep\n", encoding="utf-8")
         unsafe.symlink_to(unsafe_outside, target_is_directory=True)
 
-        version = self.fx.run(["git", "rev-parse", "HEAD"], cwd=ROOT).stdout.strip()
         attempts = [
             self._install(valid, "--skip-prepare"),
-            self.fx.run([
-                "bash", str(ROOT / "_ask/scripts/upgrade-kit.sh"), "--version", version,
-                "--expected-commit", version, "--source", str(ROOT), "--target", str(valid),
-                "--skip-prepare",
-            ]),
+            self.fx.run([str(ROOT / "askit"), "upgrade"], cwd=valid),
             self.fx.run(["bash", str(valid / "_ask/scripts/sync-cursor-binding.sh")], cwd=valid),
         ]
         for attempt in attempts:
@@ -187,11 +182,8 @@ class ClientTests(unittest.TestCase):
         alias.symlink_to(aliased, target_is_directory=True)
         installed = self._install(alias, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)
-        version = self.fx.run(["git", "rev-parse", "HEAD"], cwd=ROOT).stdout.strip()
         upgraded = self.fx.run([
-            "bash", str(ROOT / "_ask/scripts/upgrade-kit.sh"), "--version", version,
-            "--expected-commit", version, "--source", str(ROOT), "--target", str(alias),
-            "--skip-prepare",
+            "bash", str(ROOT / "_ask/scripts/upgrade-kit.sh"), "--target", str(alias),
         ])
         self.assertEqual(upgraded.returncode, 0, upgraded.stderr)
 
@@ -225,12 +217,7 @@ class ClientTests(unittest.TestCase):
         owner_path = project / ".git/askit-transactions/owned-files.json"
         owner_manifest = json.loads(owner_path.read_text())
         self.assertNotIn(".cursor/settings.json", owner_manifest["files"])
-        version = self.fx.run(["git", "rev-parse", "HEAD"], cwd=ROOT).stdout.strip()
-        upgraded = self.fx.run([
-            "bash", str(ROOT / "_ask/scripts/upgrade-kit.sh"), "--version", version,
-            "--expected-commit", version, "--source", str(ROOT), "--target", str(project),
-            "--skip-prepare",
-        ])
+        upgraded = self.fx.run([str(ROOT / "askit"), "upgrade"], cwd=project)
         self.assertEqual(upgraded.returncode, 0, upgraded.stderr)
         self.assertEqual(cursor_settings.read_text(encoding="utf-8"), '{"editor": "client"}\n')
         self.assertEqual(json.loads(cursor_hooks.read_text())["hooks"]["sessionStart"], [
@@ -257,7 +244,6 @@ class ClientTests(unittest.TestCase):
         committed = self.fx.run(["git", "commit", "-qm", "Prepare fixture TDD", "--",
                                  str(script), *updater_paths], cwd=kit)
         self.assertEqual(committed.returncode, 0, committed.stderr)
-        version = self.fx.run(["git", "rev-parse", "HEAD"], cwd=kit).stdout.strip()
         project = self.fx.git_project(self.fx.root / "prepared-client")
         installed = self._install(project, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)
@@ -266,7 +252,7 @@ class ClientTests(unittest.TestCase):
         skill.parent.mkdir()
         skill.write_text("previously prepared\n", encoding="utf-8")
 
-        command = ["./ask", "upgrade", "--version", version, "--source", str(kit)]
+        command = [str(kit / "askit"), "upgrade", "--prepare"]
         env = self.fx.env | {"SKIP_INSTALL": "0"}
         upgraded = self.fx.run(command, cwd=project, env=env)
         self.assertEqual(upgraded.returncode, 0, upgraded.stdout + upgraded.stderr)

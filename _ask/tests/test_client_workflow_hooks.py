@@ -242,12 +242,10 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         self.git("checkout", "--quiet", "v2.0.1", cwd=previous)
         installed = self.install(target, "--skip-prepare", source=previous)
         self.assertEqual(installed.returncode, 0, installed.stderr)
-        version = self.git("rev-parse", "HEAD", cwd=self.kit)
         for _ in range(2):
             upgraded = subprocess.run(
-                ["bash", str(self.kit / "_ask/scripts/upgrade-kit.sh"), "--version", version,
-                 "--expected-commit", version, "--source", str(self.kit), "--target", str(target), "--skip-prepare"],
-                capture_output=True,
+                [str(self.kit / "askit"), "upgrade"],
+                cwd=target, capture_output=True,
                 text=True,
             )
             self.assertEqual(upgraded.returncode, 0, upgraded.stderr)

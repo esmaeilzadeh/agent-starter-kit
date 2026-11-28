@@ -1,6 +1,6 @@
 # Kit-owned vs consumer-owned paths
 
-Version tags: use explicit kit releases as Git tags `vMAJOR.MINOR.PATCH` (or annotated tags pointing at a release commit). `./ask upgrade --version <tag-or-sha>` refreshes from an explicit version — never blind `main`.
+AskIt publishes packages from annotated `vMAJOR.MINOR.PATCH` tags. Install the desired package locally, then run `./ask upgrade` to refresh a client from that package.
 
 Client repositories Git-ignore installed kit files. Run `askit` in each clone or worktree to install them locally.
 

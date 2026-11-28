@@ -389,6 +389,8 @@ askit — installed launcher for the Agent Starter Kit
 
 Usage:
   askit trust                 trust this checkout's executable identity
+  askit upgrade [--prepare]   refresh this project's kit from the local runtime
+  askit --version             show the local AskIt version
   askit completion            print shell completion code
   askit completion-install    opt in to installing shell completion
   askit <command>             run a command in a trusted Ask checkout
@@ -434,6 +436,25 @@ fi
 if [[ "$cmd" == "-h" || "$cmd" == "--help" || "$cmd" == "help" ]]; then
   askit_usage
   exit 0
+fi
+
+if [[ "$cmd" == "--version" ]]; then
+  if [[ -r "$ASKIT_DIR/release-version" ]]; then
+    printf 'askit %s\n' "$(<"$ASKIT_DIR/release-version")"
+  else
+    printf 'askit %s\n' "$(git -C "$ASKIT_DIR" rev-parse --short HEAD)"
+  fi
+  exit 0
+fi
+
+# Use the launcher-owned upgrade helper even when the project has a legacy dispatcher.
+if [[ "$cmd" == "upgrade" || "$cmd" == "upgrade-project" ]]; then
+  shift
+  if [[ "$ask_repo" -eq 0 && "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
+    echo 'askit: run upgrade in an Ask-based Git checkout. Run askit first to add the kit.' >&2
+    exit 1
+  fi
+  exec "$ASKIT_DIR/_ask/scripts/upgrade-kit.sh" "$@"
 fi
 
 if [[ "$ask_repo" -eq 1 && -f "$ASKIT_DIR/_ask/scripts/write-transaction.py" ]]; then

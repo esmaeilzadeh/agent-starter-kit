@@ -24,7 +24,7 @@ ask_complete_commands() {
   ask_complete_emit record-run "experiment provenance (SHA must be HEAD)"
   ask_complete_emit sync "regenerate .cursor projections"
   ask_complete_emit install "overlay kit onto another git repo"
-  ask_complete_emit upgrade "refresh kit-owned files from a version"
+  ask_complete_emit upgrade "refresh kit-owned files from the local AskIt package"
   ask_complete_emit prepare "install pinned Community Skills"
   ask_complete_emit setup "tracker/MCP wizard (repo must already be ask-based)"
   ask_complete_emit help "this help text"
@@ -114,9 +114,8 @@ ask_complete_flags_for() {
       ask_complete_emit --help "help"
       ;;
     upgrade)
-      ask_complete_emit --version "<tag-or-sha>  required"
-      ask_complete_emit --skip-prepare "skip prepare + sync after refresh"
-      ask_complete_emit --source "<git-url>"
+      ask_complete_emit --prepare "also prepare the project's pinned Community Skills"
+      ask_complete_emit --help "help"
       ;;
     prepare)
       ask_complete_emit -h "help"

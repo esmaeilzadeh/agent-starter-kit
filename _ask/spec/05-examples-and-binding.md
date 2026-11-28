@@ -259,7 +259,7 @@ skills-lock.json      # if present
 Provide:
 
 ```text
-./ask upgrade --version <tag-or-sha>
+./ask upgrade
 ```
 
 The kit repository **dogfoods** its own `_ask/` and Cursor Binding.

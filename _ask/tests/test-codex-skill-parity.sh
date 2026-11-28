@@ -116,21 +116,7 @@ cp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
 SKIP_INSTALL=1 "$CONSUMER/ask" sync >/dev/null
 cmp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
 
-SOURCE="$TMP/source"
-mkdir -p "$SOURCE/.agents"
-cp -a "$ROOT/_ask" "$SOURCE/_ask"
-cp -a "$ROOT/.agents/ask" "$SOURCE/.agents/ask"
-cp "$ROOT/ask" "$SOURCE/ask"
-git init -q "$SOURCE"
-# The fixture only needs repository sources. The developer checkout may have a
-# large ignored virtualenv under _ask/.venv; never pack that into test clones.
-printf '%s\n' '_ask/.venv/' > "$SOURCE/.gitignore"
-git -C "$SOURCE" add .
-git -C "$SOURCE" -c user.name=fixture -c user.email=fixture@example.com commit -qm source
-git -C "$SOURCE" tag parity-fixture
-SOURCE_COMMIT="$(git -C "$SOURCE" rev-parse HEAD)"
-# Start with the actual previous upgrader; execute migration from the target
-# version so replacing the consumer's running old script is not relied upon.
+# Start with the previous upgrader to verify the launcher owns the migration.
 printf '%s\n' '# consumer rules' 'consumer-private/' '.agents/skills/' > "$CONSUMER/.gitignore"
 printf '%s\n' '#!/usr/bin/env bash' 'exit 0' > "$CONSUMER/_ask/skills/prepare-skills.sh"
 cp "$ROOT/_ask/tests/fixtures/codex-parity/upgrade-kit-before-parity.sh" "$CONSUMER/_ask/scripts/upgrade-kit.sh"
@@ -147,7 +133,7 @@ for name in ('_ask/scripts/upgrade-kit.sh', '_ask/skills/prepare-skills.sh'):
 manifest.write_text(json.dumps(document, sort_keys=True, indent=2) + '\n')
 PY
 rm -rf "$CONSUMER/.agents/skills/kit-"*
-if ! SKIP_INSTALL=1 bash "$SOURCE/_ask/scripts/upgrade-kit.sh" --target "$CONSUMER" --version "$SOURCE_COMMIT" --source "$SOURCE" --skip-prepare > "$TMP/upgrade.log" 2>&1; then
+if ! (cd "$CONSUMER" && "$ROOT/askit" upgrade) > "$TMP/upgrade.log" 2>&1; then
   cat "$TMP/upgrade.log" >&2
   exit 1
 fi
@@ -165,7 +151,7 @@ if SKIP_INSTALL=1 "$CONSUMER/ask" prepare > "$TMP/upgraded-prepare.log" 2>&1; th
 fi
 mv "$TMP/consumer-manifest.saved" "$CONSUMER/_ask/skills/manifest.yaml"
 cp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
-SKIP_INSTALL=1 "$CONSUMER/ask" upgrade --version "$SOURCE_COMMIT" --source "$SOURCE" > "$TMP/upgrade.log" 2>&1
+(cd "$CONSUMER" && "$ROOT/askit" upgrade) > "$TMP/upgrade.log" 2>&1
 cmp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
 echo 'PASS: install/upgrade migrate ignore rules, preserve consumer skills/config/overlays and regenerate stages'
 
@@ -177,6 +163,6 @@ printf '%s\n' '.agents/' '.agents/skills/' > "$BLOCKED/.gitignore"
 "$ROOT/_ask/scripts/install-kit.sh" --skip-prepare "$BLOCKED" > "$TMP/blocked-install.log" 2>&1
 grep -qx '\.agents/' "$BLOCKED/.gitignore"
 printf '%s\n' '.agents/' >> "$CONSUMER/.gitignore"
-"$CONSUMER/ask" upgrade --version "$SOURCE_COMMIT" --source "$SOURCE" --skip-prepare > "$TMP/blocked-upgrade.log" 2>&1
+(cd "$CONSUMER" && "$ROOT/askit" upgrade) > "$TMP/blocked-upgrade.log" 2>&1
 grep -qx '\.agents/' "$CONSUMER/.gitignore"
 echo 'PASS: install and upgrade preserve an existing broader ignore rule'

@@ -22,7 +22,7 @@ Mapped commands:
 ./ask record-run …             → _ask/scripts/record-run.sh
 ./ask sync                     → _ask/scripts/sync-cursor-binding.sh
 ./ask install <repo>           → _ask/scripts/install-kit.sh
-./ask upgrade --version <tag>  → _ask/scripts/upgrade-kit.sh
+./ask upgrade                 → local askit → packaged _ask/scripts/upgrade-kit.sh
 ./ask prepare                  → _ask/skills/prepare-skills.sh
 ./ask setup                    → _ask/scripts/setup.sh   # human-only; refuse without a TTY
 ./ask inner-loop …             → _ask/scripts/inner_loop/  # validate|status|run|resume|cancel|record-review
