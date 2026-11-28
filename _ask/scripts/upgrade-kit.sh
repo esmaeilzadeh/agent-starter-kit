@@ -35,7 +35,10 @@ if [[ "$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null || true)" != "$ROO
   exit 2
 fi
 
-mapfile -t runtime_paths < "$(dirname "$SCRIPT_PATH")/client-runtime-paths.txt"
+runtime_paths=()
+while IFS= read -r rel; do
+  runtime_paths+=("$rel")
+done < "$(dirname "$SCRIPT_PATH")/client-runtime-paths.txt"
 refresh_paths=()
 for rel in "${runtime_paths[@]}"; do
   case "$rel" in
@@ -121,7 +124,9 @@ done
 
 # Refresh kit-owned trees
 for rel in "${refresh_paths[@]}"; do
-  if [[ -e "$TMP_KIT/$rel" ]]; then
+  if [[ -d "$TMP_KIT/$rel" && -d "$ROOT/$rel" ]]; then
+    rsync -a --delete --exclude __pycache__/ --exclude '*.pyc' "$TMP_KIT/$rel/" "$ROOT/$rel/"
+  elif [[ -e "$TMP_KIT/$rel" ]]; then
     mkdir -p "$ROOT/$(dirname "$rel")"
     rm -rf "$ROOT/$rel"
     cp -a "$TMP_KIT/$rel" "$ROOT/$rel"

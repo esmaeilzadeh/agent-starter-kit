@@ -3,7 +3,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-mapfile -t runtime_paths < "$ROOT/_ask/scripts/client-runtime-paths.txt"
+runtime_paths=()
+while IFS= read -r rel; do
+  runtime_paths+=("$rel")
+done < "$ROOT/_ask/scripts/client-runtime-paths.txt"
 TARGET=""
 DRY_RUN=0
 FORCE=0
