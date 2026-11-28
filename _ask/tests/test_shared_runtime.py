@@ -92,10 +92,13 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
             (local / 'stages/00-explore.md').write_text(f'Client {index} exploration\n')
             (local / 'policies').mkdir()
             (local / 'policies/workflow.md').write_text(f'Client {index} policy\n')
-            (local / 'bindings/models.yaml').write_text(f'codex:\n  00-explore: project-{index}-model\n')
+            (local / 'bindings/models.yaml').write_text(f'codex:\n  roles:\n    thinking: project-{index}-model\n')
             skill = local / 'skills/custom/SKILL.md'
             skill.parent.mkdir()
             skill.write_text(f'Client {index} skill\n')
+            extension = local / 'skills/kit-00-explore/SKILL.md'
+            extension.parent.mkdir()
+            extension.write_text(f'Client {index} skill additions\n')
             self.trust(root)
             self.run_askit(root, 'sync')
             model = (root / '.codex/agents/kit-00-explore.toml').read_text()
@@ -104,12 +107,16 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
                           (root / '.agents/skills/custom/SKILL.md').read_text())
             stage = self.run_askit(root, 'stage', '00-explore').stdout
             self.assertIn(f'Client {index} exploration', stage)
+            self.assertIn(f'Client {index} skill additions', stage)
+            self.assertIn('askit stage 00-explore', (root / '.agents/skills/kit-00-explore/SKILL.md').read_text())
+            self.assertIn('Explore', stage)
         with ThreadPoolExecutor() as pool:
             sessions = list(pool.map(lambda r: self.run_askit(r, 'session').stdout, clients))
         for index, text in enumerate(sessions):
             self.assertIn(f'Client {index} flow customization', text)
             self.assertNotIn(f'Client {1-index} flow customization', text)
             self.assertIn(str(clients[index] / '.agents/ask.local/policies/workflow.md'), text)
+            self.assertIn(str(ROOT / '_ask/policies/workflow.md'), text)
 
     def test_shared_commands_select_client_and_ignore_stale_roots(self):
         root = self.client()

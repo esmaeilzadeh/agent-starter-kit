@@ -1,10 +1,12 @@
 # Codex integration
 
-Run `./ask sync` after changing canonical stage contracts or local overlays.
-The generator writes eleven Codex repository skills under `.agents/skills/`
-and custom agents under `.codex/agents/`. Stage bodies come from
-`.agents/ask/stages/`; overlays come from `.agents/ask.local/stages/` with the
-existing legacy overlay fallback. Cursor uses the same stage bodies.
+Run `askit sync` after changing project skill or model mappings. Client skills
+under `.agents/skills/` and agents under `.codex/agents/` are small forwarding
+adapters: they run `askit stage <stage>` to load Markdown from the independent
+home-folder installation, then apply `.agents/ask.local/stages/<stage>.md`.
+`askit session` loads the shared session plus this project's session overlay.
+Defaults are never copied into the client. Shared updates preserve all project
+customizations; native model metadata is refreshed explicitly with `askit sync`.
 
 Invoke a Codex skill explicitly with `$kit-00-explore`, `$kit-01-grill`, and
 so on through `$kit-10-accept`. Cursor stage commands use `/00-explore`
@@ -14,16 +16,16 @@ through `/10-accept`. Stage gates and artifacts apply in either runtime.
 
 Direct child names `kit-*` in `.agents/skills/` are reserved for generated ASK
 stages. The kit source repository commits these projections with canonical
-changes. In a client checkout, `askit` installs and ignores them alongside
-the other runtime files. Community Skills use other names and remain ignored.
+changes. In a client checkout, `askit` installs small portable forwarding files;
+commit them with the binding and instructions. Community Skills use other names and remain ignored.
 `./ask prepare` rejects reserved names before invoking an installer. Install
 and upgrade regenerate projections even with `--skip-prepare`.
 
 Sync preserves unrelated skills. It cleans stale marked ASK stage directories,
 and refuses unmarked reserved directories, symlinks and unexpected extra
 contents in generated directories. Relocate a consumer skill out of the
-reserved namespace before retrying. Edit canonical stage files or overlays to
-change a generated stage skill.
+reserved namespace before retrying. Edit shared defaults in the independent installation through a reviewed
+update, or edit project overlays to customize one repository.
 
 ## Migrating a consumer installed before repository startup instructions
 
@@ -38,7 +40,8 @@ The packaged launcher uses its own transaction and regenerates projections
 while preserving the consumer manifest, Community Skills, overlays, and
 verification config. Add `--prepare` to prepare project dependencies. Commit
 the startup instructions in the client and open a fresh Codex session.
-Subsequent upgrades can use the client's `./ask upgrade`.
+Subsequent binding refreshes use `askit upgrade`; shared package updates use
+`/usr/bin/askit update` once. Existing `./ask` calls forward to the launcher.
 
 ## Validation and manual check
 
@@ -52,13 +55,12 @@ contract and follows its artifact and human-decision gates. Live UI discovery
 and custom-agent spawning remain manual checks; shell tests cover generated
 files and CLI behavior.
 
-The handoff records official documentation consulted on 2026-10-07:
-[skills](https://learn.chatgpt.com/docs/build-skills),
-[subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), and
-[slash commands](https://learn.chatgpt.com/docs/reference/slash-commands).
-A refresh attempt during implementation failed because network connections
-were unavailable. Discovery and invocation guidance uses that previously
-recorded interface; live behavior was not verified in this run.
+Runtime references checked on 2026-11-28:
+[Codex hooks](https://learn.chatgpt.com/docs/hooks),
+[skills](https://learn.chatgpt.com/docs/build-skills), and
+[Cursor hooks](https://cursor.com/docs/hooks). Automated tests execute the
+configured hook commands and validate discovery files. Interactive editor
+skill selection and actual model dispatch remain separate manual checks.
 
 For launcher acquisition, trust records and recovery, see [client acquisition
 and security](client-security.md).

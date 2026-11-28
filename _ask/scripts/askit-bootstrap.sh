@@ -13,15 +13,15 @@ KIT="${ASKIT_KIT_ROOT:-}"
 if [[ -z "$KIT" && -x "${ASKIT_DIR:-}/ask" && -x "${ASKIT_DIR:-}/_ask/scripts/install-kit.sh" ]]; then
   KIT="$ASKIT_DIR"
 fi
-if [[ -z "$KIT" && -x "${XDG_CACHE_HOME:-$HOME/.cache}/askit/kit/ask" ]]; then
-  KIT="${XDG_CACHE_HOME:-$HOME/.cache}/askit/kit"
+if [[ -z "$KIT" && -x "${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit/ask" ]]; then
+  KIT="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
 fi
 if [[ -z "$KIT" ]]; then
   echo "askit: no kit cache. Follow README.md's reviewed full-commit installation steps." >&2
   exit 1
 fi
 
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/askit/kit"
+CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
 if [[ -d "$CACHE" && "$(cd "$CACHE" && pwd -P)" == "$(cd "$KIT" && pwd -P)" ]]; then
   "$KIT/askit" verify-release-cache
 fi

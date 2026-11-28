@@ -9,7 +9,7 @@ for arg in "$@"; do
     --prepare) args=() ;;
     --skip-prepare) args=(--skip-prepare) ;;
     --dry-run) args+=(--dry-run) ;;
-    *) echo 'Usage: askit upgrade [--prepare] [--dry-run]' >&2; exit 2 ;;
+    *) echo "askit upgrade: unknown argument $arg. Usage: askit upgrade [--prepare] [--dry-run]" >&2; exit 2 ;;
   esac
 done
 exec python3 "$KIT/_ask/scripts/shared-binding.py" upgrade --root "$ROOT" "${args[@]}"

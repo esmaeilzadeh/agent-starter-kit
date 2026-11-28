@@ -35,12 +35,7 @@ def project_root() -> Path:
 def render(text: str, root: Path) -> str:
     # Match path tokens, leaving consumer-owned .agents/ask.local paths intact.
     def resolve(match):
-        name = match.group()
-        if name.startswith('_ask/policies/'):
-            local = root / '.agents/ask.local/policies' / name.removeprefix('_ask/policies/')
-            if local.is_file():
-                return str(local)
-        return str(RUNTIME / name)
+        return str(RUNTIME / match.group())
     text = re.sub(r'(?<![\w/])(?:\.agents/ask|_ask)/(?:[A-Za-z0-9_.*/-]+)?', resolve, text)
     return text.replace('./ask ', 'askit ').replace('`./ask`', '`askit`')
 
@@ -57,5 +52,13 @@ def workflow(root: Path, stage: str | None = None) -> str:
         local = root / '.agents/ask.local/session.md'
     text = render(default.read_text(encoding='utf-8'), root)
     if local.is_file():
-        text += '\n\n# Repository customization (overrides shared defaults for this project)\n\n' + local.read_text(encoding='utf-8')
+        text += '\n\n# Repository additions (supplement the required shared workflow)\n\n' + local.read_text(encoding='utf-8')
+    if stage:
+        extension = root / '.agents/ask.local/skills' / ('kit-' + stage) / 'SKILL.md'
+        if extension.is_file():
+            text += '\n\n# Repository skill additions\n\n' + extension.read_text(encoding='utf-8')
+    else:
+        for addition in sorted((root / '.agents/ask.local/policies').glob('*.md')):
+            text += (f'\nFor policy `{RUNTIME / "_ask/policies" / addition.name}`, also read '
+                     f'`{addition}` as repository additions; the shared policy remains required.\n')
     return text

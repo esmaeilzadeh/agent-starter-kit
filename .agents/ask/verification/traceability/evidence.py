@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 from . import CAPABILITY
 from .adapters import git
-from .contracts import EXEMPTIONS, Invalid, POLICY, policy_path, digest, file_digest, load, safe_path, slug, text
+from .contracts import EXEMPTIONS, Invalid, POLICY, policy_path, policy_digest, digest, file_digest, load, safe_path, slug, text
 from .coverage import JAVASCRIPT_ADAPTERS, JEST_SUFFIXES, validate_plan
 from verification.yaml_lite import parse_yaml
 
@@ -36,11 +36,12 @@ def runtime_digest_at(root, sha, name, installed):
 
 
 def policy_digest_at(root, sha):
+    default = runtime_digest_at(root, sha, POLICY, policy_path(root))
     custom = '.agents/ask.local/policies/delegation.md'
     if subprocess.run(['git', 'cat-file', '-e', f'{sha}:{custom}'], cwd=root,
                       capture_output=True).returncode == 0:
-        return file_digest_bytes(read_at(root, sha, custom))
-    return runtime_digest_at(root, sha, POLICY, policy_path(root))
+        return digest({'default': default, 'additions': file_digest_bytes(read_at(root, sha, custom))})
+    return default
 
 
 def contract_paths(work_id):
@@ -69,7 +70,7 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
         or decision.get('spec_digest')!=digest(contracts['spec']) or decision.get('plan_digest')!=digest(contracts['plan'])):
         raise Invalid('plan review must approve the exact spec/plan digests')
     doc={'schema':'ask-accepted-tests/v1','capability':CAPABILITY,'contract_sha':sha,'work_id':work_id,
-         'reviewer':reviewer,'recorded_by':recorded_by,'policy':POLICY,'policy_digest':file_digest(policy_path(root)),
+         'reviewer':reviewer,'recorded_by':recorded_by,'policy':POLICY,'policy_digest':policy_digest(root),
          'plan_review':decision,'plan_review_digest':digest(decision),
          **{k+'_digest':digest(v) for k,v in contracts.items()}}
     # Store coordinator authority outside the candidate tree. A source commit

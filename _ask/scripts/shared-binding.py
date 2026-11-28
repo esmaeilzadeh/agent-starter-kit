@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
-from client_instructions import INSTRUCTION_FILES, install, without_bootstrap
+from client_instructions import INSTRUCTION_FILES, install, without_bootstrap, without_managed_hooks
 from client_ignores import BEGIN, END, consumer_rules, installed_ownership
 from shared_runtime import RUNTIME, SCHEMA, binding
 _hook_spec = importlib.util.spec_from_file_location('client_hooks', RUNTIME / '_ask/scripts/client-hooks.py')
@@ -57,18 +57,7 @@ def hooks(root: Path, remove: bool = False) -> None:
                                   ('.codex/hooks.json', 'SessionStart', 'askit session --runtime codex')):
         path = root / name
         if path.exists():
-            config = json.loads(path.read_text())
-            entries = config.get('hooks', {}).get(event, [])
-            if not isinstance(entries, list):
-                raise ValueError(f'invalid hook configuration: {name}')
-            if name.startswith('.cursor'):
-                entries = [e for e in entries if e.get('command') not in {
-                    '.cursor/hooks/access-preflight.sh', command}]
-            else:
-                entries = [e for e in entries if not any(
-                    'session-start.py' in h.get('command', '') or h.get('command') == command
-                    for h in e.get('hooks', []))]
-            config.setdefault('hooks', {})[event] = entries
+            config = without_managed_hooks(name, json.loads(path.read_text()))
             path.write_text(json.dumps(config, indent=2) + '\n')
         if not remove:
             handler = {'command': command} if name.startswith('.cursor') else {
@@ -100,6 +89,8 @@ def sync(root: Path) -> None:
     for skill in (root / '.agents/ask.local/skills').glob('*/SKILL.md'):
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', skill.parent.name):
             raise ValueError('invalid repository skill name')
+        if skill.parent.name.startswith('kit-') and (RUNTIME / '.agents/ask/stages' / (skill.parent.name[4:] + '.md')).is_file():
+            continue  # The stage loader appends these additions to the shared body.
         for directory in ('.agents/skills', '.cursor/skills'):
             dest = root / directory / skill.parent.name / 'SKILL.md'
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -107,6 +98,7 @@ def sync(root: Path) -> None:
 
 
 def apply(root: Path, action: str, prepare: bool) -> None:
+    source_project = (root / 'askit').is_file() and (root / '_ask/OWNED-PATHS.md').is_file()
     if action == 'uninstall':
         binding(root)
         for name in INSTRUCTION_FILES:
@@ -140,9 +132,14 @@ def apply(root: Path, action: str, prepare: bool) -> None:
             if not target.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(path.read_bytes())
-    legacy_cleanup(root)
+    if not source_project:
+        legacy_cleanup(root)
     (root / '.ask').mkdir(exist_ok=True)
     (root / '.ask/binding.json').write_text(json.dumps({'schema': SCHEMA}, indent=2) + '\n')
+    if source_project:
+        install(root)
+        print('AskIt source project: retained all product runtime files and adapters; use askit commands from the frozen external installation.')
+        return
     wrapper = root / 'ask'
     body = '#!/usr/bin/env sh\n# AskIt shared binding.\nexec askit "$@"\n'
     if wrapper.exists() and 'AskIt shared binding.' not in wrapper.read_text():
@@ -161,9 +158,15 @@ def apply(root: Path, action: str, prepare: bool) -> None:
     sync(root)
     ignored = root / '.gitignore'
     client = consumer_rules(ignored.read_bytes() if ignored.exists() else b'')
-    from distribution import read_manifest
+    from distribution import DistributionError, read_manifest
     manifest = root / '.agents/ask.local/skills/manifest.yaml'
-    prepared = [f'/{directory}/{entry["skill"]}/' for entry in read_manifest(manifest)
+    try:
+        entries = read_manifest(manifest)
+    except DistributionError:
+        if prepare:
+            raise
+        entries = []
+    prepared = [f'/{directory}/{entry["skill"]}/' for entry in entries
                 for directory in ('.agents/skills', '.cursor/skills')]
     ignored.write_bytes((client + b'\n\n' if client else b'') + b'\n'.join(
         [BEGIN, *(r.encode() for r in (*IGNORE, *prepared)), END, b'']))
@@ -183,6 +186,9 @@ def main() -> int:
     root = args.root.resolve(strict=True)
     if not (root / '.git').exists():
         parser.error('target must be a Git repository root')
+    actual = Path(subprocess.check_output(['git', '-C', str(root), 'rev-parse', '--show-toplevel'], text=True).strip()).resolve()
+    if actual != root:
+        parser.error('target must be the Git repository root')
     if root == RUNTIME:
         parser.error('cannot install bindings over the shared runtime itself')
     if args.dry_run:
@@ -190,8 +196,12 @@ def main() -> int:
         return 0
     if os.environ.get('ASKIT_TRANSACTION_ACTIVE') != '1':
         cmd = [sys.executable, str(RUNTIME / '_ask/scripts/write-transaction.py'), 'run', '--root', str(root)]
-        for path in SCOPES:
+        scopes = ('.ask/binding.json', *INSTRUCTION_FILES, '.agents/ask.local') if (
+            (root / 'askit').is_file() and (root / '_ask/OWNED-PATHS.md').is_file()) else SCOPES
+        for path in scopes:
             cmd += ['--path', path]
+        if len(scopes) != len(SCOPES):
+            cmd += ['--input-path', 'askit', '--input-path', '_ask/OWNED-PATHS.md']
         if not args.skip_prepare and args.action != 'uninstall':
             cmd += ['--refresh-prepared-skills']
         cmd += ['--', sys.executable, str(Path(__file__).resolve()), args.action, '--root', '{target}']

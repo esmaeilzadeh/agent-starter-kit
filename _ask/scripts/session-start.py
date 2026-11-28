@@ -33,7 +33,9 @@ def main() -> int:
         root = project_root()
         result = subprocess.run([str(RUNTIME / '_ask/scripts/access-check.sh')], cwd=root,
                                 capture_output=True, text=True, check=True)
-        context = (f'AskIt project access preflight passed.\nClient root: {root}\n'
+        source_note = ('Source development: client AskIt files are editable product code; only the separate shared installation is protected tooling.\n'
+                       if (root / 'askit').is_file() and (root / '_ask/OWNED-PATHS.md').is_file() else '')
+        context = (source_note + f'AskIt project access preflight passed.\nClient root: {root}\n'
                    f'Shared AskIt defaults: {RUNTIME}\n'
                    'Repository customizations in .agents/ask.local/ apply to this project only.\n\n'
                    + workflow(root, args.stage))

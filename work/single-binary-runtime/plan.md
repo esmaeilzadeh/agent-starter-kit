@@ -38,8 +38,8 @@ pinned frozen dogfood checkout.
   and supported runtime-specific instruction files.
 - Keep defaults under the home-folder installation; keep each repository's
   skill/stage customizations, session flows, policy overrides, and role/model
-  mappings under `.agents/ask.local/`. Project customizations take precedence
-  over shared defaults and survive shared updates.
+  mappings under `.agents/ask.local/`. Skill/flow additions supplement shared instructions; configuration overrides
+  take precedence over defaults and survive shared updates.
 - Keep client settings and engineering state in the client repository. The
   shared checkout contains kit code, defaults, and protocol, never client work.
 - Replace PyInstaller, binary extraction, the Python shim, and architecture

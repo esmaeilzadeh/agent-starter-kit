@@ -5,7 +5,9 @@
 On Debian and Ubuntu, obtain the `.deb` from the trusted AskIt GitHub Release
 and install it with `sudo apt install ./askit_<version>_all.deb`, substituting
 the downloaded version. APT manages the launcher and bundled runtime. The
-project receives its own copy when you run AskIt from the checkout.
+first invocation creates a user-owned independent Git checkout under
+`${XDG_DATA_HOME:-~/.local/share}/askit/kit/`. Client repositories receive only
+explicit opt-in bindings; shared defaults and scripts stay outside them.
 
 For Git-based installations, use a reviewed full commit. Clone the repository,
 check out the full commit SHA you reviewed through a trusted channel, and pass
@@ -16,13 +18,15 @@ unverified download is not an independent trust source. The first execution of
 the reviewed `askit` file is still an explicit user trust decision.
 
 The installed launcher records its accepted commit outside the project. If the
-cache is modified, or its revision differs from the recorded one, reinstall
-from a reviewed full SHA using the same `askit self-install` command. The
+checkout is modified, or its revision differs from the recorded one, restore
+your local edits before updating
+from a reviewed full SHA using `askit update` with the same full-SHA arguments. The
 previous cache is retained until the verified replacement is published. For
 an existing consumer, install the desired package first, then run:
 
 ```sh
-./ask upgrade
+/usr/bin/askit update   # once after installing a newer package
+askit upgrade          # migrate/refresh bindings in this project
 ```
 
 The project upgrade uses the runtime alongside the local launcher and a write
@@ -37,12 +41,13 @@ Commit the AskIt startup instructions in `AGENTS.md`, an existing
 They require the AskIt workflow before starting or resuming repository work.
 Codex and OpenCode read `AGENTS.md`. Codex uses `AGENTS.override.md` when present.
 Cursor reads the root instructions and its always-applied rule. Claude Code
-loads `.claude/rules/askit.md`. In a fresh clone, run `askit` locally to restore
-the workflow files these instructions reference, then start a new agent session.
+loads `.claude/rules/askit.md`. Each pointer requires `askit session`, which
+loads external defaults plus `.agents/ask.local/session.md`. A fresh clone needs
+the shared installation on that machine, then a new agent session.
 
 Fresh installs and supported upgrades register AskIt in `.cursor/hooks.json`
 (`sessionStart`) and `.codex/hooks.json` (`SessionStart`). Both load
-`.agents/ask/session.md` through the shared bootstrap and report the access
+the external `.agents/ask/session.md` through `askit session` and report the access
 preflight result. A blocked path produces a stop instruction. Cursor's
 `starter-kit-bootstrap.mdc` rule loads the same instructions when startup
 context is unavailable.
@@ -62,19 +67,20 @@ workflow gates, and Git or CI admission is separately configured by the project.
 
 ## Remove previously tracked kit files
 
-Run the current installer or upgrader to add the `AskIt local installation`
-block to `.gitignore`. Git continues to track files already in the index.
-List the tracked paths matched by the AskIt block from the client repo root.
+Run `askit upgrade --dry-run` first, then `askit upgrade`. Migration removes
+only verified, unmodified kit-owned files. Modified/unknown leftovers remain
+on disk; project settings, policies and stage customizations are preserved in
+`.agents/ask.local/`. The upgrader does not stage changes or rewrite history.
+Review `git status` and commit the intended removals and new portable bindings.
+Clear any stale code index that previously included kit implementation.
 
-```bash
-git ls-files --cached --ignored --exclude-from=<(sed -n \
-  '/^# BEGIN AskIt local installation$/,/^# END AskIt local installation$/p' .gitignore)
-```
-
-Review the list and run `git rm --cached -- <path>` for each kit-owned file
-you want to stop tracking. This stages its removal and leaves the working
-copy on disk. Commit the staged removals and `.gitignore`. Run `askit` in each
-new clone or worktree to install the kit there.
+A system install alone binds no repository. To remove an opt-in, run
+`askit unbind`; retain the project's customizations and engineering records.
+Shared updates use an exclusive lock and refuse dirty/in-use installations;
+restart existing agent sessions after updating. Installing an earlier reviewed
+commit is the rollback path. Private verifier evidence snapshots may remain
+under Git metadata to preserve accepted task evidence; no verifier runtime is
+copied into the client working tree.
 
 ## Credentials
 

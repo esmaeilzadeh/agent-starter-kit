@@ -8,7 +8,7 @@ KARBAND helps you delegate software work to AI agents while keeping control of w
 
 You own the product decisions. Agents handle engineering work within the scope you approve. Decisions, specifications, and results live in versioned files so another session can pick up where the previous one stopped.
 
-The kit consists of instructions, policies, templates, and command-line tools that fit into an ordinary Git repository. Cursor is the first-class runtime binding; [Codex stage skills](_ask/docs/codex-integration.md) are also available. The installer and existing commands use the names **AskIt**, `askit`, and `./ask`.
+The kit keeps instructions, policies, templates, skills, and command-line tools in one independent Git checkout under your home directory. Projects opt in through small repository bindings. Cursor is the first-class runtime binding; [Codex stage skills](_ask/docs/codex-integration.md) are also available. The installer and existing commands use the names **AskIt**, `askit`, and `./ask`.
 
 [Get started](#install-askit) · [Stages](#how-work-moves-through-the-stages) · [Implementation loop](#inside-the-implementation-loop) · [Escalation](#when-an-agent-continues-consults-or-stops) · [Documentation](#documentation-index)
 
@@ -184,13 +184,15 @@ askit
 askit trust
 ```
 
-`askit` prompts to install the bundled runtime in a Git checkout that needs it. Commit your `.gitignore`, repository startup instructions, project settings, and project work. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
+`askit` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/askit/kit/`; defaults and scripts stay there. Installing AskIt on the system does not activate it in other repositories. Commit the binding (`.ask/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
 
 Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/askit.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_ask/docs/client-security.md#session-hooks).
 
 ### Upgrade a project
 
-Install the newer `.deb` with APT, then run `./ask upgrade` inside the project. It refreshes kit-owned files from the installed runtime and preserves project settings. Use `./ask upgrade --prepare` to also prepare the project's pinned Community Skills.
+Install the newer `.deb` with APT, then run `/usr/bin/askit update` once to update the shared checkout from its bundled Git release, without network access. Future sessions in all bound projects use that installation. Restart existing sessions after an update. Updates refuse a modified or in-use shared checkout.
+
+Run `askit upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `askit upgrade --dry-run` previews the scope; `askit upgrade --prepare` also prepares pinned Community Skills. `askit unbind` removes managed bindings while retaining customizations and work records.
 
 For a project installed with the older Git-based upgrader, run `/usr/bin/askit upgrade` once from the project root. This uses the packaged launcher even if an older `askit` is earlier on your `PATH`. Run `askit trust` again if the launcher reports a changed project identity.
 
@@ -212,7 +214,7 @@ Use a terminal with Bash, Git, Python, and rsync:
 )
 ```
 
-The installer caches the reviewed runtime locally. Run `askit` and confirm in each project. To use a specific reviewed revision, install from a separate checkout:
+The installer creates the reviewed shared Git checkout under your home directory. Run `askit` and confirm in each project. To use a specific reviewed revision, install from a separate checkout:
 
 ```bash
 # Review the source at the full commit SHA you trust before running it.
@@ -224,7 +226,7 @@ git -C /tmp/askit-source rev-parse HEAD
   --ref <reviewed-full-commit> --expected-commit <reviewed-full-commit>
 ```
 
-Compare the printed revision with the one you reviewed through a trusted channel before running `askit`. The first launch relies on your trust in that reviewed launcher. You can also overlay from a kit clone with `./ask install /path/to/your/app`.
+Compare the printed revision with the one you reviewed through a trusted channel before running `askit`. The first launch relies on your trust in that reviewed launcher. For Git installations, update with `askit update --source <git-url> --ref <reviewed-full-commit> --expected-commit <reviewed-full-commit>`. Roll back by installing an earlier reviewed commit the same way. You can explicitly bind a project with `askit install --skip-prepare /path/to/your/app`.
 
 See [client acquisition and security](_ask/docs/client-security.md) for recovery and upgrades.
 
@@ -234,18 +236,45 @@ See [client acquisition and security](_ask/docs/client-security.md) for recovery
 
 For development of AskIt itself, start with [AGENTS.md](AGENTS.md). It keeps the source rules short and links the [optional frozen-kit workflow checklist](_ask/docs/source-workflow.md). Use the [end-to-end demo](_ask/docs/demo/end-to-end-plan.md) to walk through a client workstream.
 
-In a repository with the kit installed:
+In a bound repository:
 
 ```bash
-./ask access-check
-./ask check-clean
-./ask prepare
-./ask sync
+askit session
+askit check-clean
+askit prepare
+askit sync
 ```
 
-`./ask prepare` fetches and installs the Community Skills in your project manifest, including on a fresh checkout. The manifest accepts Git tags and full commit SHAs. [Skills manifest guide](_ask/skills/README.md)
+`askit prepare` prepares the pinned Community Skills selected by that project.
+`askit sync` refreshes small native adapters, including role/model metadata.
+Shared workflow bodies are loaded on demand; refresh adapters after changing
+project model mappings or shared native model defaults. Existing `./ask` callers
+use a small forwarding script.
 
-`sync` regenerates runtime projections from the canonical protocol and local overlays. For feature work, `./ask start-work <work-id>` creates a scaffold from the integration branch after the entry decisions. Standalone maintenance uses `maintenance/<work-id>`, a concise scope record, and repository verification; investigation and review end with their reports. See [request routes](_ask/policies/workflow.md#request-route-gate).
+Each project can customize the shared defaults in `.agents/ask.local/`:
+
+| File | Project customization |
+| --- | --- |
+| `session.md` | Additional session/flow instructions; shared requirements remain in force. |
+| `stages/<stage>.md` | Stage/skill overlay appended when `askit stage <stage>` loads. |
+| `policies/<name>.md` | Additional project policy instructions alongside the shared policy. |
+| `skills/<name>/SKILL.md` | Project skill; matching kit names append to the shared skill body. |
+| `bindings/models.yaml` | Role/stage model settings and reasoning effort, using the existing overlay format. |
+| `skills/manifest.yaml` | Pinned Community Skills selected for this project. |
+| `verification/presets/<name>.yaml` | Project verification preset override. |
+
+For example, one project's `bindings/models.yaml` can contain:
+
+```yaml
+codex:
+  roles:
+    thinking: gpt-6.1-sol
+  07-review: gpt-6-astra
+```
+
+Project settings and `work/<id>/models.yaml` retain their existing precedence.
+Shared updates preserve these files. For feature work, `askit start-work <id>`
+creates a scaffold from the integration branch. See [request routes](_ask/policies/workflow.md#request-route-gate).
 
 In Cursor, `/00-explore` investigates knowledge gaps; `/01-grill` clarifies or challenges goals, assumptions, and tradeoffs. Use either or both as needed. In Codex, use `$kit-00-explore` or `$kit-01-grill`; see [Codex integration](_ask/docs/codex-integration.md). Report a bug with its reproduction steps and expected behavior so it enters the repair path. For investigation, review, or maintenance, state the question or deliverable and the boundaries to preserve.
 
@@ -295,8 +324,8 @@ Run `./ask --help` for commands and flags. `askit` is the PATH launcher; `./ask`
 | `./ask refs` | Look up numeric workflow references and migrate history explicitly. |
 | `./ask prepare` | Install pinned Community Skills. |
 | `./ask sync` | Regenerate runtime projections. |
-| `./ask install <repo>` | Overlay the kit into another repository. |
-| `./ask upgrade [--prepare]` | Refresh kit-owned files from the local AskIt installation. |
+| `askit install <repo>` | Explicitly bind a repository to the shared installation. |
+| `askit upgrade [--prepare]` | Refresh or migrate repository bindings; preserve project overrides. |
 | `./ask setup` | Run the human-only tracker and MCP wizard. |
 
 Optional shell completion: `askit completion-install`. Use `./ask completion bash` or `./ask completion zsh` to print the snippet for inspection. `sta<Tab>` matches both `start-work` and `status`; `start<Tab>` selects `start-work`.

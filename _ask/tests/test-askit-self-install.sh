@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HOME="$(mktemp -d)"
 export HOME
 trap 'rm -rf "$HOME"' EXIT
-unset XDG_CACHE_HOME
+unset XDG_CACHE_HOME XDG_DATA_HOME
 export ASKIT_SKIP_COMPLETION_INSTALL=1
 
 REF="$(git -C "$ROOT" rev-parse HEAD)"
@@ -26,8 +26,8 @@ bash -s -- --source "$source_repo" --ref "$REF" --expected-commit "$REF" \
 
 [[ -L "$HOME/.local/bin/askit" ]]
 [[ -x "$HOME/.local/bin/askit" ]]
-[[ "$(git -C "$HOME/.cache/askit/kit" rev-parse --is-shallow-repository)" == true ]]
-cache="$HOME/.cache/askit/kit"
+[[ "$(git -C "$HOME/.local/share/askit/kit" rev-parse --is-shallow-repository)" == true ]]
+cache="$HOME/.local/share/askit/kit"
 test -f "$cache/_ask/scripts/install-kit.sh"
 test ! -e "$cache/work"
 test ! -e "$cache/_ask/tests"

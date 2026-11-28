@@ -1,49 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-deb="${1:?usage: test-askit-deb.sh <package.deb>}"
+deb="${1:?usage: test-deb.sh <package.deb>}"
 test "$(dpkg-deb --field "$deb" Package)" = askit
 test "$(dpkg-deb --field "$deb" Architecture)" = all
-version="$(dpkg-deb --field "$deb" Version)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dpkg-deb --extract "$deb" "$tmp/package"
-export PATH="$tmp/package/usr/bin:$PATH"
 export XDG_CONFIG_HOME="$tmp/config"
-export XDG_CACHE_HOME="$tmp/cache"
-export GIT_ALLOW_PROTOCOL=''
+export XDG_DATA_HOME="$tmp/data"
+export ASKIT_PREFIX="$tmp/prefix"
+export PATH="$tmp/prefix/bin:$tmp/package/usr/bin:$PATH"
+export GIT_ALLOW_PROTOCOL=file
 launcher="$tmp/package/usr/bin/askit"
-payload="$tmp/package/usr/share/askit/$version"
-test "$("$launcher" --version)" = "askit $version"
-for path in .git work specs _ask/tests _ask/guide; do
-  test ! -e "$payload/$path"
-done
-
+"$launcher" --version
+test -d "$tmp/data/askit/kit/.git"
+test -f "$tmp/data/askit/kit/_ask/scripts/shared-binding.py"
 git init -q "$tmp/project"
 cd "$tmp/project"
 printf '# Project instructions\n' > AGENTS.md
 printf 'Project content\n' > README.md
-git add AGENTS.md README.md
-git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm initial
-
-# Install a prior runtime content variant so the upgrade must replace owned bytes.
-template=_ask/templates/plan.md
-cp "$payload/$template" "$tmp/expected"
-echo 'prior version' >> "$payload/$template"
-status=0
-ASKIT_ADD_ASK=1 "$launcher" || status=$?
-test "$status" -eq 2
-grep -Fxq 'prior version' "$template"
-cp "$tmp/expected" "$payload/$template"
-
-mkdir nested
-out="$(cd nested && ../ask upgrade)"
-grep -Fq "refreshed kit-owned paths from AskIt $version" <<< "$out"
-cmp "$template" "$tmp/expected"
+"$launcher" install --skip-prepare "$PWD"
+test ! -e _ask
+test ! -e .agents/ask
+test -f .ask/binding.json
 grep -Fxq '# Project instructions' AGENTS.md
-grep -Fxq 'Project content' README.md
-test "$(grep -Fc '## Required AskIt workflow' AGENTS.md)" -eq 1
-test ! -e _ask/tests
+"$launcher" session > "$tmp/session"
+grep -Fq 'AskIt session instructions' "$tmp/session"
+cp AGENTS.md "$tmp/instructions"
 "$launcher" upgrade
-cmp "$template" "$tmp/expected"
-echo 'PASS: package installs and upgrades an AskIt project without fetching Git sources'
+cmp AGENTS.md "$tmp/instructions"
+echo 'PASS: package seeds one shared Git checkout and binds a project offline'

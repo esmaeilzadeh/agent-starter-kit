@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -16,6 +17,10 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="askit-client-hooks-")
         self.root = Path(self.temporary.name)
         self.kit = ROOT
+        bindir = self.root / 'bin'
+        bindir.mkdir()
+        (bindir / 'askit').symlink_to(ROOT / 'askit')
+        self.env = dict(os.environ, PATH=str(bindir) + os.pathsep + os.environ['PATH'])
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
@@ -46,22 +51,22 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         return subprocess.run(
             ["bash", str(source / "_ask/scripts/install-kit.sh"), *flags, str(target)],
             capture_output=True,
-            text=True,
+            text=True, env=self.env,
         )
 
     def invoke_cursor(self, target: Path) -> dict:
         handlers = json.loads((target / ".cursor/hooks.json").read_text())["hooks"]["sessionStart"]
-        command = next(item["command"] for item in handlers if "access-preflight.sh" in item["command"])
-        result = subprocess.run(command, shell=True, cwd=target, capture_output=True, text=True)
+        command = next(item["command"] for item in handlers if item["command"] == "askit session --runtime cursor")
+        result = subprocess.run(command, shell=True, cwd=target, env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
     def invoke_codex(self, target: Path) -> dict:
         handlers = json.loads((target / ".codex/hooks.json").read_text())["hooks"]["SessionStart"]
         hook = next(item for item in handlers if any(
-            "session-start.py" in entry.get("command", "") for entry in item.get("hooks", [])))
+            entry.get("command") == "askit session --runtime codex" for entry in item.get("hooks", [])))
         command = hook["hooks"][0]["command"]
-        result = subprocess.run(command, shell=True, cwd=target / "nested", capture_output=True, text=True)
+        result = subprocess.run(command, shell=True, cwd=target / "nested", env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
@@ -80,19 +85,19 @@ class ClientWorkflowHooksTests(unittest.TestCase):
             self.assertIn("workflow.md#model-confidence-escalation", context)
             self.assertIn("_ask/policies/verification.md", context)
             self.assertIn("project access preflight passed", context)
-        self.assertIn(".agents/ask/session.md", (target / ".cursor/rules/starter-kit-bootstrap.mdc").read_text())
+        self.assertIn("askit session", (target / ".cursor/rules/starter-kit-bootstrap.mdc").read_text())
 
     def assert_startup_instructions(self, target: Path) -> None:
         instructions = target / "AGENTS.md"
         self.assertTrue(instructions.is_file(), "Hookless sessions need root instructions")
         for path in (instructions, target / ".claude/rules/askit.md"):
             content = path.read_text(encoding="utf-8")
-            self.assertEqual(content.count("## Required AskIt workflow"), 1)
-            self.assertIn("Before starting or resuming any repository task", content)
-            self.assertIn(".agents/ask/session.md", content)
-            self.assertIn("stop project work", content)
+            self.assertEqual(content.count("<!-- BEGIN AskIt workflow -->"), 1)
+            self.assertIn("Before any repository work", content)
+            self.assertIn("askit session", content)
+            self.assertIn("stop and report setup failure", content)
         result = subprocess.run(["git", "check-ignore", "AGENTS.md", ".claude/rules/askit.md"],
-                                cwd=target, capture_output=True, text=True)
+                                cwd=target, env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
     def test_fresh_install_loads_workflow_in_both_runtimes(self) -> None:
@@ -102,15 +107,11 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         self.assert_startup_instructions(target)
         self.assert_loaded(target)
 
-        (target / "ask").write_text("#!/bin/sh\necho 'write denied at .git' >&2\nexit 1\n", encoding="utf-8")
-        (target / "ask").chmod(0o755)
-        failures = (
-            self.invoke_cursor(target)["additional_context"],
-            self.invoke_codex(target)["hookSpecificOutput"]["additionalContext"],
-        )
-        for failure in failures:
-            self.assertIn("write denied at .git", failure)
-            self.assertIn("STOP:", failure)
+        (target / '.ask/binding.json').write_text('{"schema":"unsupported"}')
+        result = subprocess.run([str(ROOT / 'askit'), 'session'], cwd=target,
+                                capture_output=True, text=True, env=self.env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('incompatible AskIt binding', result.stderr)
 
     def test_reinstall_preserves_client_instructions_and_hooks(self) -> None:
         target = self.client("existing")
@@ -144,7 +145,7 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         self.assert_startup_instructions(target)
         override_after = (target / "AGENTS.override.md").read_text()
         self.assertTrue(override_after.startswith(override))
-        self.assertEqual(override_after.count("## Required AskIt workflow"), 1)
+        self.assertEqual(override_after.count("<!-- BEGIN AskIt workflow -->"), 1)
         self.assertTrue(claude_rule.read_bytes().startswith(b"# Client Claude rule\r\n\r\n"))
         (target / "AGENTS.md").write_bytes((target / "AGENTS.md").read_bytes() + b"\nClient addition\n")
         result = self.install(target, "--skip-prepare")
@@ -194,8 +195,9 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         (target / "AGENTS.md").write_bytes(agents)
         result = self.install(target, "--skip-prepare")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((target / "AGENTS.md").read_bytes(), agents)
-        self.assertFalse((target / ".claude/rules/askit.md").exists())
+        self.assertTrue((target / "AGENTS.md").read_bytes().startswith(agents))
+        self.assertFalse((target / "ask").exists())
+        self.assertTrue((target / ".ask/binding.json").is_file())
 
     def test_install_preserves_hook_files_without_startup_events(self) -> None:
         target = self.client("other-events-only")
@@ -257,9 +259,9 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         self.assertEqual(codex_after["hooks"]["PostToolUse"], codex_config["hooks"]["PostToolUse"])
         self.assertEqual(cursor_after["hooks"]["sessionStart"][0], cursor_config["hooks"]["sessionStart"][0])
         self.assertEqual(codex_after["hooks"]["SessionStart"][0], codex_config["hooks"]["SessionStart"][0])
-        self.assertEqual(sum("access-preflight.sh" in item["command"]
+        self.assertEqual(sum(item["command"] == "askit session --runtime cursor"
                              for item in cursor_after["hooks"]["sessionStart"]), 1)
-        self.assertEqual(sum(any("session-start.py" in hook.get("command", "")
+        self.assertEqual(sum(any(hook.get("command") == "askit session --runtime codex"
                                  for hook in item.get("hooks", []))
                              for item in codex_after["hooks"]["SessionStart"]), 1)
         self.assertTrue((target / ".codex/hooks.json").is_file(),

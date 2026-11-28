@@ -5,7 +5,7 @@ import json
 import subprocess
 from . import CAPABILITY
 from .adapters import adapter_digest
-from .contracts import policy_path, Invalid, POLICY, digest, file_digest, load, slug, text
+from .contracts import policy_digest, Invalid, POLICY, digest, file_digest, load, slug, text
 from .coverage import scoped_tests, validate_plan
 from .evidence import (file_digest_bytes, git, policy_digest_at, read_at, review_errors,
                        runtime_digest_at, source_changes,
@@ -72,8 +72,8 @@ def evaluate_completion(contracts, review, executions, trusted_context):
         if scope=='task' and review_scope not in {'workstream','task'}:errors.append('semantic review scope does not cover task completion')
         if scope=='task' and review_scope=='task' and review_task!=task_id:errors.append('semantic review belongs to another task')
         errors.extend(review_errors(root,contracts,semantic,sha))
-        policy_digest=policy_digest_at(root,sha) if historical else file_digest(policy_path(root))
-        if policy_digest!=pin['policy_digest']:errors.append('changed policy artifact')
+        current_policy_digest=policy_digest_at(root,sha) if historical else policy_digest(root)
+        if current_policy_digest!=pin['policy_digest']:errors.append('changed policy artifact')
         finals={};reds={};seen_runs=set()
         runners={r['id']:r for r in plan['runners']};test_map={t['id']:t for t in plan['tests']}
         for execution_report in executions:

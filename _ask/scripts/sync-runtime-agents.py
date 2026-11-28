@@ -331,6 +331,15 @@ def resolve_slug(
     work: dict,
     env: dict,
 ) -> str:
+    runtime_cfg = dict(runtime_cfg)
+    for overlay in (consumer, work):
+        scoped = overlay.get(runtime, {}) if overlay else {}
+        if isinstance(scoped, dict):
+            for name in ('roles', 'pools'):
+                if name in scoped:
+                    if not isinstance(scoped[name], dict):
+                        raise SystemExit(f'invalid {runtime} {name}: expected a model mapping')
+                    runtime_cfg[name] = {**runtime_cfg.get(name, {}), **scoped[name]}
     risk = (
         (work.get("risk") if work else None)
         or (consumer.get("risk") if consumer else None)
@@ -427,6 +436,8 @@ def resolve_effort(stage: str, model: str, cfg: dict, consumer: dict, work: dict
 
 
 def bindings_dir(root: Path) -> Path:
+    if (root / '.ask/binding.json').is_file():
+        root = Path(os.environ.get('ASK_RUNTIME') or Path(__file__).resolve().parents[2])
     ask_bind = root / ".agents" / "ask" / "bindings"
     if (root / ".agents" / "ask" / "stages").is_dir() and ask_bind.is_dir():
         return ask_bind

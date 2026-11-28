@@ -20,16 +20,12 @@ chmod 0755 "$package"
 payload="$package/usr/share/askit/$version"
 mkdir -p "$package/DEBIAN" "$package/usr/bin" "$payload"
 
-# Archive the tagged files, excluding local checkout state and authoring tools.
-manifest="$(git show "$commit:_ask/scripts/client-runtime-paths.txt")"
-paths=(askit)
-while IFS= read -r path; do
-  if git cat-file -e "$commit:$path" 2>/dev/null; then
-    paths+=("$path")
-  fi
-done <<< "$manifest"
-git archive "$commit" -- "${paths[@]}" | tar -x -C "$payload"
-printf '%s\n' "$version" > "$payload/release-version"
+# The package seeds the same independent Git checkout as the Git installer.
+git bundle create "$payload/runtime.bundle" "refs/tags/$tag"
+git show "$commit:askit" > "$payload/askit"
+chmod 0755 "$payload/askit"
+printf '%s\n' "$commit" > "$payload/release-commit"
+printf '%s\n' "$tag" > "$payload/release-tag"
 ln -s "../share/askit/$version/askit" "$package/usr/bin/askit"
 
 cat > "$package/DEBIAN/control" <<EOF
@@ -39,10 +35,10 @@ Architecture: all
 Section: devel
 Priority: optional
 Maintainer: AskIt maintainers <esmaeilzadeh@users.noreply.github.com>
-Depends: bash, git, python3 (>= 3.11), rsync
+Depends: bash, git, python3 (>= 3.11), rsync, util-linux
 Homepage: https://github.com/esmaeilzadeh/agent-starter-kit
 Description: Agent Starter Kit launcher and project workflow runtime
- Installs and refreshes the AskIt workflow in local Git repositories.
+ Maintains shared workflow defaults and explicit local repository bindings.
 EOF
 
 export SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$commit")"

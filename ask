@@ -15,13 +15,21 @@ usage() {
   cat <<'EOF'
 ask — Agent Starter Kit (not a generic scripts/ folder)
 
-Usage: ./ask <command> [args]
+Usage: askit <command> [args]
+       ./ask <command> [args]
        ./ask [-h|--help|help]
 
 Same help: no command, -h, --help, or help.
-In a repo that already has the kit, `askit` prints this same text (it wraps ./ask).
+Shared defaults and scripts stay in the home-folder installation.
+Client ./ask forwards to askit; repository bindings explicitly opt in.
 
 Commands:
+  session | stage <name>
+      Load shared workflow instructions and append repository additions.
+
+  uninstall | unbind
+      Remove managed bindings and retain project settings/work.
+
   access-check
       Probe write access to local Git metadata and the workspace. No flags.
 
@@ -76,15 +84,15 @@ Commands:
       _ask/agents and _ask/bindings. No flags.
 
   install [--dry-run] [--force] [--skip-prepare] <target-repo>
-      Overlay kit package + adapter onto another git repo.
+      Bind another Git repository to the shared installation.
       --dry-run         print paths; copy nothing
-      --force           overwrite existing kit-owned files
+      --force           compatibility flag; edited client files remain protected
       --skip-prepare    skip ./ask prepare and ./ask sync in the target
       <target-repo>     required path; must already be a git repo
       Does not touch that repo's docs/, scripts/, tests/, or src/.
 
   upgrade [--prepare]
-      Refresh kit-owned files from the locally installed AskIt package.
+      Refresh/migrate repository bindings from the shared installation.
       --prepare   also prepare the project's pinned Community Skills
 
   prepare

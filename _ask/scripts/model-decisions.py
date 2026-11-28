@@ -16,7 +16,7 @@ import tempfile
 
 ROOT = Path(os.environ.get('ASK_ROOT') or Path(__file__).resolve().parents[2]).resolve()
 _SPEC = importlib.util.spec_from_file_location(
-    'ask_runtime_models', ROOT / '_ask/scripts/sync-runtime-agents.py')
+    'ask_runtime_models', Path(__file__).with_name('sync-runtime-agents.py'))
 _MODELS = importlib.util.module_from_spec(_SPEC)
 assert _SPEC.loader is not None
 _SPEC.loader.exec_module(_MODELS)

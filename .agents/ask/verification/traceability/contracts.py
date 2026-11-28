@@ -73,7 +73,12 @@ def scenario(value):
 
 def policy_path(root):
     root = Path(root)
-    for path in (root / '.agents/ask.local/policies/delegation.md', root / POLICY):
-        if path.is_file():
-            return path
+    if not (root / '.ask/binding.json').is_file() and (root / POLICY).is_file():
+        return root / POLICY
     return Path(os.environ.get('ASK_RUNTIME') or Path(__file__).resolve().parents[4]) / POLICY
+
+
+def policy_digest(root):
+    default = file_digest(policy_path(root))
+    addition = Path(root) / '.agents/ask.local/policies/delegation.md'
+    return digest({'default': default, 'additions': file_digest(addition)}) if addition.is_file() else default

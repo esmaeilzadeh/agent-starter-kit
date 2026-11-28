@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(os.environ.get('ASK_ROOT') or Path(__file__).resolve().parents[2]).resolve()
 _SPEC = importlib.util.spec_from_file_location(
-    'ask_runtime_decisions', ROOT / '_ask/scripts/model-decisions.py')
+    'ask_runtime_decisions', Path(__file__).with_name('model-decisions.py'))
 _DECISIONS = importlib.util.module_from_spec(_SPEC)
 assert _SPEC.loader is not None
 _SPEC.loader.exec_module(_DECISIONS)

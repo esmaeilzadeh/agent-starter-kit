@@ -31,3 +31,21 @@ clients, stale inherited roots, verification, hooks, legacy migration, unbinding
 and atomic failure); five access checks and five existing model-configuration
 tests pass. Packaging, shared update locking, older installer fixtures, and
 full-suite verification remain in progress.
+
+## Lifecycle and customization refinements
+
+The user clarified that defaults remain under the home-folder installation and
+client skills/flows may append instructions, never replace shared skill bodies.
+Configuration (including role/pool/stage model maps and verification settings)
+may override defaults. Loader and adapter generation preserve that distinction.
+
+Added shared read/update locking, dirty-checkout refusal, offline Git-bundle
+package provisioning, source-project file preservation, and lifecycle integration
+tests. These tests run against committed revisions and are the next validation
+step. The native hook schemas were checked against the official Codex and Cursor
+documentation linked in the integration guide; actual interactive editor use
+remains a separate check.
+
+The local OpenCode catalog lists the approved lightning-free model, but does not
+list beam-free, deepseek-v4.1-flash-free, or nemotron-3.5-super-vl-free. The
+independent Phase 0 model substitution is not applied: no silent replacements.

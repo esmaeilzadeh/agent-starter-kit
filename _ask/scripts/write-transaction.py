@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from client_ignores import SHARED, STAGES, consumer_rules
-from client_instructions import INSTRUCTION_FILES, with_bootstrap, without_bootstrap
+from client_instructions import INSTRUCTION_FILES, with_bootstrap, without_bootstrap, without_managed_hooks
 
 
 def fail(message: str) -> None:
@@ -327,22 +327,10 @@ def shared_ignore_update(before: bytes, after: bytes) -> bool:
 
 
 def shared_hook_update(name: str, before: bytes, after: bytes) -> bool:
-    event = "sessionStart" if name == ".cursor/hooks.json" else "SessionStart"
-
-    def client_handlers(raw):
-        try:
-            config = json.loads(raw)
-            handlers = config.get("hooks", {}).get(event, [])
-            if name == ".cursor/hooks.json":
-                return [entry for entry in handlers
-                        if entry.get("command") not in {".cursor/hooks/access-preflight.sh", "askit session --runtime cursor"}]
-            return [entry for entry in handlers
-                    if not any(item.get("type") == "command" and ("session-start.py" in item.get("command", "") or item.get("command") == "askit session --runtime codex")
-                               for item in entry.get("hooks", []))]
-        except (KeyError, TypeError, ValueError):
-            return None
-
-    return client_handlers(before) is not None and client_handlers(before) == client_handlers(after)
+    try:
+        return without_managed_hooks(name, json.loads(before)) == without_managed_hooks(name, json.loads(after))
+    except (ValueError, TypeError):
+        return False
 
 
 def prepared_skill_outputs(root: Path, stage: Path, changes: list[str]) -> set[str]:

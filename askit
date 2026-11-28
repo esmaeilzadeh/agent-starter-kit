@@ -17,7 +17,7 @@ Usage:
   --ref      full commit SHA to check out
   --expected-commit  same full commit SHA, checked before install
   --prefix   install prefix; askit goes in <prefix>/bin (default: ~/.local)
-  --here     also overlay the kit into the current git repo
+  --here     also bind the current Git repository
 
 Then in an app git repo:
   askit
@@ -211,7 +211,7 @@ askit_self_install() {
     return 2
   fi
 
-  local CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/askit/kit"
+  local CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
   local BIN="$PREFIX/bin"
   local CACHE_PARENT STAGING BACKUP="" RELEASE FETCHED_REF ACTUAL_COMMIT RUNTIME_PATHS
 
@@ -223,7 +223,26 @@ askit_self_install() {
   echo "askit: cache $CACHE"
 
   CACHE_PARENT="$(dirname "$CACHE")"
+  python3 - "$CACHE" <<'PY_ROOT'
+import os, pathlib, subprocess, sys
+path = pathlib.Path(sys.argv[1]).absolute()
+for parent in (path, *path.parents):
+    if parent.is_symlink():
+        raise SystemExit('askit: shared installation path must not contain symlinks')
+result = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
+if result.returncode == 0 and path.resolve().is_relative_to(pathlib.Path(result.stdout.strip()).resolve()):
+    raise SystemExit('askit: shared installation must be outside the client repository')
+PY_ROOT
   mkdir -p "$CACHE_PARENT"
+  if [[ -L "$CACHE_PARENT/runtime.lock" ]]; then echo 'askit: unsafe runtime lock' >&2; return 1; fi
+  exec {ASKIT_UPDATE_LOCK}>"$CACHE_PARENT/runtime.lock"
+  if ! flock -n -x "$ASKIT_UPDATE_LOCK"; then
+    echo 'askit: shared runtime is in use; retry the update after active commands finish.' >&2
+    return 1
+  fi
+  if [[ -e "$CACHE" ]]; then
+    askit_release_record "$CACHE" check || return $?
+  fi
   STAGING="$(mktemp -d "$CACHE_PARENT/kit.XXXXXX")"
   trap '[[ -z "${STAGING:-}" ]] || rm -rf "$STAGING"' RETURN
   RELEASE="$STAGING/repo"
@@ -322,7 +341,7 @@ if [[ "$_askit0" == "bash" || "$_askit0" == "sh" || "$_askit0" == "-bash" || "$_
   exit
 fi
 
-if [[ "${1:-}" == "self-install" ]]; then
+if [[ "${1:-}" == "self-install" || "${1:-}" == "update" ]] && [[ ! -f "$(dirname "$(readlink -f "$0")")/runtime.bundle" ]]; then
   shift
   askit_self_install "$@"
   exit
@@ -343,6 +362,16 @@ askit_home() {
 }
 
 ASKIT_DIR="$(askit_home)"
+if [[ -f "$ASKIT_DIR/runtime.bundle" ]]; then
+  package_commit="$(<"$ASKIT_DIR/release-commit")"
+  package_ref="$(<"$ASKIT_DIR/release-tag")"
+  shared="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
+  if [[ "${1:-}" == "update" || ! -x "$shared/askit" ]]; then
+    askit_self_install --source "$ASKIT_DIR/runtime.bundle" --ref "$package_ref" --expected-commit "$package_commit"
+    [[ "${1:-}" != "update" ]] || exit 0
+  fi
+  exec "$shared/askit" "$@"
+fi
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$ASKIT_DIR/_ask/scripts:$ASKIT_DIR/.agents/ask"
 unset ASK_ROOT ASK_RUNTIME ASKIT_TRANSACTION_ACTIVE
@@ -350,8 +379,11 @@ if [[ "${1:-}" == "verify-release-cache" ]]; then
   askit_release_record "$ASKIT_DIR" check
   exit
 fi
-ASKIT_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/askit/kit"
+ASKIT_CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
 if [[ -d "$ASKIT_CACHE" && "$(cd "$ASKIT_CACHE" && pwd -P)" == "$ASKIT_DIR" ]]; then
+  if [[ -L "$(dirname "$ASKIT_CACHE")/runtime.lock" ]]; then echo 'askit: unsafe runtime lock' >&2; exit 1; fi
+  exec {ASKIT_COMMAND_LOCK}>"$(dirname "$ASKIT_CACHE")/runtime.lock"
+  flock -s "$ASKIT_COMMAND_LOCK"
   askit_release_record "$ASKIT_DIR" check || exit $?
 fi
 
@@ -392,8 +424,13 @@ askit — installed launcher for the Agent Starter Kit
 
 Usage:
   askit trust                 trust this checkout's executable identity
-  askit upgrade [--prepare]   refresh this project's kit from the local runtime
-  askit --version             show the local AskIt version
+  askit upgrade [--prepare]   refresh/migrate this repository's bindings
+  askit session               load shared workflow and project customizations
+  askit stage <name>          load a shared stage and project customization
+  askit install <repo>        explicitly bind a repository
+  askit unbind                remove managed bindings; retain project settings
+  askit update [options]      install a reviewed shared revision (self-install options)
+  askit --version             show the local AskIt revision
   askit completion            print shell completion code
   askit completion-install    opt in to installing shell completion
   askit <command>             run a command in a trusted Ask checkout
@@ -488,8 +525,12 @@ if [[ "$cmd" == "install" ]]; then
   exec "$ASKIT_DIR/_ask/scripts/install-kit.sh" "$@"
 fi
 if [[ "$cmd" == "session" || "$cmd" == "stage" ]] && [[ ! -f "${git_root:-/nonexistent}/.ask/binding.json" ]]; then
-  echo 'STOP: AskIt is not bound to this repository; run askit install explicitly.' >&2
-  exit 1
+  if [[ "$cmd" == session ]]; then
+    shift
+    exec python3 "$ASKIT_DIR/_ask/scripts/session-start.py" "$@"
+  fi
+  shift
+  exec python3 "$ASKIT_DIR/_ask/scripts/session-start.py" --stage "${1:?stage required}"
 fi
 
 if [[ -z "$git_root" ]]; then
@@ -499,7 +540,9 @@ fi
 
 if [[ "$ask_repo" -eq 1 ]]; then
   if [[ -f "$git_root/.ask/binding.json" ]]; then
-    python3 -c 'import sys; from pathlib import Path; from shared_runtime import binding; binding(Path(sys.argv[1]))' "$git_root"
+    if [[ "$cmd" != session && "$cmd" != stage ]]; then
+      python3 -c 'import sys; from pathlib import Path; from shared_runtime import binding; binding(Path(sys.argv[1]))' "$git_root"
+    fi
     if [[ "$cmd" != "session" && "$cmd" != "stage" && "$cmd" != "access-check" ]]; then
       askit_project_trust check || exit $?
     fi

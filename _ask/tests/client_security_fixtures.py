@@ -36,6 +36,7 @@ class ClientFixture:
             "TMPDIR": str(self.tmp),
             "XDG_CONFIG_HOME": str(self.config),
             "XDG_CACHE_HOME": str(self.cache),
+            "XDG_DATA_HOME": str(self.cache),
             "ASKIT_PREFIX": str(self.prefix),
             "ASKIT_SKIP_COMPLETION_INSTALL": "1",
             "SKIP_INSTALL": "1",

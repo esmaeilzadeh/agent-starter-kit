@@ -50,3 +50,39 @@ def without_bootstrap(data: bytes) -> bytes:
     with_bootstrap(data)  # Validate ownership before removing anything.
     start, end = data.index(BEGIN), data.index(END) + len(END)
     return data[:start] + data[end:]
+
+
+CURSOR_COMMANDS = {'.cursor/hooks/access-preflight.sh', 'askit session --runtime cursor'}
+CODEX_COMMANDS = {'python3 "$(git rev-parse --show-toplevel)/_ask/scripts/session-start.py" codex',
+                  'askit session --runtime codex'}
+
+
+def without_managed_hooks(name: str, config: dict) -> dict:
+    import copy
+    result = copy.deepcopy(config)
+    if not isinstance(result, dict) or not isinstance(result.get('hooks', {}), dict):
+        raise ValueError('invalid hook configuration')
+    event = 'sessionStart' if name == '.cursor/hooks.json' else 'SessionStart'
+    entries = result.get('hooks', {}).get(event, [])
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        raise ValueError('invalid hook entries')
+    retained = []
+    for entry in entries:
+        if name == '.cursor/hooks.json':
+            if entry.get('command') not in CURSOR_COMMANDS:
+                retained.append(entry)
+        else:
+            hooks = entry.get('hooks', [])
+            if not isinstance(hooks, list) or any(not isinstance(hook, dict) for hook in hooks):
+                raise ValueError('invalid hook handlers')
+            remaining = [hook for hook in hooks if hook.get('type') != 'command' or hook.get('command') not in CODEX_COMMANDS]
+            if remaining or not hooks:
+                retained.append(dict(entry, hooks=remaining))
+    if 'hooks' in result:
+        if retained:
+            result['hooks'][event] = retained
+        else:
+            result['hooks'].pop(event, None)
+        if not result['hooks']:
+            result.pop('hooks')
+    return result
