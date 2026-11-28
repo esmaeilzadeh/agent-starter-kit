@@ -16,6 +16,7 @@ SOURCE=Path(__file__).resolve().parents[2]
 class Consumer:
     def __init__(self,omit_e2e=False,tasks=False,behavior_change=True,change_kind="new",split_failure=False,start_task_before_candidate=False,node=False,local_kit=False):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
+        self.local_kit=local_kit
         self.git('init','-q','-b','agent/w');self.git('config','user.email','test@example.com');self.git('config','user.name','Test')
         self.write('.gitignore','__pycache__/\nverification-result.json\nwork/w/traceability/\nwork/w/inner-loop/state.*\nwork/w/inner-loop/results/\nwork/w/inner-loop/evidence/\n')
         if local_kit:
@@ -107,5 +108,9 @@ checks:
                 'tests':[{'id':t['id'],'decision':'APPROVED','assertion_assessment':'Checks literal HELLO, not output derived from render','counterexample':'Returning the input unchanged fails exact output comparison','tdd_continuity_assessment':'Same test source and exact output assertions in red and green'} for t in plan['tests']]}
     def context(self):return {'root':self.root,'candidate_sha':self.sha,'scope':'workstream','task_id':None,'static_checks':{'result':'pass','candidate_sha':self.sha}}
     def command(self,*args):
-        env={k:v for k,v in os.environ.items() if not k.startswith(('ASK_TRACEABILITY_','VERIFY_')) and k not in {'ASK_ROOT','ASK_WORK_ID'}}
-        return subprocess.run([str(self.root/'ask'),*args],cwd=self.root,text=True,capture_output=True,env=dict(env,PYTHONDONTWRITEBYTECODE='1'))
+        env={k:v for k,v in os.environ.items() if not k.startswith(('ASK_TRACEABILITY_','VERIFY_')) and k not in {'ASK_ROOT','ASK_RUNTIME','ASK_WORK_ID'}}
+        launcher=self.root/'ask'
+        if self.local_kit:
+            launcher=SOURCE/'ask'
+            env.update(ASK_ROOT=str(self.root),ASK_RUNTIME=str(SOURCE))
+        return subprocess.run([str(launcher),*args],cwd=self.root,text=True,capture_output=True,env=dict(env,PYTHONDONTWRITEBYTECODE='1'))

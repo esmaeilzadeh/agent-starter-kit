@@ -18,7 +18,9 @@ SKIP_INSTALL=1 "$ROOT/_ask/scripts/install-kit.sh" --skip-prepare "$TMP"
 cmp _ask/bindings/models.yaml .agents/ask.local/bindings/models.yaml
 cmp _ask/skills/manifest.yaml .agents/ask.local/skills/manifest.yaml
 cmp _ask/agents/01-grill.local.md .agents/ask.local/stages/01-grill.md
-grep -q 'project stage override' .cursor/commands/01-grill.md
+grep -q 'askit stage 01-grill' .cursor/commands/01-grill.md
+"$ROOT/askit" stage 01-grill > "$TMP/stage.md"
+grep -q 'project stage override' "$TMP/stage.md"
 git add .agents/ask.local
 printf 'codex:\n  01-grill: gpt-6.1-sol\n' > .agents/ask.local/bindings/models.yaml
 SKIP_INSTALL=1 "$ROOT/_ask/scripts/install-kit.sh" --skip-prepare "$TMP"

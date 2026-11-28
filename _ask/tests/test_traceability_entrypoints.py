@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'.agents/ask'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from traceability_fixture import Consumer
 from traceability_support import supports_node_tests
 
@@ -174,7 +175,8 @@ class EntrypointTests(unittest.TestCase):
     def complete_evidence_agrees_across_entrypoints(self, *, local_kit):
         c=self.consumer(tasks=True,start_task_before_candidate=True,local_kit=local_kit)
         if local_kit:
-            self.assertEqual(c.git('ls-files','--','ask','_ask','.agents/ask'),'')
+            self.assertEqual(c.git('ls-files','--','_ask','.agents/ask'),'')
+            self.assertIn('exec askit', (c.root/'ask').read_text())
         self.require_pass(c.command('verify'))
         if local_kit:
             from verification.traceability.service import inspect_completion
