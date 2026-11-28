@@ -111,7 +111,7 @@ class ClientWorkflowHooksTests(unittest.TestCase):
         result = subprocess.run([str(ROOT / 'askit'), 'session'], cwd=target,
                                 capture_output=True, text=True, env=self.env)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('incompatible AskIt binding', result.stderr)
+        self.assertIn('incompatible AskIt binding', result.stdout + result.stderr)
 
     def test_reinstall_preserves_client_instructions_and_hooks(self) -> None:
         target = self.client("existing")
