@@ -113,16 +113,17 @@ config:
   markdownAutoWrap: false
   flowchart:
     wrappingWidth: 800
+    minNodeWidth: 420
 ---
 flowchart TD
-    Build[Build the next authorized task] --> Candidate[Run checks and commit candidate]
-    Candidate --> Review[Independently review this exact candidate]
+    Build[Build the next authorized task] ==> Candidate[Run checks and commit candidate]
+    Candidate ==> Review[Independently review this exact candidate]
     Review -->|Findings| Resolve[Resolve findings or check failures]
     Resolve -->|Resolved within scope| Candidate
-    Review -->|Approved| Gate{Current approval and<br/>integration checks pass?}
+    Review ==>|Approved| Gate[Current approval and integration checks pass?]
     Gate -->|No| Resolve
-    Gate -->|Yes| Integrate[Integrate task and record evidence]
-    Integrate -->|Next task| Build
+    Gate ==>|Yes| Integrate[Integrate task and record evidence]
+    Integrate ==>|Next task| Build
     Build -.->|Contract must change| Change[Pause; propose Spec Change to the human]
     Resolve -.->|Contract must change| Change
     Change -.->|Approved| Revise[Revise affected artifacts and renew required reviews]
@@ -130,6 +131,7 @@ flowchart TD
     Change -.->|Keep current spec| Resolve
     Resolve -.->|No valid path within the current spec| Blocked[Record blocker and wait]
 
+    classDef default fill:#e8f0fe,stroke:#1e3a5f,stroke-width:3px,color:#122d4a,font-weight:bold
     classDef exception fill:#fff4df,stroke:#8a5000,stroke-width:3px,color:#633900,font-weight:bold
     class Change,Revise,Blocked exception
 ```
@@ -153,13 +155,24 @@ Every changed candidate needs fresh checks and independent review. The coordinat
 For consequential decisions, check human authority first, then missing facts, then confidence in the technical decision. Every path stays within authorized scope and required checks.
 
 ```mermaid
+---
+config:
+  markdownAutoWrap: false
+  flowchart:
+    wrappingWidth: 800
+    minNodeWidth: 420
+---
 flowchart TD
-    Authority{Human authority or<br/>preference required?} -->|Yes| Human[Ask the human and wait]
-    Authority -->|No| Missing{Missing facts?}
+    Authority[Human authority or preference required?] -->|Yes| Human[Ask the human and wait]
+    Authority ==>|No| Missing[Missing facts?]
     Missing -->|Yes| Investigate[Investigate, then reassess]
-    Missing -->|No| Confidence{Technical confidence<br/>above 90 percent?}
-    Confidence -->|Yes| Continue[Continue with required checks]
-    Confidence -->|No| Consult[Consult the next configured model<br/>then reassess]
+    Missing ==>|No| Confidence[Technical confidence above 90 percent?]
+    Confidence ==>|Yes| Continue[Continue with required checks]
+    Confidence -->|No| Consult[Consult the next configured model; then reassess]
+
+    classDef default fill:#e8f0fe,stroke:#1e3a5f,stroke-width:3px,color:#122d4a,font-weight:bold
+    classDef exception fill:#fff4df,stroke:#8a5000,stroke-width:3px,color:#633900,font-weight:bold
+    class Human,Investigate,Consult exception
 ```
 
 Investigation uses documentation, code inspection, reproduction, or experiments. If evidence cannot be obtained, record the limitation and ask for the access or decision needed to proceed.
