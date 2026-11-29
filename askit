@@ -368,6 +368,7 @@ if [[ -n "$private_python" ]]; then
     exit 1
   fi
   unset PYTHONHOME PYTHONPATH
+  export PYTHONDONTWRITEBYTECODE=1
   export PATH="$(cd "$private_python/bin" && pwd -P):$PATH"
 fi
 

@@ -93,7 +93,7 @@ Architecture: $arch
 Section: devel
 Priority: optional
 Maintainer: AskIt maintainers <esmaeilzadeh@users.noreply.github.com>
-Depends: bash, git, libc6 (>= 2.28), rsync, util-linux
+Depends: bash, git, libc6 (>= 2.28), libcrypt1, rsync, util-linux
 Homepage: https://github.com/esmaeilzadeh/agent-starter-kit
 Description: Agent Starter Kit launcher and project workflow runtime
  Maintains shared workflow defaults and explicit local repository bindings.

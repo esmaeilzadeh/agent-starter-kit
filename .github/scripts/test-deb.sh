@@ -75,7 +75,7 @@ grep -Fxq '# Project instructions' AGENTS.md
 PYTHONHOME=/nonexistent PYTHONPATH=/nonexistent "$launcher" session > "$tmp/session"
 grep -Fq 'AskIt session instructions' "$tmp/session"
 "$tmp/prefix/bin/askit" stage 00-explore > "$tmp/stage"
-grep -Fq 'Explore' "$tmp/stage
+grep -Fq 'Explore' "$tmp/stage"
 cp AGENTS.md "$tmp/instructions"
 "$launcher" upgrade
 cmp AGENTS.md "$tmp/instructions"
