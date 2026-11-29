@@ -31,66 +31,59 @@ These controls help expose mistakes and make changes easier to review and recove
 
 ## How work moves through the stages
 
-The agent first identifies the kind of request. A **feature** adds or changes expected behavior. A **bug fix** repairs a violation of an existing expectation and starts by reproducing the reported fault. A request containing both is split into separate workstreams with explicit dependencies.
+The agent first identifies the kind of request:
 
-**Investigation, review, and maintenance** start from the requested question or deliverable and its boundaries. Investigation gathers evidence; review reports findings; behavior-preserving maintenance improves structure while retaining the existing contract. They do not need an invented behavior change or failing test. Use the relevant stages and checks for that outcome; findings that call for a feature or bug fix enter the corresponding route before implementation.
+| Request | Route |
+| --- | --- |
+| **Feature** | Adds or changes expected behavior. Follow the feature flow below. |
+| **Bug fix** | Record expected and observed behavior → reproduce → add a focused regression → fix → review → verify. If reproduction fails, gather more evidence. |
+| **Investigation or review** | Answer the agreed question or report findings within the requested scope. |
+| **Maintenance** | Improve structure while preserving behavior, using applicable checks. No new feature specification or invented failing test is needed. |
+
+Mixed feature and bug requests use separate workstreams with explicit dependencies. Investigation or review findings that require code changes enter the appropriate route before implementation. See the [workflow policy](_ask/policies/workflow.md).
 
 A *workstream* is one bounded piece of work with its own branch, scope record, applicable specification links, and files under `work/<work-id>/`.
 
-The diagram shows the feature path with an active task graph. A task graph records the implementation tasks, their dependencies, allowed paths, and completion evidence.
+This is the normal **feature flow** with a task graph: a record of tasks, dependencies, allowed paths, and completion evidence. Exception handling is summarized below the diagram.
 
 ```mermaid
 flowchart TD
-    Request[Feature request] --> Gaps{Knowledge gaps to investigate?}
-    Gaps -->|Yes| Explore[00 Explore: gather evidence]
-    Gaps -->|No| Grill[01 Grill: clarify goals and decisions]
-    Explore --> Grill
-    Grill --> Intent{Human approves intent}
-    Intent -->|Request changes| Grill
-    Intent -->|Approve| Spec[02 Spec: define expected behavior]
-    Spec -->|Unresolved behavior choice| Clarify[Human resolves the choice]
-    Clarify -->|Within approved intent| Spec
-    Clarify -->|Intent must change| Change
-    Spec --> Challenge[03 Spec Challenge: test the assumptions]
-    Challenge -->|Ready| Plan[05 Plan: divide work into tasks]
-    Challenge -->|Meaning must change| Change[04 Spec Change: propose a revision]
-    Change --> Decision{Human decides}
-    Decision -->|Approve revision| Spec
-    Decision -->|Keep current contract| Reassess[Reassess a path within current scope]
-    Plan --> Implement[06 Implement: task loop with 07 Review and 08 finding resolution]
-    Implement -->|Contract conflict| Change
-    Implement -->|All tasks integrated| Verify[09 Verify: check the combined result]
-    Verify -->|Evidence complete| Accept[10 Accept: human acceptance by default]
-    Verify -->|Failure| Diagnose[Diagnose the failure]
-    Diagnose -->|Implementation violates contract| Implement
-    Diagnose -->|Check, test data, or environment fault| Repair[Repair verification within scope]
-    Repair --> Verify
-    Diagnose -->|Acceptance criterion or contract must change| Change
-    Diagnose -->|Unavailable environment or unresolved authority| Blocked[Record blocker and seek required input]
-    Blocked -->|Resolved| Verify
+    Clarify[Clarify the request<br/>Investigate when facts are missing] --> Intent{Human approves intent}
+    Intent -->|Request changes| Clarify
+    Intent -->|Approve| Spec[Define expected behavior]
+    Spec --> Challenge[Independently challenge the specification]
+    Challenge -->|Ready| Plan[Plan tasks and checks<br/>Independently review the plan]
+    Plan --> Build[Build, review, and integrate each task]
+    Build -->|All tasks integrated| Verify[Verify the combined result]
+    Verify -->|Evidence complete| Accept[Human accepts by default]
 ```
 
-| Stage | What it answers | What it leaves behind |
-| --- | --- | --- |
-| **00 Explore** | Are there knowledge gaps we need to investigate? | Evidence about the existing system, technologies, constraints, prior solutions, and documentation or web sources; an exploration map and a handoff to Intent. Skip when the evidence is sufficient. |
-| **01 Grill** | Are there goals, assumptions, or tradeoffs we need to clarify or challenge? | The complete intent for your approval, plus the workstream's model plan. |
-| **02 Spec** | Exactly what should the software do? | A specification with behavior, constraints, and acceptance criteria. |
-| **03 Spec Challenge** | Does that specification actually express the intended problem? | Independent findings, including counterexamples and unresolved decisions. |
-| **04 Spec Change** | Does new evidence require a different contract? | A proposed change, its impact, and a human decision. This is an interrupt when needed. |
-| **05 Plan** | What tasks deliver the specification, and how will each be checked? | A plan with dependencies, ownership, and required evidence. |
-| **06 Implement** | Can the agent build the agreed behavior within its assigned scope? | Code, tests, commits, and task results. |
-| **07 Review** | Does the current candidate meet the specification and project policy? | Independent findings tied to that candidate. |
-| **08 Refactor** | How should valid review findings be resolved? | Structural refactoring or defect repair with fresh checks, or escalation to Spec Change. |
-| **09 Verify** | What evidence supports the combined result? | Executed checks and the exact commit they verified; failures diagnosed before choosing a repair or escalation. |
-| **10 Accept** | Is the work eligible to close under the project's policy? | An acceptance decision with its evidence. |
+During clarification, you separately confirm the model plan. You then approve the complete intent and assumptions. Agents prepare the specification and plan from those decisions without routine reapproval. The plan review covers the specification, task graph, and test mapping before implementation.
 
-With an active task graph, Review and Refactor happen **inside each implementation task**. They are not repeated as unconditional outer passes after every task has integrated. Aggregate Verify and Accept still follow. The [stage contracts](.agents/ask/stages/) define each role.
+| If work cannot follow the normal path | What happens |
+| --- | --- |
+| A product behavior choice is unresolved | Pause dependent work and ask you. Approval of a feature alone does not authorize every behavior choice. |
+| Approved intent or the contract must change | Propose a **Spec Change** and await your decision. If approved, revise affected artifacts and obtain required reviews before resuming. If rejected, find a valid path within the current contract or record a blocker. |
+| Verification fails | Diagnose first. Repair code that violates the contract, or repair faulty checks, test data, or environment within scope; then rerun verification. Changing acceptance criteria requires Spec Change. |
+| Required access, an environment, or authority is unavailable | Record the blocker and seek the required input. Resume the affected checks when resolved. |
 
-Explore gathers evidence; Grill uses questions to sharpen decisions. An unclear destination may require either or both: investigate when facts are missing, and clarify or challenge what you want and why when decisions remain open.
+High-risk actions may also need your approval. Any explicit instruction to stop at an earlier stage remains binding.
 
-On the default feature path, you approve the complete intent and later accept the finished work. Agents prepare the intervening artifacts and may derive details supported by that intent and its approved assumptions. They must bring unresolved behavior choices back to you before proceeding with dependent work; choosing among materially different product behaviors is not authorized elaboration. If the answer changes approved intent or an established contract, it goes through Spec Change. Changed scope and high-risk actions can also require additional human input. An explicit instruction to stop at an earlier stage remains binding.
+| Stage | Purpose and result |
+| --- | --- |
+| **00 Explore** | Investigate missing facts and record evidence. Skip when evidence is sufficient. |
+| **01 Grill** | Clarify goals, assumptions, and tradeoffs; prepare intent and the model plan for your decisions. |
+| **02 Spec** | Define expected behavior, constraints, and acceptance criteria. |
+| **03 Spec Challenge** | Independently find contradictions, missing cases, and unresolved decisions. |
+| **04 Spec Change** | Propose a contract revision, its impact, and alternatives for your decision. Used only when needed. |
+| **05 Plan** | Define tasks, dependencies, ownership, checks, and required evidence. |
+| **06 Implement** | Produce code, tests, commits, and task results within scope. |
+| **07 Review** | Independently review the exact candidate against the specification and project policy. |
+| **08 Refactor** | Resolve findings through structural cleanup or defect repair; escalate contract changes. |
+| **09 Verify** | Run checks on the combined result and record the exact commit verified. |
+| **10 Accept** | Record the acceptance decision and evidence under project policy. |
 
-A reproduced bug follows a shorter path: record the expected and observed behavior, reproduce the fault, add a focused regression, make the smallest fix, review it, and verify it. It reuses the existing contract. If the bug cannot be reproduced, the agent records what it tried and gathers more evidence. See the [workflow policy](_ask/policies/workflow.md).
+With a task graph, Review and Refactor happen **inside each task**; they are not unconditional extra passes after all tasks integrate. Verify checks the combined result, followed by Accept. Spec Change is an interruption when needed. The [stage contracts](.agents/ask/stages/) define each role.
 
 ## Inside the implementation loop
 
@@ -98,56 +91,47 @@ Each task is small enough to review as a unit. The task graph controls its order
 
 ```mermaid
 flowchart TD
-    Task[Take the next authorized task] --> Red[Red: capture the failing behavior at a saved revision]
-    Red --> Green[Green: make the smallest change that passes]
-    Green --> Refactor[Refactor: simplify while checks stay green]
-    Refactor --> Slices{More behavioral slices?}
-    Slices -->|Yes| Red
-    Slices -->|No| Candidate[Run applicable checks and commit candidate]
-    Candidate --> Review[Independent review of this exact candidate]
-    Review -->|Local structural finding| Refactor
-    Review -->|Defect against the accepted spec| Red
-    Review -->|Contract change or unsafe ambiguity| Escalate[Stop and escalate]
-    Review -->|Approved| Gate{Current approval and integration checks pass?}
-    Gate -->|No| Block[Block or correct within retry limits]
-    Block -->|Correction authorized| Red
-    Gate -->|Yes| Integrate[Integrate task and publish evidence]
-    Integrate --> Next[Continue to the next task]
+    Build[Build the next authorized task] --> Candidate[Run checks and commit candidate]
+    Candidate --> Review[Independently review this exact candidate]
+    Review -->|Findings| Resolve[Resolve findings or check failures]
+    Resolve -->|Resolved within scope| Candidate
+    Review -->|Approved| Gate{Current approval and<br/>integration checks pass?}
+    Gate -->|No| Resolve
+    Gate -->|Yes| Integrate[Integrate task and record evidence]
+    Integrate -->|Next task| Build
 ```
 
-**Red → Green → Refactor** means first showing the expected behavior fail, then implementing it, then improving the code without changing the behavior. For a reported bug, reproduction comes before its regression test. Purely structural cleanup keeps existing checks green; it does not need an invented failing behavior test.
+Inside Build, repeat **Red → Green → Refactor** for each behavioral slice: save a revision showing the expected behavior fail, make the smallest passing change, then simplify while checks stay green. For a reported bug, reproduce it before adding its regression test. Structural cleanup uses existing checks without inventing a failing behavior test.
 
-Stage **08 Refactor** resolves review findings. Its structural-refactoring route uses the behavior-preserving TDD Refactor step shown above. A defect against the accepted specification returns to Red → Green for repair; correcting an incorrect cancellation rule is a defect repair. A required change to the specification enters Spec Change. Each changed candidate needs fresh checks and review. A broader structural refactor is recorded for later coordinator handling.
+Stage **08 Refactor** resolves findings according to their cause:
 
-Every changed candidate loses its previous approval. The coordinator integrates only the current approved candidate with passing checks; a worker's claim that tests passed is insufficient. Failed checks, unresolved findings, or exhausted retries block or escalate the task. See the [canonical task loop](.agents/ask/task-loop.md) and [evidence format](_ask/docs/inner-loop-evidence.md).
+| Finding or failure | Response |
+| --- | --- |
+| Local structural problem | Refactor while preserving behavior and passing checks. |
+| Defect against the accepted specification | Reproduce and repair through Red → Green. |
+| Faulty check, fixture, environment, or stale evidence | Correct within scope and renew the required checks or review. |
+| Contract change or unsafe ambiguity | Stop dependent work and escalate; contract changes require Spec Change. |
+| Broader structural refactor | Record it for later coordinator handling. |
+
+Every changed candidate needs fresh checks and independent review. The coordinator integrates only the current approved candidate with passing checks; a worker's claim that tests passed is insufficient. Unresolved findings, failed checks, and exhausted retries block or escalate the task. See the [canonical task loop](.agents/ask/task-loop.md) and [evidence format](_ask/docs/inner-loop-evidence.md).
 
 ## When an agent continues, consults, or stops
 
-Route uncertainty by what is missing: facts need investigation, technical judgment may benefit from consultation, and preferences or authority need the human. Confidence supports that routing; it does not replace evidence or authorization.
+For consequential decisions, check human authority first, then missing facts, then confidence in the technical decision. Every path stays within authorized scope and required checks.
 
 ```mermaid
 flowchart TD
-    Decision[Consequential decision] --> Authority{Requires human authority or preference?}
-    Authority -->|Yes| Human[Present evidence and choices; wait for the decision]
-    Authority -->|No| Missing{What is missing?}
-    Missing -->|Facts| Investigate[Read docs, inspect code, reproduce, or experiment]
-    Investigate --> Evidence{Enough evidence gathered?}
-    Evidence -->|Yes| Decision
-    Evidence -->|No, further investigation possible| Investigate
-    Evidence -->|No, blocked| Human
-    Missing -->|Technical judgment| Confidence{Confidence above 90 percent?}
-    Missing -->|Nothing material| Continue
-    Confidence -->|Yes| Continue[Continue within authorized scope and required checks]
-    Confidence -->|No| Rung{Another configured model rung available?}
-    Rung -->|Yes| Consult[Consult the next distinct model or settings once]
-    Consult --> Record[Record assessment and actual model settings]
-    Record --> Decision
-    Rung -->|No| Human
+    Authority{Human authority or<br/>preference required?} -->|Yes| Human[Ask the human and wait]
+    Authority -->|No| Missing{Missing facts?}
+    Missing -->|Yes| Investigate[Investigate, then reassess]
+    Missing -->|No| Confidence{Technical confidence<br/>above 90 percent?}
+    Confidence -->|Yes| Continue[Continue with required checks]
+    Confidence -->|No| Consult[Consult the next configured model<br/>then reassess]
 ```
 
-The agent first gathers relevant evidence within the authorized scope. A missing fact calls for documentation, code inspection, reproduction, or an experiment; another assessment of the same incomplete evidence may leave that gap untouched. If evidence cannot be obtained, the agent records the limitation and seeks the access or decision needed to proceed.
+Investigation uses documentation, code inspection, reproduction, or experiments. If evidence cannot be obtained, record the limitation and ask for the access or decision needed to proceed.
 
-For consequential technical judgment that remains uncertain, the kit uses the active runtime's configured model ladder. At **90% confidence or below**, the agent consults the next distinct model or settings before escalating unresolved technical uncertainty to you. It checks availability, records the assessment, and does not repeat a rung for the same decision and evidence. New factual gaps return to investigation. If the ladder is exhausted or unavailable and material uncertainty remains, it asks you.
+For consequential technical judgment at **90% confidence or below**, consult the next distinct model or settings in the runtime's configured ladder. Record the assessment and actual settings; use each rung once for the same decision and evidence. Reassess after investigation or consultation, returning to investigation for new factual gaps. If the ladder is exhausted or unavailable and material uncertainty remains, ask the human.
 
 That confidence is a subjective judgment, not a measured probability of correctness. Consultation cannot grant permission, change acceptance criteria, replace the assigned independent reviewer, or waive verification.
 
