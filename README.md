@@ -47,6 +47,12 @@ A *workstream* is one bounded piece of work with its own branch, scope record, a
 This is the normal **feature flow** with a task graph: a record of tasks, dependencies, allowed paths, and completion evidence. Exception handling is summarized below the diagram.
 
 ```mermaid
+---
+config:
+  markdownAutoWrap: false
+  flowchart:
+    wrappingWidth: 800
+---
 flowchart TD
     Clarify[Clarify the request; investigate when facts are missing] ==> Intent[Human approves intent]
     Intent -->|Request changes| Clarify
