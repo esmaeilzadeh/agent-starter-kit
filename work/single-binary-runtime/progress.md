@@ -139,3 +139,40 @@ interactive Codex/Cursor/OpenCode/Claude sessions and live model spawning were
 not. The earlier interrupted broad Python/browser discovery run is not green
 evidence. Source dogfooding remains disabled with the existing frozen pin and
 location unchanged. No release was published.
+
+## Post-release Python runtime correction (2026-11-29)
+
+The shared-installation release shipped as v2.1.1, but its Debian metadata
+required Python 3.11 and failed configuration on Ubuntu 22.04 (Python 3.10).
+The human clarified that client Python versions must not constrain AskIt.
+Lowering the dependency was superseded before publication.
+
+Debian packages now carry a SHA-256-pinned python-build-standalone 3.12.16
+runtime, including upstream notices, at `/usr/lib/askit/python/`. Scripts and
+Markdown defaults remain in the independent home-folder Git checkout. Its
+sibling `python` symlink selects the private interpreter, including on direct
+user-local launcher calls and updates. A missing interpreter fails closed.
+Packages target amd64 and depend on native OS libraries, not a Python package.
+Interpreter headers, build metadata, pip, and upstream tests are excluded.
+CI builds on Ubuntu 22.04 and simulates APT dependency resolution.
+
+Validation before the v2.1.2 release candidate:
+
+- The host-Python-blocked package E2E fails on v2.1.1 and passes with the bundled
+  interpreter. It covers offline provisioning, user-local launcher selection,
+  update/pointer restoration, session/stage loading, binding/upgrade preservation,
+  passing and broken client code, and missing-interpreter refusal.
+- Both shared-installation tests pass; the updated package E2E passes again
+  after adding upgrade, environment, and stage checks and fixing a test typo.
+- All 18 launcher/shared-runtime/client-verification cases pass on system
+  Python 3.10 and on the bundled Python 3.12. The public Red/review/Verify/result/
+  acceptance journey also passes on Python 3.12.
+- Pinned Git self-install regression passes. Each modified shell entry point
+  passes its own Bash syntax check.
+
+The obsolete `~/.local/bin/askit` symlink to `~/.cache/askit/kit/askit` was removed
+at the human's request; cached sources and client data were retained. The
+unconfigured system v2.1.1 package needs a privileged upgrade, and unattended
+sudo is unavailable. CI publication and downloaded-asset verification remain
+release steps. Interactive editor sessions and non-amd64 packages are untested.
+Source dogfooding stays disabled; the frozen copy and pin are unchanged.
