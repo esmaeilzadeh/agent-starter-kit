@@ -236,7 +236,7 @@ Use a terminal with Bash, Git, Python 3.10+, and rsync:
 ```bash
 (
   set -euo pipefail
-  tag="v2.1.6"
+  tag="v2.1.7"
   sha="$(git ls-remote https://github.com/esmaeilzadeh/agent-starter-kit.git "refs/tags/$tag^{}" | cut -f1)"
   [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Could not resolve release $tag" >&2; exit 1; }
   installer="$(mktemp)" || exit
