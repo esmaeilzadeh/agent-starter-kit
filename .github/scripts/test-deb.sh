@@ -72,6 +72,17 @@ test ! -e _ask
 test ! -e .agents/ask
 test -f .ask/binding.json
 grep -Fxq '# Project instructions' AGENTS.md
+mkdir "$tmp/no-askit"
+ln -s "$(command -v sh)" "$tmp/no-askit/sh"
+code=0
+PATH="$tmp/no-askit" ./ask status > "$tmp/missing-askit.out" 2> "$tmp/missing-askit.err" || code=$?
+test "$code" = 127
+test ! -s "$tmp/missing-askit.out"
+grep -Fq 'This repository requires AskIt' "$tmp/missing-askit.err"
+grep -Fq 'https://github.com/esmaeilzadeh/agent-starter-kit#install-askit' "$tmp/missing-askit.err"
+grep -Fq 'rerun ./ask' "$tmp/missing-askit.err"
+./ask session > "$tmp/wrapper-session"
+grep -Fq 'AskIt session instructions' "$tmp/wrapper-session"
 PYTHONHOME=/nonexistent PYTHONPATH=/nonexistent "$launcher" session > "$tmp/session"
 grep -Fq 'AskIt session instructions' "$tmp/session"
 "$tmp/prefix/bin/askit" stage 00-explore > "$tmp/stage"
@@ -101,7 +112,7 @@ YAML
 git -c user.name=Fixture -c user.email=fixture@example.invalid add .
 git -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm 'Client code and AskIt binding'
 trust_fixture
-"$tmp/prefix/bin/askit" verify
+./ask verify
 printf 'def total(a, b): return a - b\n' > app.py
 trust_fixture
 if "$launcher" verify; then

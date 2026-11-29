@@ -144,7 +144,17 @@ def apply(root: Path, action: str, prepare: bool) -> None:
         print('AskIt source project: retained all product runtime files and adapters; use askit commands from the frozen external installation.')
         return
     wrapper = root / 'ask'
-    body = '#!/usr/bin/env sh\n# AskIt shared binding.\nexec askit "$@"\n'
+    body = r'''#!/usr/bin/env sh
+# AskIt shared binding.
+if ! command -v askit >/dev/null 2>&1; then
+  printf '%s\n' \
+    'This repository requires AskIt, but askit is not available on PATH.' \
+    'Install AskIt: https://github.com/esmaeilzadeh/agent-starter-kit#install-askit' \
+    'Then rerun ./ask.' >&2
+  exit 127
+fi
+exec askit "$@"
+'''
     if wrapper.exists() and 'AskIt shared binding.' not in wrapper.read_text():
         stock = RUNTIME / 'ask'
         owned = installed_ownership(root).get('ask', {})

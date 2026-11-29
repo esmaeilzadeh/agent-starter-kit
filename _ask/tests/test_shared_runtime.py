@@ -85,6 +85,46 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         self.run_askit(other, 'session', success=False)
         self.assertFalse((other / 'AGENTS.md').exists())
 
+    def test_client_wrapper_guides_missing_install_and_forwards_arguments(self):
+        root = self.client()
+        self.install(root)
+        wrapper = root / 'ask'
+        isolated = self.base / 'isolated-bin'
+        isolated.mkdir()
+        (isolated / 'sh').symlink_to(shutil.which('sh'))
+        env = dict(self.env, PATH=str(isolated))
+        missing = subprocess.run([str(wrapper), 'status'], cwd=root, env=env,
+                                 capture_output=True, text=True, timeout=10)
+        self.assertEqual(missing.returncode, 127)
+        self.assertEqual(missing.stdout, '')
+        self.assertIn('This repository requires AskIt', missing.stderr)
+        self.assertIn('https://github.com/esmaeilzadeh/agent-starter-kit#install-askit', missing.stderr)
+        self.assertIn('rerun ./ask', missing.stderr)
+        installed = isolated / 'askit'
+        installed.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit 23\n")
+        installed.chmod(0o755)
+        forwarded = subprocess.run([str(wrapper), 'one argument', '', '*.py', '--flag'],
+                                   cwd=root, env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(forwarded.returncode, 23)
+        self.assertEqual(forwarded.stdout, 'one argument\n\n*.py\n--flag\n')
+        self.assertEqual(forwarded.stderr, '')
+
+    def test_cloned_old_wrapper_upgrades_without_overwriting_client_edits(self):
+        root = self.client()
+        self.install(root)
+        self.git(root, 'add', '.')
+        self.git(root, 'commit', '-qm', 'bind client')
+        clone = self.base / 'cloned-client'
+        self.git(ROOT, 'clone', '-q', str(root), str(clone))
+        wrapper = clone / 'ask'
+        wrapper.write_text('#!/usr/bin/env sh\n# AskIt shared binding.\nexec askit "$@"\n')
+        self.run_askit(clone, 'upgrade')
+        self.assertIn('This repository requires AskIt', wrapper.read_text())
+        prior = wrapper.read_bytes() + b'# Client customization\n'
+        wrapper.write_bytes(prior)
+        self.run_askit(clone, 'upgrade', success=False)
+        self.assertEqual(wrapper.read_bytes(), prior)
+
     def test_two_clients_keep_independent_flows_skills_and_model_mappings(self):
         clients = [self.client('one'), self.client('two')]
         for index, root in enumerate(clients):

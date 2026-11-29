@@ -264,7 +264,8 @@ askit sync
 `askit sync` refreshes small native adapters, including role/model metadata.
 Shared workflow bodies are loaded on demand; refresh adapters after changing
 project model mappings or shared native model defaults. Existing `./ask` callers
-use a small forwarding script.
+use a small forwarding script that prints installation instructions if AskIt
+is unavailable on `PATH`.
 
 Each project can customize the shared defaults in `.agents/ask.local/`:
 

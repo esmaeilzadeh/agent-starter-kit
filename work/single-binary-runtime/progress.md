@@ -189,3 +189,24 @@ committed `release-version` marker, so it also refuses a missing interpreter
 pointer. The updated host-blocked package E2E passes with a trailing-slash data
 directory and checks both missing-runtime and missing-pointer failures. This
 small correction is released as v2.1.3; v2.1.2's tag remains unchanged.
+
+## Missing AskIt guidance in client launchers (2026-11-29)
+
+Route: bug fix. A client clone with no `askit` on `PATH` previously received
+only the shell's `exec: askit: not found` error. The forwarding `ask` script now
+prints the installation link and asks the user to rerun `./ask`, writes guidance
+to stderr, and exits 127. With AskIt present, arguments and exit status continue
+through `exec`; the script does not install anything automatically.
+
+The transaction layer recognizes the exact original three-line forwarding
+script so clones without local ownership records can upgrade it. Edited
+launchers remain protected. The existing demo launcher was refreshed through a
+transaction scoped to `ask`; other working files and its existing Git index
+were verified unchanged. Both missing-install and installed session paths pass
+in that real demo.
+
+Before release, all 11 shared-runtime cases and all ten client write/recovery
+cases pass, including missing-install guidance, argument/exit forwarding,
+cloned old-wrapper upgrade, and edited-wrapper refusal. Package E2E now checks
+the missing-install path in an isolated PATH and verifies client code through
+`./ask` with host Python blocked. Source dogfooding remains disabled.
