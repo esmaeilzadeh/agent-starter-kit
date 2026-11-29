@@ -202,6 +202,9 @@ Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an e
 
 ### Upgrade a project
 
+If v2.1.1 was left unconfigured by its Python dependency, install the corrected
+package with `sudo apt install --fix-broken ./askit_<version>_amd64.deb`.
+
 Install the newer `.deb` with APT, then run `/usr/bin/askit update` once to update the shared checkout from its bundled Git release, without network access. Future sessions in all bound projects use that installation. Restart existing sessions after an update. Updates refuse a modified or in-use shared checkout.
 
 Run `askit upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `askit upgrade --dry-run` previews the scope; `askit upgrade --prepare` also prepares pinned Community Skills. `askit unbind` removes managed bindings while retaining customizations and work records.

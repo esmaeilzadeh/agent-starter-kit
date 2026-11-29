@@ -173,6 +173,9 @@ Validation before the v2.1.2 release candidate:
 The obsolete `~/.local/bin/askit` symlink to `~/.cache/askit/kit/askit` was removed
 at the human's request; cached sources and client data were retained. The
 unconfigured system v2.1.1 package needs a privileged upgrade, and unattended
-sudo is unavailable. CI publication and downloaded-asset verification remain
-release steps. Interactive editor sessions and non-amd64 packages are untested.
+sudo is unavailable. APT simulation with `--fix-broken --no-remove` upgrades the unconfigured v2.1.1
+package to v2.1.2 without removals or a Python dependency. A disposable-client
+upgrade from the actual v2.1.1 package to v2.1.2 also passes with host Python
+blocked, including paths with spaces and preserved instructions/customizations.
+CI publication and downloaded-asset verification remain release steps. Interactive editor sessions and non-amd64 packages are untested.
 Source dogfooding stays disabled; the frozen copy and pin are unchanged.
