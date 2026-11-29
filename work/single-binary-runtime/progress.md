@@ -179,3 +179,13 @@ upgrade from the actual v2.1.1 package to v2.1.2 also passes with host Python
 blocked, including paths with spaces and preserved instructions/customizations.
 CI publication and downloaded-asset verification remain release steps. Interactive editor sessions and non-amd64 packages are untested.
 Source dogfooding stays disabled; the frozen copy and pin are unchanged.
+
+### Final interpreter selection correction
+
+v2.1.2 passed both release workflows. A subsequent path check reproduced a
+host-Python fallback when `XDG_DATA_HOME` ended with `/`: string comparison with
+the normalized checkout path failed. Packaged checkout selection now uses its
+committed `release-version` marker, so it also refuses a missing interpreter
+pointer. The updated host-blocked package E2E passes with a trailing-slash data
+directory and checks both missing-runtime and missing-pointer failures. This
+small correction is released as v2.1.3; v2.1.2's tag remains unchanged.

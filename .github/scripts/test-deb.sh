@@ -17,7 +17,7 @@ test ! -d "$tmp/package/usr/lib/askit/python/include"
 test ! -d "$tmp/package/usr/lib/askit/python/lib/python3.12/site-packages"
 test ! -d "$tmp/package/usr/lib/askit/python/lib/python3.12/test"
 export XDG_CONFIG_HOME="$tmp/config"
-export XDG_DATA_HOME="$tmp/data"
+export XDG_DATA_HOME="$tmp/data/"
 export ASKIT_PREFIX="$tmp/prefix"
 # Every package path must work even when the host Python is unusable.
 mkdir "$tmp/blocked-host"
@@ -115,4 +115,11 @@ if "$tmp/prefix/bin/askit" --version > "$tmp/missing" 2>&1; then
   exit 1
 fi
 grep -Fq 'bundled Python is missing' "$tmp/missing"
+mv "$tmp/package/usr/lib/askit/python.hidden" "$tmp/package/usr/lib/askit/python"
+rm "$tmp/data/askit/python"
+if "$tmp/prefix/bin/askit" --version > "$tmp/missing-pointer" 2>&1; then
+  echo 'FAIL: missing interpreter pointer was accepted' >&2
+  exit 1
+fi
+grep -Fq 'bundled Python is missing' "$tmp/missing-pointer"
 echo 'PASS: offline package and client verification use bundled Python, with host Python blocked'
