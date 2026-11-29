@@ -50,9 +50,11 @@ This is the **feature flow** with a task graph: a record of tasks, dependencies,
 ---
 config:
   markdownAutoWrap: false
+  themeVariables:
+    fontSize: 20px
   flowchart:
     wrappingWidth: 800
-    minNodeWidth: 420
+    minNodeWidth: 520
 ---
 flowchart TD
     Clarify[Clarify the request; investigate when facts are missing] ==> Intent[Human approves intent]
@@ -111,9 +113,11 @@ Each task is small enough to review as a unit. The task graph controls its order
 ---
 config:
   markdownAutoWrap: false
+  themeVariables:
+    fontSize: 20px
   flowchart:
     wrappingWidth: 800
-    minNodeWidth: 420
+    minNodeWidth: 520
 ---
 flowchart TD
     Build[Build the next authorized task] ==> Candidate[Run checks and commit candidate]
@@ -158,9 +162,11 @@ For consequential decisions, check human authority first, then missing facts, th
 ---
 config:
   markdownAutoWrap: false
+  themeVariables:
+    fontSize: 20px
   flowchart:
     wrappingWidth: 800
-    minNodeWidth: 420
+    minNodeWidth: 520
 ---
 flowchart TD
     Authority[Human authority or preference required?] -->|Yes| Human[Ask the human and wait]
