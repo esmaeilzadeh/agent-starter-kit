@@ -206,7 +206,7 @@ For a project installed with the older Git-based upgrader, run `/usr/bin/askit u
 <details>
 <summary>Install on other platforms from a reviewed Git release</summary>
 
-Use a terminal with Bash, Git, Python, and rsync:
+Use a terminal with Bash, Git, Python 3.10+, and rsync:
 
 ```bash
 (

@@ -58,7 +58,7 @@ Architecture: all
 Section: devel
 Priority: optional
 Maintainer: AskIt maintainers <esmaeilzadeh@users.noreply.github.com>
-Depends: bash, git, python3 (>= 3.11), rsync, util-linux
+Depends: bash, git, python3 (>= 3.10), rsync, util-linux
 Homepage: https://github.com/esmaeilzadeh/agent-starter-kit
 Description: Agent Starter Kit launcher and project workflow runtime
  Maintains shared workflow defaults and explicit local repository bindings.

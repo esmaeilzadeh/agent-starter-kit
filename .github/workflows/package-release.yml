@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   deb:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,7 +25,10 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          export PATH="/usr/bin:/bin:$PATH"
+          python3 --version
           package="$(bash .github/scripts/build-deb.sh "$RELEASE_TAG" "$RUNNER_TEMP/askit-release")"
+          apt-get --simulate --no-remove install "$package"
           bash .github/scripts/test-deb.sh "$package"
           echo "ASKIT_DEB=$package" >> "$GITHUB_ENV"
       - name: Publish the package
