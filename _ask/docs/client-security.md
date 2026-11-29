@@ -3,8 +3,14 @@
 ## Acquire and trust the client
 
 On Debian and Ubuntu, obtain the `.deb` from the trusted AskIt GitHub Release
-and install it with `sudo apt install ./askit_<version>_all.deb`, substituting
-the downloaded version. APT manages the launcher and bundled runtime. The
+and install it with `sudo apt install ./askit_<version>_amd64.deb`, substituting
+the downloaded version (x86-64). APT manages the launcher and bundled runtime,
+including its private Python interpreter. No system Python package is required.
+The interpreter is a SHA-256-pinned [python-build-standalone installation](https://docs.astral.sh/python-build-standalone/distributions/),
+kept outside the shared Git checkout in `/usr/lib/askit/python/`.
+A sibling `python` symlink under the user data directory lets the user-local
+launcher select it on every invocation. A missing interpreter stops the launcher
+instead of falling back to the host Python. The
 first invocation creates a user-owned independent Git checkout under
 `${XDG_DATA_HOME:-~/.local/share}/askit/kit/`. Client repositories receive only
 explicit opt-in bindings; shared defaults and scripts stay outside them.
@@ -57,8 +63,7 @@ preflight result. A blocked path produces a stop instruction. Cursor's
 context is unavailable.
 
 These are local editor hooks. Codex project hooks depend on the runtime's trust
-choice and supported hook execution. The commands require Python 3, Git, and
-the local shell.
+choice and supported hook execution. The commands require Git and the local shell; packaged installations supply Python.
 
 The installer appends one managed block to each startup file and preserves
 existing text, unrelated hook entries, and local editor settings. Invalid hook

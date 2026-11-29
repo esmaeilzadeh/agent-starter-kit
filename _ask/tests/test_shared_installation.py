@@ -17,7 +17,9 @@ class SharedInstallationTests(unittest.TestCase):
         self.env = dict(os.environ, HOME=str(self.base / 'home'),
                         XDG_DATA_HOME=str(self.base / 'data with spaces'),
                         XDG_CONFIG_HOME=str(self.base / 'config'),
-                        PYTHONDONTWRITEBYTECODE='1', GIT_CONFIG_GLOBAL=os.devnull)
+                        PYTHONDONTWRITEBYTECODE='1', GIT_CONFIG_GLOBAL=os.devnull,
+                        ASKIT_BUILD_CACHE=os.environ.get('ASKIT_BUILD_CACHE',
+                            str(Path.home() / '.cache/askit/build')))
         for key in ('ASK_ROOT', 'ASK_RUNTIME', 'ASKIT_TRANSACTION_ACTIVE', 'ASK_WORK_ID'):
             self.env.pop(key, None)
         self.source = self.base / 'source'
@@ -29,7 +31,7 @@ class SharedInstallationTests(unittest.TestCase):
 
     def run_cmd(self, argv, cwd=None, success=True, env=None):
         result = subprocess.run(list(map(str, argv)), cwd=cwd or self.base,
-                                env=env or self.env, text=True, capture_output=True, timeout=60)
+                                env=env or self.env, text=True, capture_output=True, timeout=180)
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
@@ -95,4 +97,4 @@ class SharedInstallationTests(unittest.TestCase):
         self.run_cmd(['git', 'tag', '-a', 'v99.0.0', '-m', 'fixture'], self.source)
         out = self.base / 'packages'
         self.run_cmd(['bash', self.source / '.github/scripts/build-deb.sh', 'v99.0.0', out], self.source)
-        self.run_cmd(['bash', self.source / '.github/scripts/test-deb.sh', out / 'askit_99.0.0_all.deb'])
+        self.run_cmd(['bash', self.source / '.github/scripts/test-deb.sh', next(out.glob('askit_99.0.0_*.deb'))])

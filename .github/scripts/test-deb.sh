@@ -4,18 +4,26 @@ export PYTHONDONTWRITEBYTECODE=1
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 deb="${1:?usage: test-deb.sh <package.deb>}"
 test "$(dpkg-deb --field "$deb" Package)" = askit
-test "$(dpkg-deb --field "$deb" Architecture)" = all
+test "$(dpkg-deb --field "$deb" Architecture)" = "$(dpkg --print-architecture)"
+if dpkg-deb --field "$deb" Depends | grep -Eq '(^|[, ])python'; then
+  echo 'FAIL: package depends on host Python' >&2
+  exit 1
+fi
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dpkg-deb --extract "$deb" "$tmp/package"
 export XDG_CONFIG_HOME="$tmp/config"
 export XDG_DATA_HOME="$tmp/data"
 export ASKIT_PREFIX="$tmp/prefix"
-export PATH="$tmp/prefix/bin:$tmp/package/usr/bin:$PATH"
+# Every package path must work even when the host Python is unusable.
+mkdir "$tmp/blocked-host"
+printf '#!/bin/sh\necho "FAIL: host Python was invoked" >&2\nexit 99\n' > "$tmp/blocked-host/python3"
+chmod +x "$tmp/blocked-host/python3"
+export PATH="$tmp/prefix/bin:$tmp/package/usr/bin:$tmp/blocked-host:$PATH"
 export GIT_ALLOW_PROTOCOL=file
 launcher="$tmp/package/usr/bin/askit"
 trust_fixture() {
-  python3 - "$runtime/_ask/scripts/launcher-trust.py" "$PWD" <<'PY'
+  "$tmp/package/usr/lib/askit/python/bin/python3" - "$runtime/_ask/scripts/launcher-trust.py" "$PWD" <<'PY'
 import importlib.util
 from pathlib import Path
 import sys
@@ -30,6 +38,8 @@ trust._store(directory / 'trust.json', {'schema': 'askit-project-trust/v1',
 PY
 }
 "$launcher" --version
+# The user-local launcher must also select Python without inherited package PATH.
+"$tmp/prefix/bin/askit" --version
 runtime="$tmp/data/askit/kit"
 test -d "$runtime/.git"
 test -f "$runtime/_ask/scripts/shared-binding.py"
@@ -81,11 +91,18 @@ YAML
 git -c user.name=Fixture -c user.email=fixture@example.invalid add .
 git -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm 'Client code and AskIt binding'
 trust_fixture
-"$launcher" verify
+"$tmp/prefix/bin/askit" verify
 printf 'def total(a, b): return a - b\n' > app.py
 trust_fixture
 if "$launcher" verify; then
   echo 'FAIL: package verifier accepted broken client code' >&2
   exit 1
 fi
-echo 'PASS: package seeds one shared Git checkout and binds a project offline'
+# A missing private interpreter must fail closed instead of using host Python.
+mv "$tmp/package/usr/lib/askit/python" "$tmp/package/usr/lib/askit/python.hidden"
+if "$tmp/prefix/bin/askit" --version > "$tmp/missing" 2>&1; then
+  echo 'FAIL: missing bundled Python was accepted' >&2
+  exit 1
+fi
+grep -Fq 'bundled Python is missing' "$tmp/missing"
+echo 'PASS: offline package and client verification use bundled Python, with host Python blocked'

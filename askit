@@ -340,12 +340,6 @@ if [[ "$_askit0" == "bash" || "$_askit0" == "sh" || "$_askit0" == "-bash" || "$_
   exit
 fi
 
-if [[ "${1:-}" == "self-install" || "${1:-}" == "update" ]] && [[ ! -f "$(dirname "$(readlink -f "$0")")/runtime.bundle" ]]; then
-  shift
-  askit_self_install "$@"
-  exit
-fi
-
 askit_home() {
   local s="${BASH_SOURCE[0]}"
   while [[ -L "$s" ]]; do
@@ -361,14 +355,42 @@ askit_home() {
 }
 
 ASKIT_DIR="$(askit_home)"
+# Packaged commands select their private interpreter before bootstrap or updates.
+private_python=""
+if [[ -f "$ASKIT_DIR/runtime.bundle" ]]; then
+  private_python="$ASKIT_DIR/python"
+elif [[ "$ASKIT_DIR" == "${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit" && -L "$ASKIT_DIR/../python" ]]; then
+  private_python="$ASKIT_DIR/../python"
+fi
+if [[ -n "$private_python" ]]; then
+  if [[ ! -x "$private_python/bin/python3" ]]; then
+    echo 'askit: bundled Python is missing; reinstall the AskIt package' >&2
+    exit 1
+  fi
+  unset PYTHONHOME PYTHONPATH
+  export PATH="$(cd "$private_python/bin" && pwd -P):$PATH"
+fi
+
+if [[ "${1:-}" == "self-install" || "${1:-}" == "update" ]] && [[ ! -f "$(dirname "$(readlink -f "$0")")/runtime.bundle" ]]; then
+  shift
+  askit_self_install "$@"
+  exit
+fi
+
 if [[ -f "$ASKIT_DIR/runtime.bundle" ]]; then
   package_commit="$(<"$ASKIT_DIR/release-commit")"
   package_ref="$(<"$ASKIT_DIR/release-tag")"
   shared="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
   if [[ "${1:-}" == "update" || ! -x "$shared/askit" ]]; then
     askit_self_install --source "$ASKIT_DIR/runtime.bundle" --ref "$package_ref" --expected-commit "$package_commit"
-    [[ "${1:-}" != "update" ]] || exit 0
   fi
+  # Keep this outside Git; package upgrades replace the interpreter in place.
+  if [[ -e "${shared%/kit}/python" && ! -L "${shared%/kit}/python" ]]; then
+    echo 'askit: bundled Python pointer must be a symlink' >&2
+    exit 1
+  fi
+  ln -sfn "$(cd "$ASKIT_DIR/python" && pwd -P)" "${shared%/kit}/python"
+  [[ "${1:-}" != "update" ]] || exit 0
   exec "$shared/askit" "$@"
 fi
 export PYTHONDONTWRITEBYTECODE=1

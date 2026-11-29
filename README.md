@@ -168,17 +168,22 @@ Scope changes, destructive data operations, production-impacting actions, contra
 
 ### Debian and Ubuntu
 
-Download `askit_<version>_all.deb` from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one AskIt package, run:
+Download `askit_<version>_amd64.deb` for x86-64 systems from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one AskIt package, run:
 
 ```bash
-sudo apt install ./askit_*_all.deb
+sudo apt install ./askit_*_amd64.deb
 askit --version
 ```
 
 Each release tag builds and tests this package in CI. It includes only the
-runtime scripts, skills, defaults, and supporting files, with a fresh Git snapshot;
+runtime scripts, skills, defaults, and a private Python 3.12 interpreter, with a fresh Git snapshot;
 tests, product specs, and source development history are excluded. Installation
 seeds the shared checkout from the package without downloading the source tree.
+The package does not depend on the system Python version and does not replace
+`/usr/bin/python3`. Its interpreter lives in `/usr/lib/askit/python/`; the shared
+checkout points to it from the sibling `python` symlink. AskIt commands and their
+child processes put this interpreter first on `PATH`. Configure client checks
+with an explicit project interpreter (for example `.venv/bin/python`) when needed.
 `release-source-commit` in that checkout records the original tagged source SHA;
 the runtime snapshot has its own commit SHA.
 
