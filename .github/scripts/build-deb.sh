@@ -73,7 +73,7 @@ mkdir -p "$package/usr/lib/askit"
 tar -xzf "$archive" -C "$package/usr/lib/askit"
 python_root="$package/usr/lib/askit/python"
 # Remove upstream development payload; keep unittest for client checks and licenses.
-rm -rf "$python_root/include" "$python_root/share/man" \
+rm -rf "$python_root/include" "$python_root/share/man" "$python_root/lib/pkgconfig" \
   "$python_root/lib/python3.12/test" "$python_root/lib/python3.12/idlelib" \
   "$python_root/lib/python3.12/tkinter/test" "$python_root/lib/python3.12/ensurepip" \
   "$python_root/lib/python3.12/site-packages" "$python_root/lib/python3.12/config-"*
