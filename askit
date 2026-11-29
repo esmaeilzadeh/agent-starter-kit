@@ -359,7 +359,7 @@ ASKIT_DIR="$(askit_home)"
 private_python=""
 if [[ -f "$ASKIT_DIR/runtime.bundle" ]]; then
   private_python="$ASKIT_DIR/python"
-elif [[ "$ASKIT_DIR" == "${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit" && -L "$ASKIT_DIR/../python" ]]; then
+elif [[ -f "$ASKIT_DIR/release-version" ]]; then
   private_python="$ASKIT_DIR/../python"
 fi
 if [[ -n "$private_python" ]]; then
