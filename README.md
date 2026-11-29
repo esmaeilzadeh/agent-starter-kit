@@ -44,7 +44,7 @@ Mixed feature and bug requests use separate workstreams with explicit dependenci
 
 A *workstream* is one bounded piece of work with its own branch, scope record, applicable specification links, and files under `work/<work-id>/`.
 
-This is the normal **feature flow** with a task graph: a record of tasks, dependencies, allowed paths, and completion evidence. Exception handling is summarized below the diagram.
+This is the **feature flow** with a task graph: a record of tasks, dependencies, allowed paths, and completion evidence. The dashed paths show a Spec Change interrupting implementation or verification.
 
 ```mermaid
 ---
@@ -52,18 +52,28 @@ config:
   markdownAutoWrap: false
   flowchart:
     wrappingWidth: 800
+    minNodeWidth: 420
 ---
 flowchart TD
     Clarify[Clarify the request; investigate when facts are missing] ==> Intent[Human approves intent]
     Intent -->|Request changes| Clarify
     Intent ==>|Approve| Spec[Define expected behavior]
     Spec ==> Challenge[Independently challenge the specification]
+    Challenge -->|Findings| Spec
     Challenge ==>|Ready| Plan[Plan tasks and checks; independently review the plan]
     Plan ==> Build[Build, review, and integrate each task]
     Build ==>|All tasks integrated| Verify[Verify the combined result]
     Verify ==>|Evidence complete| Accept[Human accepts by default]
+    Verify -->|Failure: diagnose and repair within scope| Build
+    Build -.->|Contract must change| Change[Pause; propose Spec Change to the human]
+    Verify -.->|Contract must change| Change
+    Change -.->|Approved: revise artifacts and renew required reviews| Plan
+    Change -.->|Keep current spec: valid path found| Build
+    Change -.->|No valid path within the current spec| Blocked[Record blocker and wait]
 
     classDef default fill:#e8f0fe,stroke:#1e3a5f,stroke-width:3px,color:#122d4a,font-weight:bold
+    classDef exception fill:#fff4df,stroke:#8a5000,stroke-width:3px,color:#633900,font-weight:bold
+    class Change,Blocked exception
 ```
 
 During clarification, you separately confirm the model plan. You then approve the complete intent and assumptions. Agents prepare the specification and plan from those decisions without routine reapproval. The plan review covers the specification, task graph, and test mapping before implementation.
@@ -98,6 +108,12 @@ With a task graph, Review and Refactor happen **inside each task**; they are not
 Each task is small enough to review as a unit. The task graph controls its order and dependencies, and the coordinator admits one committing writer at a time.
 
 ```mermaid
+---
+config:
+  markdownAutoWrap: false
+  flowchart:
+    wrappingWidth: 800
+---
 flowchart TD
     Build[Build the next authorized task] --> Candidate[Run checks and commit candidate]
     Candidate --> Review[Independently review this exact candidate]
@@ -107,6 +123,15 @@ flowchart TD
     Gate -->|No| Resolve
     Gate -->|Yes| Integrate[Integrate task and record evidence]
     Integrate -->|Next task| Build
+    Build -.->|Contract must change| Change[Pause; propose Spec Change to the human]
+    Resolve -.->|Contract must change| Change
+    Change -.->|Approved| Revise[Revise affected artifacts and renew required reviews]
+    Revise -.->|Updated plan ready| Build
+    Change -.->|Keep current spec| Resolve
+    Resolve -.->|No valid path within the current spec| Blocked[Record blocker and wait]
+
+    classDef exception fill:#fff4df,stroke:#8a5000,stroke-width:3px,color:#633900,font-weight:bold
+    class Change,Revise,Blocked exception
 ```
 
 Inside Build, repeat **Red → Green → Refactor** for each behavioral slice: save a revision showing the expected behavior fail, make the smallest passing change, then simplify while checks stay green. For a reported bug, reproduce it before adding its regression test. Structural cleanup uses existing checks without inventing a failing behavior test.
