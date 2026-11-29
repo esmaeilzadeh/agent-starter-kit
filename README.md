@@ -48,14 +48,16 @@ This is the normal **feature flow** with a task graph: a record of tasks, depend
 
 ```mermaid
 flowchart TD
-    Clarify[Clarify the request<br/>Investigate when facts are missing] --> Intent{Human approves intent}
+    Clarify[Clarify the request; investigate when facts are missing] ==> Intent[Human approves intent]
     Intent -->|Request changes| Clarify
-    Intent -->|Approve| Spec[Define expected behavior]
-    Spec --> Challenge[Independently challenge the specification]
-    Challenge -->|Ready| Plan[Plan tasks and checks<br/>Independently review the plan]
-    Plan --> Build[Build, review, and integrate each task]
-    Build -->|All tasks integrated| Verify[Verify the combined result]
-    Verify -->|Evidence complete| Accept[Human accepts by default]
+    Intent ==>|Approve| Spec[Define expected behavior]
+    Spec ==> Challenge[Independently challenge the specification]
+    Challenge ==>|Ready| Plan[Plan tasks and checks; independently review the plan]
+    Plan ==> Build[Build, review, and integrate each task]
+    Build ==>|All tasks integrated| Verify[Verify the combined result]
+    Verify ==>|Evidence complete| Accept[Human accepts by default]
+
+    classDef default fill:#e8f0fe,stroke:#1e3a5f,stroke-width:3px,color:#122d4a,font-weight:bold
 ```
 
 During clarification, you separately confirm the model plan. You then approve the complete intent and assumptions. Agents prepare the specification and plan from those decisions without routine reapproval. The plan review covers the specification, task graph, and test mapping before implementation.
