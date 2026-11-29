@@ -12,6 +12,10 @@ fi
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dpkg-deb --extract "$deb" "$tmp/package"
+test -s "$tmp/package/usr/share/doc/askit/copyright"
+test ! -d "$tmp/package/usr/lib/askit/python/include"
+test ! -d "$tmp/package/usr/lib/askit/python/lib/python3.12/site-packages"
+test ! -d "$tmp/package/usr/lib/askit/python/lib/python3.12/test"
 export XDG_CONFIG_HOME="$tmp/config"
 export XDG_DATA_HOME="$tmp/data"
 export ASKIT_PREFIX="$tmp/prefix"
@@ -40,6 +44,10 @@ PY
 "$launcher" --version
 # The user-local launcher must also select Python without inherited package PATH.
 "$tmp/prefix/bin/askit" --version
+# Updating an existing cache must restore the interpreter binding before exiting.
+rm "$tmp/data/askit/python"
+"$launcher" update
+"$tmp/prefix/bin/askit" --version
 runtime="$tmp/data/askit/kit"
 test -d "$runtime/.git"
 test -f "$runtime/_ask/scripts/shared-binding.py"
@@ -64,8 +72,10 @@ test ! -e _ask
 test ! -e .agents/ask
 test -f .ask/binding.json
 grep -Fxq '# Project instructions' AGENTS.md
-"$launcher" session > "$tmp/session"
+PYTHONHOME=/nonexistent PYTHONPATH=/nonexistent "$launcher" session > "$tmp/session"
 grep -Fq 'AskIt session instructions' "$tmp/session"
+"$tmp/prefix/bin/askit" stage 00-explore > "$tmp/stage"
+grep -Fq 'Explore' "$tmp/stage
 cp AGENTS.md "$tmp/instructions"
 "$launcher" upgrade
 cmp AGENTS.md "$tmp/instructions"

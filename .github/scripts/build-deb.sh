@@ -80,6 +80,8 @@ rm -rf "$python_root/include" "$python_root/share/man" \
 rm -f "$python_root/bin/idle"* "$python_root/bin/pip"* "$python_root/bin/"*-config
 find "$python_root" -type d -name __pycache__ -prune -exec rm -rf {} +
 find "$python_root/lib" -maxdepth 2 -name '*.a' -delete
+mkdir -p "$package/usr/share/doc/askit"
+git show "$commit:.github/python-runtime-copyright" > "$package/usr/share/doc/askit/copyright"
 ln -s ../../../lib/askit/python "$payload/python"
 PYTHONDONTWRITEBYTECODE=1 "$python_root/bin/python3" -I -B -c \
   'import ssl, sqlite3, bz2, lzma, ctypes, unittest; print("Bundled Python ready")' >&2

@@ -43,8 +43,11 @@ pinned frozen dogfood checkout.
   take precedence over defaults and survive shared updates.
 - Keep client settings and engineering state in the client repository. The
   shared checkout contains kit code, defaults, and protocol, never client work.
-- Replace PyInstaller, binary extraction, the Python shim, and architecture
-  builds with runtime/client path separation and repository binding work.
+- Replace PyInstaller and the single-binary design with runtime/client path
+  separation and repository bindings. Debian packages carry a private Python
+  interpreter outside the Git checkout, so client system Python versions do
+  not constrain AskIt. Native interpreter packaging is architecture-specific;
+  the initial package targets Linux amd64.
 - Preserve the previously approved free-model work as an independent phase.
 
 ## Implementation baseline and change surface
