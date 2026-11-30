@@ -189,7 +189,12 @@ generated = tomllib.loads(agent.read_text(encoding='utf-8'))
 expect(generated.get('model') == 'gpt-6-luna',
        f'sync generated {generated.get("model")!r} instead of workstream model gpt-6-luna')
 expect(generated.get('model_reasoning_effort') == 'low', 'sync did not project the project effort')
-trust(root)
+ask(root, 'status', '--work-id', work, '--json', contains=work)
+agent_bytes = agent.read_bytes()
+agent.write_bytes(agent_bytes + b'\n')
+ask(root, 'status', status=1, contains='trust is missing or changed')
+agent.write_bytes(agent_bytes)
+ask(root, 'status', '--work-id', work, '--json', contains=work)
 ask(root, 'prepare', SKIP_INSTALL='1', contains='prepare-skills: validated')
 put(root, '.agents/ask.local/skills/manifest.yaml',
     'skills:\n  package-test:\n    source: example/package-test-skills\n'

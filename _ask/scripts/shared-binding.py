@@ -199,6 +199,8 @@ def main() -> int:
         return 0
     if os.environ.get('ASKIT_TRANSACTION_ACTIVE') != '1':
         cmd = [sys.executable, str(RUNTIME / '_ask/scripts/write-transaction.py'), 'run', '--root', str(root)]
+        if args.action == 'sync':
+            cmd.append('--refresh-sync-trust')
         scopes = ('.ask/binding.json', *INSTRUCTION_FILES, '.agents/ask.local') if (
             (root / 'askit').is_file() and (root / '_ask/OWNED-PATHS.md').is_file()) else SCOPES
         for path in scopes:
