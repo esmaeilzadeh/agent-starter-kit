@@ -205,6 +205,10 @@ def main() -> int:
             cmd += ['--path', path]
         if len(scopes) != len(SCOPES):
             cmd += ['--input-path', 'askit', '--input-path', '_ask/OWNED-PATHS.md']
+        if args.action != 'uninstall' and (work_id := os.environ.get('ASK_WORK_ID')):
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', work_id):
+                raise ValueError('invalid ASK_WORK_ID')
+            cmd += ['--input-path', f'work/{work_id}/models.yaml']
         if not args.skip_prepare and args.action != 'uninstall':
             cmd += ['--refresh-prepared-skills']
         cmd += ['--', sys.executable, str(Path(__file__).resolve()), args.action, '--root', '{target}']

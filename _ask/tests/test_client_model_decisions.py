@@ -101,6 +101,39 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(grill.count('Confirm model plan'), 1)
         self.assertIn('Change selected models', grill)
 
+    def test_structured_decision_preserves_effort_until_explicit_change(self):
+        stage = '03-spec-challenge'
+        decision = dict(DECISION, submission={'choice': 'change', 'response': 'Sol high'},
+                        overrides={stage: {'model': 'gpt-6.1-sol', 'reasoning_effort': 'high'}})
+        saved = self.decision(decision, 'save')
+        self.assertEqual(saved.returncode, 0, saved.stderr)
+        path, _ = self.model_record()
+        shown = self.decision(None, 'show')
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertEqual(json.loads(shown.stdout)['selections'][stage]['reasoning_effort'], 'high')
+
+        confirm = self.decision(dict(DECISION, overrides={}), 'save')
+        self.assertEqual(confirm.returncode, 0, confirm.stderr)
+        self.assertEqual(self.model_record()[1]['reasoning_effort']['codex'][stage], 'high')
+        before = path.read_bytes()
+        for payload, diagnostic in (
+            (dict(decision, submission={'choice': []}), 'submission must be confirm or change'),
+            (dict(decision, overrides={stage: {'model': 'gpt-6.1-sol', 'reasoning_effort': []}}),
+             'invalid reasoning effort'),
+            (dict(decision, submission='confirm',
+                  overrides={stage: {'model': 'gpt-6.1-sol', 'reasoning_effort': 'low'}}),
+             'changing a saved reasoning effort requires submission=change'),
+        ):
+            refused = self.decision(payload, 'save')
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            self.assertIn(diagnostic, refused.stderr)
+            self.assertNotIn('Traceback', refused.stderr)
+            self.assertEqual(path.read_bytes(), before)
+
+        changed = self.decision(dict(DECISION, submission='change', overrides={}), 'save')
+        self.assertEqual(changed.returncode, 0, changed.stderr)
+        self.assertNotIn(stage, self.model_record()[1]['reasoning_effort']['codex'])
+
     def test_reuse_and_resume(self):
         saved = self.decision(DECISION, 'save')
         self.assertEqual(saved.returncode, 0, saved.stderr or saved.stdout)

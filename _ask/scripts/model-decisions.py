@@ -269,28 +269,54 @@ def save(work_id: str, decision: dict) -> dict:
     if not isinstance(runtime, str):
         raise ValueError('model decision requires a runtime')
     submission = decision.get('submission')
-    if submission not in {'confirm', 'change'}:
+    if isinstance(submission, dict):
+        if set(submission) - {'choice', 'response'} or not isinstance(submission.get('response', ''), str):
+            raise ValueError('submission object requires a choice and accepts an optional text response')
+        submission = submission.get('choice')
+    if submission not in ('confirm', 'change'):
         raise ValueError('submission must be confirm or change')
     policy = decision.get('implementation_policy')
-    if policy not in {'latest-accessible', 'exact'}:
+    if policy not in ('latest-accessible', 'exact'):
         raise ValueError('implementation_policy must be latest-accessible or exact')
-    overrides = decision.get('overrides', {})
-    if not isinstance(overrides, dict):
+    requested = decision.get('overrides', {})
+    if not isinstance(requested, dict):
         raise ValueError('overrides must be a stage-to-model mapping')
 
     path, bind, defaults, consumer, work = load_inputs(work_id)
     cfg = runtime_config(bind, runtime)
     stages = set(_MODELS.STAGES)
-    if set(overrides) - stages:
+    if set(requested) - stages:
         raise ValueError('override names an unknown stage')
-    for stage, model in overrides.items():
-        _MODELS.validate_model(model, runtime, stage)
+    overrides = {}
+    effort_overrides = {}
+    for stage, model in requested.items():
+        if isinstance(model, dict):
+            if set(model) - {'model', 'reasoning_effort'}:
+                raise ValueError(f'unknown model override field for {stage}')
+            if 'reasoning_effort' in model:
+                effort = model['reasoning_effort']
+                if runtime != 'codex':
+                    raise ValueError(f'reasoning effort overrides require the Codex runtime: {stage}')
+                if not isinstance(effort, str) or (effort != 'inherit' and effort not in _MODELS.CODEX_EFFORTS):
+                    raise ValueError(f'invalid reasoning effort for codex {stage}: {effort!r}')
+                effort_overrides[stage] = effort
+            model = model.get('model')
+        overrides[stage] = _MODELS.validate_model(model, runtime, stage)
 
     risk = effective_risk(work, consumer, os.environ, decision.get('risk'))
     env = dict(os.environ)
     env['ASK_RISK'] = risk
     previous = work.get('model_plan') or {}
     previous_runtime = previous.get('runtime')
+    effort_before = previous.get('explicit_effort_overrides')
+    effort_before = ([stage for stage in effort_before if isinstance(stage, str) and stage in stages]
+                     if isinstance(effort_before, list) else [])
+    codex_efforts = {}
+    if effort_before or effort_overrides:
+        efforts = work.setdefault('reasoning_effort', {})
+        if not isinstance(efforts, dict) or not isinstance(efforts.get('codex', {}), dict):
+            raise ValueError('saved reasoning_effort must contain a Codex stage mapping')
+        codex_efforts = efforts.setdefault('codex', {})
     explicit_before = previous.get('explicit_overrides') or []
     materialized_before = previous.get('materialized_overrides') or []
     explicit_before = ([stage for stage in explicit_before
@@ -312,19 +338,28 @@ def save(work_id: str, decision: dict) -> dict:
             if stage not in retained or retained[stage] != model:
                 raise ValueError('changing a saved stage override requires submission=change')
         overrides = retained
+        retained_efforts = {stage: codex_efforts[stage] for stage in effort_before if stage in codex_efforts}
+        if any(retained_efforts.get(stage) != effort for stage, effort in effort_overrides.items()):
+            raise ValueError('changing a saved reasoning effort requires submission=change')
+        effort_overrides = retained_efforts
     if submission == 'change' and previous_runtime in _MODELS.RUNTIMES:
         prior_overlay = work.get(previous_runtime)
         if isinstance(prior_overlay, dict):
             for stage in previous_overrides:
                 prior_overlay.pop(stage, None)
+        for stage in effort_before:
+            codex_efforts.pop(stage, None)
     runtime_overlay = work.get(runtime)
     if not isinstance(runtime_overlay, dict):
         runtime_overlay = {}
     runtime_overlay.update(overrides)
+    codex_efforts.update(effort_overrides)
     work[runtime] = runtime_overlay
     work['risk'] = risk
 
     table = model_table(runtime, risk, defaults, cfg, consumer, work, env, set(overrides))
+    for stage, effort in effort_overrides.items():
+        table[stage]['reasoning_effort'] = effort
     materialized_overrides = []
     if policy == 'exact' and '06-implement' not in overrides:
         runtime_overlay['06-implement'] = table['06-implement']['model']
@@ -351,6 +386,8 @@ def save(work_id: str, decision: dict) -> dict:
             'implementation_model': table['06-implement']['model'],
         },
     }
+    if effort_overrides:
+        record['model_plan']['explicit_effort_overrides'] = sorted(effort_overrides)
     write_record(path, record)
     return record['model_plan']
 
@@ -365,6 +402,12 @@ def show(work_id: str, runtime: str | None = None) -> dict:
     selections = model_table(runtime, risk, defaults, cfg, consumer, work, env)
     saved = work.get('model_plan') or {}
     confirmed = saved.get('status') == 'confirmed' and saved.get('runtime') == runtime
+    if confirmed and isinstance(saved.get('explicit_effort_overrides'), list):
+        for stage in saved['explicit_effort_overrides']:
+            if isinstance(stage, str) and stage in selections:
+                chosen = _MODELS.value_from_overlay(work.get('reasoning_effort') or {}, stage, runtime)
+                if chosen is not _MODELS.MISSING:
+                    selections[stage]['reasoning_effort'] = chosen
     policy = saved.get('implementation_policy') if confirmed else 'legacy-configured'
     return {
         'runtime': runtime,
@@ -598,6 +641,8 @@ def main() -> int:
         import sys
         raw = sys.stdin.read()
         decision = json.loads(raw) if raw.strip() else {}
+        if not isinstance(decision, dict):
+            raise ValueError('model decision must be an object')
         if args.runtime:
             decision['runtime'] = args.runtime
         if args.risk:
@@ -605,8 +650,10 @@ def main() -> int:
         if args.implementation_policy:
             decision['implementation_policy'] = args.implementation_policy
         if args.override:
-            decision.setdefault('overrides', {}).update(
-                dict(item.split('=', 1) for item in args.override))
+            overrides = decision.setdefault('overrides', {})
+            if not isinstance(overrides, dict):
+                raise ValueError('overrides must be a stage-to-model mapping')
+            overrides.update(dict(item.split('=', 1) for item in args.override))
         decision.setdefault('submission', 'confirm')
         plan = save(args.work_id, decision)
         print(json.dumps(plan, ensure_ascii=False))

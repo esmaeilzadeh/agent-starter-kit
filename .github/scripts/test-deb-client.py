@@ -156,6 +156,11 @@ ask(control, 'model', 'decision', 'save', '--work-id', work, input=json.dumps({
     'implementation_policy': 'latest-accessible',
     'overrides': {'03-spec-challenge': {'model': 'gpt-6.1-sol', 'reasoning_effort': 'high'}},
 }), contains='"reasoning_effort": "high"')
+ask(control, 'sync', ASK_WORK_ID=work)
+challenge_path = '.codex/agents/kit-03-spec-challenge.toml'
+challenge = tomllib.loads((control / challenge_path).read_text())
+expect(challenge.get('model') == 'gpt-6.1-sol' and challenge.get('model_reasoning_effort') == 'high',
+       'sync did not project the structured Sol/high decision')
 decision = {'runtime': 'codex', 'risk': 'LOW', 'submission': 'change',
             'implementation_policy': 'latest-accessible', 'overrides': {'03-spec-challenge': 'gpt-6-luna'}}
 for command in ('save', 'submit'):
@@ -179,7 +184,7 @@ ask(root, 'model', 'decision', 'resolve-implementor', '--work-id', work, contain
     **adapter_env)
 expect(ask(root, *resolve) == 'gpt-6-luna', 'exact workstream override did not replace project model')
 ask(root, 'sync', ASK_WORK_ID=work)
-agent = root / '.codex/agents/kit-03-spec-challenge.toml'
+agent = root / challenge_path
 generated = tomllib.loads(agent.read_text(encoding='utf-8'))
 expect(generated.get('model') == 'gpt-6-luna',
        f'sync generated {generated.get("model")!r} instead of workstream model gpt-6-luna')
@@ -225,6 +230,7 @@ trust(root)
 ask(root, 'unbind')
 expect(not (root / '.ask/binding.json').exists(), 'unbind left its binding in place')
 expect((root / settings).is_file(), 'unbind removed client model settings')
+trust(control)
 ask(control, 'uninstall')
 expect(not (control / '.ask/binding.json').exists(), 'uninstall left its binding in place')
 
