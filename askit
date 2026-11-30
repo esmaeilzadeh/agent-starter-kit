@@ -126,8 +126,8 @@ if sparse:
     def scan_error(error):
         raise error
 
-    for directory, dirs, files in os.walk(cache, onerror=scan_error):
-        here = Path(directory)
+    for current, dirs, files in os.walk(cache, onerror=scan_error):
+        here = Path(current)
         if here == cache and ".git" in dirs:
             dirs.remove(".git")
         for name in files + [name for name in dirs if (here / name).is_symlink()]:
@@ -155,6 +155,8 @@ elif action == "check":
         data["releases"][key] = head
     elif trusted != head:
         raise SystemExit("askit: cached release commit changed; reinstall a verified commit")
+    else:
+        raise SystemExit(0)
 else:
     raise SystemExit("askit: invalid trusted release action")
 
