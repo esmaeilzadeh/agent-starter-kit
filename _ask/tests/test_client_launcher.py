@@ -132,6 +132,34 @@ class ClientTests(unittest.TestCase):
         moved_identity = self.identity(moved)
         self.assertNotEqual(moved_identity["root"], first["root"])
 
+    def test_standard_git_lfs_filters_pin_the_executable(self) -> None:
+        project = self.fx.git_project(self.fx.root / "lfs-project")
+        (project / "ask").touch()
+        (project / "_ask").mkdir()
+        git_exec = self.fx.root / "git-exec"
+        git_exec.mkdir()
+        lfs = git_exec / "git-lfs"
+        lfs.write_text("#!/bin/sh\nexit 0\n")
+        lfs.chmod(0o755)
+        self.fx.env["GIT_EXEC_PATH"] = str(git_exec)
+        filters = {
+            "clean": "git-lfs clean -- %f",
+            "smudge": "git-lfs smudge -- %f",
+            "process": "git-lfs filter-process",
+        }
+        for name, command in filters.items():
+            result = self.fx.run(["git", "config", f"filter.lfs.{name}", command], cwd=project)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+        first = self.identity(project)
+        self.assertIn(f"@git-lfs/{lfs}", {row["path"] for row in first["manifest"]})
+        lfs.write_text("#!/bin/sh\nexit 1\n")
+        self.assertNotEqual(self.identity(project)["digest"], first["digest"])
+
+        self.fx.run(["git", "config", "filter.lfs.clean", "git-lfs clean -- %f; exit 1"], cwd=project)
+        with self.assertRaisesRegex(AssertionError, "cannot safely trust configured Git executable: filter.lfs.clean"):
+            self.identity(project)
+
     def test_delegation_requires_trust(self) -> None:
         launcher = self.fx.install_launcher()
         project = self.fx.git_project(self.fx.root / "untrusted-project")

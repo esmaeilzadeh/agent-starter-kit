@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import stat
 import subprocess
 import sys
@@ -44,6 +45,11 @@ SOURCE_SUFFIXES = {
     ".html", ".css", ".wasm",
 }
 SOURCE_EXCLUDES = {".git", "__pycache__"}
+LFS_FILTERS = {
+    "filter.lfs.clean": "git-lfs clean -- %f",
+    "filter.lfs.smudge": "git-lfs smudge -- %f",
+    "filter.lfs.process": "git-lfs filter-process",
+}
 RUNTIME_FILES = (
     "ask", "askit", "AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "GEMINI.md", ".ask/binding.json",
     ".agents/AGENTS.md", ".agents/CLAUDE.md", ".agents/GEMINI.md",
@@ -162,6 +168,8 @@ def _git_runtime(root: Path) -> tuple[list[tuple[str, Path]], str]:
     )
     if configured.returncode not in (0, 1):
         raise ValueError("cannot inspect Git executable configuration")
+    entries = []
+    has_lfs = False
     for item in configured.stdout.split(b"\0"):
         if not item:
             continue
@@ -169,7 +177,23 @@ def _git_runtime(root: Path) -> tuple[list[tuple[str, Path]], str]:
         key_text, value_text = key.decode(errors="replace"), value.decode(errors="replace")
         if key_text == "core.fsmonitor" and value_text.lower() in {"true", "false"}:
             continue
+        if LFS_FILTERS.get(key_text) == value_text:
+            has_lfs = True
+            continue
         raise ValueError(f"cannot safely trust configured Git executable: {key_text}")
+    if has_lfs:
+        # Git prepends its exec path before it launches filters.
+        exec_path = subprocess.check_output(
+            ["git", "-C", str(root), "--exec-path"], text=True,
+        ).rstrip("\n")
+        search_path = os.pathsep.join((exec_path, os.environ.get("PATH", os.defpath)))
+        if not all(Path(directory).is_absolute() for directory in search_path.split(os.pathsep)):
+            raise ValueError("cannot safely resolve git-lfs with a relative Git execution path")
+        executable = shutil.which("git-lfs", path=search_path)
+        if not executable:
+            raise ValueError("Git LFS filters are configured but git-lfs was not found")
+        binary = Path(executable).resolve(strict=True)
+        entries.append((f"@git-lfs/{binary}", binary))
     hooks = subprocess.run(
         ["git", "-C", str(root), "config", "--path", "--get", "core.hooksPath"],
         capture_output=True, text=True,
@@ -182,7 +206,6 @@ def _git_runtime(root: Path) -> tuple[list[tuple[str, Path]], str]:
     hook_dir = Path(hooks.stdout.strip())
     if not hook_dir.is_absolute():
         hook_dir = root / hook_dir
-    entries = []
     if hook_dir.is_dir() and not hook_dir.is_symlink():
         for current, directories, filenames in os.walk(hook_dir, followlinks=False):
             current_path = Path(current)
