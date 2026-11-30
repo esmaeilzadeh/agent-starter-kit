@@ -1,9 +1,9 @@
-# Optional source workflow checklist
+# Historical source workflow checklist
 
-The root [self-development rule](../../AGENTS.md#highest-priority-kit-rule-self-development)
-controls AskIt source work. This checklist applies when deliberately using a
-frozen kit workflow; use the pinned copy's instructions and tools. Keep the kit
-disabled for direct source development.
+This checklist records the former frozen-kit process and is retained for
+historical reference. Current AskIt source work follows the [AskIt source
+development instructions](../../AGENTS.md#askit-source-development) and the
+active workflow from `askit session`.
 
 This repository uses the AI Engineering Starter Kit (Cursor-first).
 

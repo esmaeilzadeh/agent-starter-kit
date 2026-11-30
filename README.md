@@ -289,7 +289,7 @@ See [client acquisition and security](_ask/docs/client-security.md) for recovery
 
 ## Start here
 
-For development of AskIt itself, start with [AGENTS.md](AGENTS.md). It keeps the source rules short and links the [optional frozen-kit workflow checklist](_ask/docs/source-workflow.md). Use the [end-to-end demo](_ask/docs/demo/end-to-end-plan.md) to walk through a client workstream.
+For development of AskIt itself, start with [AGENTS.md](AGENTS.md). First install and bind this source repository with the installed launcher using `askit install --skip-prepare "$PWD"`; then use `askit session` and load stages with `askit stage <name>`. The [historical source workflow checklist](_ask/docs/source-workflow.md) records the former frozen-kit process. Use the [end-to-end demo](_ask/docs/demo/end-to-end-plan.md) to walk through a client workstream.
 
 In a bound repository:
 
@@ -353,7 +353,7 @@ The optional `./ask setup` tracker and MCP wizard is **human-only** and requires
 
 Your product code and documentation stay in their usual locations. See [kit layout](_ask/README.md) and [owned paths](_ask/OWNED-PATHS.md) before customizing files that upgrades may refresh.
 
-When developing the kit itself, keep its workflow disabled unless you use a separate frozen copy pinned to an exact commit. The [self-development rule in AGENTS.md](AGENTS.md#highest-priority-kit-rule-self-development) explains that boundary.
+When developing the kit itself, use the [AskIt source development instructions in AGENTS.md](AGENTS.md#askit-source-development).
 
 ## Releasing the kit
 
