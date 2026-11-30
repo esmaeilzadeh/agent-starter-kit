@@ -2,14 +2,20 @@
 # Create a dedicated work branch and workstream skeleton for <work-id>.
 set -euo pipefail
 
+usage='Usage: askit start-work <work-id>'
+if [[ $# -eq 1 && ( "$1" == --help || "$1" == -h ) ]]; then
+  printf '%s\n' "$usage"
+  exit 0
+fi
+if [[ $# -ne 1 || -z "${1:-}" || "$1" == -* ]]; then
+  printf '%s\n' "$usage" >&2
+  exit 2
+fi
+
 ASK_RUNTIME="${ASK_RUNTIME:-$(cd "$(dirname "$0")/../.." && pwd)}"
 ROOT="${ASK_ROOT:-$ASK_RUNTIME}"
 cd "$ROOT"
 
-if [[ $# -lt 1 || -z "${1:-}" ]]; then
-  echo "usage: start-work.sh <work-id>" >&2
-  exit 2
-fi
 WORK_ID="$1"
 BRANCH="agent/${WORK_ID}"
 
