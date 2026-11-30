@@ -22,6 +22,22 @@ Stage names are starting points, not a complexity classifier. A small configurat
 
 ## Promote only the jobs that need it
 
+`askit model decision save --work-id <id>` accepts `"submission": "change"`
+or `"submission": {"choice": "change", "response": "…"}`. The choice and
+structured overrides drive the saved plan. The optional response text is not
+stored. Use either a model slug or an object when an override also sets effort.
+
+```json
+{
+  "runtime": "codex",
+  "submission": "change",
+  "implementation_policy": "latest-accessible",
+  "overrides": {
+    "03-spec-challenge": {"model": "gpt-6.1-sol", "reasoning_effort": "high"}
+  }
+}
+```
+
 For a complex implementation, put this existing override shape in `work/<work-id>/models.yaml`:
 
 ```yaml

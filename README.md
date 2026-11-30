@@ -215,6 +215,10 @@ Each release tag builds and tests this package in CI. It includes only the
 runtime scripts, skills, defaults, and a private Python 3.12 interpreter, with a fresh Git snapshot;
 tests, product specs, and source development history are excluded. Installation
 seeds the shared checkout from the package without downloading the source tree.
+To rerun the package checks locally, run
+`bash .github/scripts/test-deb.sh /path/to/askit_<version>_amd64.deb`.
+The suite extracts the package into a temporary home and calls its commands from
+disposable Git clients, including project defaults and workstream model overrides.
 The package does not depend on the system Python version and does not replace
 `/usr/bin/python3`. Its interpreter lives in `/usr/lib/askit/python/`; the shared
 checkout points to it from the sibling `python` symlink. AskIt commands and their

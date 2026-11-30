@@ -25,6 +25,7 @@ STAGES = [
 ]
 
 RUNTIMES = ("cursor", "claude", "codex", "opencode")
+CODEX_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 MISSING = object()
 OUT_DIRS = {
     "cursor": Path(".cursor/agents"),
@@ -430,7 +431,7 @@ def resolve_effort(stage: str, model: str, cfg: dict, consumer: dict, work: dict
             value = (efforts.get("stages") or {}).get(stage, models[model])
     if value is None or value == "inherit":
         return None
-    if not isinstance(value, str) or value not in {"low", "medium", "high", "xhigh", "max"}:
+    if not isinstance(value, str) or value not in CODEX_EFFORTS:
         raise SystemExit(f"invalid reasoning effort for codex {stage}: {value!r}")
     return value
 
