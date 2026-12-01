@@ -238,13 +238,18 @@ plan = {'schema': 'ask-test-plan/v1', 'work_id': work,
                    'case_id': 'test_app.Cases.test_behavior', 'source_paths': ['test_app.py'],
                    'scenario': {'given': 'Valid input', 'when': 'Validated', 'then': ['Accepted']},
                    'expected_assertions': [{'criterion_id': 'C1', 'checks': ['Exact accepted result']}]}]}
-batch = put(base, 'scoped-plan.json', json.dumps({'files': {
-    f'work/{work}/test-plan.json': json.dumps(plan)}}))
+batch = put(base, 'scoped-plan.json', json.dumps({
+    'commands': [{'op': 'add_node', 'node': {
+        'id': 'case', 'type': 'test', 'title': 'Behavior assertion', 'lifecycle': 'draft',
+        'reference': {'path': f'work/{work}/test-plan.json', 'id': 'CASE-1'}}}],
+    'files': {f'work/{work}/test-plan.json': json.dumps(plan)}}))
 trust(root)
 snapshot = json.loads(ask(root, 'model', 'validate', '--work-id', work,
                           contains='"valid": true'))['snapshot']['digest']
 ask(root, 'model', 'edit', '--work-id', work, '--expected', snapshot,
     '--batch', str(batch), contains='"valid": true')
+if not (root / f'work/{work}/test-plan.json').is_file():
+    raise SystemExit('\n'.join(failures))
 expect(json.loads((root / f'work/{work}/test-plan.json').read_text()) == plan,
        'model edit did not publish the scoped test plan with bundled Python')
 sha = commit(root, 'Save settings and generated agents')
