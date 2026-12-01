@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / ".agents/ask/verification"))
 from traceability.contracts import indexed, scenario
 from traceability.coverage import validate_plan
+from inner_loop.yaml_lite import parse_yaml
 
 from .snapshot import safe_relative
 from .validation import SLUG
@@ -130,14 +131,13 @@ def diagnostics(snapshot):
             continue
         graph = None
         if plan.get("task_scopes"):
-            import yaml
             graph_path = f"work/{plan['work_id']}/inner-loop/tasks.yaml"
             if snapshot.files.get(graph_path) is None:
                 error(path, "accepted task graph is unavailable or invalid")
                 continue
             try:
-                graph = yaml.safe_load(snapshot.files.get(graph_path))
-            except yaml.YAMLError:
+                graph = parse_yaml(snapshot.files[graph_path].decode("utf-8"))
+            except (UnicodeError, ValueError, TypeError):
                 graph = None
             if not isinstance(graph, dict):
                 error(path, "accepted task graph is unavailable or invalid")

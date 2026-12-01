@@ -1,4 +1,5 @@
 """Exercise a packaged AskIt from real, isolated Git client repositories."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -218,6 +219,31 @@ put(root, f'work/{work}/inner-loop/tasks.yaml',
 ask(root, 'inner-loop', 'validate', work, contains='ok')
 ask(root, 'traceability', 'validate-plan', work, status=1,
     contains=f'migration_required: missing specs/current/{work}.json at HEAD')
+spec = {'schema': 'ask-spec/v1', 'work_id': work, 'revision': 1,
+        'criteria': [{'id': 'C1', 'given': 'Valid input', 'when': 'Validated',
+                      'then': ['Accepted'], 'verification_mode': 'tests'}]}
+put(root, f'specs/current/{work}.json', json.dumps(spec))
+put(root, 'test_app.py', 'import unittest\nclass Cases(unittest.TestCase):\n'
+    '    def test_behavior(self):\n        self.assertEqual(2 + 3, 5)\n')
+plan = {'schema': 'ask-test-plan/v1', 'work_id': work,
+        'spec_digest': hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+        'obligations': [{'criterion_id': 'C1', 'required_types': ['unit']}],
+        'runners': [{'id': 'unit', 'adapter': 'unittest',
+                     'argv': ['python3', '-m', 'unittest', 'test_app']}],
+        'task_scopes': [{'task_id': 'app', 'test_ids': ['CASE-1']}],
+        'tests': [{'id': 'CASE-1', 'criterion_ids': ['C1'], 'type': 'unit',
+                   'change_kind': 'new', 'runner_id': 'unit',
+                   'case_id': 'test_app.Cases.test_behavior', 'source_paths': ['test_app.py'],
+                   'scenario': {'given': 'Valid input', 'when': 'Validated', 'then': ['Accepted']},
+                   'expected_assertions': [{'criterion_id': 'C1', 'checks': ['Exact accepted result']}]}]}
+batch = put(base, 'scoped-plan.json', json.dumps({'files': {
+    f'work/{work}/test-plan.json': json.dumps(plan)}}))
+snapshot = json.loads(ask(root, 'model', 'validate', '--work-id', work,
+                          contains='"valid": true'))['snapshot']['digest']
+ask(root, 'model', 'edit', '--work-id', work, '--expected', snapshot,
+    '--batch', str(batch), contains='"valid": true')
+expect(json.loads((root / f'work/{work}/test-plan.json').read_text()) == plan,
+       'model edit did not publish the scoped test plan with bundled Python')
 sha = commit(root, 'Save settings and generated agents')
 ask(root, 'record-result', '--work-id', work, '--commit-sha', sha, '--result', 'checked')
 expect((root / 'work' / work / 'result.json').is_file(), 'record-result did not write client evidence')
