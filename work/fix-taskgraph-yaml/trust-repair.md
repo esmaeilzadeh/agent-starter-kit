@@ -44,4 +44,23 @@ was still running. Give only that full package journey 900 seconds; retain
 the existing 180-second limit for other fixture commands. No assertion or
 product behavior is removed.
 
-Final package E2E and source CheckPlan results are pending.
+## Managed sync and custom ignore rules
+
+The first complete package E2E executed 151 command checks and found three trust
+refusals after managed sync. Its generated-cache checks and scoped test-plan
+edit/accept/run flows passed. A seven-second source reproduction showed that
+custom rules appended after the managed `.gitignore` block make sync reorder
+that file. The rollover incorrectly rejected this transaction metadata even
+though `.gitignore` is outside the executable identity.
+
+Ignore transaction entries absent from the current identity when reconstructing
+the previously approved digest. Executable rows still require the exact native
+agent allowlist and matching before/after hashes. A deleted executable cannot
+match the previously approved manifest, so rollover still refuses it. The new
+public-command regression fails before the repair and passes afterward; it also
+checks that deleting unrelated source during a direct sync does not renew trust.
+The package E2E keeps its custom ignore rule and its post-sync status assertions.
+
+Final package E2E and source CheckPlan results are pending. The local shared
+runtime was updated through the public pinned-source update command; no files
+in the shared installation were edited directly.

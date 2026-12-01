@@ -97,5 +97,7 @@ class SharedInstallationTests(unittest.TestCase):
         self.run_cmd(['git', 'tag', '-a', 'v99.0.0', '-m', 'fixture'], self.source)
         out = self.base / 'packages'
         self.run_cmd(['bash', self.source / '.github/scripts/build-deb.sh', 'v99.0.0', out], self.source)
-        self.run_cmd(['bash', self.source / '.github/scripts/test-deb.sh', next(out.glob('askit_99.0.0_*.deb'))],
-                     timeout=900)
+        checked = self.run_cmd(
+            ['bash', self.source / '.github/scripts/test-deb.sh', next(out.glob('askit_99.0.0_*.deb'))],
+            timeout=900)
+        print('\n'.join(checked.stdout.splitlines()[-3:]))

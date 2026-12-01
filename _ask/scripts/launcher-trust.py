@@ -367,6 +367,10 @@ def _identity_digest(current: dict, changes: list[dict], *, before: bool) -> str
         relative = item.get("path")
         if not isinstance(relative, str):
             raise ValueError("sync trust refresh is limited to generated native agent stages")
+        row = rows.get(relative)
+        # Metadata is unhashed; the prior digest still detects deleted executable inputs.
+        if row is None:
+            continue
         match = re.fullmatch(r"\.(cursor|claude|codex|opencode)/agents/(kit-([0-9][0-9]-[a-z0-9-]+))(\.md|\.toml)", relative)
         if not match or match.group(3) not in NATIVE_STAGES:
             raise ValueError("sync trust refresh is limited to generated native agent stages")
@@ -374,8 +378,7 @@ def _identity_digest(current: dict, changes: list[dict], *, before: bool) -> str
             raise ValueError("sync trust refresh has an invalid native agent extension")
         if item.get("before_hash") is None or item.get("after_hash") is None:
             raise ValueError("sync trust refresh cannot approve created or removed files")
-        row = rows.get(relative)
-        if row is None or row.get("kind") != "file":
+        if row.get("kind") != "file":
             raise ValueError("sync trust refresh target is not in the checkout identity")
         if row["sha256"] != item["after_hash"] or row["mode"] != item["after_mode"]:
             raise ValueError("sync trust refresh target changed during publish")
