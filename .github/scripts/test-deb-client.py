@@ -240,6 +240,7 @@ plan = {'schema': 'ask-test-plan/v1', 'work_id': work,
                    'expected_assertions': [{'criterion_id': 'C1', 'checks': ['Exact accepted result']}]}]}
 batch = put(base, 'scoped-plan.json', json.dumps({'files': {
     f'work/{work}/test-plan.json': json.dumps(plan)}}))
+trust(root)
 snapshot = json.loads(ask(root, 'model', 'validate', '--work-id', work,
                           contains='"valid": true'))['snapshot']['digest']
 ask(root, 'model', 'edit', '--work-id', work, '--expected', snapshot,
