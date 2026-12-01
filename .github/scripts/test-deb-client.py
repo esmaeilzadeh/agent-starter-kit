@@ -217,6 +217,8 @@ put(root, f'work/{work}/inner-loop/tasks.yaml',
     f'schema: ask-inner-loop-tasks/v1\nwork_id: {work}\ntasks:\n'
     '  - id: app\n    depends_on: []\n    owned_paths: [src/**]\n')
 ask(root, 'inner-loop', 'validate', work, contains='ok')
+ask(root, 'inner-loop', 'status', work, status=1, contains='no state')
+ask(root, 'inner-loop', 'reconcile', work, contains='"status": "ready"')
 ask(root, 'traceability', 'validate-plan', work, status=1,
     contains=f'migration_required: missing specs/current/{work}.json at HEAD')
 spec = {'schema': 'ask-spec/v1', 'work_id': work, 'revision': 1,
@@ -253,6 +255,22 @@ ask(root, 'record-run', '--run-id', 'package-run', '--commit-sha', sha, '--metri
 expect((root / 'results/package-run/run_manifest.json').is_file(), 'record-run did not create the client manifest')
 ask(root, 'refs', 'status', 'repository-runs/run/1@1', contains='repository-runs/run/1@1')
 ask(root, 'refs', 'show', 'repository-runs/run/1@1', contains='package-run')
+bundle = base / 'run-references.json'
+ask(root, 'refs', 'export', 'repository-runs', '--out', str(bundle))
+ask(root, 'refs', 'import', str(bundle))
+
+ask(root, 'traceability', 'validate-plan', work, contains='ask-test-plan/v1')
+review = f'work/{work}/plan-review.json'
+put(root, review, json.dumps({
+    'decision': 'APPROVED', 'reviewer': 'fixture-independent',
+    'spec_digest': plan['spec_digest'],
+    'plan_digest': hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+}))
+ask(root, 'traceability', 'accept-plan', work, '--reviewer', 'fixture-independent',
+    '--recorded-by', 'fixture-coordinator', '--evidence', review,
+    contains='ask-accepted-tests/v1')
+commit(root, 'Pin reviewed fixture test obligations')
+ask(root, 'traceability', 'run', work, contains='"outcome": "passed"')
 
 ask(root, 'upgrade', '--dry-run')
 ask(root, 'upgrade')
@@ -270,4 +288,5 @@ expect(not (advertised - families - {'verify', 'install'}),
 for failure in failures:
     print(f'FAIL: {failure}', file=sys.stderr)
 print(f'Packaged client command checks: {checks}; failed assertions: {len(failures)}')
+print('Packaged command families: ' + ', '.join(sorted(advertised)))
 raise SystemExit(bool(failures))
