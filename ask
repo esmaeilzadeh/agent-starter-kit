@@ -320,7 +320,7 @@ case "$cmd" in
     exec "$SCRIPTS/record-run.sh" "$@"
     ;;
   sync|sync-cursor-binding)
-    if [[ -f "$ROOT/.ask/binding.json" ]]; then
+    if [[ -f "$ROOT/.ask/binding.json" && ! "$ROOT" -ef "$ASK_RUNTIME" ]]; then
       exec python3 "$SCRIPTS/shared-binding.py" sync --skip-prepare --root "$ROOT" "$@"
     fi
     exec "$SCRIPTS/sync-cursor-binding.sh" "$@"

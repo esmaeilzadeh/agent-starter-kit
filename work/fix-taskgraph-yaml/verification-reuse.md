@@ -37,3 +37,22 @@ spec/plan changes, dirty source, legacy receipts, and executable/symlink output
 paths. The package installation smoke also commits a log, compares the retained
 receipt byte-for-byte, and executes an explicit fresh run. External dependencies
 and services are outside the fingerprint; changes to them require `--fresh`.
+
+## Focused verification and sync repair
+
+At `5af317c4`, all six verification-state CLI tests passed; the original
+reproducer executed its check once. The verify fail-closed, E2E contract,
+completion, and dispatcher scripts also passed. The 37-case traceability suite
+had one failure from three stale Verify projections, with three optional cases
+skipped. Regenerating the projections in `45bbb5b1` repaired it; the single failed
+`test_I09_runtime_agent_sync_preserves_candidate_tree` passed on its focused
+rerun. The other passing cases were retained.
+
+The human also identified the separate source sync routing conflict. Candidate
+`./ask sync` reproduced `cannot install bindings over the shared runtime itself`
+because `.ask/binding.json` selected client binding even when root and runtime
+were the same directory. The dispatcher now uses the source generator for that
+case. The canonical sync regression invokes the candidate launcher with a
+binding present; it failed before the one-condition repair and passes after it.
+Candidate `./ask sync` also succeeds in the actual source checkout and leaves
+the regenerated projections unchanged. No new full-suite run was requested.
