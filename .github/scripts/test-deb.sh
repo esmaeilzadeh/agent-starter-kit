@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+scripts="$(cd "$(dirname "$0")" && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 deb="${1:?usage: test-deb.sh <package.deb>}"
@@ -18,7 +19,10 @@ test ! -d "$tmp/package/usr/lib/askit/python/lib/python3.12/site-packages"
 test ! -d "$tmp/package/usr/lib/askit/python/lib/python3.12/test"
 export XDG_CONFIG_HOME="$tmp/config"
 export XDG_DATA_HOME="$tmp/data/"
+export XDG_CACHE_HOME="$tmp/cache"
 export ASKIT_PREFIX="$tmp/prefix"
+export HOME="$tmp/home"
+mkdir "$HOME"
 # Every package path must work even when the host Python is unusable.
 mkdir "$tmp/blocked-host"
 printf '#!/bin/sh\necho "FAIL: host Python was invoked" >&2\nexit 99\n' > "$tmp/blocked-host/python3"
@@ -119,6 +123,7 @@ if "$launcher" verify; then
   echo 'FAIL: package verifier accepted broken client code' >&2
   exit 1
 fi
+"$tmp/package/usr/lib/askit/python/bin/python3" "$scripts/test-deb-client.py" "$tmp"
 # A missing private interpreter must fail closed instead of using host Python.
 mv "$tmp/package/usr/lib/askit/python" "$tmp/package/usr/lib/askit/python.hidden"
 if "$tmp/prefix/bin/askit" --version > "$tmp/missing" 2>&1; then

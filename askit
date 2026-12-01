@@ -33,6 +33,7 @@ from pathlib import Path
 
 cache, action, commit = Path(sys.argv[1]).resolve(strict=True), sys.argv[2], sys.argv[3]
 os.environ["GIT_NO_REPLACE_OBJECTS"] = "1"
+os.environ["GIT_OPTIONAL_LOCKS"] = "0"
 config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config").expanduser().absolute()
 for part in (config, *config.parents):
     if part != part.parent and part.is_symlink():
@@ -70,13 +71,13 @@ if data.get("schema") != "askit-trusted-releases/v1" or not isinstance(data.get(
 
 head = subprocess.run(["git", "-C", str(cache), "rev-parse", "--verify", "HEAD"],
                       text=True, capture_output=True, check=True).stdout.strip()
-tree = subprocess.run(["git", "-C", str(cache), "rev-parse", "HEAD^{tree}"],
-                      text=True, capture_output=True, check=True).stdout.strip()
-index_tree = subprocess.run(["git", "-C", str(cache), "write-tree", "--missing-ok"],
-                            text=True, capture_output=True, check=True).stdout.strip()
+index = subprocess.run(["git", "-C", str(cache), "diff-index", "--cached", "--quiet", "HEAD", "--"],
+                       capture_output=True)
+if index.returncode not in {0, 1}:
+    raise SystemExit("askit: cannot inspect cached release index; reinstall a verified commit")
 status = subprocess.run(["git", "-C", str(cache), "status", "--porcelain", "--untracked-files=all"],
                         text=True, capture_output=True, check=True).stdout
-if not re.fullmatch(r"[0-9a-f]{40}", head) or tree != index_tree or status:
+if not re.fullmatch(r"[0-9a-f]{40}", head) or index.returncode or status:
     raise SystemExit("askit: cached release is modified; reinstall a verified commit")
 
 object_format = subprocess.run(["git", "-C", str(cache), "rev-parse", "--show-object-format"],
@@ -125,8 +126,8 @@ if sparse:
     def scan_error(error):
         raise error
 
-    for directory, dirs, files in os.walk(cache, onerror=scan_error):
-        here = Path(directory)
+    for current, dirs, files in os.walk(cache, onerror=scan_error):
+        here = Path(current)
         if here == cache and ".git" in dirs:
             dirs.remove(".git")
         for name in files + [name for name in dirs if (here / name).is_symlink()]:
@@ -154,6 +155,8 @@ elif action == "check":
         data["releases"][key] = head
     elif trusted != head:
         raise SystemExit("askit: cached release commit changed; reinstall a verified commit")
+    else:
+        raise SystemExit(0)
 else:
     raise SystemExit("askit: invalid trusted release action")
 
@@ -507,6 +510,10 @@ if [[ "$cmd" == "--version" ]]; then
     printf 'askit %s\n' "$(git -C "$ASKIT_DIR" rev-parse --short HEAD)"
   fi
   exit 0
+fi
+
+if [[ $# -eq 2 && ( "$cmd" == start-work || "$cmd" == start ) && ( "$2" == --help || "$2" == -h ) ]]; then
+  exec "$ASKIT_DIR/ask" "$@"
 fi
 
 # Use the launcher-owned upgrade helper even when the project has a legacy dispatcher.

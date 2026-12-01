@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HOME="$(mktemp -d)"
 export HOME
 trap 'rm -rf "$HOME"' EXIT
-unset XDG_CACHE_HOME XDG_DATA_HOME
+unset XDG_CACHE_HOME XDG_CONFIG_HOME XDG_DATA_HOME
 export ASKIT_SKIP_COMPLETION_INSTALL=1
 
 REF="$(git -C "$ROOT" rev-parse HEAD)"
@@ -32,7 +32,19 @@ test -f "$cache/_ask/scripts/install-kit.sh"
 test ! -e "$cache/work"
 test ! -e "$cache/_ask/tests"
 git -C "$cache" rev-list --objects --missing=print HEAD | grep '^?' >/dev/null
+record="$HOME/.config/askit/trusted-releases.json"
+record_identity="$(stat -c '%d:%i:%y' "$record")"
 "$HOME/.local/bin/askit" verify-release-cache
+[[ "$(stat -c '%d:%i:%y' "$record")" == "$record_identity" ]]
+touch "$cache/.git/index.lock"
+"$HOME/.local/bin/askit" verify-release-cache
+test -f "$cache/.git/index.lock"
+rm -- "$cache/.git/index.lock"
+git -C "$cache" update-index --chmod=-x -- askit
+code=0
+out="$("$HOME/.local/bin/askit" verify-release-cache 2>&1)" || code=$?
+[[ "$code" -ne 0 && "$out" == *'cached release is modified'* ]]
+git -C "$cache" update-index --chmod=+x -- askit
 git -C "$cache" show HEAD:README.md > "$cache/README.md"
 if "$HOME/.local/bin/askit" verify-release-cache; then
   echo 'FAIL: cached release accepted a file outside the runtime list' >&2

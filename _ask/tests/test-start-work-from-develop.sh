@@ -17,7 +17,7 @@ setup_kit() {
 }
 
 # --- no develop ---
-git init -q "$TMP/none"
+git init -q -b main "$TMP/none"
 cd "$TMP/none"
 git config user.email t@e.com
 git config user.name t
@@ -34,7 +34,7 @@ printf '%s\n' "$out" | grep -qi develop || fail "message names develop: $out"
 git rev-parse --abbrev-ref HEAD | grep -qv '^agent/demo$' || fail "must not create agent branch"
 
 # --- develop present (created after kit so templates are on develop) ---
-git init -q "$TMP/yes"
+git init -q -b main "$TMP/yes"
 cd "$TMP/yes"
 git config user.email t@e.com
 git config user.name t
@@ -46,7 +46,16 @@ git branch develop
 git checkout -q develop
 echo d > on-develop
 git add on-develop && git commit -q -m develop-tip
-git checkout -q master 2>/dev/null || git checkout -q main
+git checkout -q main
+before="$(git status --porcelain --branch)"
+out="$(./_ask/scripts/start-work.sh --help)"
+[[ "$out" == 'Usage: askit start-work <work-id>' ]] || fail 'help must print usage'
+[[ "$(git status --porcelain --branch)" == "$before" ]] || fail 'help changed the checkout'
+test -z "$(git branch --list agent/--help)" || fail 'help created a branch'
+test ! -e work/--help || fail 'help created a scaffold'
+if ./_ask/scripts/start-work.sh --unknown; then
+  fail 'unknown option accepted as a work ID'
+fi
 ./_ask/scripts/start-work.sh demo
 [[ "$(git rev-parse --abbrev-ref HEAD)" == agent/demo ]] || fail "checked out agent/demo"
 git merge-base --is-ancestor develop HEAD || fail "agent/demo not based on develop"

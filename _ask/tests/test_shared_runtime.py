@@ -73,6 +73,7 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
             self.assertIn('askit ', text)
             self.assertNotIn(str(ROOT), text)
         self.assertEqual(len((root / 'AGENTS.md').read_text().splitlines()), 3)
+
         (root / 'nested').mkdir()
         context = self.run_askit(root / 'nested', 'session').stdout
         self.assertIn(str(root), context)
@@ -84,6 +85,17 @@ m._store(path/'trust.json',{'schema':'askit-project-trust/v1','root':str(root),'
         other = self.client('unbound')
         self.run_askit(other, 'session', success=False)
         self.assertFalse((other / 'AGENTS.md').exists())
+
+    def test_start_work_help_leaves_untrusted_client_unchanged(self):
+        root = self.client()
+        self.install(root)
+        before = self.git(root, 'status', '--porcelain', '--branch')
+        for command in ('start-work', 'start'):
+            result = self.run_askit(root, command, '--help')
+            self.assertIn('Usage: askit start-work <work-id>', result.stdout)
+        self.assertEqual(self.git(root, 'status', '--porcelain', '--branch'), before)
+        self.assertFalse(self.git(root, 'branch', '--list', 'agent/--help'))
+        self.assertFalse((root / 'work/--help').exists())
 
     def test_client_wrapper_guides_missing_install_and_forwards_arguments(self):
         root = self.client()
