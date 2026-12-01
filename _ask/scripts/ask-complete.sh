@@ -90,6 +90,7 @@ ask_complete_flags_for() {
       ask_complete_emit import "verify against local catalog authority"
       ;;
     verify)
+      ask_complete_emit --fresh "execute checks even when retained evidence applies"
       ask_complete_emit -h "help"
       ask_complete_emit --help "help"
       ;;

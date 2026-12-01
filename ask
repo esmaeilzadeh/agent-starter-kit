@@ -66,8 +66,9 @@ Commands:
   traceability validate-plan|accept-plan|record-review|run|check-completion|migrate <work-id>
       Structured spec-to-test contracts and evidence. Use --help for arguments.
 
-  verify
-      Run repo checks; print commit SHA. --help explains the trusted local execution boundary.
+  verify [--fresh]
+      Retain applicable repository results or run checks; print the execution commit SHA.
+      --fresh   execute checks even when verification inputs are unchanged
       Env: VERIFY_OUT_DIR, VERIFY_JSON
 
   record-result --work-id <id> --commit-sha <sha> --result <text> [--notes <text>]

@@ -117,6 +117,16 @@ git -c user.name=Fixture -c user.email=fixture@example.invalid add .
 git -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm 'Client code and AskIt binding'
 trust_fixture
 ./ask verify
+cp verification-result.json "$tmp/original-verification.json"
+mkdir -p work/package-logs/traceability
+printf 'Stored execution output\n' > work/package-logs/traceability/run.log
+git add -f work/package-logs/traceability/run.log
+git -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm 'Store verification log only'
+./ask verify > "$tmp/retained-verification.out"
+grep -Fq 'verify: retained pass' "$tmp/retained-verification.out"
+cmp verification-result.json "$tmp/original-verification.json"
+./ask verify --fresh > "$tmp/fresh-verification.out"
+grep -Fq 'verify: running:' "$tmp/fresh-verification.out"
 printf 'def total(a, b): return a - b\n' > app.py
 trust_fixture
 if "$launcher" verify; then

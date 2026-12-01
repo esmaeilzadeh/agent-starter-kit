@@ -12,13 +12,16 @@ Purpose:
 Produce evidence appropriate to the changed system and risk class.
 ```
 
-Run `./ask verify`. The committed CheckPlan is `.agents/verification.yaml`.
+Apply `_ask/policies/verification.md#verification-scope-and-reuse` before choosing
+checks. Reuse applicable evidence; bounded minor fixes run their affected checks.
+For a CheckPlan run, use `./ask verify`; `--fresh` explicitly reruns it.
+The committed CheckPlan is `.agents/verification.yaml`.
 Empty CheckPlan or zero mandatory checks fails closed. Logic lives in
 `.agents/ask/verification/`. Language CLIs live in presets, not in this
 contract and not in `_ask/scripts/verify.sh`.
 
-Do not overlay `./ask verify` with npm, pytest, cargo, or any other language
-CLI.
+CheckPlan execution stays in `./ask verify`; focused bug-fix checks follow the
+scope policy and record their commands and results separately.
 
 It must record the exact commit SHA.
 
@@ -32,8 +35,8 @@ failed or unavailable evidence until the obligation is rerun successfully.
 
 ## Kit path
 
-See `_ask/policies/workflow.md`. Claiming verify without running `./ask verify`
-or a commit SHA stays **hard**. Prepare verification evidence; Accept is the
+See `_ask/policies/workflow.md`. Verification claims require executed or applicable
+retained evidence, its scope, and the original execution SHA. Accept is the
 human close.
 
 ## E2E
