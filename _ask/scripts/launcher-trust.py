@@ -97,6 +97,8 @@ def _entries(root: Path) -> list[tuple[str, Path]]:
                 if item.is_symlink():
                     found[item.relative_to(root).as_posix()] = item
                     directories.remove(directory)
+                elif directory == "__pycache__":
+                    directories.remove(directory)
             for filename in filenames:
                 item = current_path / filename
                 relative_path = item.relative_to(root).as_posix()
@@ -234,6 +236,8 @@ def _tree_entries(base: Path, prefix: str) -> list[tuple[str, Path]]:
             path = current_path / directory
             if path.is_symlink():
                 found.append((f"{prefix}/{path.relative_to(base).as_posix()}", path))
+                directories.remove(directory)
+            elif directory == "__pycache__":
                 directories.remove(directory)
         for filename in filenames:
             path = current_path / filename

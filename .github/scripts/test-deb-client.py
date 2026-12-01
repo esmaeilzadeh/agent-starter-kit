@@ -106,9 +106,18 @@ run(root, 'askit', 'completion-install', contains='user completion installed')
 
 put(root, 'specs/current/package-e2e.md', '# Fixture spec\n\n## Status\nCURRENT\n')
 put(root, 'results/package-run/config.yaml', 'fixture: true\n')
+module = put(root, '.agents/ask.local/checks.py', 'VALUE = 1\n')
+put(root, '.gitignore', (root / '.gitignore').read_text() + '\n__pycache__/\n')
 commit(root, 'Bind disposable client')
 trust(root)
 trust(control)
+for _ in range(2):
+    run(root, sys.executable, '-m', 'py_compile', str(module))
+    ask(root, 'check-clean', contains='clean')
+module.write_text('VALUE = 2\n')
+ask(root, 'check-clean', status=1, contains='trust is missing or changed')
+module.write_text('VALUE = 1\n')
+ask(root, 'check-clean', contains='clean')
 command_help = ask(root, contains='Commands:')
 advertised = set(re.findall(r'^  ([a-z][a-z-]*)\b', command_help, flags=re.M))
 for group in (('refs',), ('traceability',), ('model',), ('model', 'decision'),
