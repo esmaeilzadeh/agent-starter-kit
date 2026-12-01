@@ -55,7 +55,19 @@ import sys
 try:
     from streamlit.web.cli import main
 except ImportError:
-    print("ask ui: Streamlit is unavailable; install _ask/ui/requirements.txt first.", file=sys.stderr)
+    import os
+    from pathlib import Path
+    import shlex
+
+    requirements = Path(sys.argv[2]).with_name("requirements.txt")
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    environment = data.expanduser().absolute() / "askit/ui-venv"
+    python = str(environment / "bin/python")
+    print(f"ask ui: Streamlit is unavailable in {sys.executable}.", file=sys.stderr)
+    print("Create a UI environment from your terminal, then launch with ASK_PYTHON:", file=sys.stderr)
+    print("  " + shlex.join(["python3", "-m", "venv", str(environment)]), file=sys.stderr)
+    print("  " + shlex.join([python, "-m", "pip", "install", "-r", str(requirements)]), file=sys.stderr)
+    print(f"  ASK_PYTHON={shlex.quote(python)} ./ask ui", file=sys.stderr)
     raise SystemExit(127)
 main(prog_name="streamlit")
 ' run "$ASK_RUNTIME/_ask/ui/streamlit_app.py" "${streamlit_args[@]}"

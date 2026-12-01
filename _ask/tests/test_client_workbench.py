@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -122,10 +123,21 @@ class ClientTests(unittest.TestCase):
         python = self.root / 'without-site-packages'
         python.write_text(f'#!/bin/sh\nexec "{sys.executable}" -S "$@"\n')
         python.chmod(0o755)
-        result = self.run_fake(ASK_PYTHON=str(python))
+        data = self.root / "data with 'quotes"
+        result = self.run_fake(ASK_PYTHON=str(python), XDG_DATA_HOME=str(data))
         self.assertEqual(result.returncode, 127, result.stderr)
         self.assertIn('Streamlit is unavailable', result.stderr)
-        self.assertIn('_ask/ui/requirements.txt', result.stderr)
+        self.assertIn(sys.executable, result.stderr)
+        environment = data / 'askit/ui-venv'
+        interpreter = str(environment / 'bin/python')
+        commands = [shlex.split(line.strip()) for line in result.stderr.splitlines()
+                    if line.startswith('  ')]
+        self.assertEqual(commands, [
+            ['python3', '-m', 'venv', str(environment)],
+            [interpreter, '-m', 'pip', 'install', '-r',
+             str(self.kit_root / '_ask/ui/requirements.txt')],
+            [f'ASK_PYTHON={interpreter}', './ask', 'ui'],
+        ])
 
     @staticmethod
     def listener_inodes(pid):
