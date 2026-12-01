@@ -1,7 +1,7 @@
 # Scoped test-plan validation without PyYAML
 
 Route: bug fix, authorized by the client's reported AskIt 2.2.1 failure.
-Baseline: `ae21a30d` on `develop`; repair branch: `agent/fix-taskgraph-yaml`.
+Baseline: `ae21a30d` on `develop`; repair branch: `fix/taskgraph-yaml`.
 
 ## Existing contract and reproduction
 
@@ -35,6 +35,24 @@ using the bundled interpreter with host Python blocked.
 
 - Regression failed before the production fix with the reported missing-yaml error.
 - All three Engineering Model CLI journeys pass after the fix.
-- Broader source and package verification pending.
+- Final installed `askit verify` passed all 44 CheckPlan checks at
+  `7d8afbe5fd84f7538a8c48d3e8738461f4dbcfc9`; receipt: `verification.json`.
+- The package installation E2E passed 151 client command checks with zero failed
+  assertions across all 25 advertised command families. Every nested command's
+  help was exercised; the scoped plan was edited, accepted, and executed using
+  bundled Python with host Python blocked.
+- Launcher trust: all five tests pass. Client transactions: all 11 tests pass.
+  The full CheckPlan also passed 14 shared-runtime tests, 48 recovery tests,
+  43 reliability cases, and 37 traceability tests.
+- The broader Engineering Model suite passed 66 of 67 cases. Its optional pilot
+  latency benchmark is blocked by a missing retained execution ledger. Replaying
+  with the baseline canonical validator reports the same missing-ledger error.
+  No performance claim is made.
 
-No release or client installation is authorized by this repair request.
+The human extended scope to repairing recurring trust prompts and handling trust
+without further manual handoffs; see `trust-repair.md`. The local shared runtime
+was updated through the public pinned-source command to the verified commit.
+Package setup is checked through its human-only help path; UI is checked for its
+documented missing-Streamlit diagnostic in the minimal runtime. All installations
+used for E2E were disposable. No remote client code was changed, and no public
+release or push was performed.

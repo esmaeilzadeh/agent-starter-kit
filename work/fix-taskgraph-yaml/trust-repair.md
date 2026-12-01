@@ -61,6 +61,15 @@ public-command regression fails before the repair and passes afterward; it also
 checks that deleting unrelated source during a direct sync does not renew trust.
 The package E2E keeps its custom ignore rule and its post-sync status assertions.
 
-Final package E2E and source CheckPlan results are pending. The local shared
-runtime was updated through the public pinned-source update command; no files
-in the shared installation were edited directly.
+Final installed `askit verify` passed all 44 checks at
+`7d8afbe5fd84f7538a8c48d3e8738461f4dbcfc9`. The package E2E passed all 151 client
+command checks with zero failed assertions, including unchanged-source cache
+compilation, genuine source-change refusal, and both post-sync status calls.
+All 11 client write/transaction tests and all five launcher tests also pass.
+The final public `askit check-clean` and release-cache integrity check succeed
+without renewing trust after the verification run.
+
+The local shared runtime was updated through the public pinned-source update
+command to the verified commit; no files in the shared installation were edited
+directly. The session rule retains the human's scoped delegation without adding
+a blanket trust bypass. No public release was performed.
