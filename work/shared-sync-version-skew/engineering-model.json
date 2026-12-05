@@ -1,0 +1,14 @@
+{
+  "schema": "ask-engineering-model/v2",
+  "work_id": "shared-sync-version-skew",
+  "revision": 1,
+  "nodes": [
+    {
+      "id": "purpose",
+      "type": "intent",
+      "title": "shared sync version skew",
+      "lifecycle": "draft"
+    }
+  ],
+  "edges": []
+}

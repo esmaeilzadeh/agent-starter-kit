@@ -1,0 +1,17 @@
+# Shared repository sync with mixed AskIt versions
+
+## Destination
+
+Stop ordinary sync from producing alternating Git changes when contributors use different AskIt installations.
+
+## Evidence
+
+- In a disposable Git project, installed the binding with v2.1.3 and committed it. Ran and committed sync with v2.1.4, v2.1.3, and v2.1.4 in sequence. Every sync changed the tracked `ask` wrapper. The newer release added installation guidance and the older release removed it.
+- Repeated with v2.2.0 and v2.2.1 and a committed `work/example/models.yaml` setting the Codex Explore model to `gpt-6-astra`. With `ASK_WORK_ID=example` in both installations, every alternating sync changed `.codex/agents/kit-00-explore.toml`, switching the model between `gpt-6-astra` and `gpt-6.1-sol`.
+- `README.md` and `_ask/OWNED-PATHS.md` instruct clients to commit portable adapters. They describe sync as regenerating them from the shared installation, including model metadata. The v1 binding records a schema only.
+
+## Handoff to Intent
+
+Choose how repositories share generated adapters. A repository pin makes adapter upgrades a deliberate commit and contributors need the pinned version to regenerate them. Local generation lets contributors sync with their own versions and accept different local adapter behavior. It requires a migration for generated files already tracked.
+
+Both experiments used the local Git release tags in disposable checkouts. Package distribution and a migration have yet to be verified. The installed stage intake reports a legacy checkout on the new work branch because its develop base lacks the source repository binding.
