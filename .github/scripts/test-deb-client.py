@@ -1,4 +1,5 @@
 """Exercise a packaged AskIt from real, isolated Git client repositories."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -105,9 +106,18 @@ run(root, 'askit', 'completion-install', contains='user completion installed')
 
 put(root, 'specs/current/package-e2e.md', '# Fixture spec\n\n## Status\nCURRENT\n')
 put(root, 'results/package-run/config.yaml', 'fixture: true\n')
+module = put(root, '.agents/ask.local/checks.py', 'VALUE = 1\n')
+put(root, '.gitignore', (root / '.gitignore').read_text() + '\n__pycache__/\n')
 commit(root, 'Bind disposable client')
 trust(root)
 trust(control)
+for _ in range(2):
+    run(root, sys.executable, '-m', 'py_compile', str(module))
+    ask(root, 'check-clean', contains='clean')
+module.write_text('VALUE = 2\n')
+ask(root, 'check-clean', status=1, contains='trust is missing or changed')
+module.write_text('VALUE = 1\n')
+ask(root, 'check-clean', contains='clean')
 command_help = ask(root, contains='Commands:')
 advertised = set(re.findall(r'^  ([a-z][a-z-]*)\b', command_help, flags=re.M))
 for group in (('refs',), ('traceability',), ('model',), ('model', 'decision'),
@@ -189,7 +199,12 @@ generated = tomllib.loads(agent.read_text(encoding='utf-8'))
 expect(generated.get('model') == 'gpt-6-luna',
        f'sync generated {generated.get("model")!r} instead of workstream model gpt-6-luna')
 expect(generated.get('model_reasoning_effort') == 'low', 'sync did not project the project effort')
-trust(root)
+ask(root, 'status', '--work-id', work, '--json', contains=work)
+agent_bytes = agent.read_bytes()
+agent.write_bytes(agent_bytes + b'\n')
+ask(root, 'status', status=1, contains='trust is missing or changed')
+agent.write_bytes(agent_bytes)
+ask(root, 'status', '--work-id', work, '--json', contains=work)
 ask(root, 'prepare', SKIP_INSTALL='1', contains='prepare-skills: validated')
 put(root, '.agents/ask.local/skills/manifest.yaml',
     'skills:\n  package-test:\n    source: example/package-test-skills\n'
@@ -211,8 +226,41 @@ put(root, f'work/{work}/inner-loop/tasks.yaml',
     f'schema: ask-inner-loop-tasks/v1\nwork_id: {work}\ntasks:\n'
     '  - id: app\n    depends_on: []\n    owned_paths: [src/**]\n')
 ask(root, 'inner-loop', 'validate', work, contains='ok')
+ask(root, 'inner-loop', 'status', work, status=1, contains='no state')
+ask(root, 'inner-loop', 'reconcile', work, contains='"status": "ready"')
 ask(root, 'traceability', 'validate-plan', work, status=1,
     contains=f'migration_required: missing specs/current/{work}.json at HEAD')
+spec = {'schema': 'ask-spec/v1', 'work_id': work, 'revision': 1,
+        'criteria': [{'id': 'C1', 'given': 'Valid input', 'when': 'Validated',
+                      'then': ['Accepted'], 'verification_mode': 'tests'}]}
+put(root, f'specs/current/{work}.json', json.dumps(spec))
+put(root, 'test_app.py', 'import unittest\nclass Cases(unittest.TestCase):\n'
+    '    def test_behavior(self):\n        self.assertEqual(2 + 3, 5)\n')
+plan = {'schema': 'ask-test-plan/v1', 'work_id': work,
+        'spec_digest': hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+        'obligations': [{'criterion_id': 'C1', 'required_types': ['unit']}],
+        'runners': [{'id': 'unit', 'adapter': 'unittest',
+                     'argv': ['python3', '-m', 'unittest', 'test_app']}],
+        'task_scopes': [{'task_id': 'app', 'test_ids': ['CASE-1']}],
+        'tests': [{'id': 'CASE-1', 'criterion_ids': ['C1'], 'type': 'unit',
+                   'change_kind': 'new', 'runner_id': 'unit',
+                   'case_id': 'test_app.Cases.test_behavior', 'source_paths': ['test_app.py'],
+                   'scenario': {'given': 'Valid input', 'when': 'Validated', 'then': ['Accepted']},
+                   'expected_assertions': [{'criterion_id': 'C1', 'checks': ['Exact accepted result']}]}]}
+batch = put(base, 'scoped-plan.json', json.dumps({
+    'commands': [{'op': 'add_node', 'node': {
+        'id': 'case', 'type': 'test', 'title': 'Behavior assertion', 'lifecycle': 'draft',
+        'reference': {'path': f'work/{work}/test-plan.json', 'id': 'CASE-1'}}}],
+    'files': {f'work/{work}/test-plan.json': json.dumps(plan)}}))
+trust(root)
+snapshot = json.loads(ask(root, 'model', 'validate', '--work-id', work,
+                          contains='"valid": true'))['snapshot']['digest']
+ask(root, 'model', 'edit', '--work-id', work, '--expected', snapshot,
+    '--batch', str(batch), contains='"valid": true')
+if not (root / f'work/{work}/test-plan.json').is_file():
+    raise SystemExit('\n'.join(failures))
+expect(json.loads((root / f'work/{work}/test-plan.json').read_text()) == plan,
+       'model edit did not publish the scoped test plan with bundled Python')
 sha = commit(root, 'Save settings and generated agents')
 ask(root, 'record-result', '--work-id', work, '--commit-sha', sha, '--result', 'checked')
 expect((root / 'work' / work / 'result.json').is_file(), 'record-result did not write client evidence')
@@ -222,6 +270,22 @@ ask(root, 'record-run', '--run-id', 'package-run', '--commit-sha', sha, '--metri
 expect((root / 'results/package-run/run_manifest.json').is_file(), 'record-run did not create the client manifest')
 ask(root, 'refs', 'status', 'repository-runs/run/1@1', contains='repository-runs/run/1@1')
 ask(root, 'refs', 'show', 'repository-runs/run/1@1', contains='package-run')
+bundle = base / 'run-references.json'
+ask(root, 'refs', 'export', 'repository-runs', '--out', str(bundle))
+ask(root, 'refs', 'import', str(bundle))
+
+ask(root, 'traceability', 'validate-plan', work, contains='ask-test-plan/v1')
+review = f'work/{work}/plan-review.json'
+put(root, review, json.dumps({
+    'decision': 'APPROVED', 'reviewer': 'fixture-independent',
+    'spec_digest': plan['spec_digest'],
+    'plan_digest': hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+}))
+ask(root, 'traceability', 'accept-plan', work, '--reviewer', 'fixture-independent',
+    '--recorded-by', 'fixture-coordinator', '--evidence', review,
+    contains='ask-accepted-tests/v1')
+commit(root, 'Pin reviewed fixture test obligations')
+ask(root, 'traceability', 'run', work, contains='"outcome": "passed"')
 
 ask(root, 'upgrade', '--dry-run')
 ask(root, 'upgrade')
@@ -239,4 +303,5 @@ expect(not (advertised - families - {'verify', 'install'}),
 for failure in failures:
     print(f'FAIL: {failure}', file=sys.stderr)
 print(f'Packaged client command checks: {checks}; failed assertions: {len(failures)}')
+print('Packaged command families: ' + ', '.join(sorted(advertised)))
 raise SystemExit(bool(failures))

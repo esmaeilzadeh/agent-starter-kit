@@ -1,9 +1,9 @@
-# Optional source workflow checklist
+# Historical source workflow checklist
 
-The root [self-development rule](../../AGENTS.md#highest-priority-kit-rule-self-development)
-controls AskIt source work. This checklist applies when deliberately using a
-frozen kit workflow; use the pinned copy's instructions and tools. Keep the kit
-disabled for direct source development.
+This checklist records the former frozen-kit process and is retained for
+historical reference. Current AskIt source work follows the [AskIt source
+development instructions](../../AGENTS.md#askit-source-development) and the
+active workflow from `askit session`.
 
 This repository uses the AI Engineering Starter Kit (Cursor-first).
 
@@ -51,7 +51,7 @@ investigation, review, and maintenance. Direct stage invocations retain routing.
    **Mid-work discovery:** park it in `.later/<slug>.md` (from `_ask/templates/later-work.md`). That is not live. Do not start a second `agent/*` in this session unless the human explicitly sequences another job.
 6. **Default feature path (guidance, not a lock):** for feature work, every session starts on-path — **prepare each required artifact**. Request each required confirmation as a question with selectable choices; never ask for an approval sentence or repeat a decision already submitted. After a gate passes, continue through the authorized work. If a required gate is missing, stale, or declined, show that exact unresolved decision and wait for the human before dependent work; preserve prior approvals. Present the complete intent and assumptions as **Approve** / **Request changes** choices and record the submitted approval with `./ask confirm-intent`. When a feature scope change needs approval, show the proposal and complete revised intent together so one submitted choice can authorize both; never split this into redundant sequential prompts. `./ask check-workstream` hard-refuses feature implementation if confirmation is missing or stale. After intent approval, derive only supported specification details; bring unresolved product choices to the human before dependent work under `_ask/policies/workflow.md#intent-approval-and-specification-authority`. Prepare remaining feature artifacts without routine re-confirmation until **Accept**, presented as **Accept workstream** / **Request changes** choices. A reproduced bug fix follows the focused path in `_ask/policies/workflow.md` and does not inherit feature-artifact gates. `/off-path` is **this chat only** (do not persist); it does not bypass request routing or bug reproduction. See `_ask/policies/workflow.md`. Read `_ask/policies/` (`delegation.md`, `risk.md`, `verification.md`, `worktree.md`, `workflow.md`, `git-flow.md`).
 7. **During work:** stay in scope; do not silently change What/Why or acceptance criteria; escalate per policy; **commit after each meaningful step on `agent/<work-id>` without waiting for the human to ask** (the work branch is the safety boundary — see `_ask/policies/worktree.md`). Do not defer commits until plan end.
-8. **Before claiming implementation completion:** `./ask verify`; diagnose failures under `_ask/policies/verification.md#failure-diagnosis`; record results against the verified commit. Investigation/review closes with its report, sources/revisions, evidence, and limitations. Use the workflow policy’s route-specific artifacts instead of feature gates for maintenance.
+8. **Before claiming implementation completion:** apply `_ask/policies/verification.md#verification-scope-and-reuse`; retain applicable results and run affected checks for bounded minor fixes. Diagnose failures under that policy; record execution commits and scope. Investigation/review closes with its report, sources/revisions, evidence, and limitations. Use the workflow policy’s route-specific artifacts instead of feature gates for maintenance.
 
 `ask` is the Agent Starter Kit dispatcher. Implementation stays under `_ask/scripts/`. **Do not run `./ask setup`** — that wizard is human-only (needs a TTY).
 

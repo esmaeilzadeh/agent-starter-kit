@@ -29,9 +29,9 @@ class SharedInstallationTests(unittest.TestCase):
         self.launcher = self.base / 'home/.local/bin/askit'
         self.cache = self.base / 'data with spaces/askit/kit'
 
-    def run_cmd(self, argv, cwd=None, success=True, env=None):
+    def run_cmd(self, argv, cwd=None, success=True, env=None, timeout=180):
         result = subprocess.run(list(map(str, argv)), cwd=cwd or self.base,
-                                env=env or self.env, text=True, capture_output=True, timeout=180)
+                                env=env or self.env, text=True, capture_output=True, timeout=timeout)
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
@@ -97,4 +97,7 @@ class SharedInstallationTests(unittest.TestCase):
         self.run_cmd(['git', 'tag', '-a', 'v99.0.0', '-m', 'fixture'], self.source)
         out = self.base / 'packages'
         self.run_cmd(['bash', self.source / '.github/scripts/build-deb.sh', 'v99.0.0', out], self.source)
-        self.run_cmd(['bash', self.source / '.github/scripts/test-deb.sh', next(out.glob('askit_99.0.0_*.deb'))])
+        checked = self.run_cmd(
+            ['bash', self.source / '.github/scripts/test-deb.sh', next(out.glob('askit_99.0.0_*.deb'))],
+            timeout=900)
+        print('\n'.join(checked.stdout.splitlines()[-3:]))

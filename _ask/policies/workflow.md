@@ -112,6 +112,10 @@ Keep Red focused on the reproduced defect; existing accepted edge guards are
 Green checks, not separate Red targets. Run the relevant broader suite at the
 task's verification boundary.
 
+Choose affected checks and reuse prior evidence under
+`_ask/policies/verification.md#verification-scope-and-reuse`; a minor standalone
+repair does not automatically require a full-suite rerun.
+
 If the fault does not reproduce, record what was tried and gather evidence
 without inventing a Red or a fix. If expected behavior is undefined or the
 requested correction changes it, use the feature path and its normal Spec and

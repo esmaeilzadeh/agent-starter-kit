@@ -25,6 +25,35 @@ class ClientTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.fx.close()
 
+    def test_sync_retains_trust_with_custom_ignore_rules(self) -> None:
+        project = self.fx.git_project(self.fx.root / "sync-trust")
+        installed = self.fx.run([str(ROOT / "askit"), "install", "--skip-prepare", str(project)],
+                                cwd=project)
+        self.assertEqual(installed.returncode, 0, installed.stderr)
+        ignore = project / ".gitignore"
+        ignore.write_text(ignore.read_text() + "\n__pycache__/\n")
+        settings = project / ".agents/ask.local/bindings/models.yaml"
+        settings.write_text("codex:\n  03-spec-challenge: gpt-6.1-sol\n")
+        helper = project / "helper.py"
+        helper.write_text("VALUE = 1\n")
+        trusted = self.fx.run_tty([str(ROOT / "askit"), "trust"], cwd=project,
+                                  env=self.fx.env, input="y\n")
+        self.assertEqual(trusted.returncode, 0, trusted.stderr)
+        synced = self.fx.run([str(ROOT / "askit"), "sync"], cwd=project)
+        self.assertEqual(synced.returncode, 0, synced.stderr)
+        self.assertIn("gpt-6.1-sol", (project / ".codex/agents/kit-03-spec-challenge.toml").read_text())
+        status = self.fx.run([str(ROOT / "askit"), "status", "--json"], cwd=project)
+        self.assertEqual(status.returncode, 0, status.stderr)
+
+        helper.unlink()
+        settings.write_text("codex:\n  03-spec-challenge: gpt-6-luna\n")
+        direct = self.fx.run([str(ROOT / "ask"), "sync"], cwd=project,
+                             env=self.fx.env | {"ASK_ROOT": str(project)})
+        self.assertEqual(direct.returncode, 0, direct.stderr)
+        refused = self.fx.run([str(ROOT / "askit"), "status", "--json"], cwd=project)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("trust is missing or changed", refused.stderr)
+
     def _install(self, project: Path, *flags: str) -> subprocess.CompletedProcess[str]:
         return self.fx.run([
             "bash", str(ROOT / "_ask/scripts/install-kit.sh"), *flags, str(project),

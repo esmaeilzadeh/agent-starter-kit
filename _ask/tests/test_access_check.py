@@ -117,7 +117,8 @@ class AccessCheckTests(unittest.TestCase):
         before = self.git("rev-parse", "HEAD").stdout.strip()
         result = subprocess.run(["bash", "_ask/scripts/start-work.sh", "access-denied"],
                                 cwd=self.root,
-                                env=dict(os.environ, PATH=self.failing_mktemp("*/.git/*")),
+                                env=dict(os.environ, ASK_ROOT=str(self.root), ASK_RUNTIME=str(self.root),
+                                         PATH=self.failing_mktemp("*/.git/*")),
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("write denied", result.stderr)
@@ -150,8 +151,8 @@ class AccessCheckTests(unittest.TestCase):
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8").lower()
         self.assertIn("access-check", agents)
         self.assertIn("resume", agents)
-        for bundle in ("codex", "cursor", "opencode"):
-            self.assertIn(bundle, agents)
+        self.assertIn("askit session", agents)
+        self.assertIn("askit access-check", agents)
 
 
 if __name__ == "__main__":

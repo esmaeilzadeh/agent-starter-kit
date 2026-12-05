@@ -1,18 +1,57 @@
 """Public CLI journeys for the Engineering Model sidecar."""
 import json
+import os
 from pathlib import Path
 import re
+import shlex
+import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".agents/ask/verification"))
-from engineering_fixture import model_command, referenced_model, write_json
+from engineering_fixture import model_command, referenced_model, workbench_model, write_json
+from engineering_model.snapshot import capture
 from traceability.contracts import digest
 
 
 class CliJourneyTests(unittest.TestCase):
+    def test_scoped_plan_edit_without_site_packages(self):
+        project = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workbench_model(root)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            python = bin_dir / "python3"
+            python.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} -S "$@"\n')
+            python.chmod(0o755)
+            environment = dict(os.environ, ASK_ROOT=str(root),
+                               PATH=str(bin_dir) + os.pathsep + os.environ["PATH"])
+            batch = write_json(root, "batch.json", {"commands": [
+                {"op": "revise_node", "id": "build", "changes": {"title": "Updated build"}}]})
+            edited = subprocess.run(
+                [str(project / "ask"), "model", "edit", "--work-id", "pilot",
+                 "--expected", capture(root, "pilot").identity["digest"], "--batch", str(batch)],
+                cwd=root, env=environment, capture_output=True, text=True)
+            self.assertEqual(edited.returncode, 0, edited.stdout + edited.stderr)
+            self.assertTrue(json.loads(edited.stdout)["valid"])
+            model = json.loads((root / "work/pilot/engineering-model.json").read_text())
+            self.assertEqual(next(node for node in model["nodes"] if node["id"] == "build")["title"],
+                             "Updated build")
+
+            graph = root / "work/pilot/inner-loop/tasks.yaml"
+            for raw in (b"invalid graph", b"\xff"):
+                with self.subTest(graph=raw):
+                    graph.write_bytes(raw)
+                    refused = subprocess.run(
+                        [str(project / "ask"), "model", "validate", "--work-id", "pilot"],
+                        cwd=root, env=environment, capture_output=True, text=True)
+                    self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                    self.assertIn("accepted task graph is unavailable or invalid", refused.stdout)
+                    self.assertNotIn("Traceback", refused.stderr)
+
     def test_documented_intent_batch_works_from_seed(self):
         project = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory:

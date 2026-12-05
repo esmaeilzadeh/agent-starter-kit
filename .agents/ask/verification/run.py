@@ -1,6 +1,7 @@
 """Pinned CheckPlan and spec-to-test runner; language commands live in presets."""
 from __future__ import annotations
 from contextlib import ExitStack, nullcontext
+import argparse
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ sys.path.insert(0,str(HERE.parent))
 from verification.isolation import check_isolation
 from verification.environment import build_environment, private_directory, private_open, warn_tracked_logs
 from verification.plan import expand_plan,load_plan
+from verification.state import input_identity,retained_result
 from verification.traceability.adapters import git,prepare_jest,run_tests
 from verification.traceability.contracts import Invalid,digest,file_digest
 from verification.traceability.evidence import load_accepted,source_changes,write_json
@@ -39,6 +41,9 @@ def workflow_context(root, work_id, *, code_root=None, selected_task_id=None,
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fresh',action='store_true',help='execute checks even when retained repository evidence still applies')
+    args=parser.parse_args()
     root=Path(os.environ.get('ASK_ROOT') or HERE.parents[3]).resolve()
     runtime=Path(os.environ.get('ASK_TRACEABILITY_RUNTIME_ROOT') or root).resolve()
     out_dir=Path(os.environ.get('VERIFY_OUT_DIR') or root)
@@ -52,7 +57,7 @@ def main():
     doc={'schema':'ask-verify-result/v1','commit_sha':sha,'result':'fail','checks':[]}
     receipt={'candidate_sha':sha,'result':'fail'}
     completion=None
-    checkout=None;tmp=None
+    checkout=None;tmp=None;identity=None;checks=None
     try:
         warn_tracked_logs(runtime)
         with ExitStack() as admission:
@@ -64,6 +69,14 @@ def main():
             if not checks or not any(c.get('tier','mandatory')=='mandatory' for c in checks):raise Invalid('empty CheckPlan or zero mandatory checks')
             check_isolation(root,plan,[c.get('command','') for c in checks])
             receipt['checkplan_digest']=digest({'checks':checks,'yaml_digest':file_digest(root/'.agents/verification.yaml')})
+            if not work_id:
+                identity=input_identity(root,Path(os.environ.get('ASK_RUNTIME') or HERE.parents[2]).resolve(),checks,out_json.resolve())
+                retained=None if args.fresh else retained_result(root,sha,out_json,identity,checks)
+                if retained is not None:
+                    doc=retained
+                    print(f"verify: retained {doc['result']} from {doc['commit_sha']}; verification inputs unchanged at {sha}")
+                    print(json.dumps(doc,indent=2));print('verify: commit_sha='+doc['commit_sha'])
+                    return 0 if doc['result']=='pass' else 1
             contracts=None
             if work_id:
                 contracts=load_accepted(root,work_id,anchor,sha)
@@ -140,6 +153,9 @@ def main():
         if checkout:
             git(root,'worktree','remove','--force',str(checkout))
         if tmp:tmp.cleanup()
+        if (identity is not None and doc['checks'] and len(doc['checks'])==len(checks)
+                and input_identity(root,Path(os.environ.get('ASK_RUNTIME') or HERE.parents[2]).resolve(),checks,out_json.resolve())==identity):
+            doc['input_identity']=identity
         write_json(out_json,doc)
     print(json.dumps(doc,indent=2));print('verify: commit_sha='+sha)
     return 0 if doc['result']=='pass' else 1

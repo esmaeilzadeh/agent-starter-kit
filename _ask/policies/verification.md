@@ -34,6 +34,34 @@ The kit must explicitly avoid claiming that one evidence source is universally s
 
 The evidence mechanism must fit the claim.
 
+## Verification scope and reuse
+
+Before requesting verification, inspect retained results and compare their inputs
+with the current changes. Record the original execution SHA and the scope each
+result covers. A request to verify first checks whether that evidence still
+applies; an explicit request for a fresh run executes checks again.
+
+Repository `./ask verify` compares source and runtime contents, file modes,
+expanded checks, and runner environments with its retained result. Generated
+`verification-result.json`, `work/<id>/verification.json`, `result.json`, and
+JSON/log outputs under `work/<id>/traceability/` do not invalidate that result.
+Code and executable files in those locations remain inputs. The result retains
+its original execution SHA and pass/fail state across output-only commits.
+Missing or incompatible receipts execute checks. Use `./ask verify --fresh` for
+a fresh run or changes to external dependencies/services outside this input view.
+Named Engineering Model/TaskGraph work retains its existing completion gates.
+
+For a minor standalone bug fix, assess the callers and dependencies touched,
+run the reproducer, regression, and affected checks, and retain prior evidence
+for unaffected behavior. Record the changed paths, commands/results, candidate
+SHA, prior evidence, and why that scope is sufficient. Small diff size alone
+does not establish limited impact. Broaden verification when shared behavior,
+dependencies, packaging, security, or uncertain impact requires it. A full-suite
+rerun is required when the impact cannot be bounded, the active contract requires
+it, or the human explicitly requests one. Focused results describe only the
+checks actually executed; they do not claim a new full-suite pass. Preserve
+feature/TaskGraph acceptance, confirmed E2E, and release gates.
+
 ## Failure diagnosis
 
 A failed check is evidence to diagnose, not automatic permission to change code

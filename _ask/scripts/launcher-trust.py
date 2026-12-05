@@ -55,6 +55,10 @@ RUNTIME_FILES = (
     ".agents/AGENTS.md", ".agents/CLAUDE.md", ".agents/GEMINI.md",
     ".agents/verification.yaml", ".agents/verification.yml",
 )
+NATIVE_STAGES = {
+    "00-explore", "01-grill", "02-spec", "03-spec-challenge", "04-spec-change",
+    "05-plan", "06-implement", "07-review", "08-refactor", "09-verify", "10-accept",
+}
 
 
 def project_root(path: Path) -> Path:
@@ -92,6 +96,8 @@ def _entries(root: Path) -> list[tuple[str, Path]]:
                 item = current_path / directory
                 if item.is_symlink():
                     found[item.relative_to(root).as_posix()] = item
+                    directories.remove(directory)
+                elif directory == "__pycache__":
                     directories.remove(directory)
             for filename in filenames:
                 item = current_path / filename
@@ -231,6 +237,8 @@ def _tree_entries(base: Path, prefix: str) -> list[tuple[str, Path]]:
             if path.is_symlink():
                 found.append((f"{prefix}/{path.relative_to(base).as_posix()}", path))
                 directories.remove(directory)
+            elif directory == "__pycache__":
+                directories.remove(directory)
         for filename in filenames:
             path = current_path / filename
             found.append((f"{prefix}/{path.relative_to(base).as_posix()}", path))
@@ -279,6 +287,7 @@ def identity(root: Path) -> dict:
         "root": str(root),
         "digest": hashlib.sha256(payload).hexdigest(),
         "manifest": rows,
+        "git_execution_config_sha256": config_digest,
     }
 
 
@@ -350,6 +359,54 @@ def _store(path: Path, record: dict) -> None:
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def _identity_digest(current: dict, changes: list[dict], *, before: bool) -> str:
+    rows = {row["path"]: dict(row) for row in current["manifest"]}
+    for item in changes:
+        relative = item.get("path")
+        if not isinstance(relative, str):
+            raise ValueError("sync trust refresh is limited to generated native agent stages")
+        row = rows.get(relative)
+        # Metadata is unhashed; the prior digest still detects deleted executable inputs.
+        if row is None:
+            continue
+        match = re.fullmatch(r"\.(cursor|claude|codex|opencode)/agents/(kit-([0-9][0-9]-[a-z0-9-]+))(\.md|\.toml)", relative)
+        if not match or match.group(3) not in NATIVE_STAGES:
+            raise ValueError("sync trust refresh is limited to generated native agent stages")
+        if (match.group(1) == "codex") != (match.group(4) == ".toml"):
+            raise ValueError("sync trust refresh has an invalid native agent extension")
+        if item.get("before_hash") is None or item.get("after_hash") is None:
+            raise ValueError("sync trust refresh cannot approve created or removed files")
+        if row.get("kind") != "file":
+            raise ValueError("sync trust refresh target is not in the checkout identity")
+        if row["sha256"] != item["after_hash"] or row["mode"] != item["after_mode"]:
+            raise ValueError("sync trust refresh target changed during publish")
+        if before:
+            row["sha256"], row["mode"] = item["before_hash"], item["before_mode"]
+    payload = json.dumps(
+        {"files": sorted(rows.values(), key=lambda row: row["path"]),
+         "git_execution_config_sha256": current["git_execution_config_sha256"]},
+        sort_keys=True, separators=(",", ":"),
+    ).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def rollover(root: Path, changes: list[dict]) -> None:
+    """Refresh trust only for an already-approved sync of generated agents."""
+    current = identity(root)
+    path, _ = _record_paths(root)
+    trust_path = path / "trust.json"
+    record = _read_record(trust_path, root)
+    if not record or record.get("digest") != _identity_digest(current, changes, before=True):
+        raise ValueError("sync cannot refresh checkout trust because its prior identity is not approved")
+    if current["digest"] != _identity_digest(current, changes, before=False):
+        raise ValueError("sync trust refresh target changed during publish")
+    _store(trust_path, {
+        "schema": "askit-project-trust/v1",
+        "root": str(root),
+        "digest": current["digest"],
+    })
 
 
 def main() -> int:

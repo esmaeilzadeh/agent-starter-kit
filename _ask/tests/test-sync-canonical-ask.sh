@@ -7,6 +7,9 @@ trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/_ask/scripts" "$TMP/_ask/agents" "$TMP/_ask/cursor-commands"
 mkdir -p "$TMP/.agents/ask/stages"
+mkdir -p "$TMP/.ask"
+cp "$ROOT/ask" "$TMP/ask"
+printf '%s\n' '{"schema":"askit-binding/v1"}' > "$TMP/.ask/binding.json"
 cp "$ROOT/_ask/scripts/sync-cursor-binding.sh" "$TMP/_ask/scripts/"
 cp "$ROOT/_ask/scripts/sync-runtime-agents.py" "$TMP/_ask/scripts/"
 cp "$ROOT/_ask/scripts/sync-codex-skills.py" "$TMP/_ask/scripts/"
@@ -19,7 +22,7 @@ fi
 printf '%s\n' 'old-canary-do-not-emit' > "$TMP/_ask/agents/06-implement.md"
 printf '%s\n' 'new-canary-from-agents-ask' > "$TMP/.agents/ask/stages/06-implement.md"
 
-(cd "$TMP" && ASK_ROOT="$TMP" bash _ask/scripts/sync-cursor-binding.sh >/dev/null)
+(cd "$TMP" && ASK_ROOT="$TMP" ./ask sync >/dev/null)
 
 skill="$TMP/.cursor/skills/kit-06-implement/SKILL.md"
 grep -q 'new-canary-from-agents-ask' "$skill"

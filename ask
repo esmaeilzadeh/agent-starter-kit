@@ -66,8 +66,9 @@ Commands:
   traceability validate-plan|accept-plan|record-review|run|check-completion|migrate <work-id>
       Structured spec-to-test contracts and evidence. Use --help for arguments.
 
-  verify
-      Run repo checks; print commit SHA. --help explains the trusted local execution boundary.
+  verify [--fresh]
+      Retain applicable repository results or run checks; print the execution commit SHA.
+      --fresh   execute checks even when verification inputs are unchanged
       Env: VERIFY_OUT_DIR, VERIFY_JSON
 
   record-result --work-id <id> --commit-sha <sha> --result <text> [--notes <text>]
@@ -319,7 +320,7 @@ case "$cmd" in
     exec "$SCRIPTS/record-run.sh" "$@"
     ;;
   sync|sync-cursor-binding)
-    if [[ -f "$ROOT/.ask/binding.json" ]]; then
+    if [[ -f "$ROOT/.ask/binding.json" && ! "$ROOT" -ef "$ASK_RUNTIME" ]]; then
       exec python3 "$SCRIPTS/shared-binding.py" sync --skip-prepare --root "$ROOT" "$@"
     fi
     exec "$SCRIPTS/sync-cursor-binding.sh" "$@"

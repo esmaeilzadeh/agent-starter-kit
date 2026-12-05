@@ -361,7 +361,7 @@ def prepared_skill_outputs(root: Path, stage: Path, changes: list[str]) -> set[s
     return {os.fsdecode(name) for name in result.stdout.split(b"\0") if name}
 
 
-def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skills: bool) -> None:
+def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skills: bool) -> list[dict]:
     before: dict[str, tuple[str, int]] = {}
     after: dict[str, tuple[str, int]] = {}
     for rel in paths:
@@ -436,7 +436,7 @@ def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skil
     if not changes:
         if ownership_bytes is None:
             atomic_bytes(ownership_path, ownership_after)
-        return
+        return []
     journal_dir = state / uuid.uuid4().hex
     journal_dir.mkdir(mode=0o700)
     files = []
@@ -557,6 +557,7 @@ def publish(root: Path, stage: Path, paths: list[Path], *, refresh_prepared_skil
         atomic_json(journal, journal_data)
         shutil.rmtree(journal_dir)
         fsync_dir(state)
+        return files
     except BaseException:
         if (journal_dir / "journal.json").exists():
             try:
@@ -611,7 +612,18 @@ def run(args: argparse.Namespace) -> int:
             result = subprocess.run(args.command_stage(stage), cwd=root, env=env)
             if result.returncode:
                 return result.returncode
-            publish(root, stage, paths, refresh_prepared_skills=args.refresh_prepared_skills)
+            published = publish(root, stage, paths, refresh_prepared_skills=args.refresh_prepared_skills)
+            if args.refresh_sync_trust and published:
+                import importlib.util
+                spec = importlib.util.spec_from_file_location(
+                    "launcher_trust", Path(__file__).with_name("launcher-trust.py"))
+                if spec is not None and spec.loader is not None:
+                    trust = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(trust)
+                    try:
+                        trust.rollover(root, published)
+                    except ValueError:
+                        pass
     finally:
         os.close(fd)
     return 0
@@ -625,6 +637,7 @@ def main() -> int:
     command.add_argument("--path", action="append", required=True)
     command.add_argument("--input-path", action="append", default=[])
     command.add_argument("--refresh-prepared-skills", action="store_true")
+    command.add_argument("--refresh-sync-trust", action="store_true")
     command.add_argument("command", nargs=argparse.REMAINDER)
     recovery = sub.add_parser("recover")
     recovery.add_argument("--root", required=True)
