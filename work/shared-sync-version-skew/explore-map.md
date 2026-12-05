@@ -10,8 +10,14 @@ Stop ordinary sync from producing alternating Git changes when contributors use 
 - Repeated with v2.2.0 and v2.2.1 and a committed `work/example/models.yaml` setting the Codex Explore model to `gpt-6-astra`. With `ASK_WORK_ID=example` in both installations, every alternating sync changed `.codex/agents/kit-00-explore.toml`, switching the model between `gpt-6-astra` and `gpt-6.1-sol`.
 - `README.md` and `_ask/OWNED-PATHS.md` instruct clients to commit portable adapters. They describe sync as regenerating them from the shared installation, including model metadata. The v1 binding records a schema only.
 
+## Approved decision on skill ownership
+
+- When Explore identifies a skill for a workstream, record why it would help in that workstream's Explore map.
+- When the human approves adding a community skill, commit its source, skill name, and pinned revision in the repository's `.agents/ask.local/skills/manifest.yaml`. The pin is repository-wide. Developers run `askit prepare` to install the pinned skill into their local checkout. The installed copies stay out of Git.
+- Commit repository-authored skills under `.agents/ask.local/skills/<name>/SKILL.md`.
+
 ## Handoff to Intent
 
-Choose how repositories share generated adapters. A repository pin makes adapter upgrades a deliberate commit and contributors need the pinned version to regenerate them. Local generation lets contributors sync with their own versions and accept different local adapter behavior. It requires a migration for generated files already tracked.
+The sync version policy is open. An AskIt version pin makes adapter upgrades a deliberate commit and contributors need the pinned version to regenerate them. Local generation lets contributors sync with their own versions and accept different local adapter behavior. It requires a migration for generated files already tracked. An upgrade-only policy permits a newer installation to refresh tracked adapters and rejects sync from an older installation. Preserve the approved skill ownership under any of these policies.
 
 Both experiments used the local Git release tags in disposable checkouts. Package distribution and a migration have yet to be verified. The installed stage intake reports a legacy checkout on the new work branch because its develop base lacks the source repository binding.
