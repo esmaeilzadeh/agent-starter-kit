@@ -15,4 +15,3 @@ Path `work/<work-id>/context-audit.md`. Every ID `pass` or Spec Change (none `op
 ## Acceptance decision
 
 ## Accepted commit SHA
-

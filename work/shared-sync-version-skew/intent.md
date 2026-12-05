@@ -25,4 +25,3 @@ Applicability: `applies` | `not_applicable`
 If `not_applicable`, reason:
 
 If `applies`: journeys, observable outcomes, environment, test data, reset:
-

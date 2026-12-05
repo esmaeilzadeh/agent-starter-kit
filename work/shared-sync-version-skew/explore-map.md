@@ -20,4 +20,4 @@ Stop ordinary sync from producing alternating Git changes when contributors use 
 
 The sync version policy is open. An AskIt version pin makes adapter upgrades a deliberate commit and contributors need the pinned version to regenerate them. Local generation lets contributors sync with their own versions and accept different local adapter behavior. It requires a migration for generated files already tracked. An upgrade-only policy permits a newer installation to refresh tracked adapters and rejects sync from an older installation. Preserve the approved skill ownership under any of these policies.
 
-Both experiments used the local Git release tags in disposable checkouts. Package distribution and a migration have yet to be verified. The installed stage intake reports a legacy checkout on the new work branch because its develop base lacks the source repository binding.
+Both experiments used the local Git release tags in disposable checkouts. Package distribution and a migration have yet to be verified. Merging `develop` at `6f0aef5` brought the source repository binding into this branch. AskIt stage intake now requires renewed checkout trust.
