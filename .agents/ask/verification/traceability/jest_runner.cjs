@@ -62,13 +62,13 @@ if (require.main !== module) {
 }
 
 function main() {
-  const [output, selection, npm, script, ...files] = process.argv.slice(2)
+  const [output, selection, command, configOptions, ...files] = process.argv.slice(2)
+  const [executable, ...args] = JSON.parse(command)
   const selected = JSON.parse(selection)
   const cases = []
   let collectionFailed = false
   let passed = true
-  const args = ['--silent', 'run', script, '--']
-  const config = spawnSync(npm, ['--ignore-scripts', ...args, '--showConfig'], { encoding: 'utf8' })
+  const config = spawnSync(executable, [...JSON.parse(configOptions), ...args, '--showConfig'], { encoding: 'utf8' })
   if (config.status !== 0) throw new Error(config.stderr || 'Could not read the Jest configuration')
   const { configs } = JSON.parse(config.stdout)
   if (configs.length !== 1 || !path.isAbsolute(configs[0].testEnvironment) ||
@@ -93,7 +93,7 @@ function main() {
     fs.writeFileSync(eventsPath, '', { flag: 'wx', mode: 0o600 })
     const options = chosen ? ['--testNamePattern', '^(?:' + chosen.map(id =>
       id.slice(batch[0].length + 2).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\s\\S])'] : []
-    const run = spawnSync(npm, [...args, ...flags, ...batch, ...options], { env, stdio: 'inherit' })
+    const run = spawnSync(executable, [...args, ...flags, ...batch, ...options], { env, stdio: 'inherit' })
     const rows = fs.readFileSync(eventsPath, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
     fs.unlinkSync(eventsPath)
     const seenFiles = new Set(rows.map(row => row.file))

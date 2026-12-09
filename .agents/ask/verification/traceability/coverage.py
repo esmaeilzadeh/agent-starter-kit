@@ -8,10 +8,14 @@ from .contracts import TYPES, POLICY, Violation, digest, indexed, safe_path, sce
 NODE_SUFFIXES = {'.js', '.cjs', '.mjs'}
 JEST_SUFFIXES = NODE_SUFFIXES | {'.jsx', '.ts', '.tsx', '.mts', '.cts'}
 JAVASCRIPT_ADAPTERS = {'node-test', 'jest'}
+JEST_LOCKFILES = {'npm': 'package-lock.json', 'pnpm': 'pnpm-lock.yaml', 'yarn': 'yarn.lock'}
 
 
 def runner_files(runner):
-    return runner['argv'][4:] if runner['adapter'] == 'jest' else runner['argv'][2:]
+    argv = runner['argv']
+    if runner['adapter'] == 'jest':
+        return argv[4:] if argv[3:4] == ['--'] else argv[3:]
+    return argv[2:]
 
 
 def supported_runner(runner):
@@ -23,13 +27,19 @@ def supported_runner(runner):
         return len(argv) >= 4 and argv[0] in {'python', 'python3'} and argv[1:3] == ['-m', 'unittest']
     if adapter == 'node-test' and argv[:2] == ['node', '--test']:
         suffixes = NODE_SUFFIXES
-    elif (adapter == 'jest' and len(argv) >= 5 and argv[:2] == ['npm', 'run']
-          and re.fullmatch(r'test(?::[a-zA-Z0-9_.-]+)*', argv[2]) and argv[3] == '--'):
+    elif adapter == 'jest' and argv[0] in JEST_LOCKFILES:
+        manager, action, target = argv[:3]
+        script = action == 'run' and re.fullmatch(r'test(?::[a-zA-Z0-9_.-]+)*', target)
+        binary = target == 'jest' and (manager, action) in {
+            ('pnpm', 'exec'), ('yarn', 'exec'), ('yarn', 'run'),
+        }
+        if not (script or binary) or (manager == 'npm' and argv[3:4] != ['--']):
+            return False
         suffixes = JEST_SUFFIXES
     else:
         return False
     files = runner_files(runner)
-    return len(set(files)) == len(files) and all(
+    return bool(files) and len(set(files)) == len(files) and all(
         safe_path(path) and Path(path).as_posix() == path and not path.startswith('-')
         and '::' not in path and Path(path).suffix in suffixes for path in files)
 
@@ -97,11 +107,16 @@ def _validate_plan(spec: dict, plan: dict, accepted_task_graph: dict | None = No
         identity=(t['runner_id'],t['case_id'])
         if identity in seen: errors.append(Violation('duplicate_case',test_id=tid))
         seen.add(identity)
+    jest_managers = set()
     for rid,r in runners.items():
         if not supported_runner(r):
             errors.append(Violation('unsupported_runner',field=rid))
+        elif r['adapter'] == 'jest':
+            jest_managers.add(r['argv'][0])
         if 'env_allow' in r and (not isinstance(r['env_allow'],list) or any(not isinstance(x,str) for x in r['env_allow'])):
             errors.append(Violation('invalid_env_allow',field=rid))
+    if len(jest_managers) > 1:
+        errors.append(Violation('mixed_jest_package_managers',field='runners'))
     graph_ids=set(indexed((accepted_task_graph or {}).get('tasks',[]),'graph.tasks',errors))
     if set(scopes)!=graph_ids: errors.append(Violation('task_graph_mismatch'))
     assigned=set()

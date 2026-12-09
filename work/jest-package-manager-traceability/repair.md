@@ -1,0 +1,12 @@
+# Jest traceability with pnpm and Yarn
+
+The user reported that AskIt v2.2.1 rejected `pnpm run` and `pnpm exec jest` before Jest started, then asked to repair the same behavior for Yarn. The adapter should accept explicit test paths and collect assertion failures and passes from its existing Jest instrumentation.
+
+The v2.2.1 and v2.2.3 validators accepted `npm run test -- src/app.spec.ts` and rejected the equivalent pnpm and Yarn declarations. The focused regression reproduced the rejection in `cfd53c7`.
+
+The adapter now selects the lockfile, locked installation command, and Jest invocation from the declared package manager. Workstream verification uses that same selection when preparing the separate static-check checkout. The adapter still requires explicit files and uses the existing per-case evidence format.
+
+## Verification
+
+- The traceability contract and runner suites passed.
+- Real Jest 29.7.0 fixtures recorded both passing and failing cases with npm, pnpm 10.27.0, Yarn 1.22.22, and Yarn 4.9.4 using Plug’n’Play. Task-scoped runs recorded only the selected case. The fixtures covered the pnpm script and binary forms and the Yarn script, `run jest`, and `exec jest` forms.

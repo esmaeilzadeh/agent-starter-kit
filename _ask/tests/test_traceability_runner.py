@@ -7,8 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'.agents/ask'))
-from verification.traceability.adapters import run_tests
+from verification.traceability.adapters import prepare_jest, run_tests
 from verification.traceability.contracts import digest
 from traceability_support import supports_node_tests
 
@@ -46,6 +47,37 @@ class RunnerTests(unittest.TestCase):
         self.assertNotEqual(a['source_digests'],b['source_digests'])
         self.assertIn('AssertionError',(self.root/a['output_artifact']).read_text())
         self.assertEqual(len(self.git('worktree','list','--porcelain').split('worktree '))-1,1)
+
+    def test_jest_dependency_install_uses_matching_lockfile_and_skips_builds(self):
+        (self.root / '.gitignore').write_text('node_modules/\n')
+        (self.root / 'package.json').write_text('{}')
+        choices = (
+            ('npm', 'package-lock.json', None, ['ci', '--ignore-scripts', '--include=dev', '--no-audit', '--no-fund']),
+            ('pnpm', 'pnpm-lock.yaml', None, ['install', '--frozen-lockfile', '--ignore-scripts', '--prod=false']),
+            ('yarn', 'yarn.lock', '1.22.22', ['install', '--frozen-lockfile', '--ignore-scripts', '--production=false', '--non-interactive']),
+            ('yarn', 'yarn.lock', '2.4.3', ['install', '--immutable', '--skip-builds']),
+            ('yarn', 'yarn.lock', '4.9.4', ['install', '--immutable', '--mode=skip-build']),
+        )
+        run_command = subprocess.run
+        for manager, lockfile, version, install in choices:
+            with (
+                self.subTest(manager=manager, version=version),
+                patch('verification.traceability.adapters.shutil.which', return_value=manager),
+                patch('verification.traceability.adapters.subprocess.run', wraps=run_command) as run,
+                patch('verification.traceability.adapters.run_isolated', return_value=0) as execute,
+            ):
+                with self.assertRaisesRegex(ValueError, lockfile):
+                    prepare_jest(self.root, {}, None, manager)
+                self.assertFalse(execute.called)
+                lock = self.root / lockfile
+                lock.touch()
+                run.side_effect = lambda argv, **kwargs: (
+                    subprocess.CompletedProcess(argv, 0, stdout=version)
+                    if argv == [manager, '--version'] else run_command(argv, **kwargs)
+                )
+                prepare_jest(self.root, {}, None, manager)
+                execute.assert_called_once_with([manager, *install], self.root, {}, None, timeout=300)
+                lock.unlink()
 
     @unittest.skipUnless(supports_node_tests(), 'Node.js 22.18 or later required')
     def test_node_rejects_empty_files_import_errors_and_hooks_as_red(self):

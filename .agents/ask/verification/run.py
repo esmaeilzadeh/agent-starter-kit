@@ -95,8 +95,8 @@ def main():
                         key=(tuple(runner['argv']),tuple(runner.get('env_allow', [])))
                         cache.setdefault(key,[]).append(runs[0])
             command_cache={}
-            prepare_static_jest=contracts is not None and any(
-                runner['adapter']=='jest' for runner in contracts['plan']['runners'])
+            static_jest_manager = next((runner['argv'][0] for runner in contracts['plan']['runners']
+                                        if runner['adapter']=='jest'), None) if contracts else None
             run_id=uuid.uuid4().hex
             static_dir=runtime/'work'/work_id/'traceability'/'static-runs'/run_id if work_id else None
             if static_dir:private_directory(static_dir, runtime)
@@ -121,9 +121,9 @@ def main():
                     if static_dir:
                         logfile=static_dir/(str(len(doc['checks']))+'.log')
                         with private_open(logfile, 'w') as stream:
-                            if prepare_static_jest:
-                                prepare_jest(check_root,env,stream)
-                                prepare_static_jest=False
+                            if static_jest_manager:
+                                prepare_jest(check_root, env, stream, static_jest_manager)
+                                static_jest_manager = None
                             proc=subprocess.run(['bash','--noprofile','--norc','-c',command],cwd=check_root,env=env,stdout=stream,stderr=subprocess.STDOUT)
                         print(logfile.read_text(),end='',flush=True);artifact=str(logfile.relative_to(runtime))
                     else:proc=subprocess.run(['bash','--noprofile','--norc','-c',command],cwd=check_root,env=env)

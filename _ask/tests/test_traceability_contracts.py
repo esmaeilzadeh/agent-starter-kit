@@ -77,5 +77,12 @@ class ContractTests(unittest.TestCase):
                      ['yarn', 'run', 'other', path], ['yarn', 'exec', 'other', path]):
             self.assertFalse(supported_runner({'adapter': 'jest', 'argv': argv}))
 
+        spec, plan = contracts()
+        plan['runners'].extend([
+            {'id': 'npm-jest', 'adapter': 'jest', 'argv': [*commands[0], path]},
+            {'id': 'pnpm-jest', 'adapter': 'jest', 'argv': [*commands[1], path]},
+        ])
+        self.assertIn('mixed_jest_package_managers', [v.code for v in self.validate(spec, plan)])
+
 
 if __name__=='__main__': unittest.main()

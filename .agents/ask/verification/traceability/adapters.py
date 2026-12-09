@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from . import CAPABILITY
 from .contracts import Invalid, digest, file_digest
-from .coverage import scoped_tests, supported_runner
+from .coverage import JEST_LOCKFILES, runner_files, scoped_tests, supported_runner
 from verification.environment import build_environment, private_directory, private_open, warn_tracked_logs
 
 
@@ -49,23 +49,43 @@ def run_isolated(command, cwd, env, log, timeout):
             return 124
 
 
-def prepare_jest(checkout, env, log):
-    npm = shutil.which('npm', path=env.get('PATH'))
-    if npm is None:
-        raise Invalid('jest adapter requires npm on PATH')
-    for name in ('package.json', 'package-lock.json'):
+def prepare_jest(checkout, env, log, manager):
+    executable = shutil.which(manager, path=env.get('PATH'))
+    if executable is None:
+        raise Invalid(f'jest adapter requires {manager} on PATH')
+    for name in ('package.json', JEST_LOCKFILES[manager]):
         path = checkout / name
         if not path.is_file() or path.is_symlink():
             raise Invalid('jest adapter requires a committed regular ' + name)
     modules = checkout / 'node_modules'
     if modules.is_symlink() or git(checkout, 'ls-files', '--', 'node_modules'):
         raise Invalid('jest dependency install requires untracked node_modules/')
-    if subprocess.run(['git', 'check-ignore', '-q', 'node_modules/'], cwd=checkout).returncode:
+
+    yarn_major = 0
+    if manager == 'yarn':
+        try:
+            version = subprocess.run([executable, '--version'], cwd=checkout, env=env,
+                                     capture_output=True, text=True, timeout=30, check=True).stdout.strip()
+            yarn_major = int(version.split('.', 1)[0])
+        except (ValueError, subprocess.SubprocessError) as exc:
+            raise Invalid('could not determine the Yarn version for Jest') from exc
+    if yarn_major < 2 and subprocess.run(
+            ['git', 'check-ignore', '-q', 'node_modules/'], cwd=checkout).returncode:
         raise Invalid('jest dependency install requires node_modules/ in .gitignore')
-    command = [npm, 'ci', '--ignore-scripts', '--include=dev', '--no-audit', '--no-fund']
-    if run_isolated(command, checkout, env, log, timeout=300):
-        raise Invalid('npm ci failed for the Jest candidate; see the private verification log')
-    return npm
+
+    if manager == 'npm':
+        install = ['ci', '--ignore-scripts', '--include=dev', '--no-audit', '--no-fund']
+    elif manager == 'pnpm':
+        install = ['install', '--frozen-lockfile', '--ignore-scripts', '--prod=false']
+    elif yarn_major >= 3:
+        install = ['install', '--immutable', '--mode=skip-build']
+    elif yarn_major == 2:
+        install = ['install', '--immutable', '--skip-builds']
+    else:
+        install = ['install', '--frozen-lockfile', '--ignore-scripts', '--production=false', '--non-interactive']
+    if run_isolated([executable, *install], checkout, env, log, timeout=300):
+        raise Invalid(f'{manager} {install[0]} failed for the Jest candidate; see the private verification log')
+    return executable, yarn_major >= 2
 
 
 
@@ -81,7 +101,7 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
             'executions':[],'cases':[]}
     with tempfile.TemporaryDirectory(prefix='ask-cases-') as tmp:
         checkout=Path(tmp)/'candidate';git(root,'worktree','add','--detach',str(checkout),sha)
-        npm=None
+        jest_install=None
         try:
             for runner in plan['runners']:
                 expected=[t for t in selected if t['runner_id']==runner['id']]
@@ -129,9 +149,23 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
                     interpreter,version,selectors=sys.executable,sys.version,argv[3:]
                 with private_open(log, 'w') as stream:
                     if adapter=='jest':
-                        if npm is None:
-                            npm=prepare_jest(checkout,env,stream)
-                        selectors=[npm,argv[2],*argv[4:]]
+                        manager, action, target = argv[:3]
+                        if jest_install is None:
+                            jest_install = prepare_jest(checkout, env, stream, manager)
+                        executable, modern_yarn = jest_install
+                        command = [executable]
+                        if not modern_yarn:
+                            command.append('--silent')
+                        command.append(action)
+                        if manager == 'yarn' and not modern_yarn and action == 'exec':
+                            # Yarn Classic otherwise consumes Jest options itself.
+                            command.append('--')
+                        command.append(target)
+                        config_flags = []
+                        if manager == 'npm':
+                            command.append('--')
+                            config_flags.append('--ignore-scripts')
+                        selectors = [json.dumps(command), json.dumps(config_flags), *runner_files(runner)]
                     actual_argv=[interpreter,str(runner_file),str(raw),json.dumps(selection),*selectors]
                     code=run_isolated(actual_argv,checkout,env,stream,timeout=300)
                 data={'cases':[],'collection_status':'error'}

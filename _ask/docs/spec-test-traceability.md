@@ -56,9 +56,19 @@ Use one of the instrumented adapters:
   and include the file in `source_paths`. The adapter recognizes
   `node:assert` failures inside tests as Red. A change to a mapped test file
   requires a behavior-change review for each mapped case in that file.
-- `jest` accepts `["npm", "run", "test", "--", "src/app.service.spec.ts"]`
-  or a named Jest script such as `test:e2e`. Declare explicit test file paths
-  after `--`. Use the file path and the full Jest name, including any
+- `jest` accepts these runner declarations with explicit test file paths.
+  Use the package manager configured for the candidate checkout.
+
+  | Package manager | Example `argv` | Required root lockfile |
+  | --- | --- | --- |
+  | npm | `["npm", "run", "test", "--", "src/app.service.spec.ts"]` | `package-lock.json` |
+  | pnpm | `["pnpm", "run", "test", "src/app.service.spec.ts"]` or `["pnpm", "exec", "jest", "src/app.service.spec.ts"]` | `pnpm-lock.yaml` |
+  | Yarn | `["yarn", "run", "test", "src/app.service.spec.ts"]`, `["yarn", "run", "jest", "src/app.service.spec.ts"]`, or `["yarn", "exec", "jest", "src/app.service.spec.ts"]` | `yarn.lock` |
+
+  Named test scripts such as `test:e2e` work with all three managers. npm
+  requires the `--` separator before the files. It is optional with pnpm and
+  Yarn. Run all Jest declarations in a test plan with the same package manager.
+  Use the file path and the full Jest name, including any
   `describe` names, as the case ID. For example,
   `src/app.service.spec.ts::AppService returns uppercase`. Include the
   test file in `source_paths`. The adapter uses the project's Jest
@@ -66,11 +76,12 @@ Use one of the instrumented adapters:
   environment for one `jest-circus` project. Use the project-level environment
   for the selected files. A case requires an assertion failure in the test body
   to supply Red.
-- For Jest, commit the root `package.json` and `package-lock.json`, and ignore
-  `node_modules/`. AskIt installs the locked dependencies in the candidate
-  checkout with `npm ci --ignore-scripts`. The npm cache or registry must be
-  available. Mapped JavaScript and TypeScript test files are reviewed at file
-  granularity.
+- For Jest, commit the root `package.json` and the selected lockfile. Keep
+  generated installation output ignored, including `node_modules/` if used.
+  AskIt installs dependencies in the candidate checkout with the selected
+  manager’s locked install mode and skips build scripts. The package cache or
+  registry must be available. Mapped JavaScript and TypeScript test files are
+  reviewed at file granularity.
 
 Declare every collected case. Nested Node tests, dynamic Python subtests and
 unsupported runners cannot supply completion evidence. The report records
