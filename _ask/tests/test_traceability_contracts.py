@@ -53,18 +53,29 @@ class ContractTests(unittest.TestCase):
         plan['task_scoped_baseline_regression_exemptions']={'unknown':['INV-U01']}
         self.assertTrue(self.validate(spec,plan,graph))
 
-    def test_jest_requires_npm_test_script_and_explicit_candidate_files(self):
-        from verification.traceability.coverage import supported_runner
-        self.assertTrue(supported_runner({
-            'adapter': 'jest',
-            'argv': ['npm', 'run', 'test:e2e', '--', 'test/app.e2e-spec.ts'],
-        }))
-        for selectors in ([], ['--watch'], ['../app.spec.ts'], ['src/app.spec.ts'] * 2):
-            with self.subTest(selectors=selectors):
-                self.assertFalse(supported_runner({
-                    'adapter': 'jest',
-                    'argv': ['npm', 'run', 'test', '--', *selectors],
-                }))
+    def test_jest_package_manager_commands_require_explicit_candidate_files(self):
+        from verification.traceability.coverage import runner_files, supported_runner
+        path = 'test/app.e2e-spec.ts'
+        commands = (
+            ['npm', 'run', 'test:e2e', '--'],
+            ['pnpm', 'run', 'test:e2e'],
+            ['pnpm', 'run', 'test', '--'],
+            ['pnpm', 'exec', 'jest'],
+            ['yarn', 'run', 'test'],
+            ['yarn', 'run', 'jest'],
+            ['yarn', 'exec', 'jest'],
+        )
+        for command in commands:
+            with self.subTest(command=command):
+                runner = {'adapter': 'jest', 'argv': [*command, path]}
+                self.assertTrue(supported_runner(runner))
+                self.assertEqual(runner_files(runner), [path])
+                for selectors in ([], ['--watch'], ['../app.spec.ts'], [path, path]):
+                    runner['argv'] = [*command, *selectors]
+                    self.assertFalse(supported_runner(runner))
+        for argv in (['npm', 'run', 'test', path], ['pnpm', 'exec', 'other', path],
+                     ['yarn', 'run', 'other', path], ['yarn', 'exec', 'other', path]):
+            self.assertFalse(supported_runner({'adapter': 'jest', 'argv': argv}))
 
 
 if __name__=='__main__': unittest.main()
