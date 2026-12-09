@@ -156,10 +156,15 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
                         command = [executable]
                         if not modern_yarn:
                             command.append('--silent')
-                        command.append(action)
-                        if manager == 'yarn' and not modern_yarn and action == 'exec':
-                            # Yarn Classic otherwise consumes Jest options itself.
-                            command.append('--')
+                        if manager == 'yarn' and action == 'exec':
+                            if modern_yarn:
+                                # Older modern Yarn exec does not expose local binaries.
+                                command.extend(['run', '-B'])
+                            else:
+                                # Yarn Classic otherwise consumes Jest options itself.
+                                command.extend(['exec', '--'])
+                        else:
+                            command.append(action)
                         command.append(target)
                         config_flags = []
                         if manager == 'npm':

@@ -9,4 +9,7 @@ The adapter now selects the lockfile, locked installation command, and Jest invo
 ## Verification
 
 - The traceability contract and runner suites passed.
-- Real Jest 29.7.0 fixtures recorded both passing and failing cases with npm, pnpm 10.27.0, Yarn 1.22.22, and Yarn 4.9.4 using Plug’n’Play. Task-scoped runs recorded only the selected case. The fixtures covered the pnpm script and binary forms and the Yarn script, `run jest`, and `exec jest` forms.
+- Real Jest 29.7.0 fixtures recorded both passing and failing cases with npm, pnpm 10.27.0, Yarn 1.22.22, and Yarn 2.4.3 and 4.9.4 using Plug’n’Play. Task-scoped runs recorded only the selected case. The fixtures covered the pnpm script and binary forms and the Yarn script, `run jest`, and `exec jest` forms.
+
+- Public workstream verification passed with pnpm and Yarn 4 using separate static checks that require the installed Jest dependency.
+- Yarn 2 returned `ENOENT` for direct `yarn exec jest` in a Plug’n’Play candidate. For Yarn 2 and later, AskIt uses `yarn run -B jest` to resolve the local binary for that declaration.
