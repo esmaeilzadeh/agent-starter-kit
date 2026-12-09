@@ -85,6 +85,7 @@ class ClientWorkflowHooksTests(unittest.TestCase):
             self.assertIn("workflow.md#model-confidence-escalation", context)
             self.assertIn("_ask/policies/verification.md", context)
             self.assertIn("project access preflight passed", context)
+            self.assertIn("Keep branch-name mismatches on the AskIt path", context)
         self.assertIn("askit session", (target / ".cursor/rules/starter-kit-bootstrap.mdc").read_text())
 
     def assert_startup_instructions(self, target: Path) -> None:
