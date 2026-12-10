@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal
 
-Facilitators run a tiny moons MLP, change config and/or code via git commits, and cite each run as path + SHA + metric. The kit Path A/B demo uses this vehicle instead of `kit-status`.
+Facilitators run a tiny moons MLP, change config and/or code via git commits, and cite each run as path + SHA + metric. The band Path A/B demo uses this vehicle instead of `band-status`.
 
 ## Non-goals
 
@@ -18,9 +18,9 @@ PyTorch, MNIST, ILP/Popper, durable off-path, CI farm.
 
 `results/<run-id>/config.yaml` holds hyperparameters. Optional trainer code edits go in the same commit as that config (or a later commit before the run).
 
-### `./ask record-run`
+### `./band record-run`
 
-Kit command. Canonical contract: `_ask/spec/04-scripts-and-git.md` §22.9 and §25.1.
+Band command. Canonical contract: `_band/spec/04-scripts-and-git.md` §22.9 and §25.1.
 
 This demo uses that command. It does not redefine it.
 
@@ -31,14 +31,14 @@ This demo uses that command. It does not redefine it.
 
 ### Demo doc
 
-`_ask/docs/demo/end-to-end-plan.md` Path A/B uses this vehicle. README/AGENTS keep pointing at the demo.
+`_band/docs/demo/end-to-end-plan.md` Path A/B uses this vehicle. README/AGENTS keep pointing at the demo.
 
 ## Acceptance criteria
 
-- `./ask record-run` refuses missing SHA, dirty tree, and SHA ≠ HEAD.
+- `./band record-run` refuses missing SHA, dirty tree, and SHA ≠ HEAD.
 - A recorded run has `config.yaml`, `run_manifest.json`, `summary.json`, and a registry row with path + SHA + metric.
-- Trainer and Streamlit viewer exist; demo doc no longer uses `kit-status` as the vehicle.
-- `./ask verify` passes without requiring sklearn/streamlit in the default kit test set.
+- Trainer and Streamlit viewer exist; demo doc no longer uses `band-status` as the vehicle.
+- `./band verify` passes without requiring sklearn/streamlit in the default band test set.
 
 ## Source intent
 

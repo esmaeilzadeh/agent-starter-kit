@@ -1,25 +1,25 @@
-schema: ask-checkplan/v1
+schema: band-checkplan/v1
 e2e: required
 no_production_datastore: true
 adapters: []
 presets:
-  - ask-kit
+  - band
 checks:
   - id: verification-state
     tier: mandatory
-    command: "python3 -m unittest discover -s _ask/tests -p 'test_verification_state.py'"
+    command: "python3 -m unittest discover -s _band/tests -p 'test_verification_state.py'"
   - id: client-ignore-rules
     tier: mandatory
-    command: "python3 -m unittest discover -s _ask/tests -p 'test_client_ignores.py'"
+    command: "python3 -m unittest discover -s _band/tests -p 'test_client_ignores.py'"
   - id: release-readme-pin
     tier: mandatory
-    command: "python3 -m unittest discover -s _ask/tests -p 'test_release_pin.py'"
+    command: "python3 -m unittest discover -s _band/tests -p 'test_release_pin.py'"
   - id: client-workflow-hooks
     tier: mandatory
-    command: "python3 -m unittest discover -s _ask/tests -p 'test_client_workflow_hooks.py'"
+    command: "python3 -m unittest discover -s _band/tests -p 'test_client_workflow_hooks.py'"
   - id: access-preflight
     tier: mandatory
-    command: "python3 -m unittest discover -s _ask/tests -p 'test_access_check.py'"
+    command: "python3 -m unittest discover -s _band/tests -p 'test_access_check.py'"
   - id: shared-installation-e2e
     tier: mandatory
-    command: "python3 -m unittest discover -s _ask/tests -p 'test_shared_*.py'"
+    command: "python3 -m unittest discover -s _band/tests -p 'test_shared_*.py'"

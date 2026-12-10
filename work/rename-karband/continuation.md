@@ -1,0 +1,53 @@
+# Durable continuation — INCOMPLETE WIP, NOT A RELEASE
+
+Last checkpoint date: 2026-12-10. This record was requested explicitly by the human: “store the process state in a reliable way that you can continue it later.” The overall rename remains authorized; this checkpoint is not a request to stop and is not completion or acceptance.
+
+## Request and authority
+
+Rename AskIt/askit to Karband/karband and product ask/kit naming to band throughout commands, paths, skills, configs, environment variables, schemas, docs, comments, tests, packaging and adapters. Preserve ordinary English ask, unrelated substrings such as task/TASK/masking/toolkit, and valid external identities/URLs. This is behavior-preserving maintenance, not a feature. Preserve existing behavior, checks, validation, error handling, file modes and symlinks. No merge, release, publish or installed runtime migration is authorized.
+
+User model assignments: all production coding uses gpt-6-luna with high effort; coordination and independent review use gpt-6.1-sol with medium effort; any spec challenge uses gpt-6.1-sol high. Ponytail full is active. User explicitly authorized trust for the checkout/current work. Installed askit remains separate workflow tooling; candidate source is tested via ./band after rename.
+
+## Locations and revisions
+
+Original checkout: /home/mohamad/Projects/UNI/ai-agent-start-kit, branch agent/remove-checkout-trust at 6e5a42d3 when recovery began. It had a clean tracked tree but ignored unretained runtime under work/remove-checkout-trust/traceability/model-state, making installed check-clean fail. Preserve all those original files; never silently stash/delete them.
+
+Maintenance branch: maintenance/rename-karband, based on develop 6f0aef5e (Pin README installer to v2.2.2). This intentionally does not merge unrelated trust-removal feature work. Initial isolated worktree /tmp/karband-rename is being moved after this checkpoint to /home/mohamad/Projects/UNI/karband-rename with git worktree move. Use git worktree list to locate it; all committed objects/branch remain in the original repository regardless of /tmp lifetime. Scope commits: 43cd58b5 and e813ac7c. The WIP commit containing this record is discoverable via git log maintenance/rename-karband.
+
+## Current implementation state — UNUSABLE / UNVERIFIED
+
+A mechanical rename pass attempted 460 active tracked path changes, with zero target collisions in its initial mapping. band and karband entrypoints exist. A missing-directory-component defect was then corrected by moving .ask→.band, _ask→_band, .agents/ask→.agents/band, and .agents/ask.local→.agents/band.local.
+
+DO NOT release or assume this candidate works. The first content transformer has an off-by-one URL placeholder restoration bug and a broad uppercase substitution bug. Active files contain permuted URLs and TASK→TBAND corruption. ./karband --help fails syntax near fi at line 215. Example initializer was originally `${KIT_SOURCE_REPO:-https://github.com/esmaeilzadeh/agent-starter-kit.git}`; broken output substitutes an unrelated #install-askit URL and drops the closing brace. Many URL examples are affected, not only this initializer.
+
+Known preliminary review findings:
+
+- URL permutation/syntax defects in _band/scripts/distribution.py (around 101/183), karband, setup.sh tracker prefills, .github/scripts/build-deb.sh interpreter URL/Homepage, copyright and README. Restore each original URL exactly from immutable baseline, not a guessed equivalent.
+- TASK corruption includes EM015_TBAND_ID, BAND_TRACEABILITY_TBAND_ID, _RUNTIME_TBAND_STATUSES, PLAN_TBAND_DISCOVERY_VERSION. Preserve TASK/task words and identifiers while replacing distinct ASK/ASKIT/KIT product segments.
+- Unmapped filenames include _band/tests/test-ask*.sh, test-askit*.sh, test-sync-canonical-ask.sh, and .agents/band/verification/presets/ask-kit.yaml although scaffold chooses band.
+- Bare command `ask` remains in client-runtime-paths.txt and Python literals such as .github/scripts/test-deb-client.py around69; KIT_SOURCE_REPO/KIT_REF/KIT_COMMIT, kit_root, standalone help banner, ./ask comments/UI/setup/shared-binding strings remained in observed partial pass.
+
+Transient helpers /tmp/karband-rename.py and /tmp/karband-path-audit.py are NOT required to resume and MUST NOT be reused as authoritative transformation. The first is known broken (URL token/restoration index off by one). All original tracked content is recoverable from git show 6f0aef5e:<original-path>. Reconstruct active files from that immutable source using one deterministic, checked mapping rather than layering repairs over ambiguous corruption. Keep this WIP commit for audit; avoid reset/discard of any new human edits.
+
+## Preservation boundary and audit requirement
+
+All pre-existing work/** bytes and paths remain historical records, including interconnected approvals/digests/model state/execution evidence. Preserve them exactly; the new work/rename-karband record is the exception owned by coordination. Current specs/current and product documentation are in rename scope. results/ contains only README.md and RUN_REGISTRY.md, so those docs are in scope. Existing PDF/PPTX binary internals cannot be plain-text rewritten; paths may be renamed and content limitations must be recorded. External upstream repository URLs remain exact even though they contain old names.
+
+Before completion, audit residual active old names and record an explicit allowlist (ordinary language, external identities/URLs, any justified migration fixtures). No stale active command/path/skill/env product names may be silently retained. Check target-map collisions for every path component and basename; ask/kit both become band and ask-kit preset needs one coherent name.
+
+## Executed workflow/checks and evidence limits
+
+Installed askit session and access-check passed in original checkout. Isolated worktree also passed installed askit session, access-check, trust (explicit existing authorization) and check-clean before production edits. Scope commits recorded route and historical boundary. No setup was run.
+
+After directory correction, ./band access-check passed and ./band --help printed correct new usage but stale old banner. A combined shell probe ran bash -n band karband and other commands; its final zero status did NOT establish karband syntax success. Independent ./karband --help then failed with syntax error. There is NO successful renamed full verification, sync, Python discovery, independent final review or completion evidence yet. No usable candidate commit exists before this WIP checkpoint.
+
+Independent Sol medium reviewer read baseline trust/private release records, sparse package manifest, ownership/checksum-safe bindings/wrappers, install/upgrade and generated stage pointers, then performed only preliminary unfinished-diff audit. Reviewer made no edits. It is paused for worktree relocation. Luna high coder is also paused, and must be resumed explicitly at durable path.
+
+## Next actions (continue authorized rename)
+
+1. Locate maintenance worktree with git worktree list; inspect branch, git status, this record and recent commits. Run installed askit session and access-check. Reuse existing trust authorization only within recorded scope; installed checkout trust may change after edits. Preserve original checkout runtime records.
+2. Resume production coder as gpt-6-luna high at durable worktree path. Reconstruct active sources from immutable develop base 6f0aef5e; preserve existing work/** and coordinator records. Implement deterministic token/context mapping, preserving URLs exactly per file. Use a single combined substitution or robust per-file protected spans. Add a small assert self-check for mapping: TASK/task/masking unchanged; ask/askit/ASK/ASKIT/KIT product segments changed; URLs exactly unchanged; .ask/_ask/exact ask dirs and hyphen basenames mapped; no target collisions. Avoid reusing corrupted WIP text as source.
+3. Immediately run bash -n band and bash -n karband independently, compile affected Python, ./band --help, ./karband --help and affected launcher/install checks. Repair observed rename-caused failures without weakening checks.
+4. Run candidate ./band sync after stage/binding changes. Stage/commit meaningful corrected production checkpoint. Independent Sol medium reviewer must review committed candidate and connected paths; fix actionable findings and re-review changed portions.
+5. Run repository-level ./band verify with neither ASK_WORK_ID nor BAND_WORK_ID override; default CheckPlan has 38 shell checks plus traceability discovery and covers only some other Python suites. Also run python3 -m unittest discover -s _band/tests -p 'test_*.py' (or explicitly justified complete affected families) for this broad rename. Record actual results/failures and candidate SHA; diagnose baseline vs rename failures using policy.
+6. Run residual product-name/path/env/skill scan with documented allowlist, confirm historical work tree untouched versus 6f0aef5e, modes intact, no lost files/collisions, coherent package manifests/install/completions. Record verification and limitations, commit complete result. No merge/publish without authorization.

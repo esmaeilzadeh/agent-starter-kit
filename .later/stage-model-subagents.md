@@ -3,14 +3,14 @@
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** free chat (Linus / vibe-coding comparison; Cursor + Claude Code + Codex model-switch investigation, 2026-09-13)
 - **Tracker:** https://github.com/esmaeilzadeh/agent-starter-kit/issues/47
-- **Start later:** new session, `./ask start-work stage-model-subagents`
+- **Start later:** new session, `./band start-work stage-model-subagents`
 - **First stage:** 01 Grill (dest is ownable: adapter-generated stage subagents + preference layers). Skip 00 unless Grill opens “do we become an orchestrator?”
 
 ## Why
 
-Kit stages are roles. The same chat usually runs 01–10 on one model. Guide §16 says three agents on Model X are one reviewer; useful diversity is a **different review model** plus deterministic Verify.
+Band stages are roles. The same chat usually runs 01–10 on one model. Guide §16 says three agents on Model X are one reviewer; useful diversity is a **different review model** plus deterministic Verify.
 
-Runtimes can pin a child model (Cursor `.cursor/agents/` `model:`, Claude `.claude/agents/`, Codex `.codex/agents/*.toml`). Skills and slash commands cannot. The parent chat picker cannot be flipped by `./ask`. Soft automation only: spawn a stage subagent; the parent can still write the artifact itself.
+Runtimes can pin a child model (Cursor `.cursor/agents/` `model:`, Claude `.claude/agents/`, Codex `.codex/agents/*.toml`). Skills and slash commands cannot. The parent chat picker cannot be flipped by `./band`. Soft automation only: spawn a stage subagent; the parent can still write the artifact itself.
 
 v1 forbids a bespoke multi-agent runtime and “eleven hand-maintained Cursor subagents.” Any design must stay an **adapter** that *generates* pins from portable preferences.
 
@@ -21,11 +21,11 @@ v1 forbids a bespoke multi-agent runtime and “eleven hand-maintained Cursor su
 - Ship **Cursor-first defaults** below (performance vs Cursor two-pool cost, Sept 2026). Consumer can change them.
 - **Preference layers** (later Grill must lock order; proposed most-specific wins):
   1. Per-workstream override (e.g. `work/<work-id>/models.env` or a small yaml next to intent)
-  2. Global / repo env (e.g. `.ask.env` / `.env` keys, not committed secrets — model slugs only)
-  3. Kit / adapter defaults
+  2. Global / repo env (e.g. `.band.env` / `.env` keys, not committed secrets — model slugs only)
+  3. Band / adapter defaults
 - Portable config stores **stage → role** (thinking / typing / adversarial), not raw Cursor slugs. Adapters map role → runtime id (Cursor vs Claude vs Codex).
-- Record the model that wrote `review.md` / challenge / accept in the artifact. Optional later: `./ask check-workstream` fails Review if it shares Implement’s model.
-- Do **not** promise a parent-chat model switch. Do **not** put Cursor slugs in `_ask/agents/*.md`.
+- Record the model that wrote `review.md` / challenge / accept in the artifact. Optional later: `./band check-workstream` fails Review if it shares Implement’s model.
+- Do **not** promise a parent-chat model switch. Do **not** put Cursor slugs in `_band/agents/*.md`.
 
 ### Suggested defaults (Cursor, 2026-09-13)
 
@@ -50,9 +50,9 @@ If Implement is Composer, Review must not be Composer/Grok. If Other Models pool
 Example env shape (names unapproved):
 
 ```text
-ASK_MODEL_06_IMPLEMENT=composer-2.5
-ASK_MODEL_07_REVIEW=claude-sonnet-5
-ASK_MODEL_03_SPEC_CHALLENGE=gpt-5.6-terra
+BAND_MODEL_06_IMPLEMENT=composer-2.5
+BAND_MODEL_07_REVIEW=claude-sonnet-5
+BAND_MODEL_03_SPEC_CHALLENGE=gpt-5.6-terra
 ```
 
 Per-work file can override the same keys for one `work-id` only.

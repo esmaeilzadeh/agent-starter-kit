@@ -20,8 +20,8 @@ Renaming `ask`. Touching `work/rename-pek-to-ask`.
 ## Acceptance criteria
 
 - `work/pek-cli/` does not exist.
-- `./ask status --work-id pek-cli` reports no workstream.
-- `./ask` still works. `./ask verify` passes.
+- `./band status --work-id pek-cli` reports no workstream.
+- `./band` still works. `./band verify` passes.
 
 ## Source intent
 

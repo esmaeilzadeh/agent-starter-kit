@@ -1,5 +1,5 @@
 {
-  "schema": "ask-spec/v1",
+  "schema": "band-spec/v1",
   "work_id": "continue-current-branch-priority",
   "revision": 1,
   "criteria": [
@@ -15,7 +15,7 @@
       "reason": "This is an instruction-selection rule; review of the canonical and generated agent instructions is the appropriate evidence.",
       "review_decision": {
         "decision": "APPROVED",
-        "policy": "_ask/policies/delegation.md",
+        "policy": "_band/policies/delegation.md",
         "reviewer": "gpt-6.1-sol / independent Spec Challenge",
         "recorded_by": "Codex coordinator"
       }
@@ -33,7 +33,7 @@
       "reason": "This is an instruction-selection rule; review of the canonical and generated agent instructions is the appropriate evidence.",
       "review_decision": {
         "decision": "APPROVED",
-        "policy": "_ask/policies/delegation.md",
+        "policy": "_band/policies/delegation.md",
         "reviewer": "gpt-6.1-sol / independent Spec Challenge",
         "recorded_by": "Codex coordinator"
       }
@@ -50,7 +50,7 @@
       "reason": "Explicit target precedence is a workflow instruction and is checked through independent review of the canonical and generated text.",
       "review_decision": {
         "decision": "APPROVED",
-        "policy": "_ask/policies/delegation.md",
+        "policy": "_band/policies/delegation.md",
         "reviewer": "gpt-6.1-sol / independent Spec Challenge",
         "recorded_by": "Codex coordinator"
       }
@@ -67,7 +67,7 @@
       "reason": "Fallback resolution is an agent workflow rule; scenario review across canonical and generated instructions is the appropriate evidence.",
       "review_decision": {
         "decision": "APPROVED",
-        "policy": "_ask/policies/delegation.md",
+        "policy": "_band/policies/delegation.md",
         "reviewer": "gpt-6.1-sol / independent Spec Challenge",
         "recorded_by": "Codex coordinator"
       }

@@ -1,0 +1,8 @@
+id: band
+checks:
+  - id: band-shell-tests
+    tier: mandatory
+    glob: _band/tests/test-*.sh
+  - id: traceability-cases
+    tier: mandatory
+    command: "python3 -m unittest discover -s _band/tests -p 'test_traceability*.py'"

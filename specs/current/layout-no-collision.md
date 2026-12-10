@@ -1,4 +1,4 @@
-# Specification: namespace kit off generic product folders
+# Specification: namespace band off generic product folders
 
 ## Status
 
@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal
 
-Kit scripts, kit tests, and kit-author docs live under `_ask/` so a product can keep its own `docs/`, `scripts/`, and `tests/`.
+Band scripts, band tests, and band-author docs live under `_band/` so a product can keep its own `docs/`, `scripts/`, and `tests/`.
 
 ## Non-goals
 
@@ -14,16 +14,16 @@ Factory/wrap layouts. Renaming `specs/` or `work/`.
 
 ## Behavior
 
-- Kit package is `_ask/` only (ADR-0011).
-- `install-kit` / `upgrade-kit` never overlay consumer `docs/`, `scripts/`, or `tests/`.
+- Band package is `_band/` only (ADR-0011).
+- `install-band` / `upgrade-band` never overlay consumer `docs/`, `scripts/`, or `tests/`.
 - Root adapter stays `ask`, `AGENTS.md`, `.cursor/`.
 
 ## Acceptance criteria
 
-- `_ask/scripts/`, `_ask/tests/`, `_ask/docs/` exist.
-- Root `scripts/` is not the kit script tree.
-- `test-install-kit-apply.sh` and `test-install-kit-dry-run.sh` pass.
-- `./ask verify` passes.
+- `_band/scripts/`, `_band/tests/`, `_band/docs/` exist.
+- Root `scripts/` is not the band script tree.
+- `test-install-band-apply.sh` and `test-install-band-dry-run.sh` pass.
+- `./band verify` passes.
 
 ## Source intent
 

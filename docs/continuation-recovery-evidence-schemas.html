@@ -42,7 +42,7 @@ sequenceDiagram
     Note over Pin,C: The accepted pin binds the current spec, plan, and graph digests.
     C->>R: Run mapped cases on exact candidate
     R->>F: Write per-execution JSON and log artifacts
-    R->>F: Write ask-test-results/v1 report
+    R->>F: Write band-test-results/v1 report
     R->>L: Append run summary with report digest and candidate/contract identities
     C->>F: Validate report, artifacts, and ledger row
     C->>F: Record run summary in task evidence
@@ -107,11 +107,11 @@ flowchart LR
     <p class="intro">This chart summarizes the principal fields and nesting in the implementation’s runtime records. Solid arrows show objects stored inside a JSON document; dashed arrows show identities that link separate files or Git objects.</p>
     <div class="diagram mermaid">
 flowchart TB
-    pin["ask-accepted-tests/v1<br/>schema, work_id, contract_sha<br/>reviewer, recorded_by<br/>spec_digest, plan_digest, graph_digest"]
+    pin["band-accepted-tests/v1<br/>schema, work_id, contract_sha<br/>reviewer, recorded_by<br/>spec_digest, plan_digest, graph_digest"]
     pinReview["plan_review object<br/>decision, reviewer, reviewed_commit<br/>contract_source_sha, digests, findings"]
     pin -->|nested| pinReview
 
-    report["ask-test-results/v1<br/>run_id, scope, task_id, candidate_sha<br/>spec_digest, plan_digest"]
+    report["band-test-results/v1<br/>run_id, scope, task_id, candidate_sha<br/>spec_digest, plan_digest"]
     runner["runner_identity object<br/>capability, adapter_digest"]
     reportExec["executions array<br/>id, runner_id, phase, source_sha<br/>exit_code, output_artifact, output_digest"]
     reportCases["cases array<br/>case_id, test_id, outcome, phase<br/>execution_id, source_digests, output_artifact"]
@@ -124,7 +124,7 @@ flowchart TB
     ledger -->|array item| ledgerRow
     report -. "same run_id; row digest covers report" .-> ledgerRow
 
-    state["ask-inner-loop-state/v1<br/>work_id, revision, coordinator_sha<br/>coordinator_branch, tasks map"]
+    state["band-inner-loop-state/v1<br/>work_id, revision, coordinator_sha<br/>coordinator_branch, tasks map"]
     task["Task state<br/>status, base_sha, task_branch, result_path<br/>attempt_number, attempt_id<br/>accepted_plan_ref + digest<br/>attempt_started_revision"]
     taskEvidence["evidence object<br/>traceability_runs, review<br/>verification + receipt digests"]
     history["attempt_history array<br/>immutable archived attempts"]
@@ -138,7 +138,7 @@ flowchart TB
     attempt -->|nested| attemptEvidence
     attempt -->|nested| attemptRuns
 
-    manifest["ask-inner-loop-checkpoint/v1<br/>work_id, generation, previous_checkpoint<br/>coordinator_sha, accepted_contract_sha<br/>retained_commits, state_path"]
+    manifest["band-inner-loop-checkpoint/v1<br/>work_id, generation, previous_checkpoint<br/>coordinator_sha, accepted_contract_sha<br/>retained_commits, state_path"]
     artifacts["artifacts map<br/>repository path → artifact entry"]
     artifact["Artifact entry<br/>path, blob, sha256, size"]
     gitTree["Checkpoint Git tree<br/>checkpoint.json + artifact blobs"]
@@ -149,7 +149,7 @@ flowchart TB
     ledger -->|runtime artifact file| gitTree
     report -->|runtime artifact file| gitTree
 
-    recon["ask-inner-loop-reconciliation/v1<br/>work_id, task_id<br/>previous_checkpoint_sha + revision<br/>previous/new attempt IDs<br/>accepted_plan_ref + digest<br/>candidate_sha, source_postimage"]
+    recon["band-inner-loop-reconciliation/v1<br/>work_id, task_id<br/>previous_checkpoint_sha + revision<br/>previous/new attempt IDs<br/>accepted_plan_ref + digest<br/>candidate_sha, source_postimage"]
     reconReview["review object<br/>decision, reviewer, candidate_sha<br/>payload_sha256"]
     sourceMap["source_postimage map<br/>path → SHA-256"]
     recon -->|nested| reconReview
@@ -157,7 +157,7 @@ flowchart TB
     recon -. "must match checkpoint + state" .-> manifest
     recon -. "authorizes exact reopen transition" .-> state
 
-    taskResult["ask-task-result/v2<br/>work_id, task_id, base_sha, candidate_sha<br/>tdd, exemption"]
+    taskResult["band-task-result/v2<br/>work_id, task_id, base_sha, candidate_sha<br/>tdd, exemption"]
     tdd["tdd object<br/>seam, red, green"]
     redGreen["Red / Green record<br/>command, output, exit_code"]
     taskResult -->|nested| tdd

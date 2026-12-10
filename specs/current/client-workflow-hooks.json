@@ -1,15 +1,15 @@
 {
-  "schema": "ask-spec/v1",
+  "schema": "band-spec/v1",
   "work_id": "client-workflow-hooks",
   "revision": 2,
   "criteria": [
     {
       "id": "CWH-001",
       "given": "A fresh Git client checkout with no root AGENTS.md",
-      "when": "AskIt installs and the registered Cursor and Codex startup commands run",
+      "when": "Karband installs and the registered Cursor and Codex startup commands run",
       "then": [
         "The repository startup instructions are trackable and require the shared workflow even without hooks",
-        "Both commands load the same kit-owned workflow after a successful access preflight",
+        "Both commands load the same band-owned workflow after a successful access preflight",
         "On access failure each command reports the blocked access and tells the agent to stop project work"
       ],
       "verification_mode": "tests"
@@ -17,20 +17,20 @@
     {
       "id": "CWH-002",
       "given": "A client checkout with its own root instructions and existing Cursor and Codex hooks",
-      "when": "AskIt is installed and installed again",
+      "when": "Karband is installed and installed again",
       "then": [
         "Client text and unrelated hook entries are preserved and each root instruction file receives one workflow block",
-        "Each editor has exactly one AskIt startup registration",
+        "Each editor has exactly one Karband startup registration",
         "Malformed managed blocks or hook files abort installation without replacing client settings"
       ],
       "verification_mode": "tests"
     },
     {
       "id": "CWH-003",
-      "given": "A client checkout installed by the preceding AskIt release",
+      "given": "A client checkout installed by the preceding Karband release",
       "when": "It is upgraded using the documented migration command",
       "then": [
-        "Startup instructions are added and both editor startup commands load the shared AskIt workflow",
+        "Startup instructions are added and both editor startup commands load the shared Karband workflow",
         "Existing client instructions and unrelated hooks are preserved"
       ],
       "verification_mode": "tests"

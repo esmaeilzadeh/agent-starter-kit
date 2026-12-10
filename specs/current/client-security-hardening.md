@@ -1,4 +1,4 @@
-# Specification: AskIt client security hardening
+# Specification: Karband client security hardening
 
 ## Status
 
@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal and scope
 
-Protect client files, credentials, and repository trust during AskIt setup, upgrade and use. Preserve project settings in Git and keep familiar CLI entry points. The existing upgrade preservation defect has its own repair record. Local verification is for trusted code. Managed execution of untrusted code and hosted workbench access are outside scope. Revision 2 also includes the approved upfront model decision and implementation-orchestrator handoff; existing security criteria are unchanged.
+Protect client files, credentials, and repository trust during Karband setup, upgrade and use. Preserve project settings in Git and keep familiar CLI entry points. The existing upgrade preservation defect has its own repair record. Local verification is for trusted code. Managed execution of untrusted code and hosted workbench access are outside scope. Revision 2 also includes the approved upfront model decision and implementation-orchestrator handoff; existing security criteria are unchanged.
 
 ## Interfaces and constraints
 
@@ -25,23 +25,23 @@ Applicability: `applies`. Use disposable Git repositories, user configuration di
 Given an untrusted checkout contains a project dispatcher, when a client invokes completion or a daily command through the global launcher:
 
 - Completion is resolved by the installed launcher without executing any project dispatcher.
-- Daily commands refuse delegation until the user explicitly trusts the current checkout and executable kit identity.
+- Daily commands refuse delegation until the user explicitly trusts the current checkout and executable band identity.
 - Noninteractive use refuses delegation without recorded trust, and replacing the trusted executable identity invalidates trust.
 - Shell startup files change only when the client opts in to completion installation.
 
 ### CSH-002 Write boundaries
 
-Given a fresh or existing client has an unsafe destination path, an unexpected file type, or a collision whose ownership is ambiguous, when install, upgrade, or sync prepares to write kit or generated files:
+Given a fresh or existing client has an unsafe destination path, an unexpected file type, or a collision whose ownership is ambiguous, when install, upgrade, or sync prepares to write band or generated files:
 
 - The command identifies the conflicting path and stops before writing.
 - Force cannot authorize an unsafe path or ambiguous ownership.
-- An otherwise valid operation changes only known kit outputs and preserves trackable project settings.
+- An otherwise valid operation changes only known band outputs and preserves trackable project settings.
 
 ### CSH-003 Recovery after interrupted writes
 
-Given preflight succeeded and a client has independent project settings, when a kit copy or sync fails after writes begin:
+Given preflight succeeded and a client has independent project settings, when a band copy or sync fails after writes begin:
 
-- The operation reports failure and restores the prior kit file contents and existence without disturbing client files.
+- The operation reports failure and restores the prior band file contents and existence without disturbing client files.
 - Restart after interruption can finish recovery, and a retry succeeds on the recovered tree.
 
 ### CSH-004 Private tracker credentials
@@ -55,9 +55,9 @@ Given a developer configures a tracker in a fresh project or migrates synthetic 
 
 ### CSH-005 Pinned distribution and skills
 
-Given a client selects a verified kit release or uses the bundled skills and tracker installer, when askIt installs, upgrades or prepares approved dependencies:
+Given a client selects a verified band release or uses the bundled skills and tracker installer, when karband installs, upgrades or prepares approved dependencies:
 
-- Kit execution requires a verified match to the selected immutable revision.
+- Band execution requires a verified match to the selected immutable revision.
 - Bundled skill sources resolve to pinned commits and package installers use exact reviewed versions.
 - New project skill sources require approval before fetch, and mandatory preparation failures propagate.
 

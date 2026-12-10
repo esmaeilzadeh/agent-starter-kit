@@ -1,0 +1,10 @@
+---
+description: Karband source and client startup instructions
+alwaysApply: true
+---
+
+In the Karband source repository, read `AGENTS.md` first. Its self-development rule controls whether the band workflow is enabled.
+
+In an installed client, if the session-start hook did not supply workflow context, read and follow `.agents/band/session.md` before starting or resuming work. Use its linked policies and stage contracts.
+
+Protocol source of truth is `.agents/band/`; `_band/` holds scripts, policies, and documentation. This rule is a startup pointer.

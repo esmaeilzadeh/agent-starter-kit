@@ -15,17 +15,17 @@ Changing `start-work` branching defaults. Auto-committing via hooks. Changing ho
 ## Behavior
 
 - While executing a plan on `agent/<work-id>`, waiting for “please commit” is a policy violation.
-- Kit policy overrides global “only commit when asked” habits on that branch.
+- Band policy overrides global “only commit when asked” habits on that branch.
 - Push, force-push, amend of pushed commits, and merges to `main`/`master` still need explicit human direction.
 - One plan → one `agent/<work-id>` branch.
 
 ## Interfaces
 
-- `_ask/policies/worktree.md`
-- `_ask/policies/delegation.md` (never silently wait to be asked)
+- `_band/policies/worktree.md`
+- `_band/policies/delegation.md` (never silently wait to be asked)
 - `AGENTS.md` checklist item 7
 - `.cursor/rules/commit-step-discipline.mdc`
-- `_ask/agents/05-plan.md` and `06-implement.md`
+- `_band/agents/05-plan.md` and `06-implement.md`
 - ADR-0010
 
 ## Acceptance criteria
@@ -34,7 +34,7 @@ Changing `start-work` branching defaults. Auto-committing via hooks. Changing ho
 - `AGENTS.md` and Implement/Plan contracts tell agents not to wait to be asked.
 - A Cursor rule points at that policy.
 - No git hook auto-commits.
-- `./ask verify` passes.
+- `./band verify` passes.
 
 ## Source intent
 

@@ -1,4 +1,4 @@
-"""Exercise a packaged AskIt from real, isolated Git client repositories."""
+"""Exercise a packaged Karband from real, isolated Git client repositories."""
 import hashlib
 import json
 import os
@@ -12,7 +12,7 @@ import tomllib
 
 base = Path(sys.argv[1])
 env = {key: value for key, value in os.environ.items()
-       if not key.startswith(('ASK_', 'ASKIT_')) or key == 'ASKIT_PREFIX'}
+       if not key.startswith(('BAND_', 'KARBAND_')) or key == 'KARBAND_PREFIX'}
 failures = []
 checks = 0
 families = set()
@@ -21,7 +21,7 @@ families = set()
 def run(root, *command, status=0, contains='', input=None, **overrides):
     global checks
     checks += 1
-    if command[0] == './ask' and len(command) > 1:
+    if command[0] == './band' and len(command) > 1:
         families.add(command[1])
     result = subprocess.run(command, cwd=root, env=env | overrides, input=input,
                             stdin=subprocess.DEVNULL if input is None else None,
@@ -63,27 +63,27 @@ def client(name):
     git(root, 'config', 'user.name', 'Package E2E')
     git(root, 'config', 'user.email', 'package-e2e@example.invalid')
     put(root, 'README.md', 'Package E2E client\n')
-    run(root, 'askit', 'install', '--dry-run', '--skip-prepare', str(root))
-    expect(not (root / '.ask').exists(), 'install --dry-run created a binding')
-    run(root, 'askit', 'install', '--skip-prepare', str(root))
+    run(root, 'karband', 'install', '--dry-run', '--skip-prepare', str(root))
+    expect(not (root / '.band').exists(), 'install --dry-run created a binding')
+    run(root, 'karband', 'install', '--skip-prepare', str(root))
     if not (root / 'ask').is_file():
         raise SystemExit('\n'.join(failures))
     return root
 
 
 def ask(root, *args, **kwargs):
-    return run(root, './ask', *args, **kwargs)
+    return run(root, './band', *args, **kwargs)
 
 
 def trust(root):
-    run(root, 'script', '-qec', './ask trust', '/dev/null',
+    run(root, 'script', '-qec', './band trust', '/dev/null',
         input='y\n', contains='checkout trust recorded')
 
 
 root = client('commands client')
 control = client('defaults control')
 work = 'package-e2e'
-settings = '.agents/ask.local/bindings/models.yaml'
+settings = '.agents/band.local/bindings/models.yaml'
 resolve = ('model', 'decision', 'resolve', '--work-id', work, '--stage', '03-spec-challenge')
 expected_default = 'gpt-6-astra'
 
@@ -95,18 +95,18 @@ for key, command in (('clean', 'git-lfs clean -- %f'), ('smudge', 'git-lfs smudg
     git(root, 'config', f'filter.lfs.{key}', command)
 
 ask(root, 'access-check', contains='workspace are writable')
-ask(root, 'session', contains='AskIt session instructions')
+ask(root, 'session', contains='Karband session instructions')
 ask(root, 'stage', '01-grill', contains='One model decision')
-ask(root, 'start-work', '--help', contains='Usage: askit start-work')
+ask(root, 'start-work', '--help', contains='Usage: karband start-work')
 expect(git(root, 'branch', '--show-current') == 'develop', 'start-work help switched branches')
 ask(root, 'check-clean', status=None, contains='trust is missing or changed')
 ask(root, 'completion', 'bash', contains='complete')
 ask(root, 'completion', 'zsh', contains='compdef')
-run(root, 'askit', 'completion-install', contains='user completion installed')
+run(root, 'karband', 'completion-install', contains='user completion installed')
 
 put(root, 'specs/current/package-e2e.md', '# Fixture spec\n\n## Status\nCURRENT\n')
 put(root, 'results/package-run/config.yaml', 'fixture: true\n')
-module = put(root, '.agents/ask.local/checks.py', 'VALUE = 1\n')
+module = put(root, '.agents/band.local/checks.py', 'VALUE = 1\n')
 put(root, '.gitignore', (root / '.gitignore').read_text() + '\n__pycache__/\n')
 commit(root, 'Bind disposable client')
 trust(root)
@@ -151,8 +151,8 @@ ask(root, 'orchestrator-handoff', 'preflight', '--work-id', work, '--entry', 'pl
 
 section = 'codex:\n  03-spec-challenge: gpt-6.1-sol\nreasoning_effort:\n  codex:\n    03-spec-challenge: low\n'
 put(root, settings, section)
-put(root, '.agents/ask.local/session.md', 'Package E2E session addition\n')
-put(root, '.agents/ask.local/stages/01-grill.md', 'Package E2E stage addition\n')
+put(root, '.agents/band.local/session.md', 'Package E2E session addition\n')
+put(root, '.agents/band.local/stages/01-grill.md', 'Package E2E stage addition\n')
 trust(root)
 ask(root, 'session', contains='Package E2E session addition')
 ask(root, 'stage', '01-grill', contains='Package E2E stage addition')
@@ -166,8 +166,8 @@ ask(control, 'model', 'decision', 'save', '--work-id', work, input=json.dumps({
     'implementation_policy': 'latest-accessible',
     'overrides': {'03-spec-challenge': {'model': 'gpt-6.1-sol', 'reasoning_effort': 'high'}},
 }), contains='"reasoning_effort": "high"')
-ask(control, 'sync', ASK_WORK_ID=work)
-challenge_path = '.codex/agents/kit-03-spec-challenge.toml'
+ask(control, 'sync', BAND_WORK_ID=work)
+challenge_path = '.codex/agents/band-03-spec-challenge.toml'
 challenge = tomllib.loads((control / challenge_path).read_text())
 expect(challenge.get('model') == 'gpt-6.1-sol' and challenge.get('model_reasoning_effort') == 'high',
        'sync did not project the structured Sol/high decision')
@@ -187,13 +187,13 @@ if request['action'] == 'catalog':
 else:
     print(json.dumps({'model': 'gpt-6.1-sol', 'switch_supported': False}))
 ''')
-adapter_env = {'ASK_MODEL_RUNTIME_ADAPTER': shlex.join([sys.executable, str(adapter)])}
+adapter_env = {'BAND_MODEL_RUNTIME_ADAPTER': shlex.join([sys.executable, str(adapter)])}
 ask(root, 'model', 'decision', 'capability', '--work-id', work, contains='"catalog": "supported"',
     **adapter_env)
 ask(root, 'model', 'decision', 'resolve-implementor', '--work-id', work, contains='gpt-6.2-luna',
     **adapter_env)
 expect(ask(root, *resolve) == 'gpt-6-luna', 'exact workstream override did not replace project model')
-ask(root, 'sync', ASK_WORK_ID=work)
+ask(root, 'sync', BAND_WORK_ID=work)
 agent = root / challenge_path
 generated = tomllib.loads(agent.read_text(encoding='utf-8'))
 expect(generated.get('model') == 'gpt-6-luna',
@@ -206,7 +206,7 @@ ask(root, 'status', status=1, contains='trust is missing or changed')
 agent.write_bytes(agent_bytes)
 ask(root, 'status', '--work-id', work, '--json', contains=work)
 ask(root, 'prepare', SKIP_INSTALL='1', contains='prepare-skills: validated')
-put(root, '.agents/ask.local/skills/manifest.yaml',
+put(root, '.agents/band.local/skills/manifest.yaml',
     'skills:\n  package-test:\n    source: example/package-test-skills\n'
     '    revision: v1.2.3\n'
     '    skill: package-test\n    role: package-test\n')
@@ -215,28 +215,28 @@ ask(root, 'prepare', SKIP_INSTALL='1', contains='package-test')
 ask(root, 'setup', '--help', contains='human-only')
 ask(root, 'ui', status=127, contains='Streamlit is unavailable')
 
-put(root, '.ask.env', 'ASK_TRACKER=github\nASK_TRACKER_URL=https://github.com/example/project\n'
+put(root, '.band.env', 'BAND_TRACKER=github\nBAND_TRACKER_URL=https://github.com/example/project\n'
     'TRACKER_TOKEN=fixture-value\n').chmod(0o600)
 ask(root, 'credentials', 'migrate', contains='credentials migrated to private storage')
-expect('fixture-value' not in (root / '.ask.env').read_text(), 'legacy dummy credential was retained')
+expect('fixture-value' not in (root / '.band.env').read_text(), 'legacy dummy credential was retained')
 
 ask(root, 'inner-loop', 'check-paths', '--glob', 'src/**', 'src/lib.py', contains='ok')
 ask(root, 'inner-loop', 'check-paths', '--glob', 'src/**', 'outside.py', status=1, contains='reject: outside.py')
 put(root, f'work/{work}/inner-loop/tasks.yaml',
-    f'schema: ask-inner-loop-tasks/v1\nwork_id: {work}\ntasks:\n'
+    f'schema: band-inner-loop-tasks/v1\nwork_id: {work}\ntasks:\n'
     '  - id: app\n    depends_on: []\n    owned_paths: [src/**]\n')
 ask(root, 'inner-loop', 'validate', work, contains='ok')
 ask(root, 'inner-loop', 'status', work, status=1, contains='no state')
 ask(root, 'inner-loop', 'reconcile', work, contains='"status": "ready"')
 ask(root, 'traceability', 'validate-plan', work, status=1,
     contains=f'migration_required: missing specs/current/{work}.json at HEAD')
-spec = {'schema': 'ask-spec/v1', 'work_id': work, 'revision': 1,
+spec = {'schema': 'band-spec/v1', 'work_id': work, 'revision': 1,
         'criteria': [{'id': 'C1', 'given': 'Valid input', 'when': 'Validated',
                       'then': ['Accepted'], 'verification_mode': 'tests'}]}
 put(root, f'specs/current/{work}.json', json.dumps(spec))
 put(root, 'test_app.py', 'import unittest\nclass Cases(unittest.TestCase):\n'
     '    def test_behavior(self):\n        self.assertEqual(2 + 3, 5)\n')
-plan = {'schema': 'ask-test-plan/v1', 'work_id': work,
+plan = {'schema': 'band-test-plan/v1', 'work_id': work,
         'spec_digest': hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
         'obligations': [{'criterion_id': 'C1', 'required_types': ['unit']}],
         'runners': [{'id': 'unit', 'adapter': 'unittest',
@@ -274,7 +274,7 @@ bundle = base / 'run-references.json'
 ask(root, 'refs', 'export', 'repository-runs', '--out', str(bundle))
 ask(root, 'refs', 'import', str(bundle))
 
-ask(root, 'traceability', 'validate-plan', work, contains='ask-test-plan/v1')
+ask(root, 'traceability', 'validate-plan', work, contains='band-test-plan/v1')
 review = f'work/{work}/plan-review.json'
 put(root, review, json.dumps({
     'decision': 'APPROVED', 'reviewer': 'fixture-independent',
@@ -283,7 +283,7 @@ put(root, review, json.dumps({
 }))
 ask(root, 'traceability', 'accept-plan', work, '--reviewer', 'fixture-independent',
     '--recorded-by', 'fixture-coordinator', '--evidence', review,
-    contains='ask-accepted-tests/v1')
+    contains='band-accepted-tests/v1')
 commit(root, 'Pin reviewed fixture test obligations')
 ask(root, 'traceability', 'run', work, contains='"outcome": "passed"')
 
@@ -292,11 +292,11 @@ ask(root, 'upgrade')
 expect((root / settings).read_text() == section, 'upgrade changed the client model settings')
 trust(root)
 ask(root, 'unbind')
-expect(not (root / '.ask/binding.json').exists(), 'unbind left its binding in place')
+expect(not (root / '.band/binding.json').exists(), 'unbind left its binding in place')
 expect((root / settings).is_file(), 'unbind removed client model settings')
 trust(control)
 ask(control, 'uninstall')
-expect(not (control / '.ask/binding.json').exists(), 'uninstall left its binding in place')
+expect(not (control / '.band/binding.json').exists(), 'uninstall left its binding in place')
 
 expect(not (advertised - families - {'verify', 'install'}),
        f'Untested advertised command families: {sorted(advertised - families - {"verify", "install"})}')

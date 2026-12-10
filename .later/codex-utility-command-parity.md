@@ -3,7 +3,7 @@
 - **Status:** parked (not live; no new workstream started)
 - **Found during:** `revising-workbench` side conversation, 2026-10-16
 - **Tracker:** pending; GitHub was unreachable during this session
-- **Start later:** new session, `./ask start-work codex-utility-command-parity`
+- **Start later:** new session, `./band start-work codex-utility-command-parity`
 - **First stage:** 00 Explore; locate the existing Later command and establish the Codex projection gap before proposing changes
 
 ## Why
@@ -15,8 +15,8 @@ asked to park work, Codex repeatedly reconstructs card creation and Git publicat
 instead of invoking the existing command.
 
 Cursor's session command is present as `.cursor/commands/off-path.md`, sourced
-from `_ask/cursor-commands/off-path.md`. In this session, neither the active
-checkout's `./ask --help` nor the inspected `develop` dispatcher exposed a Later
+from `_band/cursor-commands/off-path.md`. In this session, neither the active
+checkout's `./band --help` nor the inspected `develop` dispatcher exposed a Later
 creation command. This establishes a discovery or availability gap in the inspected
 copies, not that the reported implementation does not exist elsewhere.
 
@@ -45,7 +45,7 @@ Codex, with one canonical implementation and consistent behavior across runtimes
   flag, alter intent to encode the mode, or carry the opt-out into new sessions.
 - Treat this request as parking a follow-up, not as an invocation of off-path mode.
 - Maintain the canonical source and generate or reference runtime projections
-  through the kit's existing packaging/sync process. Include utility commands in
+  through the band's existing packaging/sync process. Include utility commands in
   the runtime capability inventory so a bundle containing only stage agents or
   stage skills is not mistaken for complete command coverage.
 - Document the exact Codex invocation and ensure entry instructions route common

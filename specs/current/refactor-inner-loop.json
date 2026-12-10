@@ -1,5 +1,5 @@
 {
-  "schema": "ask-spec/v1",
+  "schema": "band-spec/v1",
   "work_id": "refactor-inner-loop",
   "revision": 2,
   "criteria": [
@@ -16,7 +16,7 @@
         "decision": "APPROVED",
         "reviewer": "refactor-spec-challenge",
         "recorded_by": "root-coordinator",
-        "policy": "_ask/policies/delegation.md"
+        "policy": "_band/policies/delegation.md"
       }
     },
     {
@@ -32,7 +32,7 @@
         "decision": "APPROVED",
         "reviewer": "refactor-spec-challenge",
         "recorded_by": "root-coordinator",
-        "policy": "_ask/policies/delegation.md"
+        "policy": "_band/policies/delegation.md"
       }
     },
     {
@@ -48,7 +48,7 @@
         "decision": "APPROVED",
         "reviewer": "refactor-spec-challenge",
         "recorded_by": "root-coordinator",
-        "policy": "_ask/policies/delegation.md"
+        "policy": "_band/policies/delegation.md"
       }
     },
     {
@@ -64,7 +64,7 @@
         "decision": "APPROVED",
         "reviewer": "refactor-spec-challenge",
         "recorded_by": "root-coordinator",
-        "policy": "_ask/policies/delegation.md"
+        "policy": "_band/policies/delegation.md"
       }
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "id": "RF-007",
-      "given": "A consumer installs, syncs, or upgrades the kit",
+      "given": "A consumer installs, syncs, or upgrades the band",
       "when": "Public install/sync/upgrade regenerate runtime bindings",
       "then": [
         "The canonical task-loop contract ships and each supported runtime follows it consistently without losing consumer overlays"
@@ -111,7 +111,7 @@
         "decision": "APPROVED",
         "reviewer": "amended-plan-review",
         "recorded_by": "root-coordinator",
-        "policy": "_ask/policies/delegation.md"
+        "policy": "_band/policies/delegation.md"
       }
     },
     {
@@ -128,7 +128,7 @@
         "decision": "APPROVED",
         "reviewer": "amended-plan-review",
         "recorded_by": "root-coordinator",
-        "policy": "_ask/policies/delegation.md"
+        "policy": "_band/policies/delegation.md"
       }
     }
   ]

@@ -14,7 +14,7 @@ The user wants the Engineering Workbench to open in dark mode by default.
 
 Set the workbench's native Streamlit theme to dark by default. Preserve readable
 text, controls, source blocks, tables, status labels and visible keyboard focus.
-Keep theme configuration scoped to `_ask/ui/.streamlit/config.toml`. Verify a
+Keep theme configuration scoped to `_band/ui/.streamlit/config.toml`. Verify a
 fresh browser session and document the result. Retain a usable light-mode choice
 if supported by the installed Streamlit configuration.
 

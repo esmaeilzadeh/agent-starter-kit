@@ -107,7 +107,7 @@ failed installation cannot be reported as a successful patched preparation.
 
 ## Interfaces
 
-Existing public ./ask prepare, ./ask sync, ./ask install, and ./ask inner-loop
+Existing public ./band prepare, ./band sync, ./band install, and ./band inner-loop
 commands. Existing candidate-bound review evidence remains the review authority;
 review prose carries the finding classifications and parked-card drafts. This
 change does not invent a machine proof of semantic refactoring quality.
