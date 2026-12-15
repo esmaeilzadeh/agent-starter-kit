@@ -1,186 +1,71 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: AGC-CHECKPOINT running; initial checkpoint committed, seven tests being prepared.
-Updated: 2026-12-15T20:37:52.033614+00:00 (cooperative update).
-Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
+Updated: 2026-12-15T20:48:03.503515+00:00
+Status: running — AGC-CHECKPOINT fixture corrections and minimal Green.
+Interval: ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS, default 60; cooperative.
 
-## Objective and authority
+## Authority and scope
 
-Implement the shared fresh-context, clarification, and coordinator/child recovery
-contract in `../intent.md`, including the later persistent-model-plan request.
-The human submitted exact stage choices and conditional Astra use; those model
-choices must not be asked again. Complete-intent approval was submitted as choice `1` and recorded by `askit confirm-intent --choice approve`.
-The approved intent authorizes preparation and implementation after the remaining specification, plan, and implementation-entry gates. Trust
-was recorded and refreshed for the human's requested project model settings.
+Feature route on `agent/agent-context-checkpoints`; baseline `8ac8b066`.
+Approved `intent.md` remains byte-for-byte unchanged; `intent-confirmation.json`
+records human choice1. Human also explicitly directed implementation after Plan.
+Canonical spec: `specs/current/agent-context-checkpoints.{md,json}`.
+Independent Challenge PASS and Plan APPROVED are in `spec-challenge.md` and
+`traceability/plan-review{,-entry}.json`. Current contracts are `plan.md`,
+`test-plan.json`, `inner-loop/tasks.yaml`, and `engineering-model.json`.
+Spec digest fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae;
+plan digest 59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be.
+Current pin derives from reviewed `f8e6f021`; ownership includes both actor notes.
+Saved model choices are in `models.yaml` and project bindings/policy: reuse them,
+no repeat question. Sol high planning/review, Luna high implementation/Verify;
+Astra medium only a warranted independent Challenge with recorded reason.
 
-## Current work
+## Assignments and progress
 
-- Branch: `agent/agent-context-checkpoints`.
-- Baseline: `8ac8b0666f8b40fa7a2afa36a2f2e313b41bd0d4`.
-- Route: feature. Stage: 05 Plan preparation.
-- Prepared `intent.md` and `explore-map.md`; used guarded Engineering Model edit
-  for purpose, pending decisions, and the cooperative-timing assumption. Extended
-  purpose for persistent model plans and recorded the explicit model-reuse choice.
-- Initial-stage intake used a new standalone seed; no explicit subject or
-  recorded association was supplied, and no existing product owner was inferred.
-- No production writer exists. Plan drafter `context_plan_draft` (native `/root/context_plan_draft`, Sol high, fresh context) owns its checkpoint and a draft in `/tmp/agent-context-plan-draft.json`. Independent reviewer `/root/context_spec_challenge` (Sol high, fresh context) returned PASS and can review the prepared test plan.
-- Saved repository models/efforts in `.agents/ask.local/bindings/models.yaml` and
-  the submitted policy in `.agents/ask.local/policies/workflow.md`. Sol high:
-  01, 02, 03, 05, 07, 10. Luna high: 00, 04, 06, 08, 09. Astra medium is a
-  discretionary stage-03 exception with a recorded reason, never the default.
-- Saved the current workstream decision through `askit model decision save`, with
-  explicit stage/effort overrides and exact implementation policy. No further
-  model-choice question is authorized for this repository without a real change
-  or availability issue. Product-wide one-time client persistence is in scope
-  for later implementation, not yet shipped.
+- Root owns this overall coordination note and independent review coordination.
+- Native `/root/context_implementation`, selected gpt-6-luna high with no history,
+  is the sole committing writer. Checkpoint: `context-implementation.md`.
+- AGC-CHECKPOINT running, coordinator/task base `78fa728f`; AGC-MODELS pending
+  and depends on first integration. No production writer is delegated further.
+- Sol-high `/root/context_spec_challenge` completed independent spec/plan/entry
+  reviews. Sol-high `/root/context_plan_draft` finished the draft; artifacts are
+  committed. A fresh Sol reviewer will inspect the production candidate.
+- `57db2fe9` adds seven checkpoint cases; `86c7bed9` corrects fixture path.
+  Red run f37873b4eeca492b9f495584d9817874 collected all7 with behavior_assertion.
+  Rejected setup-error run32e4b33a846447c78590b2b14f44b952 remains history.
+- Green utility, shared policy/pointers and four-runtime projections are prepared.
+  Local checks exposed fixture sys.path/policy-copy/count-log issues. Writer will
+  commit fixture-only corrections with production still unstaged, rerun immutable
+  assertion Red, then commit Green. No final Green or completion claimed.
+- Baseline verification: 17 client-model tests and6 verification-state tests pass.
 
-## Decisions and uncertainties
+## Entry recovery and preservation
 
-Use existing artifacts and native clarification/return/resume. Do not create a
-messaging framework or duplicate handoff. Record useful operational summaries
-and brief decision reasons, excluding private chain-of-thought and credentials.
-Checkpoints do not replace runner state, grant approval, or extend budget.
-Native context controls differ; inspect the active tool schema. Timing is
-cooperative and can be delayed by a tool call. No live runtime smoke test yet.
+Initial unused state revision0 preceded an accepted-pin file. Independent entry
+review approved exact preservation/reinitialization; no execution existed.
+Original checkpoint8463c28083c64d2e9dbcb02a4f288e3837ecf44c remains at
+`refs/ask/source-recovery/agent-context-checkpoints/unused-entry-8463c28083c64d2e9dbcb02a4f288e3837ecf44c`.
+Verified bundle: `/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-preentry.bundle`.
+SHA-verified archive: `/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-unused-entry-02npyjqv`.
+State lock and actual Luna observation stayed intact. `edd7aec1` mechanically
+expanded a historical short SHA; public cas-init and check-clean then passed.
+Earlier preparation caches and exact chronology remain in Git versions of this
+note and the reviewed entry artifact. All original authority/history refs remain.
 
-## Evidence
+## Decisions, uncertainty and next actions
 
-`askit session`, `askit access-check`, and `askit check-clean` passed before
-scaffolding; `askit start-work agent-context-checkpoints` created the work branch.
-`./ask stage-intake --stage 01-grill` returned no diagnostics.
-Model validation passed before the guarded preparation edit. Official vendor
-findings and CLI versions are retained in `../explore-map.md`.
+Use existing artifacts and native clarification return/wait/resume; checkpoint
+operational summaries with brief rationale, excluding private reasoning/secrets.
+No messaging framework, watchdog, automatic replay or budget extension. Notes
+confer no approval/execution/verification authority. Native obedience/live smoke
+coverage is unproven; generated tests establish contract reachability only.
+Pending product questions: none. Technical timing is cooperative, not hard realtime.
 
-## Next actions
-
-1. Finish two sequenced task contracts, explicit tests and Engineering Model links.
-2. Reuse the independent Sol reviewer for exact test-plan/spec digest approval.
-3. Commit and pin the approved contracts, then run implementation entry in the
-   selected Luna-high implementation coordinator. No production edits before gates.
-4. Execute assertion Red, Green and independent Review per task, then Verify and
-   present human Accept after the complete authorized implementation.
-
-## Preserved cache and clean-gate recovery
-
-The guarded model edit succeeded and its output model validates. After committing
-the scaffold, Git reports no source changes, but `askit check-clean` exits 1 for
-the new ignored `traceability/model-state/` cache: `current.json`, generation
-`cf6df4f250459f80dec58a8961d9752bf4c0546448979a5a911b54f54a48f3b9`
-(manifest and model blob), publication
-`d8932ed3dbfc4bd059d75a3c0ac33083b3809ec8ce5602614cdca5078036bb32.json`,
-and `writer.lock`. These were generated by this session's required model edit,
-not human edits. After the human's `continue`, preserved all five files at
-`/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-x34gpfhs/model-state`
-with a SHA-256 inventory at the archive root and verified every moved byte.
-`askit check-clean` then passed. Canonical Engineering Model source stays in Git.
-Existing public inner-loop retention commands require a TaskGraph; do not
-manufacture execution tasks to bypass the gate. The later guarded scope edit
-created a fresh generated cache, now preserved and checksum-verified at
-/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-_3h076zs/model-state.
-No feature implementation or native delegation/recovery test has occurred.
-
-## Preparation verification
-
-`./ask sync` regenerated the candidate-source runtime profiles. An assert-based
-check verified all 11 project defaults, all 11 saved stage/effort choices,
-all generated Codex models and high efforts, the exact Luna implementor,
-and a distinct Sol review model. Engineering Model validation passed.
-The first local check assumed Python tomllib, unavailable on Python 3.10;
-reran successfully with the existing generated-TOML parser. No dependency
-was added. No native delegation/checkpoint recovery tests have run.
-
-## Specification milestone
-
-Intent approval is recorded at `4c9c8f71`. The CURRENT specification and canonical
-criteria are `specs/current/agent-context-checkpoints.{md,json}`. Seven observable
-criteria cover emitted delegation contracts, interval/status saves, safe atomic
-paths, restart reads, project consent/isolation, proposed model defaults and
-verification/clean-tree boundaries. The Engineering Model purpose is active and
-the approved decisions/assumption are recorded. No production code is changed.
-The third generated cache was preserved with the same checksum inventory outside
-the checkout. Next: independent Sol-high Challenge, then Plan/test obligations.
-
-## Independent Challenge milestone
-
-`290a1b74` records PASS against canonical spec digest
-`fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae`.
-Seven test obligations cover path aliases, atomic failure, cooperative timing,
-stale recovery, consent isolation, safe reuse and runtime contract reachability.
-No test-plan approval or implementation verification is claimed yet.
-
-## Prepared Plan milestone
-
-Two serialized tasks AGC-CHECKPOINT and AGC-MODELS now have twelve named cases,
-all seven criterion obligations, and guarded Engineering Model Task/Scenario/Test
-links. TaskGraph validates. Test-plan canonical digest:
-`59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be`.
-Independent reviewer will inspect the committed bytes before acceptance pin.
-Baseline checks passed: 17 client-model-decision tests and 6 verification-state
-tests. No production implementation yet. Plan drafter finished its assigned
-checkpoint and /tmp draft.
-
-Plan source commit: `66628ddf`. Canonical validate-plan, TaskGraph and generic
-workstream checks pass. Runtime state revision0 has both tasks pending, with
-model-state bytes retained by the existing checkpoint mechanism. The human
-reiterated: after the plan finishes, start implementation. No additional human
-plan approval is required; the independent exact-contract review/pin remains the
-next gate. Coordinator model stays separate from the selected Luna-high
-implementation assignment; runtime identity must be supported by that actual
-native spawn, never inferred from another child.
-
-## Implementation entry
-
-Independent plan review committed `cb8dbeba`; accepted authority pins contract
-`66628ddf`, exact unchanged spec/plan/graph and current delegation policy.
-The planned AGC-CHECKPOINT policy changes will require an independent review
-and coordinator repin of the new policy before dependent Green evidence; never
-weaken candidate-changed-policy rejection. Historical assertion Red must remain
-retained under its original accepted authority. No traceability implementation
-change is in scope.
-
-Next assignment is a native `gpt-6-luna` high implementation coordinator with
-fresh context. It owns the reviewed task production paths and its checkpoint;
-root owns overall coordinator checkpoint and independent review coordination.
-One writer at a time; stop at task candidate for independent Sol review.
-
-## Entry correction
-
-Native child `/root/context_implementation` is explicitly Luna high with no
-inherited context; actual model observation was recorded, no writer admitted.
-Task ownership amendment `22084afb` includes required coordinator/implementation
-checkpoint files in both serialized tasks. The exact spec/testplan are unchanged.
-The initial runner snapshot was created too early at `66628ddf`, before an
-accepted-pin file existed there. Public recovery-propose cannot adopt that
-missing historical pin. Revision0 has both tasks pending, attempt0, empty
-evidence/history/bases; no results or runs exist. The public preentry bundle is
-`/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-preentry.bundle`.
-Independent Sol review confirmed its complete old checkpoint/authority closure.
-Await narrow technical approval for preserving the unused checkpoint ref and
-exact cache bytes before public initialization at the amended accepted source.
-Persistent lock and actual model observation stay intact; no completed execution
-or prior human approval is being reset. Next: repin reviewed ownership amendment,
-preserve/reinitialize unused state, check clean and implementation entry, admit
-only AGC-CHECKPOINT, then assertion Red and minimal Green.
-
-## Corrected entry and admitted task
-
-Independent amendment and unused-state review is committed `f8e6f021`, with
-current pin `9f4cc44d`. Old unused checkpoint is preserved by recovery ref
-`refs/ask/source-recovery/agent-context-checkpoints/unused-entry-8463c28083c64d2e9dbcb02a4f288e3837ecf44c`
-and SHA-verified private archive
-`/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-unused-entry-02npyjqv`.
-First public initialization refused abbreviated historical contract ID;
-`edd7aec1` mechanically expands it to the same full object ID. Public cas-init
-then succeeded at that source, preserving the actual native Luna observation
-and persistent lock. Clean check passed. Runner now reports revision2 with
-AGC-CHECKPOINT running and AGC-MODELS pending, coordinator base `78fa728f`.
-The sole production writer owns this note's next commit. No behavior changes
-or Red execution claimed yet. Next: seven committed failing cases, recognized
-Red report, minimal checkpoint/delegation Green; independently review/re-pin
-the planned policy change before Green evidence and semantic review.
-
-Writer start checkpoint is committed `8de6a70c`. Native implementation child
-`/root/context_implementation` remains the only production writer, preparing
-`_ask/tests/test_agent_checkpoints.py`. Coordinator note updates are its owned
-operational metadata to include at the next meaningful source commit. No
-recognized Red/Green evidence exists yet.
+1. Obtain fixture-corrected assertion Red and local7 Green, commit task candidate.
+2. Fresh independent Sol reviews planned delegation-policy bytes; coordinator
+   repins approved policy before traceability Green, preserving historical Red.
+3. Run exact final Green, independent semantic/task review, record actual review
+   and TaskResult, integrate first task. Do not weaken pinned-policy guards.
+4. Execute AGC-MODELS similarly, aggregate Verify, then human Accept. Do not
+   publish to develop/main. Sole writer commits this owned note at meaningful
+   boundaries; keep candidate freeze/gates intact while awaiting independent work.

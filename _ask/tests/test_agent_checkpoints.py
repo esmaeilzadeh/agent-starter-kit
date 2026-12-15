@@ -25,6 +25,10 @@ class AgentCheckpointTests(unittest.TestCase):
         shutil.copy2(ROOT / "ask", self.root / "ask")
         shutil.copytree(ROOT / "_ask/scripts", self.root / "_ask/scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
+        delegation = ROOT / "_ask/policies/delegation.md"
+        if delegation.is_file():
+            (self.root / "_ask/policies").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(delegation, self.root / "_ask/policies/delegation.md")
         shutil.copytree(ROOT / ".agents/ask", self.root / ".agents/ask",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / ".agents/skills", self.root / ".agents/skills",
@@ -72,6 +76,9 @@ class AgentCheckpointTests(unittest.TestCase):
 
     def load_utility(self):
         path = self.root / "_ask/scripts/agent-checkpoint.py"
+        scripts = str(path.parent)
+        sys.path.insert(0, scripts)
+        self.addCleanup(lambda: sys.path.remove(scripts) if scripts in sys.path else None)
         spec = importlib.util.spec_from_file_location("agent_checkpoint_test", path)
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
@@ -231,6 +238,8 @@ class AgentCheckpointTests(unittest.TestCase):
         self.assertIn("approval", shared.lower())
 
     def test_checkpoint_identity_exclusion_preserves_source_and_mode_guards(self):
+        ignore = self.root / ".gitignore"
+        ignore.write_text(ignore.read_text() + "\ncalls.log\n")
         (self.root / ".agents/verification.yaml").write_text(
             "schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n"
             "  - id: behavior\n    command: python3 -c \"from pathlib import Path; "
@@ -268,6 +277,7 @@ class AgentCheckpointTests(unittest.TestCase):
         self.commit("symlink checkpoint")
         self.ask("verify")
         self.assertEqual(len((self.root / "calls.log").read_text().splitlines()), len(calls) + 3)
+        source.write_text("VALUE = 'uncommitted source'\n")
         dirty = self.ask("check-clean")
         self.assertNotEqual(dirty.returncode, 0)
         self.assertIn("app.py", dirty.stderr + dirty.stdout)
