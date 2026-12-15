@@ -34,6 +34,196 @@
       "source": "purpose",
       "target": "agc-07",
       "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-checkpoint",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-models",
+      "type": "contains"
+    },
+    {
+      "source": "agc-02",
+      "target": "scenario-agc-c01",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c01",
+      "target": "scenario-agc-c01",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c01",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-02",
+      "target": "scenario-agc-c02",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c02",
+      "target": "scenario-agc-c02",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c02",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-03",
+      "target": "scenario-agc-c03",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c03",
+      "target": "scenario-agc-c03",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c03",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-03",
+      "target": "scenario-agc-c04",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c04",
+      "target": "scenario-agc-c04",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c04",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-02",
+      "target": "scenario-agc-c05",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c05",
+      "target": "scenario-agc-c05",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c05",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-01",
+      "target": "scenario-agc-c06",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c06",
+      "target": "scenario-agc-c06",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c06",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-07",
+      "target": "scenario-agc-c07",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-c07",
+      "target": "scenario-agc-c07",
+      "type": "covers"
+    },
+    {
+      "source": "agc-checkpoint",
+      "target": "scenario-agc-c07",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-06",
+      "target": "scenario-agc-m01",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-m01",
+      "target": "scenario-agc-m01",
+      "type": "covers"
+    },
+    {
+      "source": "agc-models",
+      "target": "scenario-agc-m01",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-05",
+      "target": "scenario-agc-m02",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-m02",
+      "target": "scenario-agc-m02",
+      "type": "covers"
+    },
+    {
+      "source": "agc-models",
+      "target": "scenario-agc-m02",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-05",
+      "target": "scenario-agc-m03",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-m03",
+      "target": "scenario-agc-m03",
+      "type": "covers"
+    },
+    {
+      "source": "agc-models",
+      "target": "scenario-agc-m03",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-05",
+      "target": "scenario-agc-m04",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-m04",
+      "target": "scenario-agc-m04",
+      "type": "covers"
+    },
+    {
+      "source": "agc-models",
+      "target": "scenario-agc-m04",
+      "type": "contributes_to"
+    },
+    {
+      "source": "agc-06",
+      "target": "scenario-agc-m05",
+      "type": "contains"
+    },
+    {
+      "source": "test-agc-m05",
+      "target": "scenario-agc-m05",
+      "type": "covers"
+    },
+    {
+      "source": "agc-models",
+      "target": "scenario-agc-m05",
+      "type": "contributes_to"
     }
   ],
   "nodes": [
@@ -258,9 +448,383 @@
       },
       "title": "Operational notes never become execution, approval or verification authority and do not conceal other source edits",
       "type": "requirement"
+    },
+    {
+      "context": [
+        {
+          "path": "specs/current/agent-context-checkpoints.md",
+          "revision": "snapshot",
+          "role": "spec",
+          "selector": {
+            "kind": "heading",
+            "path": [
+              "Specification: Fresh delegation, checkpoints, and saved model decisions",
+              "Acceptance criteria"
+            ]
+          }
+        },
+        {
+          "path": "work/agent-context-checkpoints/plan.md",
+          "revision": "snapshot",
+          "role": "plan",
+          "selector": {
+            "heading_path": [
+              "Plan",
+              "Work breakdown"
+            ],
+            "kind": "plan-task",
+            "task_id": "AGC-CHECKPOINT"
+          }
+        }
+      ],
+      "execution": {
+        "task_id": "AGC-CHECKPOINT",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "agc-checkpoint",
+      "lifecycle": "planned",
+      "title": "AGC-CHECKPOINT implementation",
+      "type": "task"
+    },
+    {
+      "context": [
+        {
+          "path": "specs/current/agent-context-checkpoints.md",
+          "revision": "snapshot",
+          "role": "spec",
+          "selector": {
+            "kind": "heading",
+            "path": [
+              "Specification: Fresh delegation, checkpoints, and saved model decisions",
+              "Acceptance criteria"
+            ]
+          }
+        },
+        {
+          "path": "work/agent-context-checkpoints/plan.md",
+          "revision": "snapshot",
+          "role": "plan",
+          "selector": {
+            "heading_path": [
+              "Plan",
+              "Work breakdown"
+            ],
+            "kind": "plan-task",
+            "task_id": "AGC-MODELS"
+          }
+        }
+      ],
+      "execution": {
+        "task_id": "AGC-MODELS",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "agc-models",
+      "lifecycle": "planned",
+      "title": "AGC-MODELS implementation",
+      "type": "task"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C01",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c01",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-02",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Default and positive override intervals are checked immediately before and at the boundary, and a transition save is requested before due",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c01",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C01",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C02",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c02",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-02",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Separate save and due processes receive interval values 0, -1, 1.5, empty, and nonnumeric text",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c02",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C02",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C03",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c03",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-03",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Atomic replacement is fault-injected after the same-directory temporary file is written",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c03",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C03",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C04",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c04",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-03",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Save and read target the invalid actor/path combinations",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c04",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C04",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C05",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c05",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-02",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Separate CLI processes save dispatch/running, child waiting, coordinator recorded-answer/resume, interrupted recovery and completion notes, reading both actors in new processes",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c05",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C05",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C06",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c06",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-01",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Session/task-loop and every emitted stage profile are followed to the shared delegation policy",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c06",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C06",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-C07",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-c07",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-07",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Regular checkpoint Markdown changes, then source changes, executable checkpoint files and symlink checkpoint files are evaluated by verification and the unchanged clean gate",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-c07",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-C07",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-M01",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-m01",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-06",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "The existing model decision show/proposal API resolves the proposed plan",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-m01",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-M01",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-M02",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-m02",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-05",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Project A submits the displayed Codex plan once; a later workstream shows/resolves it; project B and another runtime are queried",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-m02",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-M02",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-M03",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-m03",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-05",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Show, resolve and resolve-implementor load each workstream and a project submission is changed explicitly",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-m03",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-M03",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-M04",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-m04",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-05",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Malformed submission, unknown stage/model, unavailable model/effort, missing capability evidence, and unsafe project-record paths are submitted",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-m04",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-M04",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "AGC-M05",
+        "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+        "work_id": "agent-context-checkpoints"
+      },
+      "id": "scenario-agc-m05",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-06",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Grill/model workflow instructions are inspected, a warranted Astra-medium reason is recorded in a synthetic challenge artifact and default resolution is repeated",
+      "type": "scenario"
+    },
+    {
+      "id": "test-agc-m05",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-M05",
+        "path": "work/agent-context-checkpoints/test-plan.json"
+      },
+      "title": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+      "type": "test"
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "schema": "ask-engineering-model/v2",
   "work_id": "agent-context-checkpoints"
 }

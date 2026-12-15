@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: independent Specification Challenge passed; Plan preparation active.
-Updated: 2026-12-15T20:03:20.750450+00:00 (cooperative update).
+Status: Plan prepared; exact independent test-plan review pending.
+Updated: 2026-12-15T20:13:05.699542+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -107,3 +107,14 @@ the checkout. Next: independent Sol-high Challenge, then Plan/test obligations.
 Seven test obligations cover path aliases, atomic failure, cooperative timing,
 stale recovery, consent isolation, safe reuse and runtime contract reachability.
 No test-plan approval or implementation verification is claimed yet.
+
+## Prepared Plan milestone
+
+Two serialized tasks AGC-CHECKPOINT and AGC-MODELS now have twelve named cases,
+all seven criterion obligations, and guarded Engineering Model Task/Scenario/Test
+links. TaskGraph validates. Test-plan canonical digest:
+`59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be`.
+Independent reviewer will inspect the committed bytes before acceptance pin.
+Baseline checks passed: 17 client-model-decision tests and 6 verification-state
+tests. No production implementation yet. Plan drafter finished its assigned
+checkpoint and /tmp draft.

@@ -1,7 +1,7 @@
 # Child checkpoint: context-spec-challenge
 
-Status: complete (specification challenge); waiting for separate test-plan review
-Updated: 2026-12-15T20:00:10Z
+Status: waiting for prepared final test-plan and clean review boundary
+Updated: 2026-12-15T20:07:46Z
 Work: agent-context-checkpoints
 Route/stage: review / 03 Spec Challenge
 Model/runtime: gpt-6.1-sol high / codex; parent_model unavailable
@@ -41,3 +41,16 @@ recovery notes and grant no execution or approval authority.
 Return the specification PASS to coordinator. Independently review the prepared
 test-plan when supplied; its exact digest and approval remain pending. No source
 changes or commits were made. No pending product question.
+
+## Test-plan review assignment
+
+Coordinator authorized independent review of final prepared test plan and exact
+TaskGraph mapping, including the seven recorded counterexamples. Wait for its
+ready message before inspecting final contract bytes. Own only this checkpoint
+and `../traceability/plan-review.json` for this assignment; do not edit the
+specification challenge report, plan, source or spec and do not commit.
+Continuation session/access checks passed; clean check currently reports the
+planner-owned `checkpoints/context-plan-draft.md`. Reported to coordinator; no
+plan approval or dependent review labor has occurred. Stage 05 and traceability
+review preparation rules loaded. Rerun access/clean and inspect exact final
+artifacts after the coordinator resolves this boundary and sends ready.

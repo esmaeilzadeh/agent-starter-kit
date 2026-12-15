@@ -1,0 +1,46 @@
+schema: ask-inner-loop-tasks/v1
+work_id: agent-context-checkpoints
+tasks:
+  - id: AGC-CHECKPOINT
+    depends_on: []
+    owned_paths:
+      - ask
+      - _ask/scripts/agent-checkpoint.py
+      - _ask/scripts/ask-complete.sh
+      - _ask/policies/delegation.md
+      - .agents/ask/session.md
+      - .agents/ask/task-loop.md
+      - .agents/ask/bindings/templates/agent.md.tpl
+      - .agents/ask/bindings/templates/agent.opencode.md.tpl
+      - .agents/ask/bindings/templates/agent.toml.tpl
+      - .agents/ask/verification/state.py
+      - _ask/tests/test_agent_checkpoints.py
+      - .agents/verification.yaml
+      - .cursor/agents/kit-*.md
+      - .claude/agents/kit-*.md
+      - .codex/agents/kit-*.toml
+      - .opencode/agents/kit-*.md
+  - id: AGC-MODELS
+    depends_on: [AGC-CHECKPOINT]
+    owned_paths:
+      - _ask/scripts/model-decisions.py
+      - _ask/scripts/sync-runtime-agents.py
+      - _ask/scripts/copy-project-config.sh
+      - _ask/policies/workflow.md
+      - .agents/ask/stages/01-grill.md
+      - .agents/ask/stages/03-spec-challenge.md
+      - .agents/ask/bindings/runtimes/codex.yaml
+      - .agents/ask/bindings/README.md
+      - .agents/ask.local/bindings/models.yaml
+      - _ask/tests/test_agent_models.py
+      - .agents/verification.yaml
+      - .agents/skills/kit-01-grill/SKILL.md
+      - .agents/skills/kit-03-spec-challenge/SKILL.md
+      - .cursor/skills/kit-01-grill/SKILL.md
+      - .cursor/skills/kit-03-spec-challenge/SKILL.md
+      - .cursor/commands/01-grill.md
+      - .cursor/commands/03-spec-challenge.md
+      - .cursor/agents/kit-*.md
+      - .claude/agents/kit-*.md
+      - .codex/agents/kit-*.toml
+      - .opencode/agents/kit-*.md
