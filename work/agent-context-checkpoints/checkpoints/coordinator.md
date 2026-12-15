@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: exact independent test-plan review APPROVED and acceptance pinned; implementation entry next.
-Updated: 2026-12-15T20:21:34.652096+00:00 (cooperative update).
+Status: implementation assignment selected; correcting unused entry scaffold before task admission.
+Updated: 2026-12-15T20:26:38.209577+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -142,3 +142,22 @@ Next assignment is a native `gpt-6-luna` high implementation coordinator with
 fresh context. It owns the reviewed task production paths and its checkpoint;
 root owns overall coordinator checkpoint and independent review coordination.
 One writer at a time; stop at task candidate for independent Sol review.
+
+## Entry correction
+
+Native child `/root/context_implementation` is explicitly Luna high with no
+inherited context; actual model observation was recorded, no writer admitted.
+Task ownership amendment `22084afb` includes required coordinator/implementation
+checkpoint files in both serialized tasks. The exact spec/testplan are unchanged.
+The initial runner snapshot was created too early at `66628ddf`, before an
+accepted-pin file existed there. Public recovery-propose cannot adopt that
+missing historical pin. Revision0 has both tasks pending, attempt0, empty
+evidence/history/bases; no results or runs exist. The public preentry bundle is
+`/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-preentry.bundle`.
+Independent Sol review confirmed its complete old checkpoint/authority closure.
+Await narrow technical approval for preserving the unused checkpoint ref and
+exact cache bytes before public initialization at the amended accepted source.
+Persistent lock and actual model observation stay intact; no completed execution
+or prior human approval is being reset. Next: repin reviewed ownership amendment,
+preserve/reinitialize unused state, check clean and implementation entry, admit
+only AGC-CHECKPOINT, then assertion Red and minimal Green.

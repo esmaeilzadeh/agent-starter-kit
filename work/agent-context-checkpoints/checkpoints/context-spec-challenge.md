@@ -1,7 +1,7 @@
 # Child checkpoint: context-spec-challenge
 
-Status: complete (independent prepared test-plan review APPROVED)
-Updated: 2026-12-15T20:20:11Z
+Status: complete (entry amendment and bounded unused scaffold correction APPROVED)
+Updated: 2026-12-15T20:30:23Z
 Work: agent-context-checkpoints
 Route/stage: review / 03 Spec Challenge
 Model/runtime: gpt-6.1-sol high / codex; parent_model unavailable
@@ -72,3 +72,30 @@ found. Coordinator may record/pin the reviewed contract and proceed through its
 required implementation entry gates. No execution, native smoke or implementation
 completion is asserted. No commit or source/plan/spec edit made. Next action:
 return decision path and digests to coordinator; assignment complete.
+
+## Entry amendment and unused scaffold correction
+
+Coordinator requested bounded review of source `22084afb` and proposed archival
+reinitialization before production. Scope adds only the two operational actor
+checkpoint paths to both serialized tasks. Access passed; clean check rejects
+only self-generated `traceability/model-state/orchestrator-handoff.json`.
+Read-only inspection confirmed actual state revision 0 at coordinator `66628ddf`,
+both tasks pending with attempt 0 and no result/evidence/history, and no runtime
+results or execution runs. Reproduced public recovery-propose failure because
+the original coordinator commit lacks an accepted pin. Verified complete export
+bundle retaining old checkpoint and accepted-tests refs. No public reset/advance
+operation found in bounded help/source inspection. Preparing attributable
+amendment approval and preservation-gated unused-scaffold recovery assessment.
+No cache/ref/source mutation performed by reviewer.
+
+Final decision is `../traceability/plan-review-entry.json`. Approved exact graph
+amendment at `22084afb` with unchanged canonical spec/test-plan digests, preserving
+prior per-type and task-scope assessment. Inspected prepared correction script;
+approved only the reviewed unused-state case with paused writer, exact archive
+inventory, separate old-checkpoint recovery ref, retained original authorities,
+unchanged state.lock and actual model observation, normal new accepted pin,
+public cas-init, and fresh entry/clean checks before any run. No suitable public
+no-pin-at-base correction operation found. Bundle verified complete and valid;
+state, observation, graph and bundle digests recorded in the review. No execution
+or completion authority is supplied. No mutation outside review artifacts and
+checkpoint, no commit. Return decision to coordinator; assignment complete.
