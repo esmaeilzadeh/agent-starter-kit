@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: specification prepared; independent Challenge is next.
-Updated: 2026-12-15T19:57:22+00:00 (cooperative update).
+Status: independent Specification Challenge passed; Plan preparation active.
+Updated: 2026-12-15T20:03:20.750450+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -17,13 +17,13 @@ was recorded and refreshed for the human's requested project model settings.
 
 - Branch: `agent/agent-context-checkpoints`.
 - Baseline: `8ac8b0666f8b40fa7a2afa36a2f2e313b41bd0d4`.
-- Route: feature. Stage: 02 Spec preparation.
+- Route: feature. Stage: 05 Plan preparation.
 - Prepared `intent.md` and `explore-map.md`; used guarded Engineering Model edit
   for purpose, pending decisions, and the cooperative-timing assumption. Extended
   purpose for persistent model plans and recorded the explicit model-reuse choice.
 - Initial-stage intake used a new standalone seed; no explicit subject or
   recorded association was supplied, and no existing product owner was inferred.
-- No child assignments or active writers exist.
+- No production writer exists. Plan drafter `context_plan_draft` (native `/root/context_plan_draft`, Sol high, fresh context) owns its checkpoint and a draft in `/tmp/agent-context-plan-draft.json`. Independent reviewer `/root/context_spec_challenge` (Sol high, fresh context) returned PASS and can review the prepared test plan.
 - Saved repository models/efforts in `.agents/ask.local/bindings/models.yaml` and
   the submitted policy in `.agents/ask.local/policies/workflow.md`. Sol high:
   01, 02, 03, 05, 07, 10. Luna high: 00, 04, 06, 08, 09. Astra medium is a
@@ -53,14 +53,12 @@ findings and CLI versions are retained in `../explore-map.md`.
 
 ## Next actions
 
-1. Model-resolution and generated-profile checks passed for all 11 stages;
-   commit the updated preparation before presenting intent approval.
-2. Both generated model-state caches are preserved outside the checkout with
-   verified inventories; require a passing clean check after the commit.
-3. Present the complete committed intent and assumptions for approval; record
-   the submitted choice against its digest.
-4. Continue Spec, independent Challenge, Plan, and the implementation entry gate
-   only within those approvals. No source changes have been made.
+1. Finish two sequenced task contracts, explicit tests and Engineering Model links.
+2. Reuse the independent Sol reviewer for exact test-plan/spec digest approval.
+3. Commit and pin the approved contracts, then run implementation entry in the
+   selected Luna-high implementation coordinator. No production edits before gates.
+4. Execute assertion Red, Green and independent Review per task, then Verify and
+   present human Accept after the complete authorized implementation.
 
 ## Preserved cache and clean-gate recovery
 
@@ -101,3 +99,11 @@ verification/clean-tree boundaries. The Engineering Model purpose is active and
 the approved decisions/assumption are recorded. No production code is changed.
 The third generated cache was preserved with the same checksum inventory outside
 the checkout. Next: independent Sol-high Challenge, then Plan/test obligations.
+
+## Independent Challenge milestone
+
+`290a1b74` records PASS against canonical spec digest
+`fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae`.
+Seven test obligations cover path aliases, atomic failure, cooperative timing,
+stale recovery, consent isolation, safe reuse and runtime contract reachability.
+No test-plan approval or implementation verification is claimed yet.
