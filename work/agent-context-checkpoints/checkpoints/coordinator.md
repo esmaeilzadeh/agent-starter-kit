@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
 Status: Plan prepared; exact independent test-plan review pending.
-Updated: 2026-12-15T20:13:05.699542+00:00 (cooperative update).
+Updated: 2026-12-15T20:16:52.505956+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -118,3 +118,12 @@ Independent reviewer will inspect the committed bytes before acceptance pin.
 Baseline checks passed: 17 client-model-decision tests and 6 verification-state
 tests. No production implementation yet. Plan drafter finished its assigned
 checkpoint and /tmp draft.
+
+Plan source commit: `66628ddf`. Canonical validate-plan, TaskGraph and generic
+workstream checks pass. Runtime state revision0 has both tasks pending, with
+model-state bytes retained by the existing checkpoint mechanism. The human
+reiterated: after the plan finishes, start implementation. No additional human
+plan approval is required; the independent exact-contract review/pin remains the
+next gate. Coordinator model stays separate from the selected Luna-high
+implementation assignment; runtime identity must be supported by that actual
+native spawn, never inferred from another child.
