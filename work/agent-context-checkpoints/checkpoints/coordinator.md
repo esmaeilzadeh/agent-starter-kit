@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: AGC-CHECKPOINT admitted; Luna-high writer preparing assertion Red.
-Updated: 2026-12-15T20:35:19.794379+00:00 (cooperative update).
+Status: AGC-CHECKPOINT running; initial checkpoint committed, seven tests being prepared.
+Updated: 2026-12-15T20:37:52.033614+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -178,3 +178,9 @@ The sole production writer owns this note's next commit. No behavior changes
 or Red execution claimed yet. Next: seven committed failing cases, recognized
 Red report, minimal checkpoint/delegation Green; independently review/re-pin
 the planned policy change before Green evidence and semantic review.
+
+Writer start checkpoint is committed `8de6a70c`. Native implementation child
+`/root/context_implementation` remains the only production writer, preparing
+`_ask/tests/test_agent_checkpoints.py`. Coordinator note updates are its owned
+operational metadata to include at the next meaningful source commit. No
+recognized Red/Green evidence exists yet.

@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 
@@ -28,8 +28,6 @@ class AgentCheckpointTests(unittest.TestCase):
         shutil.copytree(ROOT / ".agents/ask", self.root / ".agents/ask",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / ".agents/skills", self.root / ".agents/skills",
-                        ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copytree(ROOT / ".agents/verification", self.root / ".agents/verification",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy2(ROOT / ".agents/verification.yaml", self.root / ".agents/verification.yaml")
         shutil.copy2(ROOT / ".gitignore", self.root / ".gitignore")

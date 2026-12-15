@@ -1,7 +1,7 @@
 # AGC-CHECKPOINT implementation checkpoint
 
 Status: running. Task: AGC-CHECKPOINT. Workstream: agent-context-checkpoints.
-Updated: 2026-12-15 20:33 UTC (cooperative update).
+Updated: 2026-12-15 20:39 UTC (cooperative update).
 
 ## Scope and authority
 
@@ -14,8 +14,11 @@ verification authority.
 
 - TaskGraph revision 2: AGC-CHECKPOINT running; AGC-MODELS pending.
 - Starting source: `78fa728f`.
-- No task production edits yet. Next: add and commit the seven public-behavior
-  tests, run immutable assertion Red, then implement the smallest Green change.
+- Test commit `57db2fe9` has the seven named cases. Its first traceability attempt
+  collected the cases but all failed in fixture setup because `.agents/verification`
+  does not exist in the source layout; it is retained as a rejected attempt.
+- Fixed the fixture to use the copied `.agents/ask/verification` package. Next:
+  commit this correction, obtain assertion Red, then implement the smallest Green.
 - Relevant shared patterns identified: `inner_loop.checkpoint._atomic_write`,
   `verification.state._files`, and the existing verification-state fixtures.
 
