@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: waiting for complete-intent approval; model plan saved and verified.
-Updated: 2026-12-15T18:56:37+00:00 (cooperative update).
+Status: intent approved; preparing specification and independent challenge.
+Updated: 2026-12-15T19:55:17+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -9,15 +9,15 @@ Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 Implement the shared fresh-context, clarification, and coordinator/child recovery
 contract in `../intent.md`, including the later persistent-model-plan request.
 The human submitted exact stage choices and conditional Astra use; those model
-choices must not be asked again. Complete-intent approval has not been submitted.
-No product implementation is authorized through the feature gate yet. Trust
+choices must not be asked again. Complete-intent approval was submitted as choice `1` and recorded by `askit confirm-intent --choice approve`.
+The approved intent authorizes preparation and implementation after the remaining specification, plan, and implementation-entry gates. Trust
 was recorded and refreshed for the human's requested project model settings.
 
 ## Current work
 
 - Branch: `agent/agent-context-checkpoints`.
 - Baseline: `8ac8b0666f8b40fa7a2afa36a2f2e313b41bd0d4`.
-- Route: feature. Stage: 01 Grill preparation.
+- Route: feature. Stage: 02 Spec preparation.
 - Prepared `intent.md` and `explore-map.md`; used guarded Engineering Model edit
   for purpose, pending decisions, and the cooperative-timing assumption. Extended
   purpose for persistent model plans and recorded the explicit model-reuse choice.

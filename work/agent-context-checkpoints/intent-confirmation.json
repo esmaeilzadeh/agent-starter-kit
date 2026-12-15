@@ -1,0 +1,8 @@
+{
+  "schema": "ask-intent-confirmation/v2",
+  "work_id": "agent-context-checkpoints",
+  "scope": "complete-intent-and-assumptions",
+  "prompt": "Do you approve the complete intent and every listed assumption as written?",
+  "intent_sha256": "d6c6508a11eeb59b94ec996c2df7b8a57428683d6999cfa6c361321a4abc58ef",
+  "human_choice": "approve"
+}
