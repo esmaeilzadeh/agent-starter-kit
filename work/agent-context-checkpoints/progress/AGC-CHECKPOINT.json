@@ -1,0 +1,17 @@
+{
+  "attempt_history": [],
+  "attempt_id": "",
+  "checkpoint_sha": "d418d9a1f47cdd6aa4462897b70d64177f1ed73e",
+  "integration": {},
+  "recovery": [],
+  "reviews": [],
+  "runs": [],
+  "schema": "ask-task-milestone/v1",
+  "source_base_sha": "",
+  "source_candidate_sha": null,
+  "status": "pending",
+  "submissions": [],
+  "supporting_artifacts": [],
+  "task_id": "AGC-CHECKPOINT",
+  "work_id": "agent-context-checkpoints"
+}
