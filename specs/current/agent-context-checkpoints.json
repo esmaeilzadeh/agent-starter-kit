@@ -1,0 +1,84 @@
+{
+  "schema": "ask-spec/v1",
+  "work_id": "agent-context-checkpoints",
+  "revision": 1,
+  "criteria": [
+    {
+      "id": "AGC-01",
+      "given": "A coordinator or generated stage agent starts a delegated assignment",
+      "when": "It loads the shared delegation contract",
+      "then": [
+        "The contract requires fresh child context, task and existing artifact references, and a waiting clarification result followed by recorded answer and same-assignment resume",
+        "Every supported runtime projection reaches the shared contract; mandatory runtime instructions and relevant source access remain available"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "AGC-02",
+      "given": "A coordinator or logical child assignment has an operational checkpoint",
+      "when": "Its checkpoint is saved and its next cooperative update is checked",
+      "then": [
+        "The default interval is 60 seconds and a positive integer environment override is honored",
+        "Invalid intervals fail visibly without replacing a valid checkpoint",
+        "Transition saves are immediate, and running, waiting, interrupted and complete states are representable"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "AGC-03",
+      "given": "A previous valid checkpoint or an unsafe work/assignment path exists",
+      "when": "A save is interrupted or targets a symlink, executable or escaping path",
+      "then": [
+        "The previous complete checkpoint remains readable on failed replacement",
+        "Unsafe targets are rejected without changing outside files",
+        "Separate assignments and the coordinator cannot overwrite each other through path aliases"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "AGC-04",
+      "given": "Coordinator and child summaries name authoritative artifacts, pending requests and next actions",
+      "when": "A fresh process reads the saved checkpoints after interruption",
+      "then": [
+        "It obtains the saved summaries, status and artifact references without the old native conversation",
+        "Recovery instructions require checking real repository and runner state and available budget, preserving existing approval and one-writer gates",
+        "Notes contain concise operational summaries rather than hidden chain-of-thought or credentials"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "AGC-05",
+      "given": "A client has explicitly submitted a project model decision",
+      "when": "A new workstream requests its effective plan",
+      "then": [
+        "The submitted models, efforts and implementation policy are reused without a model-plan question",
+        "An unrelated repository or runtime remains unconfirmed and existing workstream decisions or legacy exact overrides remain intact",
+        "Malformed or unavailable model choices do not create or silently replace consent"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "AGC-06",
+      "given": "A new Codex client has no submitted model plan",
+      "when": "AskIt presents its proposed stage plan and records a submitted choice",
+      "then": [
+        "The proposal uses Sol high for 01, 02, 03, 05, 07 and 10 and Luna high for 00, 04, 06, 08 and 09",
+        "The implementation policy is exact for this submitted plan",
+        "Ordinary Challenge uses Sol high; a warranted Astra-medium challenge records a reason without changing the saved default",
+        "Other runtimes retain native identifiers and require their own availability and consent decisions"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "AGC-07",
+      "given": "Checkpoint notes change after a verified candidate or ordinary source/human edits exist",
+      "when": "Cleanliness and verification reuse are evaluated",
+      "then": [
+        "Operational notes never become execution, approval or verification authority and do not conceal other source edits",
+        "Regular nonexecutable checkpoint Markdown can be excluded from verification-result input identity as operational output",
+        "Executable or symlinked checkpoint files and changes to real source still invalidate reuse; the clean-tree policy continues to require committed or reconciled source changes"
+      ],
+      "verification_mode": "tests"
+    }
+  ]
+}

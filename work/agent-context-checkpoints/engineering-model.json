@@ -1,16 +1,76 @@
 {
-  "edges": [],
+  "edges": [
+    {
+      "source": "purpose",
+      "target": "agc-01",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-02",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-03",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-04",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-05",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-06",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "agc-07",
+      "type": "contains"
+    }
+  ],
   "nodes": [
     {
-      "description": "Add shared fresh-context delegation, native clarification/resume, cooperative coordinator/assignment checkpoints, and persistent human-confirmed repository/client model plans. Complete intent approval is pending.",
+      "description": "Approved intent: fresh-context delegation, native clarification, cooperative coordinator/assignment checkpoints, and one-time project model decisions.",
       "id": "purpose",
-      "lifecycle": "draft",
+      "lifecycle": "active",
       "title": "Fresh subagent context and recoverable work state",
       "type": "intent"
     },
     {
+      "history": [
+        {
+          "actor": "human",
+          "event": "resolved",
+          "options": [
+            {
+              "id": "fresh-artifacts",
+              "label": "Fresh child context, existing artifacts, native clarification and resume"
+            },
+            {
+              "id": "inherit-chat",
+              "label": "Retain inherited coordinator conversation"
+            }
+          ],
+          "rationale": "Submitted complete-intent approval choice 1, recorded in intent-confirmation.json.",
+          "resolution": {
+            "actor": "human",
+            "option_id": "fresh-artifacts",
+            "rationale": "Submitted complete-intent approval choice 1, recorded in intent-confirmation.json.",
+            "timestamp": "2026-12-15T19:56:37.237992Z"
+          },
+          "timestamp": "2026-12-15T19:56:37.237992Z"
+        }
+      ],
       "id": "delegation-context",
-      "lifecycle": "open",
+      "lifecycle": "resolved",
       "options": [
         {
           "id": "fresh-artifacts",
@@ -21,12 +81,42 @@
           "label": "Retain inherited coordinator conversation"
         }
       ],
+      "resolution": {
+        "actor": "human",
+        "option_id": "fresh-artifacts",
+        "rationale": "Submitted complete-intent approval choice 1, recorded in intent-confirmation.json.",
+        "timestamp": "2026-12-15T19:56:37.237992Z"
+      },
       "title": "Use fresh delegation and existing authoritative artifacts",
       "type": "decision"
     },
     {
+      "history": [
+        {
+          "actor": "human",
+          "event": "resolved",
+          "options": [
+            {
+              "id": "cooperative-checkpoints",
+              "label": "Operational checkpoints at transitions and cooperative interval, default 60 seconds"
+            },
+            {
+              "id": "no-new-checkpoints",
+              "label": "Keep existing runner state without operational checkpoints"
+            }
+          ],
+          "rationale": "Submitted complete-intent approval choice 1 includes both actor checkpoints and cooperative timing.",
+          "resolution": {
+            "actor": "human",
+            "option_id": "cooperative-checkpoints",
+            "rationale": "Submitted complete-intent approval choice 1 includes both actor checkpoints and cooperative timing.",
+            "timestamp": "2026-12-15T19:56:37.237992Z"
+          },
+          "timestamp": "2026-12-15T19:56:37.237992Z"
+        }
+      ],
       "id": "recovery-notes",
-      "lifecycle": "open",
+      "lifecycle": "resolved",
       "options": [
         {
           "id": "cooperative-checkpoints",
@@ -37,13 +127,19 @@
           "label": "Keep existing runner state without operational checkpoints"
         }
       ],
+      "resolution": {
+        "actor": "human",
+        "option_id": "cooperative-checkpoints",
+        "rationale": "Submitted complete-intent approval choice 1 includes both actor checkpoints and cooperative timing.",
+        "timestamp": "2026-12-15T19:56:37.237992Z"
+      },
       "title": "Checkpoint both coordinator and logical child assignments",
       "type": "decision"
     },
     {
       "description": "Recovery uses the last successful checkpoint and available budget, with actual repository state checked before continuation.",
       "id": "cooperative-timing",
-      "lifecycle": "unverified",
+      "lifecycle": "confirmed",
       "title": "Checkpoint writes can be delayed by long-running native calls",
       "type": "assumption"
     },
@@ -92,9 +188,79 @@
       },
       "title": "Persist model choices and review each client's plan once",
       "type": "decision"
+    },
+    {
+      "id": "agc-01",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-01",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "The contract requires fresh child context, task and existing artifact references, and a waiting clarification result followed by recorded answer and same-assignment resume",
+      "type": "requirement"
+    },
+    {
+      "id": "agc-02",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-02",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "The default interval is 60 seconds and a positive integer environment override is honored",
+      "type": "requirement"
+    },
+    {
+      "id": "agc-03",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-03",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "The previous complete checkpoint remains readable on failed replacement",
+      "type": "requirement"
+    },
+    {
+      "id": "agc-04",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-04",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "It obtains the saved summaries, status and artifact references without the old native conversation",
+      "type": "requirement"
+    },
+    {
+      "id": "agc-05",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-05",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "The submitted models, efforts and implementation policy are reused without a model-plan question",
+      "type": "requirement"
+    },
+    {
+      "id": "agc-06",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-06",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "The proposal uses Sol high for 01, 02, 03, 05, 07 and 10 and Luna high for 00, 04, 06, 08 and 09",
+      "type": "requirement"
+    },
+    {
+      "id": "agc-07",
+      "lifecycle": "active",
+      "reference": {
+        "id": "AGC-07",
+        "path": "specs/current/agent-context-checkpoints.json"
+      },
+      "title": "Operational notes never become execution, approval or verification authority and do not conceal other source edits",
+      "type": "requirement"
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "schema": "ask-engineering-model/v2",
   "work_id": "agent-context-checkpoints"
 }

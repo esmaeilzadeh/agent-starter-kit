@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: intent approved; preparing specification and independent challenge.
-Updated: 2026-12-15T19:55:17+00:00 (cooperative update).
+Status: specification prepared; independent Challenge is next.
+Updated: 2026-12-15T19:57:22+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -90,3 +90,14 @@ and a distinct Sol review model. Engineering Model validation passed.
 The first local check assumed Python tomllib, unavailable on Python 3.10;
 reran successfully with the existing generated-TOML parser. No dependency
 was added. No native delegation/checkpoint recovery tests have run.
+
+## Specification milestone
+
+Intent approval is recorded at `4c9c8f71`. The CURRENT specification and canonical
+criteria are `specs/current/agent-context-checkpoints.{md,json}`. Seven observable
+criteria cover emitted delegation contracts, interval/status saves, safe atomic
+paths, restart reads, project consent/isolation, proposed model defaults and
+verification/clean-tree boundaries. The Engineering Model purpose is active and
+the approved decisions/assumption are recorded. No production code is changed.
+The third generated cache was preserved with the same checksum inventory outside
+the checkout. Next: independent Sol-high Challenge, then Plan/test obligations.
