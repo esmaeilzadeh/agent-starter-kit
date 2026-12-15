@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: implementation assignment selected; correcting unused entry scaffold before task admission.
-Updated: 2026-12-15T20:26:38.209577+00:00 (cooperative update).
+Status: AGC-CHECKPOINT admitted; Luna-high writer preparing assertion Red.
+Updated: 2026-12-15T20:35:19.794379+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -161,3 +161,20 @@ Persistent lock and actual model observation stay intact; no completed execution
 or prior human approval is being reset. Next: repin reviewed ownership amendment,
 preserve/reinitialize unused state, check clean and implementation entry, admit
 only AGC-CHECKPOINT, then assertion Red and minimal Green.
+
+## Corrected entry and admitted task
+
+Independent amendment and unused-state review is committed `f8e6f021`, with
+current pin `9f4cc44d`. Old unused checkpoint is preserved by recovery ref
+`refs/ask/source-recovery/agent-context-checkpoints/unused-entry-8463c28083c64d2e9dbcb02a4f288e3837ecf44c`
+and SHA-verified private archive
+`/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-unused-entry-02npyjqv`.
+First public initialization refused abbreviated historical contract ID;
+`edd7aec1` mechanically expands it to the same full object ID. Public cas-init
+then succeeded at that source, preserving the actual native Luna observation
+and persistent lock. Clean check passed. Runner now reports revision2 with
+AGC-CHECKPOINT running and AGC-MODELS pending, coordinator base `78fa728f`.
+The sole production writer owns this note's next commit. No behavior changes
+or Red execution claimed yet. Next: seven committed failing cases, recognized
+Red report, minimal checkpoint/delegation Green; independently review/re-pin
+the planned policy change before Green evidence and semantic review.
