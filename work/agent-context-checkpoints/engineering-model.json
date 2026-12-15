@@ -1,0 +1,54 @@
+{
+  "edges": [],
+  "nodes": [
+    {
+      "description": "Add a shared delegation policy using existing artifacts, native clarification/resume, and cooperative coordinator/assignment checkpoints. Complete intent and model-plan approval are pending.",
+      "id": "purpose",
+      "lifecycle": "draft",
+      "title": "Fresh subagent context and recoverable work state",
+      "type": "intent"
+    },
+    {
+      "id": "delegation-context",
+      "lifecycle": "open",
+      "options": [
+        {
+          "id": "fresh-artifacts",
+          "label": "Fresh child context, existing artifacts, native clarification and resume"
+        },
+        {
+          "id": "inherit-chat",
+          "label": "Retain inherited coordinator conversation"
+        }
+      ],
+      "title": "Use fresh delegation and existing authoritative artifacts",
+      "type": "decision"
+    },
+    {
+      "id": "recovery-notes",
+      "lifecycle": "open",
+      "options": [
+        {
+          "id": "cooperative-checkpoints",
+          "label": "Operational checkpoints at transitions and cooperative interval, default 60 seconds"
+        },
+        {
+          "id": "no-new-checkpoints",
+          "label": "Keep existing runner state without operational checkpoints"
+        }
+      ],
+      "title": "Checkpoint both coordinator and logical child assignments",
+      "type": "decision"
+    },
+    {
+      "description": "Recovery uses the last successful checkpoint and available budget, with actual repository state checked before continuation.",
+      "id": "cooperative-timing",
+      "lifecycle": "unverified",
+      "title": "Checkpoint writes can be delayed by long-running native calls",
+      "type": "assumption"
+    }
+  ],
+  "revision": 2,
+  "schema": "ask-engineering-model/v2",
+  "work_id": "agent-context-checkpoints"
+}
