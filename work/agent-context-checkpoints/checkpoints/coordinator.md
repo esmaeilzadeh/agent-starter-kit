@@ -1,7 +1,7 @@
 # Coordinator checkpoint: agent-context-checkpoints
 
-Status: Plan prepared; exact independent test-plan review pending.
-Updated: 2026-12-15T20:16:52.505956+00:00 (cooperative update).
+Status: exact independent test-plan review APPROVED and acceptance pinned; implementation entry next.
+Updated: 2026-12-15T20:21:34.652096+00:00 (cooperative update).
 Checkpoint interval: `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, default `60`.
 
 ## Objective and authority
@@ -127,3 +127,18 @@ plan approval is required; the independent exact-contract review/pin remains the
 next gate. Coordinator model stays separate from the selected Luna-high
 implementation assignment; runtime identity must be supported by that actual
 native spawn, never inferred from another child.
+
+## Implementation entry
+
+Independent plan review committed `cb8dbeba`; accepted authority pins contract
+`66628ddf`, exact unchanged spec/plan/graph and current delegation policy.
+The planned AGC-CHECKPOINT policy changes will require an independent review
+and coordinator repin of the new policy before dependent Green evidence; never
+weaken candidate-changed-policy rejection. Historical assertion Red must remain
+retained under its original accepted authority. No traceability implementation
+change is in scope.
+
+Next assignment is a native `gpt-6-luna` high implementation coordinator with
+fresh context. It owns the reviewed task production paths and its checkpoint;
+root owns overall coordinator checkpoint and independent review coordination.
+One writer at a time; stop at task candidate for independent Sol review.

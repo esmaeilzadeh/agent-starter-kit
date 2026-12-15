@@ -1,0 +1,109 @@
+{
+  "schema": "ask-accepted-tests/v1",
+  "capability": "ask-traceability/v1",
+  "contract_sha": "66628ddf18552c05bef6d1817b22cf9972a7f087",
+  "work_id": "agent-context-checkpoints",
+  "reviewer": "context-spec-challenge",
+  "recorded_by": "root",
+  "policy": "_ask/policies/delegation.md",
+  "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+  "plan_review": {
+    "schema": "ask-plan-review/v1",
+    "decision": "APPROVED",
+    "reviewer": "context-spec-challenge",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "runtime": "codex",
+    "parent_model": "unavailable",
+    "contract_sha": "66628ddf",
+    "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+    "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+    "inspected_artifacts": [
+      "specs/current/agent-context-checkpoints.md",
+      "specs/current/agent-context-checkpoints.json",
+      "work/agent-context-checkpoints/spec-challenge.md",
+      "work/agent-context-checkpoints/plan.md",
+      "work/agent-context-checkpoints/test-plan.json",
+      "work/agent-context-checkpoints/inner-loop/tasks.yaml",
+      "work/agent-context-checkpoints/engineering-model.json"
+    ],
+    "assessment": "All seven testable criteria have explicit observations, required types and named cases. The prepared obligations cover all seven previously recorded counterexamples. No unsupported product choice, missing behavior obligation or task-scope blocker found. Canonical spec and plan digests were independently recomputed and matched. Approval concerns the prepared contract, not execution or completion.",
+    "criteria": [
+      {
+        "id": "AGC-01",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "integration": "AGC-C06 generates all four runtime formats and traces every emitted stage plus session/task-loop to the shared contract. It checks fresh context, supplied artifacts, native-schema notes and retained mandatory/source access. This criterion specifies emitted instructions; native obedience is not claimed."
+        }
+      },
+      {
+        "id": "AGC-02",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "integration": "AGC-C01 observes exact default/override due boundaries and an immediate not-due transition with controlled clock injection after successful public save.",
+          "e2e": "AGC-C02 rejects each invalid interval through separate save/due processes with exact previous-byte preservation; AGC-C05 covers all four statuses and both actors' immediate lifecycle saves. No real-time blocked-call guarantee is inferred."
+        }
+      },
+      {
+        "id": "AGC-03",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "integration": "AGC-C03 fault-injects atomic replacement after a successful public save, asserting visible failure, readable exact old bytes and temporary cleanup.",
+          "e2e": "AGC-C04 covers traversal, reserved coordinator alias, symlink ancestors and leaf, executable and directory targets through save/read commands; sentinel preservation and distinct actor summaries expose escaping writes or alias overwrites."
+        }
+      },
+      {
+        "id": "AGC-04",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "integration": "AGC-C06 checks authority references, actual Git/runner state, budget and approval/one-writer/clean-tree recovery instructions, required operational content and exclusion of credentials/private reasoning. This supplies the policy observability that a synthetic CLI lifecycle cannot prove by itself.",
+          "e2e": "AGC-C05 uses new read/save processes for running, waiting, recorded answer, resume, interruption and completion; exact artifact and authorized-next-action references and coordinator metadata must survive without an old conversation."
+        }
+      },
+      {
+        "id": "AGC-05",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "unit": "AGC-M03 exercises existing show/resolve/resolve-implementor seams and compares existing confirmed and legacy workstream bytes and exact selections against project inheritance and explicit project change.",
+          "integration": "AGC-M04 checks invalid, unavailable and unverifiable submissions plus unsafe configuration paths with visible precise failures and byte-preserved consent/settings.",
+          "e2e": "AGC-M02 submits once and queries a later workstream through public interfaces in disposable repositories; another repository/runtime and install/upgrade fixtures remain unconfirmed. This catches accidental consent copying or implicit installation approval."
+        }
+      },
+      {
+        "id": "AGC-06",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "unit": "AGC-M01 compares all eleven proposed models/efforts, exact implementation policy and unchanged unconfirmed state through the existing proposal API.",
+          "integration": "AGC-M05 checks generated Grill/Challenge instructions, distinct intent/Accept decisions, warranted Astra reason/identity and unchanged saved Sol default. Synthetic exception recording is identified as policy coverage rather than native execution.",
+          "e2e": "AGC-M02 verifies the submitted matrix and exact selected Luna survive a newer catalog, while other runtimes retain native identifiers and independent consent."
+        }
+      },
+      {
+        "id": "AGC-07",
+        "decision": "APPROVED",
+        "type_adequacy": {
+          "integration": "AGC-C07 uses a counted verification command and exact receipt to distinguish safe note-only reuse from concurrent real-source changes, executable notes and symlink notes. It independently checks unchanged clean-gate rejection and operational-only authority instructions."
+        }
+      }
+    ],
+    "task_scope_assessment": {
+      "decision": "APPROVED",
+      "tasks": {
+        "AGC-CHECKPOINT": "Exactly AGC-C01 through AGC-C07; owns checkpoint CLI, delegation/recovery pointers, safe verification-output identity, tests and required generated projections. Plan table, task_scopes and TaskGraph agree.",
+        "AGC-MODELS": "Exactly AGC-M01 through AGC-M05; owns model persistence/inheritance, consent-safe seeding, exact proposals and model-policy projections. Depends on AGC-CHECKPOINT, serializing every shared CheckPlan/generated-agent output path. Plan table, task_scopes and TaskGraph agree."
+      },
+      "engineering_model": "The two Task execution aliases match TaskGraph IDs and exact plan-task contexts. All twelve Scenario case bindings use this plan digest, all twelve Test nodes reference planned IDs, and contributes_to links assign checkpoint cases to agc-checkpoint and model cases to agc-models.",
+      "inventory": "Independently checked that each of twelve case IDs appears in exactly one task scope, every required criterion/type has a mapped case, and scenario bindings cover exactly those twelve IDs. The two unittest discovery files have explicit unique case selectors; the plan forbids inherited unrelated tests and dynamic subtests."
+    },
+    "execution_constraints": [
+      "All twelve cases are new behavior and require assertion Red plus final Green; setup/import failure is not Red. Public-save assertions precede imports of the new checkpoint utility for fault/clock injection.",
+      "This decision supplies no test execution, implementation semantic approval, native-runtime smoke evidence or final human acceptance.",
+      "A change to obligations, task ownership or reviewed contract bytes requires independent amendment review before dependent implementation."
+    ],
+    "findings": []
+  },
+  "plan_review_digest": "be6038c66dd428f1820f53c8a3341180d32f904808995e973f987e0ef9fd3056",
+  "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+  "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+  "graph_digest": "ff4267fef7f111db60645f5fca9d32325aae52bbfc26dfd45e98714a8f7362f5"
+}
