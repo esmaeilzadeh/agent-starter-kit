@@ -2,7 +2,7 @@
   "edges": [],
   "nodes": [
     {
-      "description": "Add a shared delegation policy using existing artifacts, native clarification/resume, and cooperative coordinator/assignment checkpoints. Complete intent and model-plan approval are pending.",
+      "description": "Add shared fresh-context delegation, native clarification/resume, cooperative coordinator/assignment checkpoints, and persistent human-confirmed repository/client model plans. Complete intent approval is pending.",
       "id": "purpose",
       "lifecycle": "draft",
       "title": "Fresh subagent context and recoverable work state",
@@ -46,9 +46,55 @@
       "lifecycle": "unverified",
       "title": "Checkpoint writes can be delayed by long-running native calls",
       "type": "assumption"
+    },
+    {
+      "history": [
+        {
+          "actor": "human",
+          "event": "resolved",
+          "options": [
+            {
+              "id": "project-confirmed",
+              "label": "Reuse submitted repository model plan; clients review and store their own plan once"
+            },
+            {
+              "id": "per-workstream",
+              "label": "Ask for a model plan on every workstream"
+            }
+          ],
+          "rationale": "The user explicitly requested persistent defaults for this repository without repeated questions, and one-time model-plan review/storage in client repositories. Stage 03 defaults to Sol high with Astra medium only for a warranted challenge; other submitted stage choices stay exact.",
+          "resolution": {
+            "actor": "human",
+            "option_id": "project-confirmed",
+            "rationale": "The user explicitly requested persistent defaults for this repository without repeated questions, and one-time model-plan review/storage in client repositories. Stage 03 defaults to Sol high with Astra medium only for a warranted challenge; other submitted stage choices stay exact.",
+            "timestamp": "2026-12-15T18:53:10.705713Z"
+          },
+          "timestamp": "2026-12-15T18:53:10.705713Z"
+        }
+      ],
+      "id": "model-plan-reuse",
+      "lifecycle": "resolved",
+      "options": [
+        {
+          "id": "project-confirmed",
+          "label": "Reuse submitted repository model plan; clients review and store their own plan once"
+        },
+        {
+          "id": "per-workstream",
+          "label": "Ask for a model plan on every workstream"
+        }
+      ],
+      "resolution": {
+        "actor": "human",
+        "option_id": "project-confirmed",
+        "rationale": "The user explicitly requested persistent defaults for this repository without repeated questions, and one-time model-plan review/storage in client repositories. Stage 03 defaults to Sol high with Astra medium only for a warranted challenge; other submitted stage choices stay exact.",
+        "timestamp": "2026-12-15T18:53:10.705713Z"
+      },
+      "title": "Persist model choices and review each client's plan once",
+      "type": "decision"
     }
   ],
-  "revision": 2,
+  "revision": 3,
   "schema": "ask-engineering-model/v2",
   "work_id": "agent-context-checkpoints"
 }

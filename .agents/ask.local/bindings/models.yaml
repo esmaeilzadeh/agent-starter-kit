@@ -1,6 +1,27 @@
 # Persistent repository defaults, applied to every workstream unless overridden.
+# Human-confirmed policy: .agents/ask.local/policies/workflow.md.
 codex:
+  00-explore: gpt-6-luna
+  01-grill: gpt-6.1-sol
+  02-spec: gpt-6.1-sol
+  03-spec-challenge: gpt-6.1-sol
+  04-spec-change: gpt-6-luna
   05-plan: gpt-6.1-sol
+  06-implement: gpt-6-luna
+  07-review: gpt-6.1-sol
+  08-refactor: gpt-6-luna
+  09-verify: gpt-6-luna
+  10-accept: gpt-6.1-sol
 reasoning_effort:
   codex:
+    00-explore: high
+    01-grill: high
+    02-spec: high
+    03-spec-challenge: high
+    04-spec-change: high
     05-plan: high
+    06-implement: high
+    07-review: high
+    08-refactor: high
+    09-verify: high
+    10-accept: high

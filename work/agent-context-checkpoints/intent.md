@@ -40,13 +40,30 @@ Apply the shared contract to Cursor, OpenCode, Claude Code, and Codex through
 existing coordinator instructions and generated bindings. Add only the small
 runtime notes needed to select fresh delegation instead of history forks.
 
+Persist the human's selected model plan for this repository and reuse it across
+future workstreams without another model-plan question. Propose that plan to
+client repositories through their active runtime, verify model/effort support,
+obtain their own one-time review and submitted choice, and store it for later
+workstreams. Existing saved workstream overrides remain authoritative; do not
+silently rewrite earlier approvals or replace unavailable models.
+
+The selected plan is Sol high for 01 Grill, 02 Spec, 05 Plan, 07 Review, and
+10 Accept. Stage 03 Challenge also defaults to Sol high; the coordinator may
+choose Astra medium when task complexity or consequences warrant that extra
+challenge, recording the reason. All other stages (00, 04, 06, 08, 09) use
+Luna high. Implementation, including its orchestrator, uses the exact selected
+Luna model; no automatic latest-version update is authorized. Ask again only
+for a requested change or a real model availability/capability issue.
+
 ## Why
 
 Reduce repeated and irrelevant conversation context and make decisions
 traceable. Preserve enough explicit work state to recover after exhausted
 budgets, process failures, or interrupted sessions without reconstructing the
 entire conversation. These are reliability and token-efficiency goals, not a
-promise of zero hallucinations or measured token savings.
+promise of zero hallucinations or measured token savings. Reusing an explicitly
+confirmed repository model plan avoids repeating settled choices while keeping
+each client's own approval and model availability independent.
 
 ## Non-goals
 
@@ -59,8 +76,10 @@ promise of zero hallucinations or measured token savings.
   or replaying writes without inspecting actual state.
 - Replacing existing TaskGraph, runner checkpoints, verification evidence, or
   human acceptance with an agent's narrative checkpoint.
-- Restricting relevant source inspection, changing model defaults, or publishing
-  this work to develop/main without the normal workflow.
+- Restricting relevant source inspection or publishing this work to develop/main
+  without the normal workflow.
+- Treating this repository's model confirmation as a client's approval, or
+  assuming that another runtime can use these exact native model identifiers.
 
 ## Known assumptions
 
@@ -78,13 +97,15 @@ promise of zero hallucinations or measured token savings.
   the latest successfully saved checkpoint and requires available budget.
 - Checkpoints are recovery notes, not proof of completion or new execution
   authority. Preserve human changes and existing one-writer/clean-tree rules.
-- Keep this an instruction/template change with focused generation/contract
-  checks; reuse existing writing and delegation mechanisms.
+- Reuse existing writing, delegation, configuration, and model-resolution
+  mechanisms. Add only the persistence/confirmation behavior required for
+  one-time client model decisions, with focused generation and contract checks.
 
 ## Open questions
 
 No unresolved product questions after the conversation's scope clarifications.
-The required model-plan and complete-intent confirmations remain pending.
+The human has submitted the model decision, including persistent repository
+defaults and conditional Astra use. Complete-intent confirmation remains pending.
 
 Implementation must inspect the active native spawn schema rather than assume
 that every Codex client uses the same parameter name. Real runtime tests remain
@@ -105,6 +126,11 @@ Investigate facts; obtain human decisions for load-bearing product choices. -->
 - On 2026-12-15 the user said `ok go with it` after the scope and pending trust
   gate were explained. This authorizes preparation and checkout trust, but is
   not recorded as approval of an as-yet-unpresented complete intent/model plan.
+- The user then supplied the stage model/effort choices, required persistent
+  repository defaults and one-time client review/storage, and clarified that
+  routine challenges use Sol high while Astra medium is discretionary for
+  worthwhile challenges. These are submitted model choices, not questions to
+  ask again. The later `continue` resumes the recorded preparation.
 - No extra Community Skill is proposed: the local catalog revealed none that
   changes this feature's What/Why. Existing required methods remain in effect.
 
@@ -122,6 +148,13 @@ both actors update their checkpoints at transitions and after the configured
 interval; a replacement actor recovers the authorized next step from saved
 state; completion writes a terminal checkpoint. Verify generated bindings
 reference the shared contract for all four runtimes.
+
+Model-plan journeys: this repository reuses its submitted stage models and
+efforts; a new client reviews its available model plan once; a later client
+workstream reuses that decision; explicit workstream overrides remain intact;
+an unsupported requested model produces a precise missing-capability decision;
+ordinary challenges resolve to Sol high, with warranted Astra-medium exceptions
+recorded without changing the saved default.
 
 Environment: disposable source/client fixtures and repository generation tests,
 with a simulated interrupted assignment and synthetic artifacts. Exercise the
