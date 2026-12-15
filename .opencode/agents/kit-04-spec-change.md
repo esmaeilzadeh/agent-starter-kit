@@ -10,3 +10,5 @@ Runtime: opencode
 Protocol: `.agents/ask/stages/04-spec-change.md`
 
 Follow that protocol file. Resolve slugs from `.agents/ask/bindings/`. Do not close Grill or Accept in this child; return output to the parent chat.
+
+For fresh delegation, clarification, and recovery, follow `_ask/policies/delegation.md`. Start new assignments with OpenCode's supported fresh subagent context; preserve this assignment's own history when resuming it.

@@ -18,9 +18,20 @@ verification authority.
   fixture package path and produced assertion Red run `f37873b4` for all seven
   cases. Both runs are retained; the assertion run is checkpointed publicly.
 - Follow-up fixture corrections add the scripts import path, optional policy copy,
-  and ignored verification counter. The current working Green passes all seven
-  locally; next commit only those test/checkpoint updates and repeat Red at that
-  immutable fixture-corrected revision before committing production Green.
+  and ignored verification counter. Fixture-only commit `1969d254` produced a
+  second, valid assertion Red through installed `askit`: run
+  `8878b154567f4e8f8f95dd06ee336946`, all seven mapped cases failed as
+  `behavior_assertion`, collection OK. It is retained with installed
+  `askit inner-loop checkpoint-run`; the earlier Red remains retained too.
+- Current Green source passes all seven tests locally. The mandatory CheckPlan
+  entry and public shell completion path are being added before the candidate
+  commit. Use installed `askit` for workflow evidence and `./ask` only as the
+  candidate behavior under test.
+- After adding those callers, all seven checkpoint tests pass; the six existing
+  verification-state tests pass; direct completion lookup shows the command,
+  operations, and flags. `./ask sync` regenerated four runtime projections and
+  `git diff --check` passes. Installed trust was refreshed for scoped executable
+  changes after inspecting the completion and dispatcher diffs.
 - Relevant shared patterns identified: `inner_loop.checkpoint._atomic_write`,
   `verification.state._files`, and the existing verification-state fixtures.
 
@@ -30,14 +41,13 @@ verification authority.
 - Use same-directory atomic replacement and reject unsafe filesystem targets.
 - Extend verification identity exclusion only for regular nonexecutable
   `work/<id>/checkpoints/<actor>.md`; leave the source clean gate unchanged.
-- The approved delegation-policy edit changes the accepted policy pin. After
-  committing Green, stop before Green traceability until the parent obtains
-  independent exact-policy review and repins authority.
+- The product delegation-policy edit is expected to differ from installed
+  governing policy; keep the installed-policy pin unchanged. After the candidate
+  commit, pause source edits for independent review and use installed `askit` for
+  final Green traceability.
 
 ## Next actions
 
-1. Commit the seven named tests and retain assertion Red against that SHA.
-2. Implement CLI, shared policy pointers, runtime templates, and verification
-   state support; regenerate projections with `./ask sync`.
-3. Run focused and declared checks, then commit the candidate and report its SHA.
-4. Stop for independent policy review before Green traceability.
+1. Commit the candidate and report its SHA for independent review.
+2. Keep source frozen while independent review and installed-runtime Green
+   traceability run; then resume only on the parent's direction.

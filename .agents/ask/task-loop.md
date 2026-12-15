@@ -4,6 +4,10 @@ This is the canonical lifecycle for each implementation task when a task graph
 is active. The current task graph owns task order, dependencies, steering paths,
 retry limits, and evidence transitions.
 
+For fresh child assignments, clarification returns, and interruption recovery,
+follow `_ask/policies/delegation.md`. Save a concise checkpoint at transitions
+and completion; the note records state but does not advance TaskGraph authority.
+
 ## Lifecycle
 
 For a reported bug, use the reproduction-first path in

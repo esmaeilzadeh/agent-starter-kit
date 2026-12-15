@@ -8,6 +8,9 @@ checks:
   - id: verification-state
     tier: mandatory
     command: "python3 -m unittest discover -s _ask/tests -p 'test_verification_state.py'"
+  - id: agent-checkpoints
+    tier: mandatory
+    command: "python3 -m unittest discover -s _ask/tests -p 'test_agent_checkpoints.py'"
   - id: client-ignore-rules
     tier: mandatory
     command: "python3 -m unittest discover -s _ask/tests -p 'test_client_ignores.py'"

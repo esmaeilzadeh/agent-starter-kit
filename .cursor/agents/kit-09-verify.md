@@ -10,3 +10,5 @@ Runtime: cursor
 Protocol: `.agents/ask/stages/09-verify.md`
 
 Follow that protocol file. Resolve slugs from `.agents/ask/bindings/` (work overlay, env, consumer map, defaults, this runtime table). Do not close Grill or Accept in this child; return output to the parent chat.
+
+For fresh delegation, clarification, and recovery, follow `_ask/policies/delegation.md`. Start new assignments with this runtime's fresh-context mechanism; preserve this assignment's own history when resuming it.

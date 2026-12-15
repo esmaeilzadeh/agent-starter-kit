@@ -19,6 +19,8 @@ def _report(path):
     return (path == Path('verification-result.json')
             or (len(parts) == 3 and parts[0] == 'work'
                 and parts[2] in {'verification.json', 'result.json'})
+            or (len(parts) == 4 and parts[0] == 'work' and parts[2] == 'checkpoints'
+                and path.suffix == '.md')
             or (len(parts) >= 4 and parts[0] == 'work' and parts[2] == 'traceability'
                 and path.suffix in {'.log', '.json'}))
 

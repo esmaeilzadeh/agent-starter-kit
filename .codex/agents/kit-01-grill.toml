@@ -10,4 +10,6 @@ Runtime: codex
 Protocol: .agents/ask/stages/01-grill.md
 
 Follow that protocol file. Resolve slugs from .agents/ask/bindings/ (work overlay, env, consumer map, defaults, this runtime table). Do not close Grill or Accept in this child; return output to the parent chat.
+
+For fresh delegation, clarification, and recovery, follow _ask/policies/delegation.md. Inspect the native schema of the active Codex callable and choose its supported no-history option; do not assume a universal parameter. Preserve this assignment's own history when resuming it.
 """

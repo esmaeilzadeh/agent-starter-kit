@@ -1,81 +1,50 @@
-# 16. Delegation policy
+# Delegation and recovery
 
-File:
+Use the native runtime to start each new assignment with fresh context. Supply
+the work ID, task ID, approved scope, existing authority and artifact paths,
+required runtime instructions, and relevant source access. Do not copy the
+coordinator's transcript. Inspect the active native tool schema before choosing
+fresh-context controls; Codex callables can differ. On same-assignment resume,
+continue with that assignment's own retained history.
 
-```text
-_ask/policies/delegation.md
+Clarification: when information is missing, checkpoint `waiting` and return the question with
+its task and artifact references. The coordinator records the answer in the
+existing authoritative artifact under its approval rules, checkpoints the next
+action, and resumes that assignment. Native messaging may carry the same
+question and answer references.
+
+Keep `work/<work-id>/checkpoints/coordinator.md` for the coordinator and
+`work/<work-id>/checkpoints/<assignment-id>.md` for each child. Save concise
+Markdown with the current scope, authority references, progress, changed files
+and commits, verification, questions, decisions and reasons, uncertainties, and
+next actions. The coordinator also records the stage, approvals, and child
+logical/native IDs and checkpoint paths when available. Exclude credentials and
+private chain-of-thought. A note records operational state; it grants no
+execution, approval, runner, or verification authority.
+
+```sh
+./ask agent-checkpoint save --work-id <id> --actor coordinator \
+  --status running < summary.md
+./ask agent-checkpoint save --work-id <id> --actor child \
+  --assignment-id <assignment> --status waiting < summary.md
+./ask agent-checkpoint read --work-id <id> --actor child \
+  --assignment-id <assignment>
+./ask agent-checkpoint due --work-id <id> --actor coordinator
 ```
 
-The policy must define five things for each relevant task category:
+Save `running`, `waiting`, `interrupted`, or `complete` immediately at workflow
+transitions and completion. At available execution boundaries during active work,
+save when due. `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS` sets the positive
+integer interval; its default is 60 seconds. A missing note is due. Due checks
+never gate a transition save, and long native calls may delay a cooperative
+update.
 
-```text
-Allowed actions
-Forbidden actions
-Required evidence
-Escalation conditions
-Human approval conditions
-
-Request each required confirmation as a question with selectable choices. Never ask the human to write or repeat a prescribed approval sentence. If the active runtime lacks choice controls, offer numbered choices and accept the number or option label. A preselected choice is not approval. For any selected option that authorizes a consequential action, act only within the exact option's stated scope.
-```
-
-Conservative default:
-
-Apply `_ask/policies/workflow.md#request-route-gate` to features, bug fixes,
-investigation, review, and behavior-preserving maintenance. Authority covers the
-requested outcome: a review or research request does not authorize implementing
-findings. For prepared specifications, follow
-`_ask/policies/workflow.md#intent-approval-and-specification-authority`: derive
-supported details and return unresolved product choices to the human.
-
-Route missing facts to investigation, technical judgment to the configured
-consultation ladder, and preferences/authority to the human under
-`_ask/policies/workflow.md#model-confidence-escalation`. High confidence cannot
-replace missing evidence or permission.
-
-### Autonomous by default
-
-```text
-file creation/modification within assigned scope
-routine refactoring
-generated tests
-routine review-finding fixes
-local verification
-documentation directly implied by an accepted change
-```
-
-### Escalate
-
-```text
-ambiguity in What/Why
-acceptance-criteria changes
-domain-invariant changes
-public API changes not in approved spec
-architecture-boundary changes
-security-policy changes
-destructive database/data operations
-production-impacting actions
-repeated non-converging fixes
-contradictory evidence
-insufficient evidence
-```
-
-### Never silently do
-
-```text
-broaden scope
-weaken acceptance criteria
-delete constraints because they are inconvenient
-overwrite another workstream's uncommitted changes
-claim verification without running it
-promote observed behavior to canonical specification
-rewrite accepted specification to unblock implementation
-start labor on a dirty working tree without grilling the human
-run overlapping related branches that will conflict on shared files
-defer all commits until the entire plan is finished
-wait for the human to ask before committing on the workstream branch
-skip kit artifacts while claiming to stay on the kit path
-skip kit stages silently (on-path: prepare the artifact; off-path: warn once only if they explicitly left)
-re-ask approval on every stage after a defaults-OK confirm (until Accept)
-```
-
----
+On recovery, read the relevant checkpoints and authority references, then check
+actual Git and runner state, available budget, approved scope, and one-writer and
+clean-tree gates before continuing. Notes do not replace TaskGraph state, resume
+a native session, extend budget, replay work, or grant approval. Commit notes at
+meaningful boundaries with the rest of the work; interval writes do not need
+separate commits. Verification may retain its receipt across changes to regular
+nonexecutable checkpoint Markdown. Executable files, symlinks, and source changes
+remain verification inputs; the clean-tree gate still requires source changes to
+be committed or reconciled.

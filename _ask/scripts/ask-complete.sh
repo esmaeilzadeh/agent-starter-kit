@@ -19,6 +19,7 @@ ask_complete_commands() {
   ask_complete_emit status "live/archived workstreams + later inbox"
   ask_complete_emit refs "numeric workflow-reference lookup and migration"
   ask_complete_emit traceability "structured spec-to-test evidence"
+  ask_complete_emit agent-checkpoint "save, read, or check an agent checkpoint"
   ask_complete_emit verify "run checks; print commit SHA"
   ask_complete_emit record-result "workstream provenance"
   ask_complete_emit record-run "experiment provenance (SHA must be HEAD)"
@@ -67,6 +68,15 @@ ask_complete_flags_for() {
       ask_complete_emit --acceptance "validate final spec-to-test evidence"
       ask_complete_emit -h "help"
       ask_complete_emit --help "help"
+      ;;
+    agent-checkpoint)
+      ask_complete_emit save "write an operational checkpoint from stdin"
+      ask_complete_emit read "print an operational checkpoint"
+      ask_complete_emit due "print whether a checkpoint is due"
+      ask_complete_emit --work-id "<id>  required"
+      ask_complete_emit --actor "coordinator|child  required"
+      ask_complete_emit --assignment-id "<id>  required for child"
+      ask_complete_emit --status "running|waiting|interrupted|complete  save only"
       ;;
     confirm-intent)
       ask_complete_emit --work-id "<id>  required"

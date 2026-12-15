@@ -114,6 +114,10 @@ Commands:
   model decision {save|submit|show|resolve|resolve-implementor|capability}
       Save or inspect the confirmed stage-model plan and runtime evidence.
 
+  agent-checkpoint save|read|due --work-id <id> --actor coordinator|child
+      [--assignment-id <id>] [--status running|waiting|interrupted|complete]
+      Store or read an operational checkpoint; due prints true or false.
+
   orchestrator-handoff preflight|resume
       Verify or resume the confirmed implementation model handoff.
 
@@ -300,6 +304,9 @@ case "$cmd" in
     ;;
   orchestrator-handoff)
     exec python3 "$SCRIPTS/orchestrator-handoff.py" "$@"
+    ;;
+  agent-checkpoint)
+    exec python3 "$SCRIPTS/agent-checkpoint.py" "$@"
     ;;
   confirm-intent)
     exec python3 "$SCRIPTS/intent-confirmation.py" confirm --root "$ROOT" "$@"
