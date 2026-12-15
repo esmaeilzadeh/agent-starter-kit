@@ -4,6 +4,8 @@ tasks:
   - id: AGC-CHECKPOINT
     depends_on: []
     owned_paths:
+      - work/agent-context-checkpoints/checkpoints/coordinator.md
+      - work/agent-context-checkpoints/checkpoints/context-implementation.md
       - ask
       - _ask/scripts/agent-checkpoint.py
       - _ask/scripts/ask-complete.sh
@@ -23,6 +25,8 @@ tasks:
   - id: AGC-MODELS
     depends_on: [AGC-CHECKPOINT]
     owned_paths:
+      - work/agent-context-checkpoints/checkpoints/coordinator.md
+      - work/agent-context-checkpoints/checkpoints/context-implementation.md
       - _ask/scripts/model-decisions.py
       - _ask/scripts/sync-runtime-agents.py
       - _ask/scripts/copy-project-config.sh
