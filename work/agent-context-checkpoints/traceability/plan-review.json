@@ -6,7 +6,7 @@
   "reasoning_effort": "high",
   "runtime": "codex",
   "parent_model": "unavailable",
-  "contract_sha": "66628ddf",
+  "contract_sha": "66628ddf18552c05bef6d1817b22cf9972a7f087",
   "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
   "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
   "inspected_artifacts": [
