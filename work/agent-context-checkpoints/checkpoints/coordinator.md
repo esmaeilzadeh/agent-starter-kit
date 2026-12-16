@@ -1,8 +1,8 @@
 # Agent checkpoint
-updated: 2026-12-16T03:42:15+00:00
+updated: 2026-12-16T03:52:28+00:00
 work-id: agent-context-checkpoints
 actor: coordinator
-status: running
+status: waiting
 
 Feature route, branch agent/agent-context-checkpoints. Approved intent.md unchanged; intent-confirmation.json records human approval and the user directed implementation after Plan. Authority: specs/current/agent-context-checkpoints.{md,json}, plan.md, test-plan.json, inner-loop/tasks.yaml, engineering-model.json, accepted contract f8e6f0217b4d241d9c3710ff2cd63e1edf0a171e. No product questions remain. Saved repository/workstream choices apply without another picker: Sol high01/02/03/05/07/10, Luna high00/04/06/08/09; Astra medium only warranted Challenge with reason. Other client repositories review once themselves.
 
@@ -17,3 +17,8 @@ AGC-MODELS authorized scope is unchanged: five existing planned case IDs M01-M05
 Next: writer creates exactly five mapped cases and immutable assertion Red before model implementation, then minimal Green/source sync/affected regression checks. At any candidate correction, submit truthful new-HEAD private TaskResult with local Green and omit stale verification_report before exact finalGreen; attach actual report afterward and retain via checkpoint-run. Never force-add runtime evidence. Missing facts return waiting with artifact references; coordinator records answers under existing authority. Require fresh Sol review and exact passing evidence before integration; then aggregate Verify, Sol-high Accept preparation, final human Accept. Do not publish develop/main.
 
 Installed askit governs workflow; ./ask tests candidate and regenerates source projections. Governing policy stays installed3a2b145b... despite product policy edits. Never import installed Python helpers without PYTHONDONTWRITEBYTECODE=1: prior8 generated caches were archived/removed to restore exact trusted installation; no installed code changed. Check actual Git/runner/authority/budget before recovery; concise state/reasons exclude private reasoning/secrets and grant no authority. Timing is cooperative; blocked native calls can delay updates. No aggregate completion or live Cursor/Claude/OpenCode testing claimed.
+
+Active model-task progress: five M01-M05 methods now include the literal accepted assertions and direct proposal/precedence API coverage, actual fresh config seeding, upgrade isolation, native identifiers, exact effort/catalog preservation, invalid/missing capability and unsafe-path guards, generated policy clauses and project/workstream bytes. Local discovery reports exactly5 ordinary assertion failures, no setup/import failures. No model production edit or immutable Red yet. Root freezes this waiting note for the test commit and installed task-scoped Red. Writer commits tests and owned notes, records real Red, then implements only the approved model behavior. No new case, type, scope or approval. Earlier draft/setup corrections remain in source history; they are not recognized Red evidence.
+
+
+Current-session model proof: prepared private adapter /home/mohamad/.local/state/askit/source-recovery/current-session-model-proof-j17l8cgc/adapter.py (invoke with python3); sibling evidence.json records the same data. Catalog is intentionally limited to gpt-6-luna/high and gpt-6.1-sol/high: actual collaboration.spawn_agent callable metadata offers them, and /root/context_implementation plus /root/checkpoint_review successfully ran with those explicitly selected models/efforts. No vendor-wide catalog, order, parent identity or switch proof is asserted; identity reports unsupported. Use only after public project submission exists, to persist this already authorized repository decision. This is native availability evidence, not new human consent or fabricated client approval.

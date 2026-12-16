@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -118,7 +119,8 @@ class AgentModelTests(unittest.TestCase):
 
     def project_submit(self, payload=None, *, root=None, runtime="codex", env=None):
         return self.ask("model", "decision", "submit", "--project", "--runtime", runtime,
-                        root=root, input=json.dumps(payload or self.selection_payload()), env=env)
+                        root=root, input=payload if isinstance(payload, str)
+                        else json.dumps(payload or self.selection_payload()), env=env)
 
     def parse_plan(self, result):
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
@@ -135,13 +137,26 @@ class AgentModelTests(unittest.TestCase):
     def project_models_path(self, root=None):
         return (root or self.root) / ".agents/ask.local/bindings/models.yaml"
 
+    def decision_api(self, root=None):
+        active_root = root or self.root
+        script = active_root / "_ask/scripts/model-decisions.py"
+        spec = importlib.util.spec_from_file_location("agent_models_candidate_api", script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.ROOT = active_root
+        return module
+
     def test_unconfirmed_codex_proposal_has_exact_high_matrix(self):
         path = self.project_models_path()
         before = path.read_bytes()
-        shown = self.project_show()
-        self.assertEqual(shown.returncode, 0, shown.stderr or shown.stdout)
-        plan = json.loads(shown.stdout)
-        self.assert_proposal(plan)
+        plan = self.decision_api().show("new-project")
+        self.assertEqual(plan["runtime"], "codex")
+        self.assertFalse(plan["confirmed"])
+        self.assertEqual(plan["implementation_policy"], "exact")
+        self.assertEqual({stage: plan["selections"][stage]["model"] for stage in STAGES}, MODELS)
+        self.assertTrue(all("reasoning_effort" in plan["selections"][stage] for stage in STAGES),
+                        "proposal must expose every stage's reasoning effort")
+        self.assertEqual({plan["selections"][stage]["reasoning_effort"] for stage in STAGES}, {"high"})
         self.assertEqual(path.read_bytes(), before)
         record = yaml.safe_load(path.read_text(encoding="utf-8"))
         self.assertNotIn("model_plans", record)
@@ -168,6 +183,9 @@ class AgentModelTests(unittest.TestCase):
         self.assertTrue(inherited["confirmed"])
         self.assertEqual(inherited["implementation_policy"], "exact")
         self.assertEqual({stage: inherited["selections"][stage]["model"] for stage in STAGES}, MODELS)
+        self.assertTrue(all("reasoning_effort" in inherited["selections"][stage] for stage in STAGES),
+                        "inherited plan must retain every selected effort")
+        self.assertEqual({inherited["selections"][stage]["reasoning_effort"] for stage in STAGES}, {"high"})
         for stage, model in (("01-grill", "gpt-6.1-sol"), ("06-implement", "gpt-6-luna"),
                              ("07-review", "gpt-6.1-sol")):
             resolved = self.ask("model", "decision", "resolve", "--work-id", work_id,
@@ -179,9 +197,29 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(implementor.returncode, 0, implementor.stderr or implementor.stdout)
         self.assertEqual(implementor.stdout.strip(), "gpt-6-luna")
 
+        self.write_adapter(catalog={
+            "authenticated": True, "access_verified": True,
+            "models": ["gpt-6.1-sol", "gpt-6-luna", "gpt-6-luna-newer", "gpt-6-astra"],
+            "efforts": {"gpt-6.1-sol": ["high"], "gpt-6-luna": ["high"],
+                        "gpt-6-luna-newer": ["high"], "gpt-6-astra": ["medium", "high"]},
+            "order": ["gpt-6-luna", "gpt-6-luna-newer", "gpt-6.1-sol", "gpt-6-astra"],
+        })
+        still_exact = self.ask("model", "decision", "resolve-implementor", "--work-id", work_id,
+                               "--runtime", "codex")
+        self.assertEqual(still_exact.returncode, 0, still_exact.stderr or still_exact.stdout)
+        self.assertEqual(still_exact.stdout.strip(), "gpt-6-luna")
+
         other_runtime = self.project_show("cursor")
         self.assertEqual(other_runtime.returncode, 0, other_runtime.stderr or other_runtime.stdout)
         self.assertFalse(json.loads(other_runtime.stdout)["confirmed"])
+        native = self.root / "work/native-runtime"
+        native.mkdir(parents=True)
+        (native / "models.yaml").write_text(
+            "runtime: cursor\nrisk: LOW\ncursor:\n  06-implement: cursor-native-agent\n", encoding="utf-8")
+        native_choice = self.ask("model", "decision", "resolve-implementor", "--work-id", "native-runtime",
+                                 "--runtime", "cursor")
+        self.assertEqual(native_choice.returncode, 0, native_choice.stderr or native_choice.stdout)
+        self.assertEqual(native_choice.stdout.strip(), "cursor-native-agent")
         project_b = self.temp_root / "project-b"
         self._seed_project(project_b)
         unconfirmed_b = self.project_show(root=project_b)
@@ -190,6 +228,7 @@ class AgentModelTests(unittest.TestCase):
 
         fresh = self.temp_root / "fresh-install"
         self._seed_project(fresh)
+        self.project_models_path(fresh).unlink()
         copied = subprocess.run(
             ["bash", str(fresh / "_ask/scripts/copy-project-config.sh"), str(fresh),
              str(self.root / "_ask/skills/manifest.yaml"), str(self.root)],
@@ -198,10 +237,34 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(copied.returncode, 0, copied.stderr or copied.stdout)
         fresh_record = yaml.safe_load(self.project_models_path(fresh).read_text(encoding="utf-8"))
         self.assertNotIn("model_plans", fresh_record)
+        fresh_show = self.project_show(root=fresh)
+        self.assertEqual(fresh_show.returncode, 0, fresh_show.stderr or fresh_show.stdout)
+        self.assertFalse(json.loads(fresh_show.stdout)["confirmed"])
+        upgrade = self.temp_root / "upgrade-install"
+        self._seed_project(upgrade)
+        upgrade_models = self.project_models_path(upgrade)
+        upgrade_models.write_text("risk: LOW\nclient_setting: preexisting\ncodex:\n  06-implement: gpt-6-luna\n",
+                                  encoding="utf-8")
+        before_upgrade = upgrade_models.read_bytes()
+        upgraded = subprocess.run(
+            ["bash", str(upgrade / "_ask/scripts/copy-project-config.sh"), str(upgrade),
+             str(upgrade / "_ask/skills/manifest.yaml"), str(self.root)],
+            cwd=upgrade, env=self.env(upgrade), text=True, capture_output=True,
+        )
+        self.assertEqual(upgraded.returncode, 0, upgraded.stderr or upgraded.stdout)
+        self.assertEqual(upgrade_models.read_bytes(), before_upgrade)
+        self.assertNotIn("model_plans", yaml.safe_load(upgrade_models.read_text(encoding="utf-8")))
 
     def test_workstream_and_legacy_exact_choices_override_project_inheritance(self):
-        submitted = self.project_submit()
-        self.assertEqual(submitted.returncode, 0, submitted.stderr or submitted.stdout)
+        project_path = self.project_models_path()
+        project_record = yaml.safe_load(project_path.read_text(encoding="utf-8"))
+        project_record["model_plans"] = {"codex": {
+            "status": "confirmed", "runtime": "codex", "implementation_policy": "exact",
+            "selections": {stage: {"model": model, "reasoning_effort": "high"}
+                           for stage, model in MODELS.items()},
+        }}
+        project_path.write_text(yaml.safe_dump(project_record, sort_keys=False), encoding="utf-8")
+        before_project = project_path.read_bytes()
         work = self.root / "work/existing"
         work.mkdir(parents=True)
         work_path = work / "models.yaml"
@@ -209,10 +272,20 @@ class AgentModelTests(unittest.TestCase):
             "runtime: codex\nrisk: HIGH\nmodel_plan:\n  status: confirmed\n  runtime: codex\n"
             "  implementation_policy: exact\n  selections:\n    06-implement:\n"
             "      model: gpt-6-astra\n      reasoning_effort: medium\n"
+            "  explicit_effort_overrides:\n    - 06-implement\n"
+            "reasoning_effort:\n  codex:\n    06-implement: medium\n"
             "codex:\n  06-implement: gpt-6-astra\n",
             encoding="utf-8",
         )
         before_confirmed = work_path.read_bytes()
+        api = self.decision_api()
+        shown_before_change = api.show("existing", "codex")
+        self.assertTrue(shown_before_change["confirmed"])
+        self.assertEqual(shown_before_change["selections"]["06-implement"]["model"], "gpt-6-astra")
+        self.assertEqual(shown_before_change["selections"]["06-implement"]["reasoning_effort"], "medium")
+        self.assertEqual(api.resolve("existing", "06-implement", "codex"), "gpt-6-astra")
+        self.assertEqual(api.resolve_implementor("existing", "codex"), "gpt-6-astra")
+        self.assertEqual(work_path.read_bytes(), before_confirmed)
         changed = self.project_submit(self.selection_payload(
             submission="change",
             overrides={**{stage: {"model": model, "reasoning_effort": "high"}
@@ -220,11 +293,23 @@ class AgentModelTests(unittest.TestCase):
                        "07-review": {"model": "gpt-6-astra", "reasoning_effort": "medium"}},
         ))
         self.assertEqual(changed.returncode, 0, changed.stderr or changed.stdout)
-        resolved = self.ask("model", "decision", "resolve-implementor", "--work-id", "existing",
-                            "--runtime", "codex")
-        self.assertEqual(resolved.returncode, 0, resolved.stderr or resolved.stdout)
-        self.assertEqual(resolved.stdout.strip(), "gpt-6-astra")
+        self.assertNotEqual(project_path.read_bytes(), before_project)
+        shown = api.show("existing", "codex")
+        self.assertTrue(shown["confirmed"])
+        self.assertEqual(shown["selections"]["06-implement"]["model"], "gpt-6-astra")
+        self.assertEqual(shown["selections"]["06-implement"]["reasoning_effort"], "medium")
+        self.assertEqual(api.resolve("existing", "06-implement", "codex"), "gpt-6-astra")
+        self.assertEqual(api.resolve_implementor("existing", "codex"), "gpt-6-astra")
         self.assertEqual(work_path.read_bytes(), before_confirmed)
+        repeated = api.show("existing", "codex")
+        self.assertEqual(repeated["selections"]["06-implement"]["reasoning_effort"], "medium")
+        self.assertEqual(work_path.read_bytes(), before_confirmed)
+
+        matching = self.root / "work/new-matching"
+        matching.mkdir(parents=True)
+        matching_plan = api.show("new-matching", "codex")
+        self.assertTrue(matching_plan["confirmed"])
+        self.assertEqual(api.resolve("new-matching", "06-implement", "codex"), "gpt-6-luna")
 
         legacy = self.root / "work/legacy"
         legacy.mkdir()
@@ -242,10 +327,8 @@ class AgentModelTests(unittest.TestCase):
         native_path = native / "models.yaml"
         native_bytes = b"runtime: cursor\nrisk: LOW\ncursor:\n  06-implement: cursor-native-agent\n"
         native_path.write_bytes(native_bytes)
-        native_result = self.ask("model", "decision", "resolve-implementor", "--work-id", "native-runtime",
-                                 "--runtime", "cursor")
-        self.assertEqual(native_result.returncode, 0, native_result.stderr or native_result.stdout)
-        self.assertEqual(native_result.stdout.strip(), "cursor-native-agent")
+        self.assertFalse(api.show("native-runtime", "cursor")["confirmed"])
+        self.assertEqual(api.resolve_implementor("native-runtime", "cursor"), "cursor-native-agent")
         self.assertEqual(native_path.read_bytes(), native_bytes)
 
     def test_invalid_or_unavailable_project_submission_preserves_consent(self):
@@ -255,19 +338,33 @@ class AgentModelTests(unittest.TestCase):
         before = path.read_bytes()
         invalid_cases = (
             (dict(self.selection_payload(), submission="invalid"), {}, "submission"),
+            ("{malformed", {}, "json"),
             (self.selection_payload(overrides={"unknown-stage": "gpt-6-luna"}), {}, "stage"),
             (self.selection_payload(overrides={"06-implement": {"model": "gpt-99-luna", "reasoning_effort": "high"}}), {}, "model"),
-            (self.selection_payload(), {"ASK_MODEL_RUNTIME_ADAPTER": f"{sys.executable} {self.adapter}"}, "effort"),
+            (self.selection_payload(overrides={"06-implement": {"model": "gpt-6-astra", "reasoning_effort": "xhigh"}}), {}, "effort"),
         )
         for payload, env, diagnostic in invalid_cases:
-            if diagnostic == "effort":
-                self.write_adapter(catalog={"authenticated": True, "access_verified": True,
-                                             "models": list(MODELS.values()), "efforts": {}})
             result = self.project_submit(payload, env=env)
             self.assertNotEqual(result.returncode, 0, diagnostic)
             self.assertIn(diagnostic, (result.stderr + result.stdout).lower(), diagnostic)
             self.assertEqual(path.read_bytes(), before, diagnostic)
             self.write_adapter()
+
+        unconfirmed = self.temp_root / "unconfirmed-project"
+        self._seed_project(unconfirmed)
+        unconfirmed_path = self.project_models_path(unconfirmed)
+        unconfirmed_before = unconfirmed_path.read_bytes()
+        no_catalog = {"authenticated": False, "access_verified": False,
+                      "models": ["gpt-6-luna"], "efforts": {"gpt-6-luna": ["high"]}}
+        self.write_adapter(catalog=no_catalog)
+        missing_evidence = self.project_submit(root=unconfirmed, env={
+            "ASK_MODEL_RUNTIME_ADAPTER": f"{sys.executable} {self.adapter}"})
+        self.assertNotEqual(missing_evidence.returncode, 0)
+        self.assertTrue(any(word in (missing_evidence.stderr + missing_evidence.stdout).lower()
+                            for word in ("catalog", "capability", "access", "evidence")))
+        self.assertEqual(unconfirmed_path.read_bytes(), unconfirmed_before)
+        self.assertNotIn("model_plans", yaml.safe_load(unconfirmed_path.read_text(encoding="utf-8")))
+        self.write_adapter()
 
         outside = self.temp_root / "outside-models.yaml"
         outside.write_bytes(before)
@@ -291,41 +388,80 @@ class AgentModelTests(unittest.TestCase):
         self.assertNotEqual(blocked_ancestor.returncode, 0)
         self.assertEqual(outside_path.read_bytes(), before)
 
+        bindings.unlink()
+        bindings.mkdir()
+        special = bindings / "models.yaml"
+        os.mkfifo(special)
+        nonregular = self.project_submit(self.selection_payload(submission="change"))
+        self.assertNotEqual(nonregular.returncode, 0)
+        self.assertTrue(any(word in (nonregular.stderr + nonregular.stdout).lower()
+                            for word in ("regular", "unsafe", "file")))
+        self.assertEqual(outside_path.read_bytes(), before)
+
     def test_challenge_exception_and_grill_reuse_contract_preserve_default(self):
         sync = self.ask("sync")
         self.assertEqual(sync.returncode, 0, sync.stderr + sync.stdout)
         grill = (self.root / ".agents/ask/stages/01-grill.md").read_text(encoding="utf-8")
         challenge = (self.root / ".agents/ask/stages/03-spec-challenge.md").read_text(encoding="utf-8")
-        for text, phrases in (
-            (grill, ("project", "submitted", "availability", "intent approval", "Accept")),
-            (challenge, ("Sol high", "Astra", "medium", "reason", "actual identity", "artifact")),
+        grill_lower = grill.lower()
+        for phrase in (
+            "reuse the submitted project model decision", "runtime availability",
+            "one-time", "intent approval", "accept stage",
+            "only when unconfirmed", "actual change", "capability issue",
         ):
-            lower = text.lower()
-            for phrase in phrases:
-                self.assertIn(phrase.lower(), lower, phrase)
-        for path in (
-            ".agents/skills/kit-01-grill/SKILL.md", ".agents/skills/kit-03-spec-challenge/SKILL.md",
-            ".cursor/commands/01-grill.md", ".cursor/commands/03-spec-challenge.md",
+            self.assertIn(phrase, grill_lower, phrase)
+        challenge_lower = challenge.lower()
+        for phrase in (
+            "gpt-6.1-sol", "high", "gpt-6-astra", "medium", "warranted",
+            "reason", "actual model", "actual effort", "challenge artifact",
         ):
-            projected = (self.root / path).read_text(encoding="utf-8")
-            self.assertIn("model", projected.lower(), path)
+            self.assertIn(phrase, challenge_lower, phrase)
+        grill_projections = (
+            ".agents/skills/kit-01-grill/SKILL.md", ".cursor/commands/01-grill.md",
+        )
+        for path in grill_projections:
+            projected = (self.root / path).read_text(encoding="utf-8").lower()
+            for phrase in (
+                "reuse the submitted project model decision", "runtime availability",
+                "one-time", "intent approval", "accept stage",
+                "only when unconfirmed", "actual change", "capability issue",
+            ):
+                self.assertIn(phrase, projected, path + ": " + phrase)
+        challenge_projections = (
+            ".agents/skills/kit-03-spec-challenge/SKILL.md", ".cursor/commands/03-spec-challenge.md",
+        )
+        for path in challenge_projections:
+            projected = (self.root / path).read_text(encoding="utf-8").lower()
+            for phrase in (
+                "gpt-6.1-sol", "gpt-6-astra", "medium", "warranted", "reason",
+                "actual model", "actual effort", "challenge artifact",
+            ):
+                self.assertIn(phrase, projected, path + ": " + phrase)
 
         saved = self.project_submit()
         self.assertEqual(saved.returncode, 0, saved.stderr or saved.stdout)
         models_path = self.project_models_path()
         before = models_path.read_bytes()
+        work_models = self.root / "work/new-challenge/models.yaml"
+        work_models.parent.mkdir(parents=True, exist_ok=True)
+        work_models.write_text("runtime: codex\nrisk: HIGH\n", encoding="utf-8")
+        work_before = work_models.read_bytes()
         default = self.ask("model", "decision", "resolve", "--work-id", "new-challenge",
                            "--runtime", "codex", "--stage", "03-spec-challenge")
         self.assertEqual(default.returncode, 0, default.stderr or default.stdout)
         self.assertEqual(default.stdout.strip(), "gpt-6.1-sol")
         artifact = self.root / "work/new-challenge/spec-challenge.md"
         artifact.parent.mkdir(parents=True)
-        artifact.write_text("exception: gpt-6-astra\neffort: medium\nreason: independent adversarial angle\nactual identity: gpt-6-astra medium\n")
+        artifact.write_text("warranted exception: gpt-6-astra\nactual model: gpt-6-astra\nactual effort: medium\nreason: independent adversarial angle\n")
+        artifact_text = artifact.read_text(encoding="utf-8")
+        for field in ("gpt-6-astra", "medium", "independent adversarial angle"):
+            self.assertIn(field, artifact_text)
         repeated = self.ask("model", "decision", "resolve", "--work-id", "new-challenge",
                             "--runtime", "codex", "--stage", "03-spec-challenge")
         self.assertEqual(repeated.returncode, 0, repeated.stderr or repeated.stdout)
         self.assertEqual(repeated.stdout.strip(), "gpt-6.1-sol")
         self.assertEqual(models_path.read_bytes(), before)
+        self.assertEqual(work_models.read_bytes(), work_before)
 
 
 if __name__ == "__main__":

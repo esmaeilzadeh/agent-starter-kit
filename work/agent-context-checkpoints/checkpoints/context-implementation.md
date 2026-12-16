@@ -13,20 +13,30 @@ changes have been made.
 
 ## AGC-MODELS Red preparation
 
-Drafted exactly five standalone cases in `_ask/tests/test_agent_models.py` for
-M01–M05. The temporary-project fixture now initializes Git metadata because
-candidate sync uses Git-private transaction state. Candidate-local discovery
-collects all five tests; all five fail via ordinary assertions. Four fail at
-the required public `model decision ... --project` success assertion because
-the candidate CLI currently requires `--work-id`; M05 fails its expected Grill
-guidance assertion because the project submission contract is not yet present.
-The first failed run before fixture initialization is retained only as setup
-diagnostic and is not claimed as Red.
+Exactly five standalone cases map to M01–M05 in
+`_ask/tests/test_agent_models.py`. The temporary-project fixture initializes
+Git metadata because candidate sync uses Git-private transaction state. Test
+coverage now includes direct proposal/precedence APIs, all stage efforts,
+project/runtime isolation, exact-choice stability under a newer catalog,
+native identifiers, fresh seeding and upgrade isolation, malformed and
+unverifiable submissions, unsafe project paths, and generated Grill/Challenge
+contract clauses with byte-preservation checks. There are no production edits.
 
-Next: commit only this test file and the two owned operational checkpoints,
-then run and retain installed, task-scoped AGC-MODELS Red against that immutable
-commit. Implement only after valid Red. Preserve legacy workstream APIs and
-settings; keep project consent isolated by project and runtime, use explicit
-model/effort evidence, and never infer identity or client consent. Root owns
+The first candidate test commit `f94767681c0a962fe32a134f6ad8402c66c20549`
+preceded Red but did not yet contain all accepted assertions. Its first run
+had four intended missing-project CLI assertion failures and one fixture Git
+metadata failure; that setup failure is not Red. After correcting the fixture
+and expanding the five existing IDs, candidate discovery again collects all
+five cases and each fails via an assertion: M01's proposal policy, M02's
+project-scoped CLI, M03's project change CLI after direct API precedence
+checks, M04's submission CLI, and M05's missing generated Grill contract.
+Checkout trust was refreshed through installed `askit trust` after review of
+the scoped change set. `askit session` and `askit access-check` pass.
+
+Next: commit the completed assertions and owned operational notes, then run and
+retain installed task-scoped AGC-MODELS Red against that immutable commit.
+Implement only after valid Red. Preserve legacy workstream APIs and settings;
+keep project consent isolated by project and runtime, use explicit model/effort
+evidence, and never infer identity or client consent. Root owns
 `coordinator.md`; its current authorized task-state update is included at this
 meaningful commit boundary.
