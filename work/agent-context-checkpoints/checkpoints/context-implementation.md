@@ -1,16 +1,26 @@
 # Agent checkpoint
 
-Updated: 2026-12-16T04:22:26Z. Status: running AGC-MODELS on
-`agent/agent-context-checkpoints`. Current immutable Red candidate is
-`1eb977d203a87f7abc6d88b5f8ba48fd38842937`; run
-`b4e04e3d333a4aa69c6f920d2ea045b3` is retained and isolates the unsupported
-runtime rejection gap. Current uncommitted changes add M02's generated-caller
-assertion while preserving the original default-matrix/reuse journey, and the
-minimal runtime validation fix. The local five-case suite fails only M02 on
-generated Codex profiles ignoring the changed all-Luna/high submitted plan.
-Next: commit that M02 Red candidate and note, retain installed task Red, then
-update the generator to inherit the same project/runtime plan and precedence.
-No source project consent has been saved.
+Updated: 2026-12-16T04:34:30Z. Status: running AGC-MODELS on
+`agent/agent-context-checkpoints`; coordinator note is frozen for the final
+candidate. Latest immutable Red is candidate
+`59e98b6e51bb3297c8180cb1866d789b1c2f15c4`, run
+`9588a05cc5de41098418735be4d326aa`; M02 alone fails on generated Codex
+profiles ignoring the changed all-Luna/high submitted plan. Green now routes
+decision resolution and generated profiles through the shared
+`_MODELS.project_consumer(consumer, work, runtime)` precedence helper. The
+authorized exact Codex project matrix was explicitly confirmed and attributed
+to `work/agent-context-checkpoints/models.yaml`, using the retained
+current-session adapter evidence; parent identity remains unknown. `./ask sync`
+and post-consent local checks pass: M01–M05 (5), client model regressions (17),
+and verification-state (6). Source consent preserves the original comments in
+`.agents/ask.local/bindings/models.yaml`. A premature candidate `./ask verify
+--fresh` attempt exited before running checks with a delegation-policy guard
+and tracked legacy-log diagnostic; it supplies no test evidence. The parent
+directs aggregate CheckPlan after all tasks integrate. Next: commit this exact
+candidate with source consent and both frozen notes, then run installed task
+final Green and retain its TaskResult for independent review. The user has now
+authorized pushing the work after it is complete; this does not authorize
+publishing to develop/main or merging.
 
 Status: running. Feature: agent-context-checkpoints. Selected implementation
 identity: gpt-6-luna, high. This is an operational checkpoint, not approval or
@@ -133,3 +143,16 @@ runtime validation fix is staged as working source but not yet Green evidence.
 Next: commit that fix with this M02 regression as an immutable Red candidate,
 retain its exact failure, then make the generator use the same project/runtime
 selection and confirmed-workstream precedence as the CLI.
+
+## Candidate Green boundary
+
+After the shared helper deduplication and explicit attributed source project
+submission, `./ask sync` succeeded and post-consent checks passed: the five
+AGC-MODELS cases, 17 client model-decision tests, and six verification-state
+tests. The attempted precommit `PYTHONDONTWRITEBYTECODE=1 ./ask verify --fresh`
+returned exit 1 before checks, reporting `tracked legacy traceability logs need
+explicit cleanup` and `candidate changed delegation policy`; it is not Green
+evidence and no cleanup or policy re-pin was attempted. Parent canceled the
+aggregate run until all tasks integrate. User instruction authorizes a push
+after all work is complete; do not push this interim candidate or publish to
+develop/main.

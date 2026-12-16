@@ -323,6 +323,42 @@ def is_role_or_pool(val: str) -> bool:
     return val in ("thinking", "typing", "adversarial", "review", "cheap", "diverse")
 
 
+def project_consumer(consumer: dict, work: dict, runtime: str) -> dict:
+    work_plan = work.get("model_plan") or {}
+    if work_plan.get("status") == "confirmed" and work_plan.get("runtime") == runtime:
+        return consumer
+    plans = consumer.get("model_plans") or {}
+    if not isinstance(plans, dict):
+        raise ValueError("project model_plans must map runtimes to submitted decisions")
+    plan = plans.get(runtime) or {}
+    if not isinstance(plan, dict):
+        raise ValueError(f"project model plan for {runtime} must be an object")
+    if plan.get("status") != "confirmed" or plan.get("runtime") != runtime:
+        return consumer
+    selections = plan.get("selections") or {}
+    if not isinstance(selections, dict):
+        raise ValueError(f"project model selections for {runtime} must be a mapping")
+    effective = dict(consumer)
+    overlay = dict(consumer.get(runtime) or {})
+    efforts = dict(consumer.get("reasoning_effort") or {})
+    codex_efforts = dict(efforts.get("codex") or {})
+    for stage, selection in selections.items():
+        if stage not in STAGES or not isinstance(selection, dict):
+            raise ValueError(f"invalid project model selection for {runtime} {stage}")
+        model = selection.get("model")
+        if not isinstance(model, str) or not model:
+            raise ValueError(f"invalid project model for {runtime} {stage}")
+        overlay[stage] = model
+        effort = selection.get("reasoning_effort")
+        if runtime == "codex" and isinstance(effort, str):
+            codex_efforts[stage] = effort
+    effective[runtime] = overlay
+    if codex_efforts:
+        efforts["codex"] = codex_efforts
+        effective["reasoning_effort"] = efforts
+    return effective
+
+
 def resolve_slug(
     stage: str,
     runtime: str,
@@ -348,6 +384,7 @@ def resolve_slug(
         or "LOW"
     )
     risk = str(risk).upper()
+    consumer = project_consumer(consumer, work, runtime)
 
     for overlay in (work,):
         hit = value_from_overlay(overlay, stage, runtime)
@@ -418,6 +455,7 @@ def resolve_effort(stage: str, model: str, cfg: dict, consumer: dict, work: dict
     key = "ASK_EFFORT_" + stage.upper().replace("-", "_")
     value = env.get(key + "_CODEX", env.get(key))
     if value is None:
+        consumer = project_consumer(consumer, work, "codex")
         for overlay in (work, consumer):
             value = value_from_overlay(overlay.get("reasoning_effort") or {}, stage, "codex")
             if value is not MISSING:

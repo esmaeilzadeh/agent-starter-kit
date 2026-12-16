@@ -78,36 +78,8 @@ def project_plan(consumer: dict, runtime: str) -> dict:
     return plan if plan.get('status') == 'confirmed' and plan.get('runtime') == runtime else {}
 
 
-def project_consumer(consumer: dict, runtime: str) -> dict:
-    plan = project_plan(consumer, runtime)
-    if not plan:
-        return consumer
-    effective = dict(consumer)
-    overlay = dict(consumer.get(runtime) or {})
-    selections = plan.get('selections') or {}
-    if not isinstance(selections, dict):
-        raise ValueError(f'project model selections for {runtime} must be a mapping')
-    for stage, selection in selections.items():
-        if not isinstance(selection, dict) or not isinstance(selection.get('model'), str):
-            raise ValueError(f'invalid project model selection for {runtime} {stage}')
-        overlay[stage] = selection['model']
-    effective[runtime] = overlay
-    efforts = dict(consumer.get('reasoning_effort') or {})
-    codex_efforts = dict(efforts.get('codex') or {})
-    for stage, selection in selections.items():
-        if isinstance(selection.get('reasoning_effort'), str):
-            codex_efforts[stage] = selection['reasoning_effort']
-    if codex_efforts:
-        efforts['codex'] = codex_efforts
-    effective['reasoning_effort'] = efforts
-    return effective
-
-
 def consumer_for_work(consumer: dict, work: dict, runtime: str) -> dict:
-    plan = work.get('model_plan') or {}
-    if plan.get('status') == 'confirmed' and plan.get('runtime') == runtime:
-        return consumer
-    return project_consumer(consumer, runtime)
+    return _MODELS.project_consumer(consumer, work, runtime)
 
 
 def yaml_scalar(value) -> str:
