@@ -540,9 +540,11 @@ def save(work_id: str, decision: dict) -> dict:
     table = model_table(runtime, risk, defaults, cfg, consumer, work, env, set(overrides))
     for stage, effort in effort_overrides.items():
         table[stage]['reasoning_effort'] = effort
-    materialized_overrides = []
+    repeated_confirmation = (submission == 'confirm' and previous.get('status') == 'confirmed'
+                             and previous_runtime == runtime)
+    materialized_overrides = materialized_before if repeated_confirmation else []
     inherited = project_plan(consumer, runtime)
-    if inherited:
+    if inherited and not repeated_confirmation:
         if runtime == 'codex':
             efforts = work.setdefault('reasoning_effort', {})
             if not isinstance(efforts, dict) or not isinstance(efforts.get('codex', {}), dict):
