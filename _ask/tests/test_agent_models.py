@@ -149,7 +149,10 @@ class AgentModelTests(unittest.TestCase):
     def test_unconfirmed_codex_proposal_has_exact_high_matrix(self):
         path = self.project_models_path()
         before = path.read_bytes()
-        plan = self.decision_api().show("new-project")
+        api = self.decision_api()
+        project_show = getattr(api, "show_project", None)
+        self.assertTrue(callable(project_show), "project proposal API must be exposed")
+        plan = project_show("codex")
         self.assertEqual(plan["runtime"], "codex")
         self.assertFalse(plan["confirmed"])
         self.assertEqual(plan["implementation_policy"], "exact")

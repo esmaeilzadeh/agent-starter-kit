@@ -40,3 +40,18 @@ keep project consent isolated by project and runtime, use explicit model/effort
 evidence, and never infer identity or client consent. Root owns
 `coordinator.md`; its current authorized task-state update is included at this
 meaningful commit boundary.
+
+## Red continuity correction
+
+The first installed AGC-MODELS Red is retained at candidate
+`8f350ac3922d0dd08df7eae9d33141f1bbb92d16`, run
+`3bbc66e253474155b51575c54f44bae3` (collection OK; all five cases
+`behavior_assertion`; digest
+`a00992ad4e3c119adc7e575098b87b8567fc3ac1ebb6d5be8d3c9e1fdbdde039`). A
+pre-production contract review found that M01 asserted project exact policy
+through the legacy workstream `show(work_id)` API. To preserve legacy
+workstream semantics, M01 now guards and calls the new `show_project(runtime)`
+proposal API directly. The retained Red predates this specific API seam and is
+not claimed to cover it. Local discovery still collects exactly five tests and
+all fail by assertion. Next: commit this narrow test correction and produce a
+fresh immutable installed Red before any model production edit.
