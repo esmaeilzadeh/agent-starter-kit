@@ -336,7 +336,12 @@ def resolve_implementor(work_id: str, runtime: str | None = None) -> str:
     cfg = runtime_config(bind, runtime)
     plan = work.get('model_plan') or {}
     if plan.get('status') != 'confirmed' or plan.get('runtime') != runtime:
-        return resolve(work_id, '06-implement', runtime)
+        configured = _MODELS.value_from_overlay(work, '06-implement', runtime)
+        if configured is not _MODELS.MISSING:
+            return resolve(work_id, '06-implement', runtime)
+        plan = project_plan(consumer, runtime)
+        if not plan:
+            return resolve(work_id, '06-implement', runtime)
 
     configured = _MODELS.value_from_overlay(work, '06-implement', runtime)
     if configured is not _MODELS.MISSING and not _MODELS.is_role_or_pool(configured):
@@ -366,7 +371,7 @@ def resolve_implementor(work_id: str, runtime: str | None = None) -> str:
     accessible = [item for item in models
                   if (item == family or item.startswith(family + '-'))
                   and (not isinstance(variant, str) or not variant
-                       or item.endswith('-' + variant))]
+                       or variant in item.split('-'))]
     if not accessible:
         raise ValueError(f'{runtime} catalog has no current accessible model in family {family}')
     if len(accessible) == 1:
@@ -536,10 +541,29 @@ def save(work_id: str, decision: dict) -> dict:
     for stage, effort in effort_overrides.items():
         table[stage]['reasoning_effort'] = effort
     materialized_overrides = []
+    inherited = project_plan(consumer, runtime)
+    if inherited:
+        if runtime == 'codex':
+            efforts = work.setdefault('reasoning_effort', {})
+            if not isinstance(efforts, dict) or not isinstance(efforts.get('codex', {}), dict):
+                raise ValueError('saved reasoning_effort must contain a Codex stage mapping')
+            codex_efforts = efforts.setdefault('codex', {})
+        # A workstream confirmation becomes durable on its own. Preserve the
+        # project-selected stages in its overlay instead of relying on the
+        # project record after confirmation; explicit workstream choices win.
+        for stage in (inherited.get('selections') or {}):
+            if stage not in overrides and not (
+                    stage == '06-implement' and policy == 'latest-accessible'):
+                runtime_overlay[stage] = table[stage]['model']
+                materialized_overrides.append(stage)
+                effort = table[stage].get('reasoning_effort')
+                if runtime == 'codex' and isinstance(effort, str):
+                    codex_efforts[stage] = effort
     if policy == 'exact' and '06-implement' not in overrides:
         runtime_overlay['06-implement'] = table['06-implement']['model']
         table['06-implement']['source'] = 'exact-policy'
-        materialized_overrides.append('06-implement')
+        if '06-implement' not in materialized_overrides:
+            materialized_overrides.append('06-implement')
 
     record = dict(work)
     record['risk'] = risk
@@ -583,8 +607,11 @@ def show(work_id: str, runtime: str | None = None) -> dict:
         confirmed_plan = saved
     else:
         confirmed_plan = inherited_project
-    if work_confirmed and isinstance(saved.get('explicit_effort_overrides'), list):
-        for stage in saved['explicit_effort_overrides']:
+    effort_stages = [stage for key in ('explicit_effort_overrides', 'materialized_overrides')
+                     for stage in (saved.get(key) if isinstance(saved.get(key), list) else [])
+                     if isinstance(stage, str) and stage in _MODELS.STAGES]
+    if work_confirmed:
+        for stage in effort_stages:
             if isinstance(stage, str) and stage in selections:
                 chosen = _MODELS.value_from_overlay(work.get('reasoning_effort') or {}, stage, runtime)
                 if chosen is not _MODELS.MISSING:

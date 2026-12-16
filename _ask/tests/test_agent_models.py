@@ -344,9 +344,14 @@ class AgentModelTests(unittest.TestCase):
         numeric_path.write_text("risk: HIGH\nclient_setting: 17\n", encoding="utf-8")
         numeric_saved = self.project_submit(root=numeric)
         numeric_record = yaml.safe_load(numeric_path.read_text(encoding="utf-8"))
+        numeric_path.write_text("risk: HIGH\nclient_setting: 0xDE\n", encoding="utf-8")
+        hex_saved = self.project_submit(root=numeric)
+        hex_record = yaml.safe_load(numeric_path.read_text(encoding="utf-8"))
         numeric_observation = {
             "submit_exit": numeric_saved.returncode,
             "client_setting": numeric_record.get("client_setting"),
+            "hex_submit_exit": hex_saved.returncode,
+            "hex_setting": hex_record.get("client_setting"),
         }
         observed_regressions = {
             "inherited_confirmation": inherited_observation,
@@ -368,7 +373,8 @@ class AgentModelTests(unittest.TestCase):
                     "show_policy": "latest-accessible", "resolve_exit": 0,
                     "implementor": "gpt-6-luna-newer",
                 },
-                "numeric_setting": {"submit_exit": 0, "client_setting": 17},
+                "numeric_setting": {"submit_exit": 0, "client_setting": 17,
+                                    "hex_submit_exit": 0, "hex_setting": 222},
         }
         self.assertEqual(
             observed_regressions, expected_regressions,
@@ -378,8 +384,14 @@ class AgentModelTests(unittest.TestCase):
 
     def test_workstream_and_legacy_exact_choices_override_project_inheritance(self):
         project_path = self.project_models_path()
-        project_record = yaml.safe_load(project_path.read_text(encoding="utf-8"))
         api = self.decision_api()
+        resaved = self.root / "work/legacy-resave"
+        resaved.mkdir(parents=True)
+        resave_decision = {
+            "runtime": "codex", "risk": "LOW", "submission": "confirm",
+            "implementation_policy": "exact", "overrides": {},
+        }
+        api.save("legacy-resave", resave_decision)
         existing = self.root / "work/existing-before-project"
         existing.mkdir(parents=True)
         existing_path = existing / "models.yaml"
@@ -406,12 +418,19 @@ class AgentModelTests(unittest.TestCase):
             stage: (item["model"], item.get("reasoning_effort"))
             for stage, item in dynamic_before["selections"].items()
         }
-        project_record["model_plans"] = {"codex": {
-            "status": "confirmed", "runtime": "codex", "implementation_policy": "exact",
-            "selections": {stage: {"model": model, "reasoning_effort": "high"}
-                           for stage, model in MODELS.items()},
-        }}
-        project_path.write_text(yaml.safe_dump(project_record, sort_keys=False), encoding="utf-8")
+        project_saved = self.project_submit()
+        self.assertEqual(project_saved.returncode, 0, project_saved.stderr or project_saved.stdout)
+        api.save("legacy-resave", resave_decision)
+        runtime_path = self.root / ".agents/ask/bindings/runtimes/codex.yaml"
+        runtime_before = runtime_path.read_text(encoding="utf-8")
+        self.assertIn("  adversarial: gpt-6-astra\n", runtime_before)
+        runtime_path.write_text(runtime_before.replace(
+            "  adversarial: gpt-6-astra\n", "  adversarial: gpt-6.1-sol\n", 1), encoding="utf-8")
+        try:
+            dynamic_role = api.resolve("legacy-resave", "03-spec-challenge", "codex")
+        finally:
+            runtime_path.write_text(runtime_before, encoding="utf-8")
+        self.assertEqual(dynamic_role, "gpt-6.1-sol")
         before_project = project_path.read_bytes()
         work = self.root / "work/existing"
         work.mkdir(parents=True)

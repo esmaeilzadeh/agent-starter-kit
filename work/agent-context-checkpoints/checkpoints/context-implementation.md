@@ -1,21 +1,16 @@
-# Resume checkpoint — 2026-12-16T04:58:21.306102+00:00
+# Resume checkpoint — 2026-12-16T17:54:28Z
 
-Native writer was interrupted by root for the human-requested early commit/push. Current source fixes remain UNFINISHED. Three added review regressions in existing M02/M03 reproduced locally against2d489035; root will commit only tests and owned operational notes and push the feature branch. Next: inspect Git/actual runner/retained TaskResult and current coordinator.md; obtain valid immutable regression Red, repair R1-R3, then exact Green and independent re-review. Do not reuse old passing result for new HEAD. The root public REJECTED/boundaryok decision and actual probe history remain retained locally; no final Verify/Accept claimed.
+AGC-MODELS is active at pushed source `7437485759a2dea6aa40c3f74329d49f9bf1594c`. The immutable installed Red completed and was retained: run `899567d8eb14412f9390ad16aa397002`, digest `300b84d329b40e99ee64dec6c6e8c7ec052940e0386bbe2bd354710f6548fc35`; all five cases collected, M02 failed with assertions exposing inherited-plan loss, ignored latest-accessible policy, and numeric config reset. Next: repair only those three shared model/config seams, run the approved affected checks, and submit an exact Green candidate for independent review. Do not run full CheckPlan or integrate without parent-recorded approval.
 
 # Agent checkpoint
 
-Updated: 2026-12-16T04:56:31Z. Status: preparing assertion-only Red atop
-`2d489035f3e3ced9bee6edb3381dd4bdaa49e088` after independent Sol review
-rejected that exact candidate (boundary ok; R1–R3). Parent authorized findings
-in `inner-loop/evidence/AGC-MODELS-review-2d489035.md`; AGC-MODELS remains
-running. M02 now measures all three probes before asserting: on the current
-candidate, ordinary inherited confirm succeeds but reloaded models/efforts and
-generated profiles mismatch (Challenge resolves Astra); latest-accessible is
-shown but resolves Luna instead of catalog-ordered Luna-newer; numeric client
-setting 17 is rewritten as 0. M03's pre-project dynamic plan compatibility
-probe passes. Next: commit tests and authorized notes only, run installed task
-Red against that immutable snapshot, then make the smallest source repairs.
-Previous candidate and rejected review remain immutable. Latest human instruction authorizes an early checkpoint commit and feature-branch push because the token budget is nearing its end; do not publish to develop/main or merge.
+Updated: 2026-12-16T17:54:28Z. Status: retained actual task Red at `74374857`.
+Independent review of earlier candidate `2d489035` rejected with boundary ok;
+its immutable findings remain in `inner-loop/evidence/AGC-MODELS-review-2d489035.md`.
+The current Red is honest candidate-bound evidence, not that earlier review's
+probe record. Three repairs remain; production implementation and final review
+are still pending. Feature-branch push is authorized after work is complete;
+do not publish to develop/main or merge.
 
 Status: running. Feature: agent-context-checkpoints. Selected implementation
 identity: gpt-6-luna, high. This is an operational checkpoint, not approval or
@@ -151,3 +146,36 @@ evidence and no cleanup or policy re-pin was attempted. Parent canceled the
 aggregate run until all tasks integrate. User instruction authorizes a push
 after all work is complete; do not push this interim candidate or publish to
 develop/main.
+
+## AGC-MODELS local Green
+
+The assigned source fixes are in `_ask/scripts/model-decisions.py`; the earlier
+working-tree fixes in `sync-runtime-agents.py` remain intact. A first local run
+exposed that inherited model selections survived workstream confirmation but
+their efforts were stored in a detached dictionary, then omitted from `show`.
+The subsequent run exposed that `implementation_variant: luna` filtered out a
+verified newer catalog entry ending in `-newer`. The save/show effort overlay
+and catalog variant-token eligibility are now corrected. Confirmed workstream
+and exact legacy precedence remain covered by M03.
+
+Local verification passed on the current working tree: all five
+`test_agent_models` cases (M01–M05), all 17 `test_client_model_decisions`
+cases, all six `test_verification_state` cases, and
+`test-bindings-consumer-overlay.sh` (28 Python tests total). This is local
+evidence only; the candidate-bound installed task Green and exact TaskResult
+remain to be recorded after the coordinator checkpoint is frozen. No full
+CheckPlan or integration was run.
+
+## Two additional reproduced model edges
+
+Root reproduced two more accepted-contract failures before the candidate was
+frozen. M03 now reconfirms an exact, previously saved dynamic workstream after
+project consent, changes the temporary Codex adversarial role from Astra to
+Sol, and checks that the legacy workstream still resolves the live role. M02
+resubmits an unrelated hexadecimal numeric project setting. Both additions
+fail against the current source: M03 still resolves Astra, and M02 exits 2
+with `could not convert string to float` while parsing `0xDE`. Existing R1/R2/
+R3 assertions remain passing. The prior 28-test local Green predates these two
+assertions and is not final Green. Retain the current implementation plus
+these failing guards as the next Red candidate; no final fix or installed run
+has been captured yet.

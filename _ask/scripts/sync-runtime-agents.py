@@ -83,7 +83,12 @@ def parse_yaml(text: str) -> dict:
         if raw.startswith("{") and raw.endswith("}"):
             return {}
         if re.fullmatch(r"[+-]?(?:0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9_]+)(?:[eE][+-]?[0-9_]+)?)", raw):
-            return 0
+            numeric = raw.replace("_", "")
+            if re.search(r"[.eE]", numeric):
+                return float(numeric)
+            if re.match(r"^[+-]?0[xXobOB]", numeric):
+                return int(numeric, 0)
+            return int(numeric)
         return raw
 
     while i < len(lines):
