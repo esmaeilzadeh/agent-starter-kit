@@ -52,6 +52,8 @@ When the challenge writes prose, read the prepared `writing-for-agents` skill an
 
 Resolve `03-spec-challenge` with `python3 _ask/scripts/model-decisions.py resolve --work-id <id> --stage 03-spec-challenge --runtime <runtime>` and spawn the generated Spec Challenge subagent with that model. Reuse the saved Grill decision on continuation. Record model, runtime, and parent_model in spec-challenge.md. Do not ask for a routine picker or same-family approval; request only a genuine unavailable-model, capability, or scope decision, preserving the saved choices.
 
+For this project, ordinary Challenge uses **gpt-6.1-sol at high**. Use **gpt-6-astra at medium** only for a warranted independent adversarial angle. Before switching, record the reason and verify the actual model and actual effort in the challenge artifact. An exception never changes the saved project or workstream defaults.
+
 ## Structured test evidence
 
 Challenge criterion observability, required test types, review-only authority and migration scope; record an independent decision for the exact contract digests.

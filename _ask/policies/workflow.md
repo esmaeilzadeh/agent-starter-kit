@@ -178,6 +178,14 @@ Parked later-tasks in `.later/` are not live. `./ask status` reads committed car
 
 ## Model-confidence escalation
 
+Before a new workstream is created, present the runtime's project model
+proposal and reuse a submitted project decision for that repository/runtime.
+When no project decision exists, submit the complete stage selection table
+only after current capability evidence validates every model and supported
+effort. Keep this explicit project consent separate from intent approval and
+workstream acceptance. New workstreams inherit the confirmed project selection
+for their runtime; existing workstream exact choices retain precedence.
+
 First identify what is missing, regardless of confidence:
 
 - **Facts:** investigate documentation, code, observed behavior, or an experiment

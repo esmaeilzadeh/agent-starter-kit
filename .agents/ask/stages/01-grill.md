@@ -113,6 +113,16 @@ prepare it before continuing, including when resuming older work.
 
 ## One model decision
 
+Before a new workstream is created, show the project-scoped proposal with
+`./ask model decision show --project --runtime <runtime>`. Reuse the submitted
+project model decision when that runtime is already confirmed; verify current
+runtime availability at execution entry. Present one-time project choice only
+when unconfirmed, the human requests an actual change, or a capability issue
+blocks a saved selection. Record the submitted choice with
+`./ask model decision submit --project --runtime <runtime>` and its complete
+JSON selection table. Keep this model choice separate from intent approval and
+the Accept stage.
+
 Before asking for the intent confirmation, run `python3 _ask/scripts/model-decisions.py show --work-id <id> --runtime <runtime>` and present its complete stage table: role, resolved model, source, Review-to-Implement relationship, and implementation update policy. Include saved exact overrides and any legacy choices. For an older workstream without a saved policy, show that its current configured implementor remains in effect until this decision; do not claim it already approved latest-accessible.
 
 Include the implementation orchestrator model in the displayed plan. Resolve it from the selected runtime's current capability and model catalog at implementation entry, unless the human records an exact implementor override.

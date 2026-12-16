@@ -34,6 +34,44 @@ families:
 
 implementation_family: gpt
 implementation_variant: luna
+
+# Unconfirmed project proposal only. Submission is required before workstreams
+# inherit this matrix; copying the runtime config never grants consent.
+project_proposal:
+  00-explore:
+    model: gpt-6-luna
+    reasoning_effort: high
+  01-grill:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+  02-spec:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+  03-spec-challenge:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+  04-spec-change:
+    model: gpt-6-luna
+    reasoning_effort: high
+  05-plan:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+  06-implement:
+    model: gpt-6-luna
+    reasoning_effort: high
+  07-review:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+  08-refactor:
+    model: gpt-6-luna
+    reasoning_effort: high
+  09-verify:
+    model: gpt-6-luna
+    reasoning_effort: high
+  10-accept:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+
 handoff:
   capabilities:
     catalog: unknown

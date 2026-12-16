@@ -12,6 +12,16 @@ Do not put slugs in `.agents/ask/stages/*.md` or in `models.defaults.yaml`.
 4. `models.defaults.yaml` (role or pool)
 5. `runtimes/<id>.yaml` (slug)
 
+Project model decisions are stored separately under `model_plans.<runtime>` in
+`.agents/ask.local/bindings/models.yaml`. A runtime proposal in its binding is
+unconfirmed until a complete project selection is explicitly submitted. The
+submission validates each native model and, for Codex, each effort against
+current authenticated capability evidence. A confirmed project selection is
+inherited by new workstreams for that runtime; explicit workstream and legacy
+choices retain precedence. Other repositories and runtimes keep separate
+consent. Copying project configuration seeds the unconfirmed proposal only; it
+does not create a submitted decision.
+
 An unqualified slug applies only to the runtime being generated.
 The workstream overlay is checked before ambient model variables, so an exact
 saved stage choice cannot be replaced by the environment. Grill records the

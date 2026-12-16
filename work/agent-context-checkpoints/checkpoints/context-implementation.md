@@ -73,3 +73,22 @@ pass locally against the current working tree. This correction does not change
 product assertions or claim historical Red for the new fixture path. Next:
 commit test and owned notes only, refresh installed checkout trust, and run a
 fresh immutable task-scoped Red with production paths excluded.
+
+## Reproduced project-consent defects and regression Red
+
+Root reproduced two accepted-contract defects in the in-progress implementation:
+project `submit` without an explicit `submission` currently succeeds because the
+CLI defaults to `confirm`; and a legacy-saved existing workstream with Codex,
+LOW risk, exact policy, and no overrides changes its full resolved model/effort
+table after project consent. Added assertions to existing M04 and M03 to cover
+those cases without changing IDs or obligations. Local five-case run against
+current candidate code failed only those assertions: M04 accepted the missing
+choice, and M03 changed the table. The affected 17-test client-model regression
+run also failed `test_decision_persistence`: the established exact-override row
+now includes `reasoning_effort: high`, where the legacy contract expects that
+field absent. Preserve this as compatibility evidence and correct precedence.
+No source project consent has been saved. Next: commit the current in-scope
+implementation with these regressions as the immutable Red candidate, retain
+its task-scoped run, then fix only explicit-choice validation and existing
+workstream/project precedence before Green. Keep existing workstream choices
+and runtime-specific consent isolated.

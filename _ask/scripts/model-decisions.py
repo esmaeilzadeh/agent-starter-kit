@@ -50,6 +50,59 @@ def load_inputs(work_id: str):
     return path, bind, defaults, consumer, work
 
 
+def project_config_path(*, write: bool = False) -> Path:
+    root = ROOT.resolve()
+    local = root / '.agents' / 'ask.local' / 'bindings'
+    for path in (root / '.agents', root / '.agents' / 'ask.local', local):
+        if path.is_symlink():
+            raise ValueError(f'refuse symlinked project model path: {path}')
+    target = local / 'models.yaml'
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise ValueError('project models path must be a regular file')
+    if not target.resolve(strict=False).is_relative_to(root):
+        raise ValueError('project models path escapes project root')
+    if write:
+        return target
+    if target.is_file():
+        return target
+    return root / '_ask' / 'bindings' / 'models.yaml'
+
+
+def project_plan(consumer: dict, runtime: str) -> dict:
+    plans = consumer.get('model_plans') or {}
+    if not isinstance(plans, dict):
+        raise ValueError('project model_plans must map runtimes to submitted decisions')
+    plan = plans.get(runtime) or {}
+    if not isinstance(plan, dict):
+        raise ValueError(f'project model plan for {runtime} must be an object')
+    return plan if plan.get('status') == 'confirmed' and plan.get('runtime') == runtime else {}
+
+
+def project_consumer(consumer: dict, runtime: str) -> dict:
+    plan = project_plan(consumer, runtime)
+    if not plan:
+        return consumer
+    effective = dict(consumer)
+    overlay = dict(consumer.get(runtime) or {})
+    selections = plan.get('selections') or {}
+    if not isinstance(selections, dict):
+        raise ValueError(f'project model selections for {runtime} must be a mapping')
+    for stage, selection in selections.items():
+        if not isinstance(selection, dict) or not isinstance(selection.get('model'), str):
+            raise ValueError(f'invalid project model selection for {runtime} {stage}')
+        overlay[stage] = selection['model']
+    effective[runtime] = overlay
+    efforts = dict(consumer.get('reasoning_effort') or {})
+    codex_efforts = dict(efforts.get('codex') or {})
+    for stage, selection in selections.items():
+        if isinstance(selection.get('reasoning_effort'), str):
+            codex_efforts[stage] = selection['reasoning_effort']
+    if codex_efforts:
+        efforts['codex'] = codex_efforts
+    effective['reasoning_effort'] = efforts
+    return effective
+
+
 def yaml_scalar(value) -> str:
     if isinstance(value, str):
         reserved = {
@@ -165,6 +218,138 @@ def capability(runtime: str) -> dict:
     return report
 
 
+def project_inputs(runtime: str):
+    bind = _MODELS.bindings_dir(ROOT)
+    defaults = _MODELS.load_yaml(bind / 'models.defaults.yaml')
+    consumer = _MODELS.load_yaml(project_config_path())
+    cfg = runtime_config(bind, runtime)
+    return bind, defaults, consumer, cfg
+
+
+def show_project(runtime: str) -> dict:
+    _bind, defaults, consumer, cfg = project_inputs(runtime)
+    risk = effective_risk({}, consumer, os.environ)
+    env = dict(os.environ)
+    env['ASK_RISK'] = risk
+    selections = model_table(runtime, risk, defaults, cfg, consumer, {}, env)
+    saved = project_plan(consumer, runtime)
+    if not saved and runtime == 'codex':
+        proposal = cfg.get('project_proposal') or {}
+        if not isinstance(proposal, dict) or set(proposal) != set(_MODELS.STAGES):
+            raise ValueError('Codex project proposal must define every stage')
+        for stage in _MODELS.STAGES:
+            item = proposal[stage]
+            if not isinstance(item, dict):
+                raise ValueError(f'invalid Codex project proposal for {stage}')
+            model = item.get('model')
+            effort = item.get('reasoning_effort')
+            selections[stage].update(model=_MODELS.validate_model(model, runtime, stage),
+                                     source='proposal', reasoning_effort=effort)
+    return {
+        'runtime': runtime,
+        'risk': risk,
+        'confirmed': bool(saved),
+        'implementation_policy': saved.get('implementation_policy', 'exact'),
+        'policy_confirmed': bool(saved),
+        'selections': selections,
+        'review_relationship': {
+            'review_stage': '07-review',
+            'implementation_stage': '06-implement',
+            'review_model': selections['07-review']['model'],
+            'implementation_model': selections['06-implement']['model'],
+        },
+    }
+
+
+def save_project(runtime: str, decision: dict) -> dict:
+    if not isinstance(decision, dict):
+        raise ValueError('project model decision must be an object')
+    submission = decision.get('submission')
+    if isinstance(submission, dict):
+        submission = submission.get('choice')
+    if submission not in ('confirm', 'change'):
+        raise ValueError('project submission must be confirm or change')
+    policy = decision.get('implementation_policy', 'exact')
+    if policy not in ('exact', 'latest-accessible'):
+        raise ValueError('implementation_policy must be exact or latest-accessible')
+    requested = decision.get('overrides')
+    if not isinstance(requested, dict):
+        raise ValueError('project submission requires a stage-to-selection mapping')
+    unknown = set(requested) - set(_MODELS.STAGES)
+    if unknown:
+        raise ValueError(f'project submission names unknown stage: {sorted(unknown)[0]}')
+    missing = set(_MODELS.STAGES) - set(requested)
+    if missing:
+        raise ValueError(f'project submission is missing stage: {sorted(missing)[0]}')
+
+    catalog = runtime_request(runtime, 'catalog')
+    if catalog.get('authenticated') is not True or catalog.get('access_verified') is not True:
+        raise ValueError(f'{runtime} catalog capability/access evidence is missing')
+    models = catalog.get('models')
+    efforts = catalog.get('efforts')
+    if (not isinstance(models, list) or not models or not all(isinstance(item, str) for item in models)
+            or not isinstance(efforts, dict)):
+        raise ValueError(f'{runtime} catalog is missing model/effort capability evidence')
+
+    selections = {}
+    for stage in _MODELS.STAGES:
+        raw = requested[stage]
+        if not isinstance(raw, dict) or set(raw) - {'model', 'reasoning_effort'}:
+            raise ValueError(f'invalid model selection for {runtime} {stage}')
+        model = raw.get('model')
+        if not isinstance(model, str) or not model:
+            raise ValueError(f'missing model for {runtime} {stage}')
+        if model not in models:
+            raise ValueError(f'model unavailable for {runtime} {stage}: {model}')
+        row = {'model': model, 'source': 'project-submission'}
+        if runtime == 'codex':
+            effort = raw.get('reasoning_effort')
+            if not isinstance(effort, str) or effort not in _MODELS.CODEX_EFFORTS:
+                raise ValueError(f'missing or invalid effort for codex {stage}')
+            supported = efforts.get(model)
+            if not isinstance(supported, list) or effort not in supported:
+                raise ValueError(f'effort unavailable for {model} at codex {stage}: {effort}')
+            row['reasoning_effort'] = effort
+        elif 'reasoning_effort' in raw:
+            raise ValueError(f'reasoning effort is unsupported for {runtime}: {stage}')
+        selections[stage] = row
+
+    path = project_config_path(write=True)
+    consumer = _MODELS.load_yaml(path) if path.is_file() else {}
+    plans = consumer.get('model_plans') or {}
+    if not isinstance(plans, dict):
+        raise ValueError('project model_plans must map runtimes to submitted decisions')
+    previous = plans.get(runtime) or {}
+    if submission == 'confirm' and isinstance(previous, dict) and previous.get('status') == 'confirmed':
+        if previous.get('selections') != selections or previous.get('implementation_policy') != policy:
+            raise ValueError('changing a confirmed project model plan requires submission=change')
+        return previous
+
+    plans = dict(plans)
+    result = {
+        'status': 'confirmed',
+        'source': 'project-submission',
+        'submission': submission,
+        'runtime': runtime,
+        'implementation_policy': policy,
+        'selections': selections,
+        'review_relationship': {
+            'review_stage': '07-review', 'implementation_stage': '06-implement',
+            'review_model': selections['07-review']['model'],
+            'implementation_model': selections['06-implement']['model'],
+        },
+    }
+    decision_ref = decision.get('decision_ref')
+    if decision_ref is not None:
+        if not isinstance(decision_ref, str) or not decision_ref.strip():
+            raise ValueError('decision_ref must be a nonempty string')
+        result['decision_ref'] = decision_ref
+    plans[runtime] = result
+    consumer['model_plans'] = plans
+    write_record(path, consumer)
+    return result
+
+
 def resolve_implementor(work_id: str, runtime: str | None = None) -> str:
     _path, bind, defaults, consumer, work = load_inputs(work_id)
     runtime = runtime or work.get('runtime') or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
@@ -218,10 +403,13 @@ def resolve_implementor(work_id: str, runtime: str | None = None) -> str:
 def model_table(runtime: str, risk: str, defaults: dict, runtime_cfg: dict,
                 consumer: dict, work: dict, env: dict, submitted: set[str] | None = None):
     submitted = submitted or set()
+    effective_consumer = project_consumer(consumer, runtime)
+    saved_project = project_plan(consumer, runtime)
+    project_selections = saved_project.get('selections') or {}
     resolved = {}
     for stage in _MODELS.STAGES:
         model = _MODELS.validate_model(
-            _MODELS.resolve_slug(stage, runtime, defaults, runtime_cfg, consumer, work, env),
+            _MODELS.resolve_slug(stage, runtime, defaults, runtime_cfg, effective_consumer, work, env),
             runtime, stage,
         )
         configured = _MODELS.value_from_overlay(work, stage, runtime)
@@ -234,6 +422,8 @@ def model_table(runtime: str, risk: str, defaults: dict, runtime_cfg: dict,
             source = 'environment'
         elif env.get(_MODELS.env_stage_key(stage)) is not None:
             source = 'environment'
+        elif stage in project_selections:
+            source = 'project-submission'
         elif _MODELS.value_from_overlay(consumer, stage, runtime) is not _MODELS.MISSING:
             source = 'project-config'
         else:
@@ -243,6 +433,9 @@ def model_table(runtime: str, risk: str, defaults: dict, runtime_cfg: dict,
             'model': model,
             'source': source,
         }
+        effort = _MODELS.resolve_effort(stage, model, runtime_cfg, effective_consumer, work, env)
+        if effort is not None:
+            resolved[stage]['reasoning_effort'] = effort
     return resolved
 
 
@@ -401,14 +594,21 @@ def show(work_id: str, runtime: str | None = None) -> dict:
     env['ASK_RISK'] = risk
     selections = model_table(runtime, risk, defaults, cfg, consumer, work, env)
     saved = work.get('model_plan') or {}
-    confirmed = saved.get('status') == 'confirmed' and saved.get('runtime') == runtime
-    if confirmed and isinstance(saved.get('explicit_effort_overrides'), list):
+    work_confirmed = saved.get('status') == 'confirmed' and saved.get('runtime') == runtime
+    inherited_project = project_plan(consumer, runtime)
+    confirmed = work_confirmed or bool(inherited_project)
+    if work_confirmed:
+        confirmed_plan = saved
+    else:
+        confirmed_plan = inherited_project
+    if work_confirmed and isinstance(saved.get('explicit_effort_overrides'), list):
         for stage in saved['explicit_effort_overrides']:
             if isinstance(stage, str) and stage in selections:
                 chosen = _MODELS.value_from_overlay(work.get('reasoning_effort') or {}, stage, runtime)
                 if chosen is not _MODELS.MISSING:
                     selections[stage]['reasoning_effort'] = chosen
-    policy = saved.get('implementation_policy') if confirmed else 'legacy-configured'
+    policy = (confirmed_plan.get('implementation_policy') if confirmed
+              else 'legacy-configured')
     return {
         'runtime': runtime,
         'risk': risk,
@@ -433,6 +633,7 @@ def resolve(work_id: str, stage: str, runtime: str | None = None) -> str:
     if stage not in _MODELS.STAGES:
         raise ValueError(f'unknown model stage: {stage}')
     cfg = runtime_config(bind, runtime)
+    consumer = project_consumer(consumer, runtime)
     env = dict(os.environ)
     env['ASK_RISK'] = effective_risk(work, consumer, env)
     return _MODELS.validate_model(
@@ -617,9 +818,12 @@ def consult(work_id: str, request: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest='command', required=True)
+    project_commands = {'save', 'submit', 'show', 'resolve', 'resolve-implementor'}
     for command in ('save', 'submit', 'show', 'resolve', 'resolve-implementor', 'capability', 'decide', 'consult'):
         sub = subparsers.add_parser(command)
-        sub.add_argument('--work-id', required=True)
+        sub.add_argument('--work-id')
+        if command in project_commands:
+            sub.add_argument('--project', action='store_true')
         if command in {'save', 'submit'}:
             sub.add_argument('--runtime')
             sub.add_argument('--risk')
@@ -630,6 +834,13 @@ def main() -> int:
         if command == 'resolve':
             sub.add_argument('--stage', required=True)
     args = parser.parse_args()
+    if args.command in project_commands and args.project:
+        if args.work_id:
+            parser.error('--project and --work-id are mutually exclusive')
+        if not getattr(args, 'runtime', None):
+            parser.error('--project requires --runtime')
+    elif args.command != 'capability' and not args.work_id:
+        parser.error(f'{args.command} requires --work-id unless --project is selected')
     if args.command in {'decide', 'consult'}:
         import sys
         request = json.load(sys.stdin)
@@ -655,17 +866,24 @@ def main() -> int:
                 raise ValueError('overrides must be a stage-to-model mapping')
             overrides.update(dict(item.split('=', 1) for item in args.override))
         decision.setdefault('submission', 'confirm')
-        plan = save(args.work_id, decision)
+        plan = save_project(args.runtime, decision) if args.project else save(args.work_id, decision)
         print(json.dumps(plan, ensure_ascii=False))
     elif args.command == 'show':
-        print(json.dumps(show(args.work_id, args.runtime), ensure_ascii=False))
+        plan = show_project(args.runtime) if args.project else show(args.work_id, args.runtime)
+        print(json.dumps(plan, ensure_ascii=False))
     elif args.command == 'resolve-implementor':
-        print(resolve_implementor(args.work_id, args.runtime))
+        if args.project:
+            print(show_project(args.runtime)['selections']['06-implement']['model'])
+        else:
+            print(resolve_implementor(args.work_id, args.runtime))
     elif args.command == 'capability':
         runtime = args.runtime or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
         print(json.dumps(capability(runtime), ensure_ascii=False))
     else:
-        print(resolve(args.work_id, args.stage, args.runtime))
+        if args.project:
+            print(show_project(args.runtime)['selections'][args.stage]['model'])
+        else:
+            print(resolve(args.work_id, args.stage, args.runtime))
     return 0
 
 
@@ -673,6 +891,9 @@ if __name__ == '__main__':
     import sys
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except json.JSONDecodeError as exc:
+        print(f'model-decisions: invalid JSON: {exc}', file=sys.stderr)
+        raise SystemExit(2)
+    except (OSError, ValueError) as exc:
         print(f'model-decisions: {exc}', file=sys.stderr)
         raise SystemExit(2)

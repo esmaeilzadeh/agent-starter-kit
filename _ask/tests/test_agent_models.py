@@ -261,6 +261,20 @@ class AgentModelTests(unittest.TestCase):
     def test_workstream_and_legacy_exact_choices_override_project_inheritance(self):
         project_path = self.project_models_path()
         project_record = yaml.safe_load(project_path.read_text(encoding="utf-8"))
+        api = self.decision_api()
+        existing = self.root / "work/existing-before-project"
+        existing.mkdir(parents=True)
+        existing_path = existing / "models.yaml"
+        api.save("existing-before-project", {
+            "runtime": "codex", "risk": "LOW", "submission": "confirm",
+            "implementation_policy": "exact", "overrides": {},
+        })
+        saved_before = api.show("existing-before-project", "codex")
+        existing_bytes = existing_path.read_bytes()
+        original_table = {
+            stage: (item["model"], item.get("reasoning_effort"))
+            for stage, item in saved_before["selections"].items()
+        }
         project_record["model_plans"] = {"codex": {
             "status": "confirmed", "runtime": "codex", "implementation_policy": "exact",
             "selections": {stage: {"model": model, "reasoning_effort": "high"}
@@ -281,7 +295,6 @@ class AgentModelTests(unittest.TestCase):
             encoding="utf-8",
         )
         before_confirmed = work_path.read_bytes()
-        api = self.decision_api()
         shown_before_change = api.show("existing", "codex")
         self.assertTrue(shown_before_change["confirmed"])
         self.assertEqual(shown_before_change["selections"]["06-implement"]["model"], "gpt-6-astra")
@@ -297,6 +310,19 @@ class AgentModelTests(unittest.TestCase):
         ))
         self.assertEqual(changed.returncode, 0, changed.stderr or changed.stdout)
         self.assertNotEqual(project_path.read_bytes(), before_project)
+        saved_after = api.show("existing-before-project", "codex")
+        inherited_table = {
+            stage: (item["model"], item.get("reasoning_effort"))
+            for stage, item in saved_after["selections"].items()
+        }
+        self.assertEqual(inherited_table, original_table,
+                         "new project consent must not change an existing workstream plan")
+        self.assertEqual(existing_path.read_bytes(), existing_bytes)
+        for stage, (model, _effort) in original_table.items():
+            self.assertEqual(api.resolve("existing-before-project", stage, "codex"), model)
+        self.assertEqual(api.resolve_implementor("existing-before-project", "codex"),
+                         original_table["06-implement"][0])
+        self.assertEqual(existing_path.read_bytes(), existing_bytes)
         shown = api.show("existing", "codex")
         self.assertTrue(shown["confirmed"])
         self.assertEqual(shown["selections"]["06-implement"]["model"], "gpt-6-astra")
@@ -335,6 +361,18 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(native_path.read_bytes(), native_bytes)
 
     def test_invalid_or_unavailable_project_submission_preserves_consent(self):
+        unconfirmed = self.temp_root / "choice-required"
+        self._seed_project(unconfirmed)
+        unconfirmed_path = self.project_models_path(unconfirmed)
+        unconfirmed_before = unconfirmed_path.read_bytes()
+        missing_choice = self.selection_payload()
+        missing_choice.pop("submission")
+        missing = self.project_submit(missing_choice, root=unconfirmed)
+        self.assertNotEqual(missing.returncode, 0,
+                            "project consent must require an explicit confirm or change choice")
+        self.assertEqual(unconfirmed_path.read_bytes(), unconfirmed_before)
+        self.assertNotIn("model_plans", yaml.safe_load(unconfirmed_path.read_text(encoding="utf-8")))
+
         initial = self.project_submit()
         self.assertEqual(initial.returncode, 0, initial.stderr or initial.stdout)
         path = self.project_models_path()
