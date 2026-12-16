@@ -91,16 +91,22 @@ class AgentCheckpointTests(unittest.TestCase):
         module = self.load_utility()
         note = self.note()
         updated = datetime.fromisoformat(note.read_text().splitlines()[1].split(": ", 1)[1])
-        times = iter((updated + timedelta(seconds=59), updated + timedelta(seconds=60),
-                      updated + timedelta(seconds=4), updated + timedelta(seconds=5)))
-        with patch.object(module, "_now", side_effect=lambda: next(times)):
-            self.assertFalse(module.is_due(note, 60))
-            self.assertTrue(module.is_due(note, 60))
-            self.assertFalse(module.is_due(note, 5))
-            self.assertTrue(module.is_due(note, 5))
+        with patch.dict(module.os.environ, {}, clear=False):
+            module.os.environ.pop("ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS", None)
+            times = iter((updated + timedelta(seconds=59), updated + timedelta(seconds=60)))
+            with patch.object(module, "_now", side_effect=lambda: next(times)):
+                self.assertEqual(module.interval(), 60)
+                self.assertFalse(module.is_due(note, module.interval()))
+                self.assertTrue(module.is_due(note, module.interval()))
+            module.os.environ["ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"] = "5"
+            times = iter((updated + timedelta(seconds=4), updated + timedelta(seconds=5)))
+            with patch.object(module, "_now", side_effect=lambda: next(times)):
+                self.assertEqual(module.interval(), 5)
+                self.assertFalse(module.is_due(note, module.interval()))
+                self.assertTrue(module.is_due(note, module.interval()))
         before = self.ask("agent-checkpoint", "due", "--work-id", "w", "--actor", "coordinator")
         self.assertEqual(before.returncode, 0, before.stderr)
-        self.assertIn(before.stdout.strip(), {"true", "false"})
+        self.assertEqual(before.stdout.strip(), "false")
         waiting = self.save("waiting", "question=which API?\nnext action=await answer")
         self.assertEqual(waiting.returncode, 0, waiting.stderr or waiting.stdout)
         read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "coordinator")
@@ -124,6 +130,7 @@ class AgentCheckpointTests(unittest.TestCase):
                            "coordinator", env={"ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS": invalid})
             self.assertNotEqual(due.returncode, 0, invalid)
             self.assertIn("interval", (due.stderr + due.stdout).lower(), invalid)
+            self.assertEqual(path.read_bytes(), before, invalid)
 
     def test_failed_atomic_replace_preserves_previous_checkpoint(self):
         saved = self.save(summary="old complete summary")
@@ -146,7 +153,7 @@ class AgentCheckpointTests(unittest.TestCase):
         child = self.save(summary="child note", actor="child", assignment="job-1")
         self.assertEqual(child.returncode, 0, child.stderr or child.stdout)
         outside = self.root.parent / (self.root.name + "-sentinel")
-        outside.write_text("sentinel")
+        outside.write_text("outside-content-secret-9")
         self.addCleanup(lambda: outside.unlink(missing_ok=True))
         coordinator_bytes = self.note().read_bytes()
         child_bytes = self.note(assignment="job-1").read_bytes()
@@ -177,34 +184,77 @@ class AgentCheckpointTests(unittest.TestCase):
             result = self.ask("agent-checkpoint", "save", "--work-id", "w", "--actor", actor,
                               "--assignment-id", assignment, "--status", "waiting", input="unsafe")
             self.assertNotEqual(result.returncode, 0, target_kind or assignment)
-            self.assertEqual(outside.read_text(), "sentinel")
-            if target_kind is None:
-                self.assertEqual(self.note().read_bytes(), coordinator_bytes)
-                self.assertEqual(self.note(assignment="job-1").read_bytes(), child_bytes)
+            read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", actor,
+                            "--assignment-id", assignment)
+            self.assertNotEqual(read.returncode, 0, target_kind or assignment)
+            self.assertNotIn("outside-content-secret-9", read.stdout + read.stderr)
+            self.assertEqual(outside.read_text(), "outside-content-secret-9")
+            self.assertEqual(self.note().read_bytes(), coordinator_bytes)
+            self.assertEqual(self.note(assignment="job-1").read_bytes(), child_bytes)
         self.assertNotEqual(coordinator_bytes, child_bytes)
 
     def test_fresh_process_clarification_and_recovery_lifecycle(self):
         authority = "work/w/intent.md and work/w/inner-loop/tasks.yaml"
+        (self.root / "work/w/inner-loop").mkdir(parents=True, exist_ok=True)
+        (self.root / "work/w/intent.md").write_text("approved intent: checkpoint feature\n")
+        (self.root / "work/w/inner-loop/tasks.yaml").write_text("task: AGC-CHECKPOINT\nscope: approved\n")
+        answer_path = self.root / "work/w/answer.md"
+        answer = "Use the existing public CLI; retain the approved seven-case scope."
+        running = (f"stage=06\nscope=AGC-CHECKPOINT\napprovals=intent, plan, test plan\n"
+                   f"authority={authority}\nchild logical=job-1 native=native-9 "
+                   "path=work/w/checkpoints/job-1.md\nnext action=dispatch job-1")
         for status, summary in (
-            ("running", f"stage=06\nscope=AGC-CHECKPOINT\nauthority={authority}\nchild=job-1 native=native-9 path=work/w/checkpoints/job-1.md"),
-            ("waiting", "question=which field?\nnext action=return for recorded answer"),
-            ("interrupted", "reason=process restart\nnext action=inspect Git and runner state"),
-            ("complete", "decision=answer recorded at work/w/answer.md\nnext action=resume job-1"),
+            ("running", running),
+            ("interrupted", f"reason=process restart\nauthority={authority}\n"
+             "next action=inspect Git and runner state, budget, scope, one-writer and clean-tree gates"),
         ):
             result = self.save(status, summary)
             self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
             read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "coordinator")
             self.assertEqual(read.returncode, 0, read.stderr)
             self.assertIn(f"status: {status}", read.stdout)
-            self.assertIn(summary.splitlines()[0], read.stdout)
-        child = self.save("complete", "scope=AGC-CHECKPOINT\nanswer=work/w/answer.md",
-                          actor="child", assignment="job-1")
+            self.assertIn(summary, read.stdout)
+        child_waiting = ("scope=AGC-CHECKPOINT\nquestion=which field?\nartifact=work/w/intent.md\n"
+                         "next action=wait for recorded answer")
+        child = self.save("waiting", child_waiting, actor="child", assignment="job-1")
         self.assertEqual(child.returncode, 0, child.stderr or child.stdout)
         child_read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "child",
                               "--assignment-id", "job-1")
         self.assertEqual(child_read.returncode, 0, child_read.stderr)
+        self.assertIn("status: waiting", child_read.stdout)
+        self.assertIn(child_waiting, child_read.stdout)
+        waiting = (f"stage=06\nscope=AGC-CHECKPOINT\napprovals=intent, plan, test plan\n"
+                   f"authority={authority}\nquestion=which field?\nquestion artifact=work/w/checkpoints/job-1.md\n"
+                   "child logical=job-1 native=native-9 path=work/w/checkpoints/job-1.md\nnext action=record answer")
+        self.assertEqual(self.save("waiting", waiting).returncode, 0)
+        read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "coordinator")
+        self.assertIn("status: waiting", read.stdout)
+        self.assertIn(waiting, read.stdout)
+        answer_path.write_text(answer + "\n")
+        resumed = (f"stage=06\nscope=AGC-CHECKPOINT\napprovals=intent, plan, test plan\n"
+                   f"authority={authority}\nanswer artifact=work/w/answer.md\nanswer={answer}\n"
+                   "child logical=job-1 native=native-9 path=work/w/checkpoints/job-1.md\nnext action=resume assignment job-1")
+        self.assertEqual(self.save("running", resumed).returncode, 0)
+        read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "coordinator")
+        self.assertIn(resumed, read.stdout)
+        child_running = ("scope=AGC-CHECKPOINT\nanswer artifact=work/w/answer.md\n"
+                         "next action=continue same assignment job-1")
+        self.assertEqual(self.save("running", child_running, actor="child", assignment="job-1").returncode, 0)
+        child_read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "child",
+                              "--assignment-id", "job-1")
+        self.assertIn("status: running", child_read.stdout)
+        self.assertIn(child_running, child_read.stdout)
+        child_complete = "scope=AGC-CHECKPOINT\nanswer artifact=work/w/answer.md\nresult=completed same assignment"
+        self.assertEqual(self.save("complete", child_complete, actor="child", assignment="job-1").returncode, 0)
+        child_read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "child",
+                              "--assignment-id", "job-1")
         self.assertIn("status: complete", child_read.stdout)
-        self.assertIn("answer=work/w/answer.md", child_read.stdout)
+        self.assertIn(child_complete, child_read.stdout)
+        complete = resumed.replace("next action=resume assignment job-1", "next action=close AGC-CHECKPOINT")
+        self.assertEqual(self.save("complete", complete).returncode, 0)
+        read = self.ask("agent-checkpoint", "read", "--work-id", "w", "--actor", "coordinator")
+        self.assertIn("status: complete", read.stdout)
+        self.assertIn(complete, read.stdout)
         second = self.save("running", "separate assignment", actor="child", assignment="job-2")
         self.assertEqual(second.returncode, 0, second.stderr or second.stdout)
         self.assertNotEqual(self.note(assignment="job-1").read_bytes(),
@@ -216,16 +266,28 @@ class AgentCheckpointTests(unittest.TestCase):
         policy = self.root / "_ask/policies/delegation.md"
         self.assertTrue(policy.is_file())
         shared = policy.read_text(encoding="utf-8")
-        self.assertIn("fresh", shared.lower())
-        self.assertIn("clarification", shared.lower())
-        self.assertIn("same-assignment", shared.lower())
-        self.assertIn("credentials", shared.lower())
+        clauses = (
+            "fresh context", "work ID, task ID, approved scope", "existing authority and artifact paths",
+            "required runtime instructions", "relevant source access", "do not copy the coordinator's transcript",
+            "checkpoint `waiting` and return the question with", "records the answer in the",
+            "resumes that assignment", "same-assignment resume", "Save `running`, `waiting`, `interrupted`, or `complete` immediately",
+            "At available execution boundaries during active work, save when due", "Due checks never gate a transition save",
+            "read the relevant checkpoints and authority references", "actual Git and runner state", "available budget",
+            "approved scope", "one-writer and clean-tree gates", "progress, changed files and commits, verification, questions, decisions and reasons, uncertainties, and next actions",
+            "Exclude credentials and private chain-of-thought", "grants no execution, approval, runner, or verification authority",
+        )
+        normalized_shared = " ".join(shared.lower().split())
+        for clause in clauses:
+            self.assertIn(" ".join(clause.lower().split()), normalized_shared, clause)
+        stages = ("explore", "grill", "spec", "spec-challenge", "spec-change", "plan",
+                  "implement", "review", "refactor", "verify", "accept")
+        stage_names = {f"kit-{index:02d}-{name}" for index, name in enumerate(stages)}
         for runtime, pattern in (("cursor", ".cursor/agents/kit-*.md"),
                                  ("claude", ".claude/agents/kit-*.md"),
                                  ("codex", ".codex/agents/kit-*.toml"),
                                  ("opencode", ".opencode/agents/kit-*.md")):
             files = list(self.root.glob(pattern))
-            self.assertTrue(files, runtime)
+            self.assertEqual({item.stem for item in files}, stage_names, runtime)
             self.assertTrue(all("delegation.md" in item.read_text(encoding="utf-8")
                                 for item in files), runtime)
         session = (self.root / ".agents/ask/session.md").read_text(encoding="utf-8")
@@ -234,8 +296,8 @@ class AgentCheckpointTests(unittest.TestCase):
         self.assertIn("delegation.md", task_loop)
         codex = (self.root / ".agents/ask/bindings/templates/agent.toml.tpl").read_text()
         self.assertIn("native schema", codex.lower())
-        self.assertIn("available budget", shared.lower())
-        self.assertIn("approval", shared.lower())
+        self.assertIn("no-history", codex.lower())
+        self.assertIn("preserve this assignment's own history when resuming it", codex.lower())
 
     def test_checkpoint_identity_exclusion_preserves_source_and_mode_guards(self):
         ignore = self.root / ".gitignore"
@@ -262,6 +324,7 @@ class AgentCheckpointTests(unittest.TestCase):
         self.assertEqual((self.root / "calls.log").read_text().splitlines(), calls)
         source = self.root / "app.py"
         source.write_text("VALUE = 'changed source'\n")
+        note.write_text("source changed alongside regular note\n")
         changed = self.ask("verify")
         self.assertEqual(changed.returncode, 0, changed.stdout + changed.stderr)
         self.assertEqual(len((self.root / "calls.log").read_text().splitlines()), len(calls) + 1)
@@ -272,11 +335,21 @@ class AgentCheckpointTests(unittest.TestCase):
         self.ask("verify")
         self.assertEqual(len((self.root / "calls.log").read_text().splitlines()), len(calls) + 2)
         executable.unlink()
+        no_exec = self.ask("verify")
+        self.assertEqual(no_exec.returncode, 0, no_exec.stdout + no_exec.stderr)
+        self.assertEqual(len((self.root / "calls.log").read_text().splitlines()), len(calls) + 3)
+        receipt = (self.root / "verification-result.json").read_bytes()
         symlink = self.root / "work/w/checkpoints/link.md"
         symlink.symlink_to("../../app.py")
         self.commit("symlink checkpoint")
         self.ask("verify")
-        self.assertEqual(len((self.root / "calls.log").read_text().splitlines()), len(calls) + 3)
+        self.assertEqual(len((self.root / "calls.log").read_text().splitlines()), len(calls) + 4)
+        self.assertNotEqual((self.root / "verification-result.json").read_bytes(), receipt)
+        note.write_text("uncommitted operational note\n")
+        dirty_note = self.ask("check-clean")
+        self.assertNotEqual(dirty_note.returncode, 0)
+        self.assertIn("work/w/checkpoints/coordinator.md", dirty_note.stdout + dirty_note.stderr)
+        note.write_text("source changed alongside regular note\n")
         source.write_text("VALUE = 'uncommitted source'\n")
         dirty = self.ask("check-clean")
         self.assertNotEqual(dirty.returncode, 0)
@@ -284,7 +357,8 @@ class AgentCheckpointTests(unittest.TestCase):
         policy_path = self.root / "_ask/policies/delegation.md"
         self.assertTrue(policy_path.is_file())
         policy = policy_path.read_text(encoding="utf-8")
-        self.assertIn("approval", policy.lower())
+        self.assertIn("grants no execution, approval, runner, or verification authority",
+                      " ".join(policy.lower().split()))
 
 
 if __name__ == "__main__":

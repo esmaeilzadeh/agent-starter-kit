@@ -1,53 +1,51 @@
 # AGC-CHECKPOINT implementation checkpoint
 
 Status: running. Task: AGC-CHECKPOINT. Workstream: agent-context-checkpoints.
-Updated: 2026-12-15 20:48 UTC (cooperative update).
+Updated: 2026-12-16 (cooperative update).
 
 ## Scope and authority
 
-Implement the pinned AGC-CHECKPOINT outcome on `agent/agent-context-checkpoints`.
-The accepted spec, seven named cases, and owned paths are pinned by the current
-workstream entry. This note records operational state; it grants no approval or
-verification authority.
+Implementation and local verification repairs remain within AGC-CHECKPOINT's
+approved test path and existing seven named cases. The accepted spec, task, and
+ownership are unchanged. This note records operational state and grants no
+execution, approval, runner, or verification authority.
 
 ## Current state
 
-- TaskGraph revision 2: AGC-CHECKPOINT running; AGC-MODELS pending.
-- Starting source: `78fa728f`.
-- Test commit `57db2fe9` first had a setup-error run; `86c7bed9` corrected the
-  fixture package path and produced assertion Red run `f37873b4` for all seven
-  cases. Both runs are retained; the assertion run is checkpointed publicly.
-- Follow-up fixture corrections add the scripts import path, optional policy copy,
-  and ignored verification counter. Fixture-only commit `1969d254` produced a
-  second, valid assertion Red through installed `askit`: run
-  `8878b154567f4e8f8f95dd06ee336946`, all seven mapped cases failed as
-  `behavior_assertion`, collection OK. It is retained with installed
-  `askit inner-loop checkpoint-run`; the earlier Red remains retained too.
-- Current Green source passes all seven tests locally. The mandatory CheckPlan
-  entry and public shell completion path are being added before the candidate
-  commit. Use installed `askit` for workflow evidence and `./ask` only as the
-  candidate behavior under test.
-- After adding those callers, all seven checkpoint tests pass; the six existing
-  verification-state tests pass; direct completion lookup shows the command,
-  operations, and flags. `./ask sync` regenerated four runtime projections and
-  `git diff --check` passes. Installed trust was refreshed for scoped executable
-  changes after inspecting the completion and dispatcher diffs.
-- Relevant shared patterns identified: `inner_loop.checkpoint._atomic_write`,
-  `verification.state._files`, and the existing verification-state fixtures.
-
-## Decisions and risks
-
-- Keep checkpoint Markdown actor-supplied; the utility adds identity/status/time.
-- Use same-directory atomic replacement and reject unsafe filesystem targets.
-- Extend verification identity exclusion only for regular nonexecutable
-  `work/<id>/checkpoints/<actor>.md`; leave the source clean gate unchanged.
-- The product delegation-policy edit is expected to differ from installed
-  governing policy; keep the installed-policy pin unchanged. After the candidate
-  commit, pause source edits for independent review and use installed `askit` for
-  final Green traceability.
+- Source candidate remains `634b447a16cb7ce34ae4f67114a0696d3f1512f4`;
+  AGC-CHECKPOINT is running and AGC-MODELS pending.
+- Valid assertion Red remains fixture candidate
+  `1969d25482ca214446b1387ad53827c1be06027b`, installed run
+  `8878b154567f4e8f8f95dd06ee336946`, all seven mapped cases failing as
+  `behavior_assertion`, collection OK. It is retained. Earlier setup-error and
+  assertion attempts remain historical evidence and are not relabeled.
+- Original Green run `8d91faa85d37451e8d321d1e79890a6d` is retained. Independent
+  Sol-high review of `634b447a` was recorded REJECTED/boundary-ok at TaskGraph
+  revision 10; its durable findings are
+  `work/agent-context-checkpoints/inner-loop/evidence/AGC-CHECKPOINT-review.md`.
+- Authorized verification-only remediation strengthens existing C01–C07:
+  interval default/override boundaries; byte preservation after failed due;
+  unsafe read coverage; full coordinator/child clarification and resume journey;
+  exact generated policy clauses and all runtime stages; isolated symlink
+  receipt invalidation, note-only clean rejection, and complete no-authority
+  language. Initial local runs found only test expectation issues: traversal
+  diagnostics echoed the test identifier, policy text wrapped clauses across
+  lines, Codex says "this assignment’s own history," and executable removal
+  itself invalidates a receipt. Assertions now account for those observed
+  details. No production defect was demonstrated, so production code is frozen.
+- Current edits are confined to `_ask/tests/test_agent_checkpoints.py` plus this
+  operational note and the parent-owned coordinator note. The parent's review
+  evidence and runtime execution lock are preserved.
 
 ## Next actions
 
-1. Commit the candidate and report its SHA for independent review.
-2. Keep source frozen while independent review and installed-runtime Green
-   traceability run; then resume only on the parent's direction.
+1. The seven focused tests pass locally (7/7, exit 0) using candidate behavior;
+   the first two runs exposed only fixture/assertion expectation issues, now fixed.
+2. No structural production cleanup applies: the review findings are test coverage
+   gaps and no production defect was demonstrated.
+3. Record honest continuity: newly strengthened assertions do not gain a
+   historical Red claim; preserve Red `8878b154` as evidence for the original
+   assertions only.
+4. Commit the corrected test candidate, this note, and the parent-owned coordinator
+   note after the coordinator freezes it; retain private TaskResult via installed
+   `askit`, request fresh independent Sol review, and freeze source pending review.
