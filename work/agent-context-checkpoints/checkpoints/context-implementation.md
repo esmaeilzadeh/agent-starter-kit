@@ -1,5 +1,17 @@
 # Agent checkpoint
 
+Updated: 2026-12-16T04:22:26Z. Status: running AGC-MODELS on
+`agent/agent-context-checkpoints`. Current immutable Red candidate is
+`1eb977d203a87f7abc6d88b5f8ba48fd38842937`; run
+`b4e04e3d333a4aa69c6f920d2ea045b3` is retained and isolates the unsupported
+runtime rejection gap. Current uncommitted changes add M02's generated-caller
+assertion while preserving the original default-matrix/reuse journey, and the
+minimal runtime validation fix. The local five-case suite fails only M02 on
+generated Codex profiles ignoring the changed all-Luna/high submitted plan.
+Next: commit that M02 Red candidate and note, retain installed task Red, then
+update the generator to inherit the same project/runtime plan and precedence.
+No source project consent has been saved.
+
 Status: running. Feature: agent-context-checkpoints. Selected implementation
 identity: gpt-6-luna, high. This is an operational checkpoint, not approval or
 execution authority.
@@ -107,3 +119,17 @@ case with the already corrected scoped implementation, retain an immutable Red
 that captures unsupported-runtime acceptance, then reject unsupported runtime
 before capability lookup or file mutation. Preserve the earlier two-defect Red
 at 5f1c94ee and the original feature Red history.
+
+## Generated caller Red
+
+Root found that the existing sync-runtime-agents caller ignores confirmed
+`model_plans`. M02 now submits all stages as Luna/high, verifies the saved and
+new-workstream CLI choices, then invokes public `./ask sync` and checks every
+generated Codex stage model and effort. Local execution fails only M02 because
+`kit-00-explore.toml` still contains the runtime default Sol/medium. This is an
+in-scope affected caller, not an expansion: the TaskGraph already assigns
+`sync-runtime-agents.py` and generated projections to AGC-MODELS. The unsupported
+runtime validation fix is staged as working source but not yet Green evidence.
+Next: commit that fix with this M02 regression as an immutable Red candidate,
+retain its exact failure, then make the generator use the same project/runtime
+selection and confirmed-workstream precedence as the CLI.

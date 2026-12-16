@@ -271,6 +271,7 @@ def show_project(runtime: str) -> dict:
 def save_project(runtime: str, decision: dict) -> dict:
     if not isinstance(decision, dict):
         raise ValueError('project model decision must be an object')
+    runtime_config(_MODELS.bindings_dir(ROOT), runtime)
     submission = decision.get('submission')
     if isinstance(submission, dict):
         submission = submission.get('choice')

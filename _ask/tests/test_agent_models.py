@@ -176,6 +176,7 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(plan_record["status"], "confirmed")
         self.assertEqual(plan_record["implementation_policy"], "exact")
         self.assertEqual(record["client_setting"], "preserve-this")
+        self.assertEqual({stage: plan_record["selections"][stage]["model"] for stage in STAGES}, MODELS)
 
         work_id = "future-work"
         (self.root / "work" / work_id).mkdir(parents=True)
@@ -185,7 +186,8 @@ class AgentModelTests(unittest.TestCase):
         inherited = json.loads(work_plan.stdout)
         self.assertTrue(inherited["confirmed"])
         self.assertEqual(inherited["implementation_policy"], "exact")
-        self.assertEqual({stage: inherited["selections"][stage]["model"] for stage in STAGES}, MODELS)
+        self.assertEqual({stage: inherited["selections"][stage]["model"] for stage in STAGES},
+                         MODELS)
         self.assertTrue(all("reasoning_effort" in inherited["selections"][stage] for stage in STAGES),
                         "inherited plan must retain every selected effort")
         self.assertEqual({inherited["selections"][stage]["reasoning_effort"] for stage in STAGES}, {"high"})
@@ -199,6 +201,17 @@ class AgentModelTests(unittest.TestCase):
                                "--runtime", "codex")
         self.assertEqual(implementor.returncode, 0, implementor.stderr or implementor.stdout)
         self.assertEqual(implementor.stdout.strip(), "gpt-6-luna")
+
+        selected = {stage: {"model": "gpt-6-luna", "reasoning_effort": "high"}
+                    for stage in STAGES}
+        changed = self.project_submit(self.selection_payload(submission="change", overrides=selected))
+        self.assertEqual(changed.returncode, 0, changed.stderr or changed.stdout)
+        synced = self.ask("sync", env={"ASK_WORK_ID": ""})
+        self.assertEqual(synced.returncode, 0, synced.stderr or synced.stdout)
+        for stage in STAGES:
+            generated = (self.root / ".codex/agents" / f"kit-{stage}.toml").read_text(encoding="utf-8")
+            self.assertIn('model = "gpt-6-luna"', generated, stage)
+            self.assertIn('model_reasoning_effort = "high"', generated, stage)
 
         self.write_adapter(catalog={
             "authenticated": True, "access_verified": True,
