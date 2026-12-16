@@ -341,10 +341,16 @@ class AgentModelTests(unittest.TestCase):
         before = path.read_bytes()
         invalid_cases = (
             (dict(self.selection_payload(), submission="invalid"), {}, "submission"),
-            ("{malformed", {}, "json"),
-            (self.selection_payload(overrides={"unknown-stage": "gpt-6-luna"}), {}, "stage"),
-            (self.selection_payload(overrides={"06-implement": {"model": "gpt-99-luna", "reasoning_effort": "high"}}), {}, "model"),
-            (self.selection_payload(overrides={"06-implement": {"model": "gpt-6-astra", "reasoning_effort": "xhigh"}}), {}, "effort"),
+            ("{malformed", {}, "invalid json"),
+            (self.selection_payload(overrides={**{
+                stage: {"model": model, "reasoning_effort": "high"} for stage, model in MODELS.items()
+            }, "unknown-stage": {"model": "gpt-6-luna", "reasoning_effort": "high"}}), {}, "unknown stage"),
+            (self.selection_payload(overrides={**{
+                stage: {"model": model, "reasoning_effort": "high"} for stage, model in MODELS.items()
+            }, "06-implement": {"model": "gpt-99-luna", "reasoning_effort": "high"}}), {}, "model unavailable"),
+            (self.selection_payload(overrides={**{
+                stage: {"model": model, "reasoning_effort": "high"} for stage, model in MODELS.items()
+            }, "06-implement": {"model": "gpt-6-astra", "reasoning_effort": "xhigh"}}), {}, "effort unavailable"),
         )
         for payload, env, diagnostic in invalid_cases:
             result = self.project_submit(payload, env=env)
@@ -406,14 +412,14 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(sync.returncode, 0, sync.stderr + sync.stdout)
         grill = (self.root / ".agents/ask/stages/01-grill.md").read_text(encoding="utf-8")
         challenge = (self.root / ".agents/ask/stages/03-spec-challenge.md").read_text(encoding="utf-8")
-        grill_lower = grill.lower()
+        grill_lower = " ".join(grill.lower().split())
         for phrase in (
             "reuse the submitted project model decision", "runtime availability",
             "one-time", "intent approval", "accept stage",
             "only when unconfirmed", "actual change", "capability issue",
         ):
             self.assertIn(phrase, grill_lower, phrase)
-        challenge_lower = challenge.lower()
+        challenge_lower = " ".join(challenge.lower().split())
         for phrase in (
             "gpt-6.1-sol", "high", "gpt-6-astra", "medium", "warranted",
             "reason", "actual model", "actual effort", "challenge artifact",
@@ -423,7 +429,7 @@ class AgentModelTests(unittest.TestCase):
             ".agents/skills/kit-01-grill/SKILL.md", ".cursor/commands/01-grill.md",
         )
         for path in grill_projections:
-            projected = (self.root / path).read_text(encoding="utf-8").lower()
+            projected = " ".join((self.root / path).read_text(encoding="utf-8").lower().split())
             for phrase in (
                 "reuse the submitted project model decision", "runtime availability",
                 "one-time", "intent approval", "accept stage",
@@ -434,7 +440,7 @@ class AgentModelTests(unittest.TestCase):
             ".agents/skills/kit-03-spec-challenge/SKILL.md", ".cursor/commands/03-spec-challenge.md",
         )
         for path in challenge_projections:
-            projected = (self.root / path).read_text(encoding="utf-8").lower()
+            projected = " ".join((self.root / path).read_text(encoding="utf-8").lower().split())
             for phrase in (
                 "gpt-6.1-sol", "gpt-6-astra", "medium", "warranted", "reason",
                 "actual model", "actual effort", "challenge artifact",
@@ -454,7 +460,7 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(default.returncode, 0, default.stderr or default.stdout)
         self.assertEqual(default.stdout.strip(), "gpt-6.1-sol")
         artifact = self.root / "work/new-challenge/spec-challenge.md"
-        artifact.parent.mkdir(parents=True)
+        artifact.parent.mkdir(parents=True, exist_ok=True)
         artifact.write_text("warranted exception: gpt-6-astra\nactual model: gpt-6-astra\nactual effort: medium\nreason: independent adversarial angle\n")
         artifact_text = artifact.read_text(encoding="utf-8")
         for field in ("gpt-6-astra", "medium", "independent adversarial angle"):

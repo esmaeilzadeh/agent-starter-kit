@@ -20,7 +20,7 @@ coverage now includes direct proposal/precedence APIs, all stage efforts,
 project/runtime isolation, exact-choice stability under a newer catalog,
 native identifiers, fresh seeding and upgrade isolation, malformed and
 unverifiable submissions, unsafe project paths, and generated Grill/Challenge
-contract clauses with byte-preservation checks. There are no production edits.
+contract clauses with byte-preservation checks. Production edits are present in the working tree but remain excluded from the test-only candidate and Red snapshot.
 
 The first candidate test commit `f94767681c0a962fe32a134f6ad8402c66c20549`
 preceded Red but did not yet contain all accepted assertions. Its first run
@@ -55,3 +55,21 @@ proposal API directly. The retained Red predates this specific API seam and is
 not claimed to cover it. Local discovery still collects exactly five tests and
 all fail by assertion. Next: commit this narrow test correction and produce a
 fresh immutable installed Red before any model production edit.
+
+
+## M05 fixture correction
+
+The corrected M01 seam Red is retained at candidate
+`0410ef5fceb31e85242ef51b6dced4320b23ce86`, run
+`49c10edb5ac94effaae0803839cefbfe` (collection OK; all five mapped cases
+`behavior_assertion`; digest
+`b4740375a284d01414b765ff58cef2cc35ceac08b8b301b3c3bff0245a1a3ad1`).
+The subsequent local M05 pass exposed fixture defects only: invalid payloads
+now retain a complete stage matrix so validation reaches the targeted unknown
+stage/model/effort; generated contract checks normalize whitespace without
+weakening required clauses; artifact setup uses `exist_ok=True` because the
+contract-generation path already creates the directory. All five named tests
+pass locally against the current working tree. This correction does not change
+product assertions or claim historical Red for the new fixture path. Next:
+commit test and owned notes only, refresh installed checkout trust, and run a
+fresh immutable task-scoped Red with production paths excluded.
