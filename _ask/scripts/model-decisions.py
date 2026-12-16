@@ -103,6 +103,13 @@ def project_consumer(consumer: dict, runtime: str) -> dict:
     return effective
 
 
+def consumer_for_work(consumer: dict, work: dict, runtime: str) -> dict:
+    plan = work.get('model_plan') or {}
+    if plan.get('status') == 'confirmed' and plan.get('runtime') == runtime:
+        return consumer
+    return project_consumer(consumer, runtime)
+
+
 def yaml_scalar(value) -> str:
     if isinstance(value, str):
         reserved = {
@@ -403,8 +410,9 @@ def resolve_implementor(work_id: str, runtime: str | None = None) -> str:
 def model_table(runtime: str, risk: str, defaults: dict, runtime_cfg: dict,
                 consumer: dict, work: dict, env: dict, submitted: set[str] | None = None):
     submitted = submitted or set()
-    effective_consumer = project_consumer(consumer, runtime)
-    saved_project = project_plan(consumer, runtime)
+    effective_consumer = consumer_for_work(consumer, work, runtime)
+    saved_project = (project_plan(consumer, runtime)
+                     if effective_consumer is not consumer else {})
     project_selections = saved_project.get('selections') or {}
     resolved = {}
     for stage in _MODELS.STAGES:
@@ -433,8 +441,9 @@ def model_table(runtime: str, risk: str, defaults: dict, runtime_cfg: dict,
             'model': model,
             'source': source,
         }
-        effort = _MODELS.resolve_effort(stage, model, runtime_cfg, effective_consumer, work, env)
-        if effort is not None:
+        project_selection = project_selections.get(stage) or {}
+        effort = project_selection.get('reasoning_effort')
+        if isinstance(effort, str):
             resolved[stage]['reasoning_effort'] = effort
     return resolved
 
@@ -633,7 +642,7 @@ def resolve(work_id: str, stage: str, runtime: str | None = None) -> str:
     if stage not in _MODELS.STAGES:
         raise ValueError(f'unknown model stage: {stage}')
     cfg = runtime_config(bind, runtime)
-    consumer = project_consumer(consumer, runtime)
+    consumer = consumer_for_work(consumer, work, runtime)
     env = dict(os.environ)
     env['ASK_RISK'] = effective_risk(work, consumer, env)
     return _MODELS.validate_model(
@@ -865,7 +874,8 @@ def main() -> int:
             if not isinstance(overrides, dict):
                 raise ValueError('overrides must be a stage-to-model mapping')
             overrides.update(dict(item.split('=', 1) for item in args.override))
-        decision.setdefault('submission', 'confirm')
+        if not args.project:
+            decision.setdefault('submission', 'confirm')
         plan = save_project(args.runtime, decision) if args.project else save(args.work_id, decision)
         print(json.dumps(plan, ensure_ascii=False))
     elif args.command == 'show':

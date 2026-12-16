@@ -377,6 +377,13 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(initial.returncode, 0, initial.stderr or initial.stdout)
         path = self.project_models_path()
         before = path.read_bytes()
+        unsupported_runtime = self.selection_payload(overrides={
+            stage: {"model": "gpt-6-luna"} for stage in STAGES
+        })
+        unsupported = self.project_submit(unsupported_runtime, runtime="unsupported-runtime")
+        self.assertNotEqual(unsupported.returncode, 0,
+                            "project consent must reject unsupported runtime identifiers")
+        self.assertEqual(path.read_bytes(), before)
         invalid_cases = (
             (dict(self.selection_payload(), submission="invalid"), {}, "submission"),
             ("{malformed", {}, "invalid json"),

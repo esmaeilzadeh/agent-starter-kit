@@ -92,3 +92,18 @@ implementation with these regressions as the immutable Red candidate, retain
 its task-scoped run, then fix only explicit-choice validation and existing
 workstream/project precedence before Green. Keep existing workstream choices
 and runtime-specific consent isolated.
+
+## Unsupported-runtime defect Red
+
+Root reproduced a third M04 validation defect: a complete selection submitted
+with `runtime=unsupported-runtime` and otherwise valid native catalog evidence
+currently returns success and writes a confirmed plan under that unsupported
+runtime. Added a preservation assertion to M04 using the existing fixture
+adapter; local five-case execution now fails only this assertion while M03 and
+the explicit-choice M04 assertion pass after their fixes. The 17-case legacy
+client-model regression suite also passes after removing unrequested runtime
+effort fields from existing selection output. Next: commit this failing runtime
+case with the already corrected scoped implementation, retain an immutable Red
+that captures unsupported-runtime acceptance, then reject unsupported runtime
+before capability lookup or file mutation. Preserve the earlier two-defect Red
+at 5f1c94ee and the original feature Red history.

@@ -1,5 +1,5 @@
 # Agent checkpoint
-updated: 2026-12-16T04:10:51+00:00
+updated: 2026-12-16T04:16:48.739113+00:00
 work-id: agent-context-checkpoints
 actor: coordinator
 status: running
@@ -22,3 +22,7 @@ Active model-task progress: fixture-corrected Red atf598857a262561e17f8b04ead8cd
 
 
 Current-session model proof: prepared private adapter /home/mohamad/.local/state/askit/source-recovery/current-session-model-proof-j17l8cgc/adapter.py (invoke with python3); sibling evidence.json records the same data. Catalog is intentionally limited to gpt-6-luna/high and gpt-6.1-sol/high: actual collaboration.spawn_agent callable metadata offers them, and /root/context_implementation plus /root/checkpoint_review successfully ran with those explicitly selected models/efforts. No vendor-wide catalog, order, parent identity or switch proof is asserted; identity reports unsupported. Use only after public project submission exists, to persist this already authorized repository decision. This is native availability evidence, not new human consent or fabricated client approval.
+
+Resume audit: installed session/access-check passed; HEAD5f1c94ee is the truthful defect Red with current in-scope production and added M03/M04 assertions. Actual run aa28fe550b8f450fb2e3ec4efb6a2b8d retained at runtime revision28: collection OK, M03/M04 behavior_assertion, other three pass, digest c0c2a86a0282518114c48e6752d7baf32052bd633a644dc5fa7e4829a015128e. Writer is correcting explicit project submission, preserving existing full workstream table, and legacy exact effort-field compatibility (17-case old suite recorded one real failure). No project consent yet. Next freeze meaningful Green candidate with actual tests/TaskResult; independent fresh Sol-high Review must cover all model cases and final workstream semantic inventory. Root loaded installed07/09/10 contracts, will prepare review/context-audit/acceptance artifacts after quiescence, then exact candidate Verify and required Sol-high Accept preparation. Final human Accept remains pending. No new authority or private reasoning recorded.
+
+Additional actual M04 runtime-validation defect reproduced by root in disposable AgentModelTests fixture: complete11-stage native-model payload with runtime unsupported-runtime, catalog adapter available, no efforts, returns exit0 and writes confirmed unsupported-runtime entry; prior config bytes change. Existing helper runtime_config must validate supported runtime before mutation. Writer notified to add one preservation/rejection assertion inside M04 and capture actual failing immutable behavior before repair. This is malformed-input coverage under AGC05, not a new obligation or native-availability claim.
