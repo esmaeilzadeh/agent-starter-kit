@@ -271,6 +271,111 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(upgrade_models.read_bytes(), before_upgrade)
         self.assertNotIn("model_plans", yaml.safe_load(upgrade_models.read_text(encoding="utf-8")))
 
+        # A normal workstream confirmation must persist the inherited project
+        # choices so reload, resolution, and generated agents keep one matrix.
+        inherited_id = "confirmed-inherited"
+        (self.root / "work" / inherited_id).mkdir(parents=True)
+        confirmed = self.ask("model", "decision", "save", "--work-id", inherited_id,
+                             input=json.dumps({
+                                 "runtime": "codex", "risk": "LOW", "submission": "confirm",
+                                 "implementation_policy": "exact", "overrides": {},
+                             }))
+        reloaded = self.ask("model", "decision", "show", "--work-id", inherited_id,
+                            "--runtime", "codex")
+        reloaded_plan = json.loads(reloaded.stdout) if reloaded.returncode == 0 else {}
+        resolved = {}
+        for stage in ("03-spec-challenge", "06-implement", "07-review"):
+            result = self.ask("model", "decision", "resolve", "--work-id", inherited_id,
+                              "--runtime", "codex", "--stage", stage)
+            resolved[stage] = result.stdout.strip() if result.returncode == 0 else None
+        inherited_sync = self.ask("sync", env={"ASK_WORK_ID": inherited_id})
+        generated_models = {}
+        generated_efforts = {}
+        if inherited_sync.returncode == 0:
+            for stage in STAGES:
+                profile = self.root / ".codex/agents" / f"kit-{stage}.toml"
+                if profile.is_file():
+                    text = profile.read_text(encoding="utf-8")
+                    generated_models[stage] = next(
+                        (line.split('"')[1] for line in text.splitlines()
+                         if line.startswith("model = ")), None)
+                    generated_efforts[stage] = next(
+                        (line.split('"')[1] for line in text.splitlines()
+                         if line.startswith("model_reasoning_effort = ")), None)
+        inherited_observation = {
+            "save_exit": confirmed.returncode,
+            "show_exit": reloaded.returncode,
+            "show_models_match": {stage: item.get("model")
+                                  for stage, item in reloaded_plan.get("selections", {}).items()}
+                                  == {stage: "gpt-6-luna" for stage in STAGES},
+            "show_efforts_match": {stage: item.get("reasoning_effort")
+                                   for stage, item in reloaded_plan.get("selections", {}).items()}
+                                   == {stage: "high" for stage in STAGES},
+            "resolved": resolved,
+            "sync_exit": inherited_sync.returncode,
+            "generated_models_match": generated_models == {stage: "gpt-6-luna" for stage in STAGES},
+            "generated_efforts_match": generated_efforts == {stage: "high" for stage in STAGES},
+            "generated_profile_count": len(generated_models),
+        }
+
+        latest_payload = self.selection_payload(submission="change", overrides={
+            stage: {"model": "gpt-6-luna", "reasoning_effort": "high"} for stage in STAGES
+        })
+        latest_payload["implementation_policy"] = "latest-accessible"
+        latest_saved = self.project_submit(latest_payload)
+        latest_id = "inherited-latest-accessible"
+        (self.root / "work" / latest_id).mkdir(parents=True)
+        latest_show = self.ask("model", "decision", "show", "--work-id", latest_id,
+                               "--runtime", "codex")
+        latest_plan = json.loads(latest_show.stdout) if latest_show.returncode == 0 else {}
+        latest_resolution = self.ask("model", "decision", "resolve-implementor", "--work-id",
+                                     latest_id, "--runtime", "codex")
+        latest_observation = {
+            "submit_exit": latest_saved.returncode,
+            "show_exit": latest_show.returncode,
+            "show_policy": latest_plan.get("implementation_policy"),
+            "resolve_exit": latest_resolution.returncode,
+            "implementor": latest_resolution.stdout.strip() if latest_resolution.returncode == 0 else None,
+        }
+
+        numeric = self.temp_root / "numeric-setting-project"
+        self._seed_project(numeric)
+        numeric_path = self.project_models_path(numeric)
+        numeric_path.write_text("risk: HIGH\nclient_setting: 17\n", encoding="utf-8")
+        numeric_saved = self.project_submit(root=numeric)
+        numeric_record = yaml.safe_load(numeric_path.read_text(encoding="utf-8"))
+        numeric_observation = {
+            "submit_exit": numeric_saved.returncode,
+            "client_setting": numeric_record.get("client_setting"),
+        }
+        observed_regressions = {
+            "inherited_confirmation": inherited_observation,
+            "latest_accessible": latest_observation,
+            "numeric_setting": numeric_observation,
+        }
+        expected_regressions = {
+                "inherited_confirmation": {
+                    "save_exit": 0, "show_exit": 0,
+                    "show_models_match": True, "show_efforts_match": True,
+                    "resolved": {"03-spec-challenge": "gpt-6-luna",
+                                 "06-implement": "gpt-6-luna", "07-review": "gpt-6-luna"},
+                    "sync_exit": 0,
+                    "generated_models_match": True, "generated_efforts_match": True,
+                    "generated_profile_count": len(STAGES),
+                },
+                "latest_accessible": {
+                    "submit_exit": 0, "show_exit": 0,
+                    "show_policy": "latest-accessible", "resolve_exit": 0,
+                    "implementor": "gpt-6-luna-newer",
+                },
+                "numeric_setting": {"submit_exit": 0, "client_setting": 17},
+        }
+        self.assertEqual(
+            observed_regressions, expected_regressions,
+            "R1 inherited confirmation, R2 latest-accessible policy, and R3 numeric config: "
+            + json.dumps(observed_regressions, sort_keys=True),
+        )
+
     def test_workstream_and_legacy_exact_choices_override_project_inheritance(self):
         project_path = self.project_models_path()
         project_record = yaml.safe_load(project_path.read_text(encoding="utf-8"))
@@ -287,6 +392,19 @@ class AgentModelTests(unittest.TestCase):
         original_table = {
             stage: (item["model"], item.get("reasoning_effort"))
             for stage, item in saved_before["selections"].items()
+        }
+        dynamic = self.root / "work/dynamic-before-project"
+        dynamic.mkdir(parents=True)
+        dynamic_path = dynamic / "models.yaml"
+        api.save("dynamic-before-project", {
+            "runtime": "codex", "risk": "LOW", "submission": "confirm",
+            "implementation_policy": "latest-accessible", "overrides": {},
+        })
+        dynamic_bytes = dynamic_path.read_bytes()
+        dynamic_before = api.show("dynamic-before-project", "codex")
+        dynamic_table = {
+            stage: (item["model"], item.get("reasoning_effort"))
+            for stage, item in dynamic_before["selections"].items()
         }
         project_record["model_plans"] = {"codex": {
             "status": "confirmed", "runtime": "codex", "implementation_policy": "exact",
@@ -331,6 +449,21 @@ class AgentModelTests(unittest.TestCase):
         self.assertEqual(inherited_table, original_table,
                          "new project consent must not change an existing workstream plan")
         self.assertEqual(existing_path.read_bytes(), existing_bytes)
+        dynamic_after = api.show("dynamic-before-project", "codex")
+        self.assertEqual(
+            {stage: (item["model"], item.get("reasoning_effort"))
+             for stage, item in dynamic_after["selections"].items()},
+            dynamic_table,
+            "new project consent must preserve a previously confirmed dynamic workstream table",
+        )
+        self.assertEqual(api.resolve("dynamic-before-project", "07-review", "codex"),
+                         dynamic_table["07-review"][0])
+        dynamic_implementor = self.ask("model", "decision", "resolve-implementor",
+                                       "--work-id", "dynamic-before-project", "--runtime", "codex")
+        self.assertEqual(dynamic_implementor.returncode, 0,
+                         dynamic_implementor.stderr or dynamic_implementor.stdout)
+        self.assertEqual(dynamic_implementor.stdout.strip(), dynamic_table["06-implement"][0])
+        self.assertEqual(dynamic_path.read_bytes(), dynamic_bytes)
         for stage, (model, _effort) in original_table.items():
             self.assertEqual(api.resolve("existing-before-project", stage, "codex"), model)
         self.assertEqual(api.resolve_implementor("existing-before-project", "codex"),

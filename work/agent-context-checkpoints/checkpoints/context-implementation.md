@@ -1,26 +1,21 @@
+# Resume checkpoint — 2026-12-16T04:58:21.306102+00:00
+
+Native writer was interrupted by root for the human-requested early commit/push. Current source fixes remain UNFINISHED. Three added review regressions in existing M02/M03 reproduced locally against2d489035; root will commit only tests and owned operational notes and push the feature branch. Next: inspect Git/actual runner/retained TaskResult and current coordinator.md; obtain valid immutable regression Red, repair R1-R3, then exact Green and independent re-review. Do not reuse old passing result for new HEAD. The root public REJECTED/boundaryok decision and actual probe history remain retained locally; no final Verify/Accept claimed.
+
 # Agent checkpoint
 
-Updated: 2026-12-16T04:34:30Z. Status: running AGC-MODELS on
-`agent/agent-context-checkpoints`; coordinator note is frozen for the final
-candidate. Latest immutable Red is candidate
-`59e98b6e51bb3297c8180cb1866d789b1c2f15c4`, run
-`9588a05cc5de41098418735be4d326aa`; M02 alone fails on generated Codex
-profiles ignoring the changed all-Luna/high submitted plan. Green now routes
-decision resolution and generated profiles through the shared
-`_MODELS.project_consumer(consumer, work, runtime)` precedence helper. The
-authorized exact Codex project matrix was explicitly confirmed and attributed
-to `work/agent-context-checkpoints/models.yaml`, using the retained
-current-session adapter evidence; parent identity remains unknown. `./ask sync`
-and post-consent local checks pass: M01–M05 (5), client model regressions (17),
-and verification-state (6). Source consent preserves the original comments in
-`.agents/ask.local/bindings/models.yaml`. A premature candidate `./ask verify
---fresh` attempt exited before running checks with a delegation-policy guard
-and tracked legacy-log diagnostic; it supplies no test evidence. The parent
-directs aggregate CheckPlan after all tasks integrate. Next: commit this exact
-candidate with source consent and both frozen notes, then run installed task
-final Green and retain its TaskResult for independent review. The user has now
-authorized pushing the work after it is complete; this does not authorize
-publishing to develop/main or merging.
+Updated: 2026-12-16T04:56:31Z. Status: preparing assertion-only Red atop
+`2d489035f3e3ced9bee6edb3381dd4bdaa49e088` after independent Sol review
+rejected that exact candidate (boundary ok; R1–R3). Parent authorized findings
+in `inner-loop/evidence/AGC-MODELS-review-2d489035.md`; AGC-MODELS remains
+running. M02 now measures all three probes before asserting: on the current
+candidate, ordinary inherited confirm succeeds but reloaded models/efforts and
+generated profiles mismatch (Challenge resolves Astra); latest-accessible is
+shown but resolves Luna instead of catalog-ordered Luna-newer; numeric client
+setting 17 is rewritten as 0. M03's pre-project dynamic plan compatibility
+probe passes. Next: commit tests and authorized notes only, run installed task
+Red against that immutable snapshot, then make the smallest source repairs.
+Previous candidate and rejected review remain immutable. Latest human instruction authorizes an early checkpoint commit and feature-branch push because the token budget is nearing its end; do not publish to develop/main or merge.
 
 Status: running. Feature: agent-context-checkpoints. Selected implementation
 identity: gpt-6-luna, high. This is an operational checkpoint, not approval or
