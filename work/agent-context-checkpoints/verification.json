@@ -1,7 +1,14 @@
 {
-  "work_id": "",
-  "commit_sha": "",
-  "checks": [],
-  "result": "pending",
-  "notes": ""
+  "work_id": "agent-context-checkpoints",
+  "implementation_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+  "result": "evidence-index",
+  "checks": [
+    {"scope": "AGC-CHECKPOINT", "candidate_sha": "07c25c00e0faf927daa992da641278b16a708660", "run_id": "4d73ae63601a4e6aa6f335d3a2055255", "result": "pass", "cases": 7},
+    {"scope": "AGC-MODELS", "candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7", "run_id": "010ef9e5c2b64a1fa3ec7a413e5a2d85", "result": "pass", "cases": 5}
+  ],
+  "final_command": "ASK_WORK_ID=agent-context-checkpoints VERIFY_JSON=work/agent-context-checkpoints/traceability/runs/final-verify-stage/verification.json askit verify",
+  "final_report": "traceability/runs/final-verify-stage/verification.json",
+  "completion_report": "traceability/completion.json",
+  "acceptance_assessment": "traceability/runs/final-accept-stage/assessment.json",
+  "notes": "Index only. Actual candidate-bound final reports determine full workstream status; task passes do not authorize completion or human acceptance. Raw runtime evidence remains private and retained outside source commits."
 }

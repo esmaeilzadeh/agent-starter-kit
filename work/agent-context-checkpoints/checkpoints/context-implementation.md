@@ -1,13 +1,5 @@
 # Agent checkpoint
 
-Updated: 2026-12-16T18:25:11Z. Status: running. Feature: agent-context-checkpoints. Task: AGC-MODELS. Implementation identity: gpt-6-luna, high. Sole writer: /root/context_implementation_resume. Parent owns coordinator.md.
+Updated: 2026-12-16. Status: COMPLETE. AGC-MODELS is implemented and integrated. Candidate `70525fe081c41ebba577e8891d16031d0c6063b7` passed installed exact task Green `010ef9e5c2b64a1fa3ec7a413e5a2d85` (digest `3a0f048a895b16f7ee0b977e5c1f66e778e3ba0c87c8e6e565c78cfa90b26b48`) and received independent approval in `AGC-MODELS-review-705` (Md705). Integration receipt: `verify-010ef9e5-g38gmy18/integration.json`. Integrated state revision: 46. Publication HEAD: `c0aa4ee2bee700605cdfd60c4e242158a80dbe31`.
 
-## Candidate and evidence
-
-Current source repair is uncommitted on top of Red candidate `b02fcb22d9b93b4f672e241e594b1e535659cbe9`. Installed task Red: run `7a4b36baebd5416f831b87b8960d332c`, digest `bc60179ee1f89761ddcda082eab851b2d44a496c922e149a58a9769be9e8b817`; collection passed, M02/M03 failed as behavior assertions, M01/M04/M05 passed. M02 exposed `0xDE` numeric parsing failure; M03 exposed repeated exact confirmation pinning a prior dynamic role. Retain the previous independent rejection of candidate `2d489035f3e3ced9bee6edb3381dd4bdaa49e088` in `inner-loop/evidence/AGC-MODELS-review-2d489035.md`; it identified the original R1-R3 defects and does not approve the current candidate.
-
-Current working-tree local Green: all five `test_agent_models` cases, all 17 `test_client_model_decisions` cases, all six `test_verification_state` cases, and `_ask/tests/test-bindings-consumer-overlay.sh` passed (28 Python tests). Final candidate-bound Green and current independent review are pending. Private TaskResult still binds the Red candidate and its failed attempt, with no `verification_report`; update it after the final candidate-bound Green.
-
-## Next
-
-After the parent freezes `coordinator.md`, commit the two source fixes, run installed task-scoped final Green at the committed candidate, and update the TaskResult with that exact report. Request independent review of the current candidate. Do not integrate without an approved candidate-bound review.
+Local verification passed: 28 scoped Python tests and `_ask/tests/test-bindings-consumer-overlay.sh`. Final full Verify and human Accept remain outstanding; do not describe the overall workstream as accepted until those gates complete.
