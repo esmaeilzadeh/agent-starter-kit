@@ -40,12 +40,14 @@ SHA256 `8368bd1face69ca50e86d3f1e10cf2154ced2128166023cd235254d1bae6110c`.
 
 ## Acceptance decision
 
-Human submission required by installed stage10/workflow policy after actual
-Verify and eligibility assessment. Present “Accept workstream” / “Request
-changes”; no acceptance is inferred from implementation or push authorization.
+The human selected **Accept workstream** on 2026-12-17 and authorized merging
+and pushing to `develop` and `main` and publishing a release. The independent
+acceptance assessment passed, following full verification of all 47 mandatory
+checks, 12 feature cases and seven criteria. The reports are retained with the
+workstream checkpoint. The release adds only Markdown to the verified candidate.
 
 ## Accepted commit SHA
 
-Pending human acceptance. The exact eligible commit is bound in the actual
-stage09 report and stage10 assessment; it must match the candidate presented
-for acceptance. Implementation source70525fe081c41ebba577e8891d16031d0c6063b7.
+`97745b3af85be3e2a765ff552ad727a2546f5242`, the commit verified in stage 09 and
+assessed in stage 10. The merge to both branches and annotated `v2.3.0` release
+carry the same implementation, fixtures and CheckPlan.
