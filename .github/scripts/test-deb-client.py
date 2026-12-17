@@ -143,6 +143,14 @@ ask(root, 'model', 'show', '--work-id', work, contains='"valid": true')
 ask(root, 'model', 'watch', '--once', '--work-id', work, contains='"valid": true')
 ask(root, 'check-workstream', work, '--allow-dirty', status=None, contains='confirmation')
 ask(root, 'confirm-intent', '--work-id', work, '--choice', 'approve')
+checkpoint = ('agent-checkpoint', '--work-id', work, '--actor', 'coordinator')
+summary = 'Packaged client checkpoint recovery summary\n'
+ask(root, checkpoint[0], 'save', *checkpoint[1:], '--status', 'complete', input=summary)
+saved = ask(root, checkpoint[0], 'read', *checkpoint[1:], contains=summary.strip())
+expect('status: complete' in saved, 'packaged checkpoint read lost its status')
+expect(ask(root, checkpoint[0], 'due', *checkpoint[1:],
+           ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS='3600') == 'false',
+       'packaged checkpoint was unexpectedly due under the interval override')
 commit(root, 'Confirm fixture intent')
 ask(root, 'check-workstream', work, contains='check-workstream: ok')
 ask(root, 'status', '--work-id', work, '--json', contains=work)
