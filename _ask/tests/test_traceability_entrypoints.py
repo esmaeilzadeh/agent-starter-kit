@@ -6,9 +6,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'.agents/ask'))
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from traceability_fixture import Consumer
+from traceability_fixture import Consumer, SOURCE
 from traceability_support import supports_node_tests
 
 class EntrypointTests(unittest.TestCase):
@@ -171,7 +172,8 @@ class EntrypointTests(unittest.TestCase):
     def test_I07_complete_evidence_agrees_across_entrypoints(self):
         self.complete_evidence_agrees_across_entrypoints(local_kit=False)
     def test_local_kit_verifies_and_integrates_without_tracked_runtime(self):
-        self.complete_evidence_agrees_across_entrypoints(local_kit=True)
+        with patch.dict(os.environ, {'ASK_RUNTIME': str(SOURCE)}):
+            self.complete_evidence_agrees_across_entrypoints(local_kit=True)
     def complete_evidence_agrees_across_entrypoints(self, *, local_kit):
         c=self.consumer(tasks=True,start_task_before_candidate=True,local_kit=local_kit)
         if local_kit:

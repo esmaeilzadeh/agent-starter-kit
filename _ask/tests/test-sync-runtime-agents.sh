@@ -3,6 +3,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 TMP="$(mktemp -d)"
+MODELS_PATH=".agents/ask.local/bindings/models.yaml"
+if [[ -e "$MODELS_PATH" || -L "$MODELS_PATH" ]]; then
+  cp -a "$MODELS_PATH" "$TMP/models.yaml"
+  touch "$TMP/models-present"
+fi
 OWNERSHIP_PATH="$(git rev-parse --git-path askit-transactions)/owned-files.json"
 if [[ -f "$OWNERSHIP_PATH" ]]; then
   cp "$OWNERSHIP_PATH" "$TMP/owned-files.json"
@@ -23,6 +28,10 @@ for index in "${!PROJECTION_DIRS[@]}"; do
 done
 
 restore_projections() {
+  rm -f "$MODELS_PATH"
+  if [[ -e "$TMP/models-present" ]]; then
+    cp -a "$TMP/models.yaml" "$MODELS_PATH"
+  fi
   for index in "${!PROJECTION_DIRS[@]}"; do
     projection_dir="${PROJECTION_DIRS[$index]}"
     rm -rf "$projection_dir"
@@ -38,6 +47,11 @@ restore_projections() {
   rm -rf "$TMP"
 }
 trap restore_projections EXIT
+
+# Exercise unconfirmed runtime defaults independently of this project's consent.
+mkdir -p "$(dirname "$MODELS_PATH")"
+rm -f "$MODELS_PATH"
+printf '# Unconfirmed fixture model defaults\n' > "$MODELS_PATH"
 
 # Portable defaults and protocol must not name vendor slugs.
 if grep -qiE 'grok|composer-|claude-|gpt-|sonnet|opus|haiku|fable|muse-' \
