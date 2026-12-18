@@ -102,6 +102,9 @@ class ClientTests(unittest.TestCase):
             build_environment(caller, ['BASH_ENV'], {})
         with self.assertRaises(ValueError):
             build_environment(caller, ['BAND_ROOT'], {'BAND_ROOT': '/candidate'})
+        for name in ('BAND_TRACEABILITY_SCOPE', 'BAND_WORK_ID', 'BAND_INNER_LOOP_ROLE', 'ASK_LEGACY'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                build_environment(caller, [name], {})
         with self.assertRaises(ValueError):
             build_environment(caller, ['bad-name'], {})
 

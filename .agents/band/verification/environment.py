@@ -9,7 +9,7 @@ from pathlib import Path
 
 BASE = {'PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'TMPDIR'}
 NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
-FORBIDDEN = re.compile(r'(^BASH_FUNC_|^LD_|^DYLD_|PYTHON|TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|ACCESS_KEY|^ASK_|^(BASH_ENV|ENV|CDPATH|SHELLOPTS|BASHOPTS)$)', re.I)
+FORBIDDEN = re.compile(r'(^BASH_FUNC_|^LD_|^DYLD_|PYTHON|TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|ACCESS_KEY|^ASK_|^BAND_|^(BASH_ENV|ENV|CDPATH|SHELLOPTS|BASHOPTS)$)', re.I)
 
 
 def build_environment(caller=None, env_allow=(), owned=None):
