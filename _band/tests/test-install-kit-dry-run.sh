@@ -11,7 +11,7 @@ mkdir -p docs
 echo consumer > docs/README.md
 echo init > README.md
 git add . && git commit -q -m init
-out="$("$ROOT/_band/scripts/install-kit.sh" --dry-run "$TMP")"
+out="$("$ROOT/_band/scripts/install-band.sh" --dry-run "$TMP")"
 echo "$out" | grep -q 'bindings in'
 # ensure dry-run did not copy _band yet
 if [[ -d "$TMP/_band" ]]; then
@@ -20,4 +20,4 @@ if [[ -d "$TMP/_band" ]]; then
 fi
 # docs untouched
 grep -q consumer docs/README.md
-echo "PASS: install-kit dry-run excludes consumer docs"
+echo "PASS: install-band dry-run excludes consumer docs"

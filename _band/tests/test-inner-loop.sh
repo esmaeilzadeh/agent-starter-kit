@@ -3,7 +3,7 @@
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-ASK="$ROOT/ask"
+ASK="$ROOT/band"
 PY=(python3 "$ROOT/_band/scripts/inner_loop/__main__.py")
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -89,7 +89,7 @@ printf '%s\n' "$out" | grep -qi 'revision' || fail "stale CAS message: $out"
 
 # --- worker cannot write state ---
 set +e
-out="$(ASK_INNER_LOOP_ROLE=worker "${PY[@]}" --root "$TMP" cas-apply cas --observed 1 2>&1)"
+out="$(BAND_INNER_LOOP_ROLE=worker "${PY[@]}" --root "$TMP" cas-apply cas --observed 1 2>&1)"
 code=$?
 set -e
 [[ "$code" -ne 0 ]] || fail "worker CAS should fail"

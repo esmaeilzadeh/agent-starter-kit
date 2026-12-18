@@ -129,7 +129,7 @@ class WorkbenchTests(unittest.TestCase):
             write_json(root, "work/missing/engineering-model.json", {"schema": "unrecognized"})
             committed_head = subprocess.check_output(
                 ["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 failures = []
                 app = _run(root)
                 self.assertFalse(app.exception, app.exception)
@@ -216,7 +216,7 @@ class WorkbenchTests(unittest.TestCase):
             write_json(root, "work/pilot/engineering-model.json", model)
             _commit(root, "Create editable pilot")
             _start_agent_branch(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = _run(root)
                 self.assertFalse(app.exception, app.exception)
                 digest = app.session_state["_engineering_displayed_view"]["snapshot"]["digest"]

@@ -14,10 +14,10 @@ import sys
 BEGIN = b"# BEGIN Karband local installation"
 END = b"# END Karband local installation"
 RUNTIME = (
-    "/ask", "/_band/", "/.agents/band/", "/.agents/skills/band-*/",
+    "/band", "/_band/", "/.agents/band/", "/.agents/skills/band-*/",
     "/.cursor/skills/band-*/", "/.cursor/agents/band-*.md",
     "/.claude/agents/band-*.md", "/.codex/agents/band-*.toml", "/.opencode/agents/band-*.md",
-    "/.ask.env", "/skills-lock.json",
+    "/.band.env", "/skills-lock.json",
     "/ai-agent-engineering-guide.md", "/ai-agent-starter-band-spec.md",
     "/work/**/*.log", "/work/*/traceability/runs/*/*.json",
     "!/work/*/traceability/runs/*/results.json",
@@ -30,7 +30,7 @@ STAGES = (
 )
 COMMANDS = tuple(f"/.cursor/commands/{name}.md" for name in (*STAGES, "off-path"))
 SHARED = (
-    "/.ask.env.example", "/.band/README.md", "/.cursor/hooks.json",
+    "/.band.env.example", "/.band/README.md", "/.cursor/hooks.json",
     "/.cursor/hooks/README.md", "/.cursor/hooks/access-preflight.sh",
     "/.cursor/hooks/git-guardrails.sh", "/.cursor/rules/commit-step-discipline.mdc",
     "/.cursor/rules/humanizer-docs-specs.mdc", "/.cursor/rules/starter-band-bootstrap.mdc",
@@ -38,7 +38,8 @@ SHARED = (
     "/.cursor/rules/writing-for-agents-machine-docs.mdc",
 )
 LEGACY = {
-    b"/_band/", b".ask.env", b".band/tracker-context.md", b"/.band/tracker-context.md",
+    b"/ask", b"/band", b"/.ask.env", b"/.ask.env.example", b".ask.env",
+    b"/_band/", b".band.env", b".band/tracker-context.md", b"/.band/tracker-context.md",
     b"/.codex/hooks.json",
     b".agents/skills/", b"/.agents/skills/", b".agents/skills", b"/.agents/skills",
     b".agents/skills/*", b"!.agents/skills/band-*/",
@@ -122,7 +123,7 @@ def update(target: Path, source: Path) -> None:
     rules = (*RUNTIME, *COMMANDS, *prepared,
              *(rule for rule in SHARED if stock_file(target, source, rule, owned)))
     if (target / '.band/binding.json').is_file():
-        rules = (*(rule for rule in RUNTIME if rule.startswith(('/work/', '!/work/', '/.ask.env', '/skills-lock.json'))), *prepared)
+        rules = (*(rule for rule in RUNTIME if rule.startswith(('/work/', '!/work/', '/.band.env', '/skills-lock.json'))), *prepared)
     path = target / ".gitignore"
     client = consumer_rules(path.read_bytes() if path.exists() else b"")
     block = b"\n".join((BEGIN, *(rule.encode() for rule in rules), END, b""))

@@ -243,7 +243,7 @@ def publish_milestones(root: Path, work_id: str) -> str:
                     _atomic_write(_destination(root, name), raw)
                     blob = _git(root, 'hash-object', '-w', '--stdin', input=raw).decode().strip()
                     isolated('update-index', '--add', '--cacheinfo', f'100644,{blob},{name}')
-                if os.environ.get('ASK_MILESTONE_CRASH_AT') == 'before_commit':
+                if os.environ.get('BAND_MILESTONE_CRASH_AT') == 'before_commit':
                     os._exit(78)
                 if (git(root, 'rev-parse', 'HEAD') != head
                         or git(root, 'symbolic-ref', '--short', 'HEAD') != f'agent/{work_id}'
@@ -260,7 +260,7 @@ def publish_milestones(root: Path, work_id: str) -> str:
                 os.replace(alternate, index)
                 lock.unlink()
                 owns_lock = False
-                if os.environ.get('ASK_MILESTONE_CRASH_AT') == 'after_commit':
+                if os.environ.get('BAND_MILESTONE_CRASH_AT') == 'after_commit':
                     os._exit(77)
                 receipt = {'publication_sha': published, 'source_sha': base,
                            'records': {n: hashlib.sha256(raw).hexdigest() for n, raw in documents.items()}}

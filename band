@@ -106,7 +106,7 @@ Commands:
 
   credentials migrate
       Move supported legacy tracker credentials to private storage and remove
-      secret assignments from .ask.env without changing the Git index or history.
+      secret assignments from .band.env without changing the Git index or history.
 
   inner-loop validate|status|run|resume|cancel|publish-evidence [work-id]
       TaskGraph runner for stages 06–08. One committing writer.
@@ -332,11 +332,11 @@ case "$cmd" in
     fi
     exec "$SCRIPTS/sync-cursor-binding.sh" "$@"
     ;;
-  install|install-kit)
-    exec "$SCRIPTS/install-kit.sh" "$@"
+  install|install-band)
+    exec "$SCRIPTS/install-band.sh" "$@"
     ;;
-  upgrade|upgrade-kit)
-    if [[ -f "$ROOT/.band/binding.json" ]]; then exec "$SCRIPTS/upgrade-kit.sh" "$@"; fi
+  upgrade|upgrade-band)
+    if [[ -f "$ROOT/.band/binding.json" ]]; then exec "$SCRIPTS/upgrade-band.sh" "$@"; fi
     launcher=/usr/bin/karband
     if [[ ! -x "$launcher" ]] && ! launcher="$(command -v karband)"; then
       echo 'ask: install the Karband package first, then run ./band upgrade.' >&2

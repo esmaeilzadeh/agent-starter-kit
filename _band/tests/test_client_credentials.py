@@ -31,7 +31,7 @@ class ClientTests(unittest.TestCase):
 
     def _install(self, project: Path) -> None:
         result = self.fx.run([
-            "bash", str(self.kit / "_band/scripts/install-kit.sh"), "--skip-prepare", str(project),
+            "bash", str(self.kit / "_band/scripts/install-band.sh"), "--skip-prepare", str(project),
         ])
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -83,7 +83,7 @@ class ClientTests(unittest.TestCase):
         project = self.fx.git_project(self.fx.root / "credential-parser")
         self._install(project)
         marker = self.fx.root / "shell-ran"
-        legacy = project / ".ask.env"
+        legacy = project / ".band.env"
         legacy.write_text(
             "# old config\nASK_TRACKER=jira\n"
             "JIRA_PERSONAL_TOKEN='$(touch " + str(marker) + ")'\n",
@@ -192,7 +192,7 @@ class ClientTests(unittest.TestCase):
         public["url"] = "https://attacker.example.test"
         settings.write_text(json.dumps(public), encoding="utf-8")
 
-        legacy_env = project / ".ask.env"
+        legacy_env = project / ".band.env"
         legacy_env.write_text(
             "ASK_TRACKER=jira\nASK_TRACKER_URL=https://jira.example.test\n"
             "TRACKER_TOKEN=dummy-old-token\n",
@@ -236,7 +236,7 @@ class ClientTests(unittest.TestCase):
         project = self.fx.git_project(self.fx.root / "credential-migration")
         self._install(project)
         marker = self.fx.root / "migration-shell-ran"
-        legacy = project / ".ask.env"
+        legacy = project / ".band.env"
         legacy.write_text(
             "# preserve this comment\nASK_TRACKER=jira\n"
             "ASK_TRACKER_URL=https://jira.example.test\n"
@@ -244,9 +244,9 @@ class ClientTests(unittest.TestCase):
             "GITHUB_TOKEN=dummy-other-private-token\n",
             encoding="utf-8",
         )
-        self.fx.run(["git", "-C", str(project), "add", "-f", ".ask.env"])
+        self.fx.run(["git", "-C", str(project), "add", "-f", ".band.env"])
         self.fx.run(["git", "-C", str(project), "commit", "-qm", "legacy credentials"])
-        self.fx.run(["git", "-C", str(project), "add", "-f", ".ask.env"])
+        self.fx.run(["git", "-C", str(project), "add", "-f", ".band.env"])
         result = self._run_config(project, "migrate", "--root", str(project), "--yes")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(marker.exists())
@@ -254,8 +254,8 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("$(touch", legacy.read_text())
         self.assertIn("# preserve this comment", legacy.read_text())
         self.assertIn("MEMORY_CHOICE=2", legacy.read_text())
-        self.assertTrue(self.fx.run(["git", "-C", str(project), "diff", "--cached", "--quiet", "--", ".ask.env"]).returncode == 0)
-        history = self.fx.run(["git", "-C", str(project), "show", "HEAD:.ask.env"]).stdout
+        self.assertTrue(self.fx.run(["git", "-C", str(project), "diff", "--cached", "--quiet", "--", ".band.env"]).returncode == 0)
+        history = self.fx.run(["git", "-C", str(project), "show", "HEAD:.band.env"]).stdout
         self.assertIn("TRACKER_TOKEN", history)
         key = hashlib.sha256(str(project.resolve()).encode()).hexdigest()
         credentials = self.fx.config / "karband/projects" / key / "credentials.json"

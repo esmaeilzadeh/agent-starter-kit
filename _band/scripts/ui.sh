@@ -3,7 +3,7 @@ set -euo pipefail
 
 BAND_RUNTIME="${BAND_RUNTIME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ROOT="${BAND_ROOT:-$BAND_RUNTIME}"
-export ASK_MODEL_ROOT="${ASK_MODEL_ROOT:-$ROOT}"
+export BAND_MODEL_ROOT="${BAND_MODEL_ROOT:-$ROOT}"
 PYTHON_BIN="${ASK_PYTHON:-python3}"
 
 declare -a streamlit_args=()

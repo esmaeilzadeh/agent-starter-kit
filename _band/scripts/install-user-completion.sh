@@ -7,7 +7,7 @@ if [[ -z "${HOME:-}" ]]; then
   exit 1
 fi
 KARBAND_DIR="${KARBAND_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
-exec python3 - "$KARBAND_DIR/ask" <<'PY'
+exec python3 - "$KARBAND_DIR/band" <<'PY'
 import os
 from pathlib import Path
 import stat

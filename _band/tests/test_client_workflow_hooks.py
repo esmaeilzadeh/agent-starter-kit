@@ -49,7 +49,7 @@ class ClientWorkflowHooksTests(unittest.TestCase):
     def install(self, target: Path, *flags: str, source: Path | None = None) -> subprocess.CompletedProcess[str]:
         source = source or self.kit
         return subprocess.run(
-            ["bash", str(source / "_band/scripts/install-kit.sh"), *flags, str(target)],
+            ["bash", str(source / "_band/scripts/install-band.sh"), *flags, str(target)],
             capture_output=True,
             text=True, env=self.env,
         )

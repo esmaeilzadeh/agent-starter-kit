@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-unset BAND_ROOT BAND_RUNTIME ASK_TRACEABILITY_RUNTIME_ROOT
+unset BAND_ROOT BAND_RUNTIME BAND_TRACEABILITY_RUNTIME_ROOT
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 chmod +x "$ROOT/_band/scripts/record-run.sh"
 set +e

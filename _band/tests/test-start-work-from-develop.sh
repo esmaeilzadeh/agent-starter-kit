@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # start-work branches from develop or fails closed.
 set -euo pipefail
-unset BAND_ROOT BAND_RUNTIME ASK_TRACEABILITY_RUNTIME_ROOT
+unset BAND_ROOT BAND_RUNTIME BAND_TRACEABILITY_RUNTIME_ROOT
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

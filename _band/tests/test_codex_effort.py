@@ -72,11 +72,11 @@ class CodexEffortTests(unittest.TestCase):
         work = self.root / "work/example/models.yaml"
         work.write_text("codex:\n  06-implement: gpt-6.1-sol\n"
                         "reasoning_effort:\n  codex:\n    06-implement: high\n")
-        result = self.generate(BAND_WORK_ID="example", ASK_EFFORT_06_IMPLEMENT="medium",
-                               ASK_EFFORT_06_IMPLEMENT_CODEX="low")
+        result = self.generate(BAND_WORK_ID="example", BAND_EFFORT_06_IMPLEMENT="medium",
+                               BAND_EFFORT_06_IMPLEMENT_CODEX="low")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('model_reasoning_effort = "low"', self.agent("06-implement"))
-        result = self.generate(BAND_WORK_ID="example", ASK_EFFORT_06_IMPLEMENT="medium")
+        result = self.generate(BAND_WORK_ID="example", BAND_EFFORT_06_IMPLEMENT="medium")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('model_reasoning_effort = "medium"', self.agent("06-implement"))
         result = self.generate(BAND_WORK_ID="example")
@@ -91,8 +91,8 @@ class CodexEffortTests(unittest.TestCase):
         result = self.generate()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('model_reasoning_effort = "medium"', self.agent("06-implement"))
-        result = self.generate(ASK_EFFORT_06_IMPLEMENT="inherit",
-                               ASK_MODEL_09_VERIFY_CODEX="future-model")
+        result = self.generate(BAND_EFFORT_06_IMPLEMENT="inherit",
+                               BAND_MODEL_09_VERIFY_CODEX="future-model")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("model_reasoning_effort", self.agent("06-implement"))
         self.assertIn('model = "future-model"', self.agent("09-verify"))
@@ -103,8 +103,8 @@ class CodexEffortTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         outputs = {path: path.read_bytes() for runtime in (".cursor", ".claude", ".codex", ".opencode")
                    for path in (self.root / runtime / "agents").iterdir()}
-        result = self.generate(ASK_EFFORT_09_VERIFY_CODEX="unlimited",
-                               ASK_MODEL_06_IMPLEMENT_CODEX="different-model")
+        result = self.generate(BAND_EFFORT_09_VERIFY_CODEX="unlimited",
+                               BAND_MODEL_06_IMPLEMENT_CODEX="different-model")
         self.assertNotEqual(result.returncode, 0, "Invalid effort must reject generation")
         self.assertIn("invalid reasoning effort", result.stderr)
         self.assertEqual(outputs, {path: path.read_bytes() for path in outputs})

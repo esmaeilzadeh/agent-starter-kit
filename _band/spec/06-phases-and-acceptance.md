@@ -173,7 +173,7 @@ The implementation must preserve this mapping:
 | Skill provenance + preparation | `.agents/band.local/skills/manifest.yaml`, `./band prepare` |
 | Humanizer on human-facing docs; writing-for-agents on machine-first files | `.agents/band.local/skills/manifest.yaml` (`humanizer`, `writing-for-agents`), `.cursor/rules/humanizer-docs-specs.mdc`, `.cursor/rules/writing-for-agents-machine-docs.mdc`, ADR 0017 |
 | Load-bearing grilling + skill-before-grill | `.agents/band/stages/01-grill.md`, ADR 0016 |
-| Human-only tracker/MCP setup | `./band setup`, `.ask.env.example` |
+| Human-only tracker/MCP setup | `./band setup`, `.band.env.example` |
 | Decision memory | `_band/decisions/` |
 | Spec state | `specs/current/`, `specs/proposals/`, status field |
 | Worktree / branch / commit discipline | `_band/policies/worktree.md`, `./band check-clean`, `./band start-work` |

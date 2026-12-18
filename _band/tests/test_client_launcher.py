@@ -35,9 +35,9 @@ class ClientTests(unittest.TestCase):
         helper.parent.mkdir(parents=True)
         helper.write_text("print('ok')\n", encoding="utf-8")
 
-        preset = project / ".agents/band/verification/presets/ask-kit.yaml"
+        preset = project / ".agents/band/verification/presets/band-kit.yaml"
         preset.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / ".agents/band/verification/presets/ask-kit.yaml", preset)
+        shutil.copyfile(ROOT / ".agents/band/verification/presets/band-kit.yaml", preset)
         first = self.identity(project)
         py_compile.compile(str(helper), doraise=True)
         self.assertEqual(self.identity(project)["digest"], first["digest"],

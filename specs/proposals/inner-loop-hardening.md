@@ -200,7 +200,7 @@ tooling and isolation. Implement builds them. Verify runs them.
 reason refuses Plan/Implement.
 
 **This kit repo:** `not_applicable`. Reason: journeys are `_band/tests/test-*.sh`
-under the `ask-kit` test preset, not a product E2E category. Isolation:
+under the `band-kit` test preset, not a product E2E category. Isolation:
 `no_production_datastore: true` and an empty production-engine adapter list in
 `.agents/verification.yaml`. Consumer TypeScript/Python product repos still
 use the full E2E and isolation rules.
@@ -246,7 +246,7 @@ script, optional dependency-architecture check.
 **Python preset:** pyright **or** mypy (discover one), ruff, pytest, optional
 import-linter.
 
-**Kit repo:** verification yaml lists kit shell tests via a named `ask-kit`
+**Kit repo:** verification yaml lists kit shell tests via a named `band-kit`
 preset (not raw glob inlined as the only core path).
 
 **Isolation (product repos):** unit tests use no database or an interface-level
@@ -476,7 +476,7 @@ Tests hit these operations, not stage-contract prose.
 12. Plan includes a context-engineering audit task. Accept is refused if
     `work/<id>/context-audit.md` is missing or any checklist ID is `open`.
     Independent spawn did not Implement those files.
-13. Kit `./band verify` on this repo uses the `ask-kit` preset plus any
+13. Kit `./band verify` on this repo uses the `band-kit` preset plus any
     committed product yaml and fails if those tests fail.
 
 ## Open questions

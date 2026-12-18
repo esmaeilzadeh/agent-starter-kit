@@ -60,7 +60,7 @@ BAND_WORK_ID=<work-id> ./band sync
 
 `./band sync` without `BAND_WORK_ID` restores repository defaults. Model precedence remains unchanged. Consumer overlays live in `_band/bindings/models.yaml` or `.agents/band.local/bindings/models.yaml`.
 
-Effort resolves separately: runtime-specific `ASK_EFFORT_06_IMPLEMENT_CODEX`, generic `ASK_EFFORT_06_IMPLEMENT`, workstream `reasoning_effort`, consumer `reasoning_effort`, runtime stage default, resolved-model default, then inheritance. Substitute another stage name as needed. Effort overlays accept runtime mappings as above, flat stage keys, or a `stages` mapping. Explicit `inherit` omits `model_reasoning_effort`; unknown model slugs without an explicit effort override also inherit. Allowed explicit levels are `low`, `medium`, `high`, `xhigh`, `max`; use extra-high levels only when demonstrated necessary. Invalid levels reject generation before any runtime files change. Current model/account support still governs inference availability; this is not a capability discovery service.
+Effort resolves separately: runtime-specific `BAND_EFFORT_06_IMPLEMENT_CODEX`, generic `BAND_EFFORT_06_IMPLEMENT`, workstream `reasoning_effort`, consumer `reasoning_effort`, runtime stage default, resolved-model default, then inheritance. Substitute another stage name as needed. Effort overlays accept runtime mappings as above, flat stage keys, or a `stages` mapping. Explicit `inherit` omits `model_reasoning_effort`; unknown model slugs without an explicit effort override also inherit. Allowed explicit levels are `low`, `medium`, `high`, `xhigh`, `max`; use extra-high levels only when demonstrated necessary. Invalid levels reject generation before any runtime files change. Current model/account support still governs inference availability; this is not a capability discovery service.
 
 For trivial edits use a Luna/low workstream override. For complex architecture/implementation use Sol/high, and Astra/high for particularly difficult reasoning. Global Codex settings are not changed. An explicit model override alone selects that model's configured effort default; it does not imply a complexity classification.
 
@@ -100,6 +100,6 @@ and confidence. An assessor identifying a factual gap records
 `uncertainty_kind: facts`, which returns the decision to investigation even if
 its confidence is high. Unavailable or unverifiable consultations record `unavailable`
 instead. The `consult` operation executes the same request through an installed
-`ASK_MODEL_RUNTIME_ADAPTER` and returns an assessment plus the next decision.
+`BAND_MODEL_RUNTIME_ADAPTER` and returns an assessment plus the next decision.
 Save these records in the existing work progress evidence. Human scope and
 preference decisions remain human decisions; consultation never replaces review.

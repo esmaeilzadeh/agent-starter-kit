@@ -64,7 +64,7 @@ class UiIntegrationTests(unittest.TestCase):
                        "  - id: review-build\n    depends_on: [build]\n    owned_paths: [app.py]\n")
         consumer.commit("change current test ownership while retaining prior contract evidence")
         current_sha = consumer.git("rev-parse", "HEAD")
-        with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(consumer.root)}):
+        with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(consumer.root)}):
             app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=20)
             self.assertFalse(app.exception, app.exception)
             self.assertEqual(len(app.json), 0)
@@ -129,7 +129,7 @@ class UiIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             workbench_model(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 open_route(app, "test:CASE-1")
                 self.assertFalse(app.exception, app.exception)
@@ -144,7 +144,7 @@ class UiIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             workbench_model(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 self.assertIn("Build", text(app))
                 app.button(key="overview:attention:decision:choice").click().run(timeout=15)
@@ -156,7 +156,7 @@ class UiIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             workbench_model(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 self.assertFalse(app.exception, app.exception)
                 rendered = text(app)
@@ -185,7 +185,7 @@ class UiIntegrationTests(unittest.TestCase):
                 kwargs["expanded"] = True
             return original_expander(*args, **kwargs)
 
-        with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(consumer.root)}),
+        with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(consumer.root)}),
               patch.object(loading_module, "inspect_workstream_evidence",
                            wraps=loading_module.inspect_workstream_evidence) as inspect,
               patch.object(st, "expander", expand_debug)):
@@ -240,7 +240,7 @@ class UiIntegrationTests(unittest.TestCase):
                 kwargs["expanded"] = True
                 return original_expander(*args, **kwargs)
 
-            with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}),
+            with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}),
                   patch("streamlit_app.workbench_loading.load_selected_detail", return_value=detail),
                   patch.object(st, "expander", expand_all)):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
@@ -267,7 +267,7 @@ class UiIntegrationTests(unittest.TestCase):
             write_json(root, "work/pilot/engineering-model.json", model)
             _snapshot, diagnostics = validate_current(root, "pilot")
             self.assertEqual(diagnostics, [], diagnostics)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 self.assertFalse(app.exception, app.exception)
                 self.assertIn("Build", text(app))
@@ -282,7 +282,7 @@ class UiIntegrationTests(unittest.TestCase):
             workbench_model(root)
             _snapshot, diagnostics = validate_current(root, "pilot")
             self.assertEqual(diagnostics, [], diagnostics)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 self.assertFalse(app.exception, app.exception)
                 self.assertIn("Build", text(app))
@@ -317,7 +317,7 @@ class UiIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             workbench_model(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 self.assertFalse(app.exception, app.exception)
                 self.assertIn("Build", text(app))
@@ -338,7 +338,7 @@ class UiIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             _model, spec = workbench_model(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=15)
                 self.assertFalse(app.exception, app.exception)
                 self.assertIn("Build", text(app))

@@ -241,7 +241,7 @@ git init -q "$EMPTY"
 )
 rm -rf "$EMPTY"
 
-comp="$("$ROOT/ask" --complete 2 ./band status)"
+comp="$("$ROOT/band" --complete 2 ./band status)"
 echo "$comp" | grep -q -- '--later-only'
 echo "$comp" | grep -q -- '--work-only'
 

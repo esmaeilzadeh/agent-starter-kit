@@ -47,7 +47,7 @@ class WorkbenchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             _fixture(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(UI / "streamlit_app.py")).run(timeout=30)
                 self.assertFalse(app.exception, app.exception)
                 app.button(key="route:build").click().run(timeout=30)

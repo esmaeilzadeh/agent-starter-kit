@@ -39,7 +39,7 @@ class ClientTests(unittest.TestCase):
 
     def env(self, **extra):
         env = {key: value for key, value in os.environ.items()
-               if not key.startswith(('ASK_MODEL_', 'ASK_EFFORT_'))
+               if not key.startswith(('BAND_MODEL_', 'BAND_EFFORT_'))
                and key not in {'BAND_ROOT', 'BAND_WORK_ID', 'KARBAND_TRANSACTION_ACTIVE'}}
         env.update(BAND_ROOT=str(self.root), BAND_WORK_ID=WORK_ID,
                    KARBAND_TRANSACTION_ACTIVE='1')
@@ -145,7 +145,7 @@ class ClientTests(unittest.TestCase):
             ('continuation', 'gpt-6.1-sol'),
         ):
             result = self.decision(None, 'resolve', '--stage', stage,
-                                   ASK_MODEL_07_REVIEW_CODEX='ambient-review')
+                                   BAND_MODEL_07_REVIEW_CODEX='ambient-review')
             self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
             self.assertEqual(result.stdout.strip(), expected, stage)
 
@@ -181,7 +181,7 @@ class ClientTests(unittest.TestCase):
         )
         generated = subprocess.run(
             [sys.executable, str(self.root / '_band/scripts/sync-runtime-agents.py')],
-            cwd=self.root, env=self.env(ASK_MODEL_07_REVIEW_CODEX='ambient-review'),
+            cwd=self.root, env=self.env(BAND_MODEL_07_REVIEW_CODEX='ambient-review'),
             text=True, capture_output=True,
         )
         self.assertEqual(generated.returncode, 0, generated.stderr)
@@ -197,7 +197,7 @@ class ClientTests(unittest.TestCase):
 
         projected = subprocess.run(
             ['bash', str(self.root / '_band/scripts/sync-cursor-binding.sh')],
-            cwd=self.root, env=self.env(ASK_MODEL_07_REVIEW_CODEX='ambient-review'),
+            cwd=self.root, env=self.env(BAND_MODEL_07_REVIEW_CODEX='ambient-review'),
             text=True, capture_output=True,
         )
         self.assertEqual(projected.returncode, 0, projected.stderr or projected.stdout)

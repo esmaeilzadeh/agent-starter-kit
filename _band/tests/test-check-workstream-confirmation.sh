@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-unset BAND_ROOT BAND_RUNTIME ASK_TRACEABILITY_RUNTIME_ROOT
+unset BAND_ROOT BAND_RUNTIME BAND_TRACEABILITY_RUNTIME_ROOT
 export PYTHONDONTWRITEBYTECODE=1
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TMP="$(mktemp -d)"
@@ -20,7 +20,7 @@ cp -r "$ROOT/_band/scripts/inner_loop" _band/scripts/
 mkdir -p .agents
 cp -r "$ROOT/.agents/band" .agents/
 python3 "$ROOT/_band/tests/traceability_support.py" seed-model "$TMP" demo
-cp "$ROOT/ask" ./band
+cp "$ROOT/band" ./band
 chmod +x ask _band/scripts/*.sh
 printf '# Spec\n' > specs/current/demo.md
 printf '# Intent\n\n## What\nA demo.\n\n## Known assumptions\n- Local use.\n' > work/demo/intent.md

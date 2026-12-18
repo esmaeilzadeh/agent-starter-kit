@@ -241,7 +241,7 @@ class CompletionRepository:
 
     def command(self, *args):
         env = {key: value for key, value in os.environ.items()
-               if not key.startswith(("ASK_TRACEABILITY_", "VERIFY_"))
+               if not key.startswith(("BAND_TRACEABILITY_", "VERIFY_"))
                and key not in {"BAND_ROOT", "BAND_WORK_ID"}}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         return subprocess.run([str(self.root / "band"), *args], cwd=self.root,

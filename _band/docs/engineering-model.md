@@ -228,7 +228,7 @@ python -m pip install -r _band/ui/requirements.txt
 ./band ui
 ```
 
-Set `ASK_MODEL_ROOT` to a repository root when inspecting a different checkout.
+Set `BAND_MODEL_ROOT` to a repository root when inspecting a different checkout.
 The default is this repository. The workbench displays admitted snapshots;
 decision forms use the shared expected-digest mutation path and stay bound to
 the snapshot shown until the user refreshes. Invalid working state is read-only

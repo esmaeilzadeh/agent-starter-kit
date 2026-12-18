@@ -51,7 +51,7 @@
     {
       "id": "CSH-005",
       "given": "A client selects a verified kit release or uses the bundled skills and tracker installer",
-      "when": "Karband installs, upgrades or prepares approved dependencies",
+      "when": "AskIt installs, upgrades or prepares approved dependencies",
       "then": [
         "Kit execution requires a verified match to the selected immutable revision",
         "Bundled skill sources resolve to pinned commits and package installers use exact reviewed versions",

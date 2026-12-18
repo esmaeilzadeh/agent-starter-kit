@@ -73,7 +73,7 @@ class ClientTests(unittest.TestCase):
 
     def test_scalar_roundtrip(self):
         value = 'custom "quoted" \\ path: mapping-like {{stage}} 🙂'
-        result = self.run_generator(ASK_MODEL_06_IMPLEMENT=value)
+        result = self.run_generator(BAND_MODEL_06_IMPLEMENT=value)
         self.assertEqual(result.returncode, 0, result.stderr)
         issues = []
         generated = [
@@ -93,7 +93,7 @@ class ClientTests(unittest.TestCase):
 
         before = self.snapshot()
         for invalid in ('', 'first line\nsecond line', 'bad\x01value'):
-            rejected = self.run_generator(ASK_MODEL_06_IMPLEMENT=invalid)
+            rejected = self.run_generator(BAND_MODEL_06_IMPLEMENT=invalid)
             if rejected.returncode == 0 or self.snapshot() != before:
                 issues.append(f'accepted invalid environment model {invalid!r}')
         for invalid in ('true', '123', '[one, two]'):
@@ -121,7 +121,7 @@ class ClientTests(unittest.TestCase):
 
     def test_sync_atomic_invalid(self):
         before = self.snapshot()
-        result = self.run_sync(ASK_MODEL_10_ACCEPT_CODEX='safe\ninjected = true')
+        result = self.run_sync(BAND_MODEL_10_ACCEPT_CODEX='safe\ninjected = true')
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.snapshot(), before)
 
@@ -147,7 +147,7 @@ class ClientTests(unittest.TestCase):
         final_output = self.root / '.opencode/agents/band-10-accept.md'
         final_output.write_text('client edit\n', encoding='utf-8')
         before = self.snapshot()
-        result = self.run_generator(ASK_MODEL_06_IMPLEMENT='safe-model')
+        result = self.run_generator(BAND_MODEL_06_IMPLEMENT='safe-model')
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.snapshot(), before)
 
@@ -186,7 +186,7 @@ class ClientTests(unittest.TestCase):
         (wrong_root / '.cursor/agents').mkdir(parents=True)
         wrong_output = wrong_root / '.cursor/agents/band-06-implement.md'
         wrong_output.write_text('preserve wrong-root output\n', encoding='utf-8')
-        result = self.run_sync(ASK_MODEL_06_IMPLEMENT_CODEX=env_value,
+        result = self.run_sync(BAND_MODEL_06_IMPLEMENT_CODEX=env_value,
                                BAND_ROOT=str(wrong_root))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(wrong_output.read_text(encoding='utf-8'),

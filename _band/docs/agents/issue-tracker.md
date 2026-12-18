@@ -8,7 +8,7 @@ the checkout at `$XDG_CONFIG_HOME/karband/projects/<checkout-hash>/credentials.j
 (or `~/.config` when `XDG_CONFIG_HOME` is unset), with private directory and
 file permissions. The setup flow asks before changing a user-wide MCP file.
 
-To migrate an existing `.ask.env`, first review it and then run:
+To migrate an existing `.band.env`, first review it and then run:
 
 ```sh
 ./band credentials migrate

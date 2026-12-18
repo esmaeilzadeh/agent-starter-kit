@@ -39,4 +39,4 @@ Integration holds the state lock through validation, candidate verification, Git
 
 ## E2E
 
-not_applicable: CLI/disposable-Git contract journeys belong to ask-kit. Test data: temporary repositories/state files. Reset: remove fixture directories after processes stop. No production datastore or external service.
+not_applicable: CLI/disposable-Git contract journeys belong to band-kit. Test data: temporary repositories/state files. Reset: remove fixture directories after processes stop. No production datastore or external service.

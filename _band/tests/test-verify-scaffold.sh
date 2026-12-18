@@ -11,22 +11,22 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # non-TTY without --preset refuses
 set +e
-"${PY[@]}" --root "$TMP" </dev/null >/tmp/ask-scaffold-notty.out 2>/tmp/ask-scaffold-notty.err
+"${PY[@]}" --root "$TMP" </dev/null >/tmp/band-scaffold-notty.out 2>/tmp/band-scaffold-notty.err
 code=$?
 set -e
 [[ "$code" -ne 0 ]] || fail "non-TTY scaffold should fail"
-grep -q 'human-only' /tmp/ask-scaffold-notty.err || fail "human-only on stderr"
+grep -q 'human-only' /tmp/band-scaffold-notty.err || fail "human-only on stderr"
 [[ ! -f "$TMP/.agents/verification.yaml" ]] || fail "non-TTY wrote yaml"
 
-# --preset ask-kit writes yaml when absent
+# --preset band-kit writes yaml when absent
 mkdir -p "$TMP"
-"${PY[@]}" --root "$TMP" --preset ask-kit
+"${PY[@]}" --root "$TMP" --preset band-kit
 [[ -f "$TMP/.agents/verification.yaml" ]] || fail "preset should write yaml"
-grep -q 'ask-kit' "$TMP/.agents/verification.yaml" || fail "preset contents"
+grep -q 'band-kit' "$TMP/.agents/verification.yaml" || fail "preset contents"
 grep -q 'workspaces:' "$TMP/.agents/verification.yaml" || fail "named workspace sections"
 
 # wizard preview (no write)
-prev="$("${PY[@]}" --root "$TMP" --wizard-preview --preset ask-kit)"
+prev="$("${PY[@]}" --root "$TMP" --wizard-preview --preset band-kit)"
 printf '%s\n' "$prev" | grep -q 'workspaces:' || fail "preview names workspaces"
 [[ -f "$TMP/.agents/verification.yaml" ]] || fail "preview must not delete yaml"
 
@@ -51,15 +51,15 @@ PY
 
 # second run does not overwrite
 echo 'schema: keep-me' > "$TMP/.agents/verification.yaml"
-"${PY[@]}" --root "$TMP" --preset ask-kit
+"${PY[@]}" --root "$TMP" --preset band-kit
 grep -q 'keep-me' "$TMP/.agents/verification.yaml" || fail "should not overwrite existing yaml"
 [[ ! -f "$TMP/.agents/verification.yaml.candidate" ]] || fail "no candidate without --re-scaffold"
 
 # re-scaffold writes candidate only
-"${PY[@]}" --root "$TMP" --preset ask-kit --re-scaffold
+"${PY[@]}" --root "$TMP" --preset band-kit --re-scaffold
 [[ -f "$TMP/.agents/verification.yaml.candidate" ]] || fail "missing candidate"
 grep -q 'keep-me' "$TMP/.agents/verification.yaml" || fail "re-scaffold mutated yaml"
-grep -q 'ask-kit' "$TMP/.agents/verification.yaml.candidate" || fail "candidate should be ask-kit"
+grep -q 'band-kit' "$TMP/.agents/verification.yaml.candidate" || fail "candidate should be band-kit"
 
 # mixed eslint+biome stops, writes nothing
 FIX="$ROOT/_band/tests/fixtures/brownfield-mixed"
@@ -67,7 +67,7 @@ OUT="$TMP/mixed"
 mkdir -p "$OUT"
 cp -a "$FIX/." "$OUT/"
 set +e
-out="$("${PY[@]}" --root "$OUT" --preset ask-kit 2>&1)"
+out="$("${PY[@]}" --root "$OUT" --preset band-kit 2>&1)"
 code=$?
 set -e
 [[ "$code" -ne 0 ]] || fail "mixed stack should stop: $out"
@@ -82,7 +82,7 @@ printf '%s\n' '{"name":"app"}' > "$WS/packages/app/package.json"
 echo '{}' > "$WS/eslint.config.js"
 echo '{}' > "$WS/packages/app/biome.json"
 set +e
-out="$("${PY[@]}" --root "$WS" --preset ask-kit 2>&1)"
+out="$("${PY[@]}" --root "$WS" --preset band-kit 2>&1)"
 code=$?
 set -e
 [[ "$code" -ne 0 ]] || fail "workspace lint disagreement should stop: $out"

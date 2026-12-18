@@ -56,7 +56,7 @@ class ClientTests(unittest.TestCase):
 
     def _install(self, project: Path, *flags: str) -> subprocess.CompletedProcess[str]:
         return self.fx.run([
-            "bash", str(ROOT / "_band/scripts/install-kit.sh"), *flags, str(project),
+            "bash", str(ROOT / "_band/scripts/install-band.sh"), *flags, str(project),
         ])
 
     def _claim_existing(self, project: Path, path: Path) -> None:
@@ -209,7 +209,7 @@ class ClientTests(unittest.TestCase):
         installed = self._install(alias, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)
         upgraded = self.fx.run([
-            "bash", str(ROOT / "_band/scripts/upgrade-kit.sh"), "--target", str(alias),
+            "bash", str(ROOT / "_band/scripts/upgrade-band.sh"), "--target", str(alias),
         ])
         self.assertEqual(upgraded.returncode, 0, upgraded.stderr)
 
@@ -257,7 +257,7 @@ class ClientTests(unittest.TestCase):
         kit = self.fx.root / "skill-refresh-kit"
         cloned = self.fx.run(["git", "clone", "--shared", str(ROOT), str(kit)])
         self.assertEqual(cloned.returncode, 0, cloned.stderr)
-        updater_paths = ("_band/scripts/upgrade-kit.sh", "_band/scripts/write-transaction.py")
+        updater_paths = ("_band/scripts/upgrade-band.sh", "_band/scripts/write-transaction.py")
         for relative in updater_paths:
             shutil.copy2(ROOT / relative, kit / relative)
         script = kit / "_band/skills/prepare-skills.sh"
@@ -386,7 +386,7 @@ class ClientTests(unittest.TestCase):
         marker = self.fx.root / "publish-hit"
         env = self._fault_environment(project, marker, "fail")
 
-        result = self.fx.run(["bash", str(ROOT / "_band/scripts/install-kit.sh"), "--skip-prepare", str(project)], env=env)
+        result = self.fx.run(["bash", str(ROOT / "_band/scripts/install-band.sh"), "--skip-prepare", str(project)], env=env)
 
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(old.read_text(encoding="utf-8"), "client bytes\n")
@@ -399,7 +399,7 @@ class ClientTests(unittest.TestCase):
         old.write_text("kit bytes\n", encoding="utf-8")
         self._claim_existing(concurrent, old)
         concurrent_result = self.fx.run(
-            ["bash", str(ROOT / "_band/scripts/install-kit.sh"), "--skip-prepare", str(concurrent)],
+            ["bash", str(ROOT / "_band/scripts/install-band.sh"), "--skip-prepare", str(concurrent)],
             env=self._fault_environment(concurrent, self.fx.root / "concurrent-hit", "edit"),
         )
         self.assertNotEqual(concurrent_result.returncode, 0)
@@ -485,7 +485,7 @@ class ClientTests(unittest.TestCase):
         marker = self.fx.root / "publish-hit"
         env = self._fault_environment(project, marker, "pause")
         process = subprocess.Popen(
-            ["bash", str(ROOT / "_band/scripts/install-kit.sh"), "--skip-prepare", str(project)],
+            ["bash", str(ROOT / "_band/scripts/install-band.sh"), "--skip-prepare", str(project)],
             cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             start_new_session=True,
         )

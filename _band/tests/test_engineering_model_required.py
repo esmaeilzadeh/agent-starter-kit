@@ -75,7 +75,7 @@ class RequiredModelTests(unittest.TestCase):
             work.mkdir(parents=True)
             (work / 'plan.md').write_text('# Plan\nExisting implementation work.')
             before = {path.relative_to(root): path.read_bytes() for path in root.rglob('*') if path.is_file()}
-            with patch.dict(os.environ, {'ASK_MODEL_ROOT': str(root)}):
+            with patch.dict(os.environ, {'BAND_MODEL_ROOT': str(root)}):
                 app = AppTest.from_file(str(ROOT / '_band/ui/streamlit_app.py')).run(timeout=15)
             self.assertFalse(app.exception, app.exception)
             self.assertTrue(any('Required Engineering Model is missing' in item.value for item in app.error))

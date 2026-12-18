@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-ASK="$ROOT/ask"
+ASK="$ROOT/band"
 
 "$ASK" setup --help | grep -q 'human-only'
 
 before=""
-[[ -f "$ROOT/.ask.env" ]] && before="$(wc -c < "$ROOT/.ask.env")"
+[[ -f "$ROOT/.band.env" ]] && before="$(wc -c < "$ROOT/.band.env")"
 
 set +e
 "$ASK" setup </dev/null >/tmp/ask-setup-notty.out 2>/tmp/ask-setup-notty.err
@@ -16,7 +16,7 @@ set -e
 grep -q 'human-only' /tmp/ask-setup-notty.err
 
 after=""
-[[ -f "$ROOT/.ask.env" ]] && after="$(wc -c < "$ROOT/.ask.env")"
+[[ -f "$ROOT/.band.env" ]] && after="$(wc -c < "$ROOT/.band.env")"
 [[ "$before" == "$after" ]]
 
 # verify scaffold is the same human-only class
@@ -28,4 +28,4 @@ set -e
 [[ "$code" -ne 0 ]]
 grep -q 'human-only' /tmp/ask-vscaf-notty.err
 
-echo "PASS: setup --help works; non-TTY setup refuses and does not write .ask.env; verify scaffold refuses non-TTY"
+echo "PASS: setup --help works; non-TTY setup refuses and does not write .band.env; verify scaffold refuses non-TTY"

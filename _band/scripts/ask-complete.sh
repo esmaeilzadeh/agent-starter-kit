@@ -44,8 +44,8 @@ ask_complete_canon() {
     start) echo start-work ;;
     check|check-workstream) echo check-workstream ;;
     record) echo record-result ;;
-    install-kit) echo install ;;
-    upgrade-kit) echo upgrade ;;
+    install-band) echo install ;;
+    upgrade-band) echo upgrade ;;
     prepare-skills) echo prepare ;;
     sync-cursor-binding) echo sync ;;
     check-clean-worktree) echo check-clean ;;

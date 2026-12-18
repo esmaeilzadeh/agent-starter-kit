@@ -16,7 +16,7 @@ __pycache__/
 # Later-work inbox: cards commit on develop (Git-flow); README is band-owned.
 
 # Setup wizard secrets and current-issue context
-.ask.env
+.band.env
 .band/tracker-context.md
 
 # Raw candidate-bound traceability output; public summaries remain stageable.

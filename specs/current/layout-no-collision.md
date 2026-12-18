@@ -15,7 +15,7 @@ Factory/wrap layouts. Renaming `specs/` or `work/`.
 ## Behavior
 
 - Kit package is `_band/` only (ADR-0011).
-- `install-kit` / `upgrade-kit` never overlay consumer `docs/`, `scripts/`, or `tests/`.
+- `install-band` / `upgrade-band` never overlay consumer `docs/`, `scripts/`, or `tests/`.
 - Root adapter stays `band`, `AGENTS.md`, `.cursor/`.
 
 ## Acceptance criteria

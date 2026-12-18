@@ -3,7 +3,7 @@ e2e: required
 no_production_datastore: true
 adapters: []
 presets:
-  - ask-kit
+  - band-kit
 checks:
   - id: verification-state
     tier: mandatory

@@ -2,7 +2,7 @@
 
 - **`.band/tracker.md`** — public tracker *type* and URL. Safe to commit. The setup wizard writes this.
 - **`.band/tracker-context.md`** — current epic/story. Gitignored. Do not commit.
-- **`.ask.env`** (repo root) — legacy migration input. Gitignored; migrated credentials are stored outside the checkout. Start from `.ask.env.example` only for public tracker settings.
+- **`.band.env`** (repo root) — legacy migration input. Gitignored; migrated credentials are stored outside the checkout. Start from `.band.env.example` only for public tracker settings.
 
 Agents must not run `./band setup` (human-only, needs a TTY).
 

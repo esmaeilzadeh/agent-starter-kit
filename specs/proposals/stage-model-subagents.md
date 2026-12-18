@@ -23,7 +23,7 @@ Slugs exist only under `_band/bindings/runtimes/<runtime>.yaml` (band-shipped de
 Precedence, first hit wins:
 
 1. `work/<work-id>/models.yaml` (role, pool, or a runtime-keyed slug)
-2. Process env / `.ask.env`: `ASK_MODEL_<STAGE>` (role or pool) or `ASK_MODEL_<STAGE>_<RUNTIME>` (slug for one runtime)
+2. Process env / `.band.env`: `BAND_MODEL_<STAGE>` (role or pool) or `BAND_MODEL_<STAGE>_<RUNTIME>` (slug for one runtime)
 3. Consumer overlay `_band/bindings/models.yaml` if present
 4. Kit portable map `_band/bindings/models.defaults.yaml` (roles and pools only)
 5. Runtime table `_band/bindings/runtimes/<runtime>.yaml` (role→slug, pool→slug)
@@ -82,7 +82,7 @@ Generated files are band-owned projections. Consumers override through the resol
 - `_band/bindings/runtimes/{cursor,claude,codex}.yaml` (slugs, picker, families)
 - Optional consumer `_band/bindings/models.yaml`
 - `./band sync`
-- `.ask.env.example` documents `ASK_MODEL_*` and `ASK_MODEL_*_<RUNTIME>`
+- `.band.env.example` documents `BAND_MODEL_*` and `BAND_MODEL_*_<RUNTIME>`
 - `_band/agents/01-grill.md`, `03-spec-challenge.md`, `05-plan.md`, `07-review.md`
 - `_band/OWNED-PATHS.md`, `CONTEXT.md`
 - `_band/policies/risk.md` (which Review pool)
@@ -117,7 +117,7 @@ Generated files are band-owned projections. Consumers override through the resol
 - `./band sync` writes the three runtime agent trees from that resolution (plus overlay/env/work if present).
 - Stage contracts for `03` and `07` require spawn + picker + same-family warn (family from the current runtime file).
 - Stage contracts for `01` and `05` allow a child that returns into the parent chat when the stage model differs or is explicitly overridden.
-- `.ask.env.example` lists `ASK_MODEL_*` and `ASK_MODEL_*_<RUNTIME>`.
+- `.band.env.example` lists `BAND_MODEL_*` and `BAND_MODEL_*_<RUNTIME>`.
 - `OWNED-PATHS.md` / `CONTEXT.md` name `_band/bindings/` and the generated runtime dirs.
 - A kit test asserts Cursor Review output has a `model:` from `runtimes/cursor.yaml`, and that `_band/agents/07-review.md` and `models.defaults.yaml` have no Cursor/Claude/Codex slugs.
 - `./band verify` passes.

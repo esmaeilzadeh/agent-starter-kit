@@ -108,7 +108,7 @@ checks:
                 'tests':[{'id':t['id'],'decision':'APPROVED','assertion_assessment':'Checks literal HELLO, not output derived from render','counterexample':'Returning the input unchanged fails exact output comparison','tdd_continuity_assessment':'Same test source and exact output assertions in red and green'} for t in plan['tests']]}
     def context(self):return {'root':self.root,'candidate_sha':self.sha,'scope':'workstream','task_id':None,'static_checks':{'result':'pass','candidate_sha':self.sha}}
     def command(self,*args):
-        env={k:v for k,v in os.environ.items() if not k.startswith(('ASK_TRACEABILITY_','VERIFY_')) and k not in {'BAND_ROOT','BAND_RUNTIME','BAND_WORK_ID'}}
+        env={k:v for k,v in os.environ.items() if not k.startswith(('BAND_TRACEABILITY_','VERIFY_')) and k not in {'BAND_ROOT','BAND_RUNTIME','BAND_WORK_ID'}}
         launcher=self.root/'band'
         if self.local_kit:
             launcher=SOURCE/'band'

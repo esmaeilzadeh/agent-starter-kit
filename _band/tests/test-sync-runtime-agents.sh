@@ -83,10 +83,10 @@ if grep -qE '^(tools|maxSteps):' .opencode/agents/band-06-implement.md; then
 fi
 grep -q 'edit: deny' .opencode/agents/band-07-review.md
 
-env -u BAND_WORK_ID ASK_RISK=HIGH python3 _band/scripts/sync-runtime-agents.py >/dev/null
+env -u BAND_WORK_ID BAND_RISK=HIGH python3 _band/scripts/sync-runtime-agents.py >/dev/null
 grep -q 'model: "kimi-k3"' .cursor/agents/band-07-review.md
 grep -q 'model = "gpt-6-astra"' .codex/agents/band-07-review.toml
-env -u BAND_WORK_ID ASK_MODEL_07_REVIEW=thinking python3 _band/scripts/sync-runtime-agents.py >/dev/null
+env -u BAND_WORK_ID BAND_MODEL_07_REVIEW=thinking python3 _band/scripts/sync-runtime-agents.py >/dev/null
 grep -q 'model: "grok-4.6"' .cursor/agents/band-07-review.md
 grep -q 'model = "gpt-6.1-sol"' .codex/agents/band-07-review.toml
 ./_band/scripts/sync-cursor-binding.sh >/dev/null

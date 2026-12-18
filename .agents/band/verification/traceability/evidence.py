@@ -709,7 +709,7 @@ def source_changes(root,work_id):
 def accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
     import fcntl,os
     if not slug(work_id):raise Invalid('invalid work_id')
-    if os.environ.get('ASK_INNER_LOOP_ROLE')=='worker':raise Invalid('coordinator operation cannot be performed by worker')
+    if os.environ.get('BAND_INNER_LOOP_ROLE')=='worker':raise Invalid('coordinator operation cannot be performed by worker')
     directory=Path(root)/'work'/work_id/'inner-loop';directory.mkdir(parents=True,exist_ok=True)
     with (directory/'state.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)

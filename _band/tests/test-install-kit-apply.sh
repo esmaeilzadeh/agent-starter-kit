@@ -11,7 +11,7 @@ printf 'consumer\n' > docs/README.md
 printf 'consumer-cache/\n' > .gitignore
 printf 'client instructions\n' > AGENTS.md
 touch .cursor/commands/20-deploy.md .cursor/rules/local/client.mdc .codex/agents/client.toml
-SKIP_INSTALL=1 "$ROOT/_band/scripts/install-kit.sh" --skip-prepare "$TMP"
+SKIP_INSTALL=1 "$ROOT/_band/scripts/install-band.sh" --skip-prepare "$TMP"
 test ! -e _band
 test ! -e .agents/band
 test -f .band/binding.json
@@ -28,10 +28,10 @@ for path in ask .band/binding.json AGENTS.md .agents/skills/band-00-explore/SKIL
     echo "FAIL: portable binding or client path ignored: $path" >&2; exit 1
   fi
 done
-for path in .ask.env work/demo/inner-loop/state.lock work/demo/traceability/runs/run/stdout.log; do
+for path in .band.env work/demo/inner-loop/state.lock work/demo/traceability/runs/run/stdout.log; do
   git check-ignore --no-index -q "$path"
 done
-BAND_ROOT="$TMP" "$ROOT/ask" sync >/dev/null
+BAND_ROOT="$TMP" "$ROOT/band" sync >/dev/null
 "$ROOT/karband" upgrade >/dev/null
 "$ROOT/karband" session > "$TMP/session-output"
 grep -q 'Karband session instructions' "$TMP/session-output"

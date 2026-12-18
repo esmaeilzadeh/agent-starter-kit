@@ -17,7 +17,7 @@ from benchmark_workbench import run  # noqa: E402
 
 class WorkbenchPerformanceTests(unittest.TestCase):
     def test_real_pilot_twenty_warm_five_cold_samples_respect_budgets(self):
-        runtime = Path(os.environ.get("ASK_TRACEABILITY_RUNTIME_ROOT", ROOT)).resolve()
+        runtime = Path(os.environ.get("BAND_TRACEABILITY_RUNTIME_ROOT", ROOT)).resolve()
         output = runtime / "work/revising-workbench/traceability/rwb109/browser-benchmark.json"
         try:
             result = run(ROOT, "revising-workbench", warm_samples=20, cold_samples=5,

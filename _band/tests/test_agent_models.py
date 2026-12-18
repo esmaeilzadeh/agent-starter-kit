@@ -87,10 +87,10 @@ class AgentModelTests(unittest.TestCase):
 
     def env(self, root=None, **extra):
         env = {key: value for key, value in os.environ.items()
-               if not key.startswith(("ASK_MODEL_", "ASK_EFFORT_"))
+               if not key.startswith(("BAND_MODEL_", "BAND_EFFORT_"))
                and key not in {"BAND_ROOT", "BAND_RUNTIME", "KARBAND_TRANSACTION_ACTIVE"}}
         active_root = root or self.root
-        env.update(BAND_ROOT=str(active_root), ASK_MODEL_RUNTIME_ADAPTER=f"{sys.executable} {self.adapter}",
+        env.update(BAND_ROOT=str(active_root), BAND_MODEL_RUNTIME_ADAPTER=f"{sys.executable} {self.adapter}",
                    PYTHONDONTWRITEBYTECODE="1")
         env.update(extra)
         return env
@@ -577,7 +577,7 @@ class AgentModelTests(unittest.TestCase):
                       "models": ["gpt-6-luna"], "efforts": {"gpt-6-luna": ["high"]}}
         self.write_adapter(catalog=no_catalog)
         missing_evidence = self.project_submit(root=unconfirmed, env={
-            "ASK_MODEL_RUNTIME_ADAPTER": f"{sys.executable} {self.adapter}"})
+            "BAND_MODEL_RUNTIME_ADAPTER": f"{sys.executable} {self.adapter}"})
         self.assertNotEqual(missing_evidence.returncode, 0)
         self.assertTrue(any(word in (missing_evidence.stderr + missing_evidence.stdout).lower()
                             for word in ("catalog", "capability", "access", "evidence")))

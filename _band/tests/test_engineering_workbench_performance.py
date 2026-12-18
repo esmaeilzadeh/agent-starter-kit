@@ -349,7 +349,7 @@ render_test(%r, %r, detail=%r)
                 "detail loading did not resolve an omitted candidate to current HEAD")
 
         # Exercise related-route navigation in the real app under this valid fixture root.
-        with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+        with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
             route_app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=30)
             self.assertFalse(route_app.exception, route_app.exception)
             displayed = route_app.session_state["_engineering_displayed_view"]
@@ -374,7 +374,7 @@ render_test(%r, %r, detail=%r)
                                      wraps=workbench_loading.execution_history)
         evidence_reads = patch.object(workbench_loading, "inspect_workstream_evidence",
                                       wraps=workbench_loading.inspect_workstream_evidence)
-        with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(consumer.root)}),
+        with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(consumer.root)}),
               source_reads as source, history_reads as history, evidence_reads as evidence):
             app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py")).run(timeout=20)
             self.assertFalse(app.exception, app.exception)

@@ -13,7 +13,7 @@ git branch develop
 # dirty tree
 echo dirty > dirty.txt
 set +e
-BAND_ROOT="$TMP" "$ROOT/ask" start-work should-fail >/tmp/sw-out.txt 2>/tmp/sw-err.txt
+BAND_ROOT="$TMP" "$ROOT/band" start-work should-fail >/tmp/sw-out.txt 2>/tmp/sw-err.txt
 code=$?
 set -e
 if [[ "$code" -eq 0 ]]; then

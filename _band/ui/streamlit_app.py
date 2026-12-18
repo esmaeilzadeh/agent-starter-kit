@@ -117,7 +117,7 @@ def _apply_subject_entry(projection: dict, work_id: str, source_id: str,
 
 
 def _model_root() -> Path:
-    configured = os.environ.get("ASK_MODEL_ROOT")
+    configured = os.environ.get("BAND_MODEL_ROOT")
     return Path(configured).expanduser().resolve() if configured else REPOSITORY_ROOT
 
 

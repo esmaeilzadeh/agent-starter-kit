@@ -395,17 +395,17 @@ except CasConflict: print('conflict')
     def test_worker_role_cannot_record_coordinator_review(self):
         from inner_loop.state import ProtocolViolation
         self.write("work/w/inner-loop/evidence/review.md", "APPROVED")
-        previous = os.environ.get("ASK_INNER_LOOP_ROLE")
-        os.environ["ASK_INNER_LOOP_ROLE"] = "worker"
+        previous = os.environ.get("BAND_INNER_LOOP_ROLE")
+        os.environ["BAND_INNER_LOOP_ROLE"] = "worker"
         try:
             with self.assertRaises(ProtocolViolation):
                 record_review(self.root, "w", "a", "worker", "_band/policies/delegation.md",
                               "work/w/inner-loop/evidence/review.md")
         finally:
             if previous is None:
-                os.environ.pop("ASK_INNER_LOOP_ROLE", None)
+                os.environ.pop("BAND_INNER_LOOP_ROLE", None)
             else:
-                os.environ["ASK_INNER_LOOP_ROLE"] = previous
+                os.environ["BAND_INNER_LOOP_ROLE"] = previous
 
     def test_resume_source_repair_preserves_tracked_runtime_revision_and_review(self):
         self.git("add", "-f", "work/w/inner-loop/state.json")

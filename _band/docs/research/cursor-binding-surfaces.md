@@ -169,7 +169,7 @@ Includes `sessionStart`, `beforeShellExecution` / `afterShellExecution`, `preToo
 
 #### Git / shell guardrails (band-aligned)
 
-**`beforeShellExecution`** — called before shell commands; returns `permission`: `allow` | `deny` | `band`, with optional user/agent messages. Supports `matcher` against the command string. Default fail-open; `failClosed: true` for security-critical gates.  
+**`beforeShellExecution`** — called before shell commands; returns `permission`: `allow` | `deny` | `ask`, with optional user/agent messages. Supports `matcher` against the command string. Default fail-open; `failClosed: true` for security-critical gates.<br>
 **Source:** [Hooks — beforeShellExecution](https://cursor.com/docs/hooks)
 
 Enterprise docs show blocking raw `git` usage via `beforeShellExecution` (deterministic enforcement, independent of LLM compliance).  

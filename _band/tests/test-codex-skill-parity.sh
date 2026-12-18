@@ -97,7 +97,7 @@ printf '%s\n' '# consumer rules' 'consumer-private/' '.agents/skills/' > "$CONSU
 printf '%s\n' 'consumer-skill-canary' > "$CONSUMER/.agents/skills/community/SKILL.md"
 printf '%s\n' 'consumer-overlay-canary' > "$CONSUMER/.agents/band.local/stages/06-implement.md"
 printf '%s\n' 'consumer-verification-canary' > "$CONSUMER/.agents/verification.yaml"
-SKIP_INSTALL=1 "$ROOT/_band/scripts/install-kit.sh" --skip-prepare "$CONSUMER" > "$TMP/install.log"
+SKIP_INSTALL=1 "$ROOT/_band/scripts/install-band.sh" --skip-prepare "$CONSUMER" > "$TMP/install.log"
 assert_consumer() {
   grep -q consumer-skill-canary "$CONSUMER/.agents/skills/community/SKILL.md"
   grep -q 'karband stage 06-implement' "$CONSUMER/.agents/skills/band-06-implement/SKILL.md"
@@ -112,7 +112,7 @@ assert_consumer() {
 }
 assert_consumer
 cp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
-BAND_ROOT="$CONSUMER" "$ROOT/ask" sync >/dev/null
+BAND_ROOT="$CONSUMER" "$ROOT/band" sync >/dev/null
 cmp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
 (cd "$CONSUMER" && "$ROOT/karband" upgrade) > "$TMP/upgrade.log" 2>&1
 assert_consumer
@@ -124,7 +124,7 @@ cat >> "$CONSUMER/.agents/band.local/skills/manifest.yaml" <<'YAML'
     skill: band-06-implement
     required: true
 YAML
-if SKIP_INSTALL=1 BAND_ROOT="$CONSUMER" "$ROOT/ask" prepare > "$TMP/upgraded-prepare.log" 2>&1; then
+if SKIP_INSTALL=1 BAND_ROOT="$CONSUMER" "$ROOT/band" prepare > "$TMP/upgraded-prepare.log" 2>&1; then
   echo 'FAIL: preparation accepted a reserved stage skill name' >&2; exit 1
 fi
 mv "$TMP/consumer-manifest.saved" "$CONSUMER/.agents/band.local/skills/manifest.yaml"
@@ -135,7 +135,7 @@ BLOCKED="$TMP/blocked-consumer"
 mkdir -p "$BLOCKED"
 git init -q "$BLOCKED"
 printf '%s\n' '.agents/' '.agents/skills/' > "$BLOCKED/.gitignore"
-"$ROOT/_band/scripts/install-kit.sh" --skip-prepare "$BLOCKED" > "$TMP/blocked-install.log" 2>&1
+"$ROOT/_band/scripts/install-band.sh" --skip-prepare "$BLOCKED" > "$TMP/blocked-install.log" 2>&1
 grep -qx '\.agents/' "$BLOCKED/.gitignore"
 printf '%s\n' '.agents/' >> "$CONSUMER/.gitignore"
 (cd "$CONSUMER" && "$ROOT/karband" upgrade) > "$TMP/blocked-upgrade.log" 2>&1

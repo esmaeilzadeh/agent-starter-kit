@@ -10,10 +10,10 @@ fi
 
 TARGET="$(git rev-parse --show-toplevel)"
 KIT="${KARBAND_KIT_ROOT:-}"
-if [[ -z "$KIT" && -x "${KARBAND_DIR:-}/ask" && -x "${KARBAND_DIR:-}/_band/scripts/install-kit.sh" ]]; then
+if [[ -z "$KIT" && -x "${KARBAND_DIR:-}/band" && -x "${KARBAND_DIR:-}/_band/scripts/install-band.sh" ]]; then
   KIT="$KARBAND_DIR"
 fi
-if [[ -z "$KIT" && -x "${XDG_DATA_HOME:-$HOME/.local/share}/karband/kit/ask" ]]; then
+if [[ -z "$KIT" && -x "${XDG_DATA_HOME:-$HOME/.local/share}/karband/kit/band" ]]; then
   KIT="${XDG_DATA_HOME:-$HOME/.local/share}/karband/kit"
 fi
 if [[ -z "$KIT" ]]; then
@@ -27,7 +27,7 @@ if [[ -d "$CACHE" && "$(cd "$CACHE" && pwd -P)" == "$(cd "$KIT" && pwd -P)" ]]; 
 fi
 
 # shellcheck disable=SC2086
-"$KIT/ask" install ${KARBAND_INSTALL_FLAGS:---skip-prepare} "$TARGET"
+"$KIT/band" install ${KARBAND_INSTALL_FLAGS:---skip-prepare} "$TARGET"
 
 if [[ ! -f "$TARGET/.band/binding.json" ]]; then
   echo "karband: installation did not produce repository bindings" >&2

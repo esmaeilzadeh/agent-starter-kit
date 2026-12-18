@@ -8,7 +8,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/_band/scripts" "$TMP/_band/agents" "$TMP/_band/cursor-commands"
 mkdir -p "$TMP/.agents/band/stages"
 mkdir -p "$TMP/.ask"
-cp "$ROOT/ask" "$TMP/ask"
+cp "$ROOT/band" "$TMP/ask"
 printf '%s\n' '{"schema":"karband-binding/v1"}' > "$TMP/.band/binding.json"
 cp "$ROOT/_band/scripts/sync-cursor-binding.sh" "$TMP/_band/scripts/"
 cp "$ROOT/_band/scripts/sync-runtime-agents.py" "$TMP/_band/scripts/"

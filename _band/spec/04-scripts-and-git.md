@@ -21,14 +21,14 @@ Mapped commands:
 ./band record-result …          → _band/scripts/record-result.sh
 ./band record-run …             → _band/scripts/record-run.sh
 ./band sync                     → _band/scripts/sync-cursor-binding.sh
-./band install <repo>           → _band/scripts/install-kit.sh
-./band upgrade                 → local karband → packaged _band/scripts/upgrade-kit.sh
+./band install <repo>           → _band/scripts/install-band.sh
+./band upgrade                 → local karband → packaged _band/scripts/upgrade-band.sh
 ./band prepare                  → _band/skills/prepare-skills.sh
 ./band setup                    → _band/scripts/setup.sh   # human-only; refuse without a TTY
 ./band inner-loop …             → _band/scripts/inner_loop/  # validate|status|run|resume|cancel|record-review
 ```
 
-Unknown command names that match an executable `_band/scripts/<name>.sh` are exec'd. `install-kit` / `upgrade-kit` copy and refresh root `band` as band-owned adapter alongside `AGENTS.md` and `.cursor/`.
+Unknown command names that match an executable `_band/scripts/<name>.sh` are exec'd. `install-band` / `upgrade-band` copy and refresh root `band` as band-owned adapter alongside `AGENTS.md` and `.cursor/`.
 
 Future TaskResult v2, coordinator-recorded review, executed candidate checks,
 local POSIX state transactions and recovery: `_band/docs/inner-loop-evidence.md`.
@@ -47,7 +47,7 @@ Binds that tracker’s proper tooling:
 - GitHub: official hosted MCP + `GITHUB_TOKEN` via `${env:GITHUB_TOKEN}`.
 - Jira: `mcp-atlassian` + `JIRA_URL` / `JIRA_PERSONAL_TOKEN` via env.
 
-Writes gitignored `.ask.env` from committed `.ask.env.example` (placeholders only). Writes gitignored `.band/tracker-context.md` (current epic/story). Writes `.band/tracker.md` (type + public URL; safe to commit). Merges MCP stubs into `~/.cursor/mcp.json` using `${env:...}` only — never write token values into that file.
+Writes gitignored `.band.env` from committed `.band.env.example` (placeholders only). Writes gitignored `.band/tracker-context.md` (current epic/story). Writes `.band/tracker.md` (type + public URL; safe to commit). Merges MCP stubs into `~/.cursor/mcp.json` using `${env:...}` only — never write token values into that file.
 
 Memory menu: `codebase-memory-mcp` (default `${userHome}/.local/bin/codebase-memory-mcp`), skip, or custom command.
 

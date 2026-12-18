@@ -164,7 +164,7 @@ def start_server(model_root: Path, work_id: str | None = None):
     if not ui_python:
         bundled_python = ROOT / "_band/.venv/bin/python"
         ui_python = str(bundled_python) if bundled_python.is_file() else sys.executable
-    env = dict(os.environ, ASK_MODEL_ROOT=str(model_root), ASK_PYTHON=ui_python,
+    env = dict(os.environ, BAND_MODEL_ROOT=str(model_root), ASK_PYTHON=ui_python,
                PYTHONPATH=str(ROOT / "_band/scripts"))
     if work_id:
         env["BAND_WORK_ID"] = work_id

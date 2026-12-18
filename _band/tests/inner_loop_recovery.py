@@ -371,8 +371,8 @@ class test_b(unittest.TestCase):
             self.commit("CR-3 real assertion green fixture")
             return red_sha, self.git("rev-parse", "HEAD")
         if setup_error_sibling or old_runner:
-            env = dict(os.environ, ASK_TRACEABILITY_RUNTIME_ROOT=str(self.root),
-                       ASK_INNER_LOOP_ROLE="worker")
+            env = dict(os.environ, BAND_TRACEABILITY_RUNTIME_ROOT=str(self.root),
+                       BAND_INNER_LOOP_ROLE="worker")
             env["PYTHONPATH"] = os.pathsep.join(
                 part for part in (str(self.root / ".agents/band"), str(SCRIPTS),
                                   os.environ.get("PYTHONPATH", "")) if part
@@ -416,8 +416,8 @@ class test_b(unittest.TestCase):
         def run_traceability(candidate_sha, phase, crash_at):
             env = dict(
                 os.environ,
-                ASK_TRACEABILITY_RUNTIME_ROOT=str(self.root),
-                ASK_TRACEABILITY_CRASH_AT=crash_at,
+                BAND_TRACEABILITY_RUNTIME_ROOT=str(self.root),
+                BAND_TRACEABILITY_CRASH_AT=crash_at,
                 PYTHONPATH=os.pathsep.join(
                     part for part in (
                         str(self.root / ".agents/band"),
@@ -457,7 +457,7 @@ class test_b(unittest.TestCase):
 
         interrupted_checkpoint = self.run_cli(
             "checkpoint-run", "w", "a", "--run-id", red_id,
-            env={"ASK_INNER_LOOP_CRASH_AT": "before_ref_publication"},
+            env={"BAND_INNER_LOOP_CRASH_AT": "before_ref_publication"},
         )
         self.assertEqual(interrupted_checkpoint.returncode, 75,
                          interrupted_checkpoint.stdout + interrupted_checkpoint.stderr)
@@ -481,7 +481,7 @@ class test_b(unittest.TestCase):
 
         interrupted_green_checkpoint = self.run_cli(
             "checkpoint-run", "w", "a", "--run-id", green_id,
-            env={"ASK_INNER_LOOP_CRASH_AT": "after_ref_publication"},
+            env={"BAND_INNER_LOOP_CRASH_AT": "after_ref_publication"},
         )
         self.assertEqual(interrupted_green_checkpoint.returncode, 76,
                          interrupted_green_checkpoint.stdout + interrupted_green_checkpoint.stderr)
@@ -991,7 +991,7 @@ class test_b(unittest.TestCase):
                 nested_env = dict(
                     os.environ,
                     PYTHONPATH=pythonpath,
-                    ASK_TRACEABILITY_RUNTIME_ROOT=str(self.root),
+                    BAND_TRACEABILITY_RUNTIME_ROOT=str(self.root),
                 )
                 cli = [sys.executable, "-m", "verification.traceability.cli",
                        "--root", str(self.root)]
@@ -1050,8 +1050,8 @@ class test_b(unittest.TestCase):
         def interrupted_standalone(hook):
             run_root = self.root / "work/w/traceability/runs"
             before = {path.name for path in run_root.iterdir()}
-            env = dict(os.environ, ASK_TRACEABILITY_RUNTIME_ROOT=str(self.root),
-                       ASK_TRACEABILITY_CRASH_AT=hook,
+            env = dict(os.environ, BAND_TRACEABILITY_RUNTIME_ROOT=str(self.root),
+                       BAND_TRACEABILITY_CRASH_AT=hook,
                        PYTHONPATH=os.pathsep.join((str(self.root / ".agents/band"), str(SCRIPTS),
                                                    os.environ.get("PYTHONPATH", ""))))
             proc = subprocess.run(
@@ -1079,7 +1079,7 @@ class test_b(unittest.TestCase):
 
         crash_env = dict(os.environ, PYTHONPATH=os.pathsep.join(
             part for part in (str(SCRIPTS), os.environ.get("PYTHONPATH", "")) if part
-        ), ASK_INNER_LOOP_CRASH_AT="after_ref_publication")
+        ), BAND_INNER_LOOP_CRASH_AT="after_ref_publication")
         killed = subprocess.run(
             [sys.executable, "-m", "inner_loop", "--root", str(self.root),
              "checkpoint-run", "w", "a", "--run-id", ledger_only_id],
@@ -1097,7 +1097,7 @@ class test_b(unittest.TestCase):
         env = dict(os.environ)
         # This child is the fixture's standalone coordinator, even when the
         # enclosing test is running under a verifier's detached candidate.
-        env["ASK_TRACEABILITY_RUNTIME_ROOT"] = str(self.root)
+        env["BAND_TRACEABILITY_RUNTIME_ROOT"] = str(self.root)
         env["PYTHONPATH"] = os.pathsep.join(
             part for part in (str(self.root / ".agents/band"), str(SCRIPTS), env.get("PYTHONPATH", "")) if part
         )
@@ -1113,7 +1113,7 @@ class test_b(unittest.TestCase):
         ledger = self.root / "work/w/traceability/executions.json"
         rows = json.loads(ledger.read_text())
 
-        worker_env = dict(env, ASK_INNER_LOOP_ROLE="worker")
+        worker_env = dict(env, BAND_INNER_LOOP_ROLE="worker")
         worker = subprocess.run(
             [sys.executable, "-m", "verification.traceability.cli", "--root", str(self.root),
              "run", "w", "--candidate-sha", self.git("rev-parse", "HEAD"),
@@ -1233,9 +1233,9 @@ class test_b(unittest.TestCase):
             output = self.root / "work/w/inner-loop/evidence/verify-oldrunner/verification.json"
             output.parent.mkdir(parents=True, exist_ok=True)
             env = dict(os.environ, BAND_ROOT=str(self.root), BAND_WORK_ID="w",
-                       ASK_TRACEABILITY_RUNTIME_ROOT=str(self.root),
-                       ASK_TRACEABILITY_ANCHOR_SHA=old_sha,
-                       ASK_TRACEABILITY_SCOPE="task", ASK_TRACEABILITY_TASK_ID="a",
+                       BAND_TRACEABILITY_RUNTIME_ROOT=str(self.root),
+                       BAND_TRACEABILITY_ANCHOR_SHA=old_sha,
+                       BAND_TRACEABILITY_SCOPE="task", BAND_TRACEABILITY_TASK_ID="a",
                        VERIFY_JSON=str(output), VERIFY_OUT_DIR=str(output.parent))
             completed = subprocess.run([sys.executable, str(runner)], cwd=self.root, env=env,
                                        capture_output=True, text=True, timeout=60)
@@ -2644,7 +2644,7 @@ class test_b(unittest.TestCase):
         revision = json.loads(cached)["revision"]
 
         before = self.run_cli("cas-apply", "w", "--observed", str(revision),
-                              env={"ASK_INNER_LOOP_CRASH_AT": "before_ref_publication"})
+                              env={"BAND_INNER_LOOP_CRASH_AT": "before_ref_publication"})
         self.assertEqual(before.returncode, 75, before.stdout + before.stderr)
         self.assertEqual(self._checkpoint_ref(), initial)
         self.assertEqual(state_path.read_bytes(), cached)
@@ -2653,7 +2653,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(json.loads(state_path.read_text())["revision"], revision)
 
         after = self.run_cli("cas-apply", "w", "--observed", str(revision),
-                             env={"ASK_INNER_LOOP_CRASH_AT": "after_ref_publication"})
+                             env={"BAND_INNER_LOOP_CRASH_AT": "after_ref_publication"})
         self.assertEqual(after.returncode, 76, after.stdout + after.stderr)
         published = self._checkpoint_ref()
         self.assertNotEqual(published, initial)
@@ -3550,7 +3550,7 @@ class test_b(unittest.TestCase):
         # selects that historical test as a current task milestone.
         historical_run_id = "b50dd24e0ef04a2aacff4c4a26db4dd5"
         historical_relative = f"work/{work_id}/traceability/runs/{historical_run_id}/results.json"
-        runtime_root = Path(os.environ.get("ASK_TRACEABILITY_RUNTIME_ROOT") or REPO).resolve()
+        runtime_root = Path(os.environ.get("BAND_TRACEABILITY_RUNTIME_ROOT") or REPO).resolve()
         historical_raw = (runtime_root / historical_relative).read_bytes()
         historical_report = json.loads(historical_raw)
         self.assertEqual(historical_report["run_id"], historical_run_id)

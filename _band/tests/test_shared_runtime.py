@@ -290,7 +290,7 @@ assert policy_digest(root) == policy_digest_at(root, 'HEAD'), 'retained legacy p
         source = self.base / 'source-product'
         self.git(ROOT, 'clone', '-q', '--shared', str(ROOT), str(source))
         preserved = {name: (source / name).read_bytes() for name in (
-            'band', '_band/scripts/install-kit.sh', '.agents/band/stages/00-explore.md',
+            'band', '_band/scripts/install-band.sh', '.agents/band/stages/00-explore.md',
             '.agents/skills/band-00-explore/SKILL.md')}
         self.install(source)
         for name, content in preserved.items():

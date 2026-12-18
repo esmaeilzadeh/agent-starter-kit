@@ -57,7 +57,7 @@ Expect: branch `agent/demo-moons-run` from `develop` (Git-flow), seeded files un
 
 **Human seed:**
 
-> What: add run `moons-narrow` (`hidden_layer_sizes: [8]`) and run `moons-wide` (`hidden_layer_sizes: [32]`). Each run’s `config.yaml` lives in `results/<run-id>/`. Commit that config (and any trainer edit) before training. Record each metric with `./band record-run` bound to HEAD.  
+> What: add run `moons-narrow` (`hidden_layer_sizes: [8]`) and run `moons-wide` (`hidden_layer_sizes: [32]`). Each run’s `config.yaml` lives in `results/<run-id>/`. Commit that config (and any trainer edit) before training. Record each metric with `./band record-run` bound to HEAD.<br>
 > Why: show that a score without path + SHA is not citable.  
 > Non-goals: PyTorch, MNIST, changing kit Accept policy.
 
@@ -99,8 +99,8 @@ When a TaskGraph is active, `06 Implement` completes Red → Green → Refactor,
 independent Review, and local corrections for each task before integration.
 After all tasks integrate, run aggregate Verify, record the result, and Accept.
 
-`./band verify` is kit tests (does not require sklearn).  
-`./band record-result --work-id demo-moons-run --commit-sha "$(git rev-parse HEAD)" --result pass` closes the **workstream**.  
+`./band verify` is Karband tests (does not require sklearn).<br>
+`./band record-result --work-id demo-moons-run --commit-sha "$(git rev-parse HEAD)" --result pass` closes the **workstream**.<br>
 Each **experiment** is already in `results/RUN_REGISTRY.md`.
 
 ### A10. Punchline

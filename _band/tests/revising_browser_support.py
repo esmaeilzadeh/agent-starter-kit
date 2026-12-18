@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load_browser_dependency():
-    runtime = Path(os.environ.get("ASK_TRACEABILITY_RUNTIME_ROOT", ROOT)).resolve()
+    runtime = Path(os.environ.get("BAND_TRACEABILITY_RUNTIME_ROOT", ROOT)).resolve()
     site_roots = [runtime / "_band" / ".venv" / "lib"]
     site_roots.append(ROOT / "_band" / ".venv" / "lib")
     for site_root in site_roots:
@@ -67,7 +67,7 @@ def browser_session(model_root: Path = ROOT, work_id: str = "revising-workbench"
                 yield page, browser
             finally:
                 if context is not None:
-                    runtime = Path(os.environ.get("ASK_TRACEABILITY_RUNTIME_ROOT", ROOT)).resolve()
+                    runtime = Path(os.environ.get("BAND_TRACEABILITY_RUNTIME_ROOT", ROOT)).resolve()
                     artifact_dir = runtime / "work" / work_id / "traceability" / "rwb109" / "browser-traces"
                     artifact_dir.mkdir(parents=True, exist_ok=True)
                     case_name = "browser-journey"

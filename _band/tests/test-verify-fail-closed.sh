@@ -10,7 +10,7 @@ if grep -qE 'npm test|pytest|cargo test' _band/scripts/verify.sh .agents/band/ve
 fi
 
 [[ -f .agents/verification.yaml ]]
-grep -q 'ask-kit' .agents/verification.yaml
+grep -q 'band-kit' .agents/verification.yaml
 grep -q 'no_production_datastore' .agents/verification.yaml
 
 TMP="$(mktemp -d)"
@@ -98,4 +98,4 @@ assert not (root / 'specs').exists()
 assert not (root / 'work').exists()
 PY
 
-echo "PASS: verify fail-closed; ask-kit named; no language CLIs in core"
+echo "PASS: verify fail-closed; band-kit named; no language CLIs in core"

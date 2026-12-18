@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-ASK="$ROOT/ask"
+ASK="$ROOT/band"
 
 "$ASK" --help | grep -q 'Karband'
 "$ASK" --help | grep -q 'status'

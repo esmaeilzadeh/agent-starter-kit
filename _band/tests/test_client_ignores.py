@@ -42,7 +42,7 @@ class ClientIgnoreTests(unittest.TestCase):
             self.assert_ignored(path, False)
         for path in (
             'band', '_band/scripts/main.py', '.agents/band/session.md',
-            '.agents/skills/band-00-explore/SKILL.md', '.ask.env',
+            '.agents/skills/band-00-explore/SKILL.md', '.band.env',
             'work/demo/inner-loop/state.lock', 'work/demo/traceability/runs/run/stdout.log',
             'work/demo/traceability/runs/run/raw.json',
         ):
@@ -71,7 +71,7 @@ class ClientIgnoreTests(unittest.TestCase):
                      'work/demo/traceability/runs/run/raw.json',
                      'work/demo/traceability/static-runs/run/raw.json',
                      'work/demo/traceability/executions.lock',
-                     'work/demo/inner-loop/state.lock', '.ask.env'):
+                     'work/demo/inner-loop/state.lock', '.band.env'):
             self.assert_ignored(path, True)
 
     def test_hooks_are_trackable_when_stock_or_custom(self):

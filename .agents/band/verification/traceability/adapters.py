@@ -101,15 +101,15 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
                 python_path = os.pathsep.join((str((Path(os.environ['BAND_RUNTIME']) if os.environ.get('BAND_RUNTIME') and (root/'.band/binding.json').is_file() else checkout)/'.agents'/'band'), str(test_root)))
                 env=build_environment(os.environ, runner.get('env_allow', []), {
                     'PYTHONDONTWRITEBYTECODE':'1', 'PYTHONPATH':python_path,
-                    'BAND_ROOT':str(checkout), 'ASK_TRACEABILITY_RUNTIME_ROOT':str(root),
+                    'BAND_ROOT':str(checkout), 'BAND_TRACEABILITY_RUNTIME_ROOT':str(root),
                     **({'BAND_RUNTIME':os.environ['BAND_RUNTIME']} if os.environ.get('BAND_RUNTIME') and (root/'.band/binding.json').is_file() else {}),
-                    'ASK_TRACEABILITY_RUN_DIR':str(directory),
+                    'BAND_TRACEABILITY_RUN_DIR':str(directory),
                 })
                 # Coordinator/worker mode belongs to the outer CLI command.
                 # Do not leak that one-command role into the isolated test
                 # process, whose fixtures exercise both coordinator and worker
                 # operations explicitly.
-                env.pop('ASK_INNER_LOOP_ROLE', None)
+                env.pop('BAND_INNER_LOOP_ROLE', None)
                 runner_file=Path(__file__).with_name(RUNNER_FILES[adapter])
                 selection=[t['case_id'] for t in expected] if scope=='task' else None
                 if adapter in {'node-test', 'jest'}:
@@ -157,7 +157,7 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
     }
     with private_open(directory/'results.json', 'w') as stream:
         stream.write(json.dumps(report,indent=2)+'\n')
-    if os.environ.get('ASK_TRACEABILITY_CRASH_AT') == 'after_report_publication':
+    if os.environ.get('BAND_TRACEABILITY_CRASH_AT') == 'after_report_publication':
         os._exit(81)
     from .evidence import write_json
     import fcntl
@@ -167,6 +167,6 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
         entries=json.loads(ledger.read_text()) if ledger.exists() else []
         entries.append({'run_id':run_id,'digest':digest(report),'phase':phase,'scope':scope,'task_id':task_id,'candidate_sha':sha,'spec_digest':digest(spec),'plan_digest':digest(plan)})
         write_json(ledger,entries)
-    if os.environ.get('ASK_TRACEABILITY_CRASH_AT') == 'after_ledger_insertion':
+    if os.environ.get('BAND_TRACEABILITY_CRASH_AT') == 'after_ledger_insertion':
         os._exit(82)
     return report

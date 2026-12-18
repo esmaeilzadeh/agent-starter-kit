@@ -11,11 +11,11 @@ while [[ $# -gt 0 ]]; do
     --version) VERSION="$2"; shift 2 ;;
     --skip-prepare) SKIP_PREPARE=1; shift ;;
     --source) SOURCE_REPO="$2"; shift 2 ;;
-    *) echo "usage: upgrade-kit.sh --version <tag-or-sha> [--skip-prepare] [--source <git-url>]" >&2; exit 2 ;;
+    *) echo "usage: upgrade-band.sh --version <tag-or-sha> [--skip-prepare] [--source <git-url>]" >&2; exit 2 ;;
   esac
 done
 if [[ -z "$VERSION" ]]; then
-  echo "upgrade-kit: --version required (never blind main)" >&2
+  echo "upgrade-band: --version required (never blind main)" >&2
   exit 2
 fi
 
@@ -64,4 +64,4 @@ if [[ "$SKIP_PREPARE" -eq 0 ]]; then
   SKIP_INSTALL="${SKIP_INSTALL:-0}" "$ROOT/_band/skills/prepare-skills.sh" || true
   "$ROOT/_band/scripts/sync-cursor-binding.sh"
 fi
-echo "upgrade-kit: refreshed band-owned paths from $VERSION"
+echo "upgrade-band: refreshed band-owned paths from $VERSION"

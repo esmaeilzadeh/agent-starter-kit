@@ -290,7 +290,7 @@ def publish(root: Path, work_id: str, state: dict, *,
     for parent in parents:
         args.extend(("-p", parent))
     commit = _git(root, *args, input=b"coordinator checkpoint\n").decode().strip()
-    if os.environ.get("ASK_INNER_LOOP_CRASH_AT") == "before_ref_publication":
+    if os.environ.get("BAND_INNER_LOOP_CRASH_AT") == "before_ref_publication":
         os._exit(75)
     zero = "0" * len(commit)
     # update-ref is an atomic CAS even when refs.lock contention occurs.
@@ -309,7 +309,7 @@ def publish(root: Path, work_id: str, state: dict, *,
             "commit\n"
         ).encode()
         _git(root, "update-ref", "--stdin", input=transaction)
-    if os.environ.get("ASK_INNER_LOOP_CRASH_AT") == "after_ref_publication":
+    if os.environ.get("BAND_INNER_LOOP_CRASH_AT") == "after_ref_publication":
         os._exit(76)
     return commit
 

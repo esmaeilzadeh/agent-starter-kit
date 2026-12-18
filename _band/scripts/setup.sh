@@ -11,7 +11,7 @@ Usage: ./band setup
 Refuses when stdin or stdout is not a TTY (agents must not run this).
 --help works without a TTY.
 
-Writes gitignored .ask.env and .band/tracker-context.md.
+Writes gitignored .band.env and .band/tracker-context.md.
 Writes .band/tracker.md (type + public URL; safe to commit).
 Merges MCP stubs into ~/.cursor/mcp.json using ${env:...} only.
 

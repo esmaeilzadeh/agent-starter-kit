@@ -24,7 +24,7 @@ class ClientTests(unittest.TestCase):
         settings = client / "_band/bindings/models.yaml"
         settings.parent.mkdir(parents=True)
         settings.write_text("risk: HIGH\ncodex:\n  07-review: gpt-6-astra\n", encoding="utf-8")
-        legacy = client / ".ask.env"
+        legacy = client / ".band.env"
         legacy.write_text(
             "ASK_TRACKER=github\nASK_TRACKER_URL=https://github.com/example/project\n"
             "TRACKER_TOKEN=dummy-never-real\nJIRA_PERSONAL_TOKEN=dummy-second-secret\n",
@@ -54,7 +54,7 @@ class ClientTests(unittest.TestCase):
         self.assertEqual((client / "README.md").read_bytes(), readme)
         migrated = client / ".agents/band.local/bindings/models.yaml"
         self.assertEqual(migrated.read_bytes(), settings.read_bytes())
-        ignored = self.fx.run(["git", "check-ignore", "-q", ".ask.env"], cwd=client)
+        ignored = self.fx.run(["git", "check-ignore", "-q", ".band.env"], cwd=client)
         self.assertEqual(ignored.returncode, 0, "credential file is not ignored")
 
         launcher = self.fx.install_launcher()
@@ -212,9 +212,9 @@ class ClientTests(unittest.TestCase):
         env = self.fx.env.copy()
         env["BAND_WORK_ID"] = "model-flow"
         adapter, adapter_log, adapter_config = self.fx.fake_model_runtime()
-        env["ASK_MODEL_RUNTIME_ADAPTER"] = str(adapter)
-        env["ASK_MODEL_RUNTIME_LOG"] = str(adapter_log)
-        env["ASK_MODEL_RUNTIME_CONFIG"] = str(adapter_config)
+        env["BAND_MODEL_RUNTIME_ADAPTER"] = str(adapter)
+        env["BAND_MODEL_RUNTIME_LOG"] = str(adapter_log)
+        env["BAND_MODEL_RUNTIME_CONFIG"] = str(adapter_config)
         decision = {
             "runtime": "codex",
             "submission": "confirm",
@@ -307,9 +307,9 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(accepted.returncode, 0, accepted.stderr + accepted.stdout)
 
         handoff_env = self.fx.env.copy()
-        handoff_env["ASK_MODEL_RUNTIME_ADAPTER"] = str(adapter)
-        handoff_env["ASK_MODEL_RUNTIME_LOG"] = str(adapter_log)
-        handoff_env["ASK_MODEL_RUNTIME_CONFIG"] = str(adapter_config)
+        handoff_env["BAND_MODEL_RUNTIME_ADAPTER"] = str(adapter)
+        handoff_env["BAND_MODEL_RUNTIME_LOG"] = str(adapter_log)
+        handoff_env["BAND_MODEL_RUNTIME_CONFIG"] = str(adapter_config)
 
         runtime = json.loads(adapter_config.read_text(encoding="utf-8"))
         runtime["models"] = ["gpt-6.1-sol", "gpt-6-astra"]

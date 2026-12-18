@@ -57,9 +57,9 @@ class ClientTests(unittest.TestCase):
                 return ''
             env = {
                 'BAND_ROOT': str(root), 'BAND_WORK_ID': 'w',
-                'ASK_TRACEABILITY_RUNTIME_ROOT': str(root),
-                'ASK_TRACEABILITY_ANCHOR_SHA': sha,
-                'ASK_TRACEABILITY_SCOPE': 'workstream',
+                'BAND_TRACEABILITY_RUNTIME_ROOT': str(root),
+                'BAND_TRACEABILITY_ANCHOR_SHA': sha,
+                'BAND_TRACEABILITY_SCOPE': 'workstream',
                 'VERIFY_JSON': str(root / 'verify.json'),
             }
             with patch.dict(os.environ, env, clear=False), \
@@ -84,16 +84,16 @@ class ClientTests(unittest.TestCase):
         caller = {
             'PATH': '/trusted/bin', 'HOME': '/home/test', 'JIRA_PERSONAL_TOKEN': 'dummy-token',
             'BASH_ENV': '/tmp/poison', 'PYTHONPATH': '/tmp/poison', 'EXTRA_OK': 'visible',
-            'BAND_ROOT': '/tmp/poison', 'ASK_TRACEABILITY_RUNTIME_ROOT': '/tmp/poison',
+            'BAND_ROOT': '/tmp/poison', 'BAND_TRACEABILITY_RUNTIME_ROOT': '/tmp/poison',
         }
         env = build_environment(caller, ['EXTRA_OK'], {
             'BAND_ROOT': '/candidate', 'PYTHONDONTWRITEBYTECODE': '1',
-            'ASK_TRACEABILITY_RUNTIME_ROOT': '/private/run',
+            'BAND_TRACEABILITY_RUNTIME_ROOT': '/private/run',
         })
         self.assertEqual(env['PATH'], '/trusted/bin')
         self.assertEqual(env.get('EXTRA_OK'), 'visible')
         self.assertEqual(env['BAND_ROOT'], '/candidate')
-        self.assertEqual(env['ASK_TRACEABILITY_RUNTIME_ROOT'], '/private/run')
+        self.assertEqual(env['BAND_TRACEABILITY_RUNTIME_ROOT'], '/private/run')
         for name in ('JIRA_PERSONAL_TOKEN', 'BASH_ENV', 'PYTHONPATH'):
             self.assertNotIn(name, env)
         with self.assertRaises(ValueError):

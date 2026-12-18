@@ -84,7 +84,7 @@ def main(argv=None):
 def execute(args,root):
     sha=git(root,'rev-parse','--verify',(args.candidate_sha or 'HEAD')+'^{commit}')
     anchor=git(root,'rev-parse','--verify',(args.anchor_sha or 'HEAD')+'^{commit}')
-    if os.environ.get('ASK_INNER_LOOP_ROLE')=='worker' and args.command in {'accept-plan','record-review','record-result'}:raise Invalid('coordinator operation cannot be performed by worker')
+    if os.environ.get('BAND_INNER_LOOP_ROLE')=='worker' and args.command in {'accept-plan','record-review','record-result'}:raise Invalid('coordinator operation cannot be performed by worker')
     if args.command=='validate-plan':doc=contracts_at(root,args.work_id,args.revision)
     elif args.command=='accept-plan':doc=accept_plan(root,args.work_id,args.revision,args.reviewer,args.recorded_by,args.evidence)
     elif args.command=='record-review':
@@ -101,14 +101,14 @@ def execute(args,root):
         contracts=load_accepted(root,args.work_id,anchor)
         if args.phase=='final_green':load_accepted(root,args.work_id,anchor,sha)
         doc=run_tests(root,contracts,sha,args.scope,args.task_id,args.phase)
-        runtime=Path(os.environ.get('ASK_TRACEABILITY_RUNTIME_ROOT') or root).resolve()
+        runtime=Path(os.environ.get('BAND_TRACEABILITY_RUNTIME_ROOT') or root).resolve()
         state=root/'work'/args.work_id/'inner-loop/state.json'
         retained=subprocess.run(
             ['git','rev-parse','--verify',f'refs/ask/inner-loop/{args.work_id}'],
             cwd=root,capture_output=True,text=True,
         )
         if (args.scope=='task' and args.task_id and runtime==root
-                and os.environ.get('ASK_INNER_LOOP_ROLE','coordinator')!='worker'
+                and os.environ.get('BAND_INNER_LOOP_ROLE','coordinator')!='worker'
                 and (state.exists() or state.is_symlink() or retained.returncode==0)):
             scripts=Path(os.environ.get('BAND_RUNTIME') or root)/'_band'/'scripts'
             env=dict(os.environ)

@@ -31,7 +31,7 @@ Index from Guide concepts to kit implementation paths. Prefer modular files unde
 | Git hygiene | [guide/README](guide/README.md) | `./band check-clean`, `./band start-work`, `./band check-workstream`, `./band status` |
 | Cursor Binding sync | [guide/README](guide/README.md) | `./band sync` (reads `.agents/band/`), `.cursor/` |
 | Install overlay | [guide/README](guide/README.md) | `./band install` |
-| Human-only tracker/MCP setup | [guide/README](guide/README.md) | `./band setup`, `.ask.env.example` |
+| Human-only tracker/MCP setup | [guide/README](guide/README.md) | `./band setup`, `.band.env.example` |
 | Result provenance | [03-methods-governance](guide/03-methods-governance.md) | `./band record-result`, result schema |
 | Experiment run provenance | [03-methods-governance](guide/03-methods-governance.md) | `./band record-run`, `results/<run-id>/` |
 | Escalation | [guide/README](guide/README.md) | policy + workflow gates |

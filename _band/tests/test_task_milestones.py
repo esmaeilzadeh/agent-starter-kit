@@ -105,10 +105,10 @@ graph.load_graph = lambda *a: {'tasks': []}
 publish_milestones(Path(ROOT), 'w')
 """.replace('ROOT', repr(str(self.root)))
         env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'scripts'),
-                   ASK_MILESTONE_CRASH_AT='before_commit')
+                   BAND_MILESTONE_CRASH_AT='before_commit')
         crashed = subprocess.run([sys.executable, '-c', script], env=env, capture_output=True)
         self.assertEqual(crashed.returncode, 78, crashed.stderr)
-        env['ASK_MILESTONE_CRASH_AT'] = 'after_commit'
+        env['BAND_MILESTONE_CRASH_AT'] = 'after_commit'
         crashed = subprocess.run([sys.executable, '-c', script], env=env, capture_output=True)
         self.assertEqual(crashed.returncode, 77, crashed.stderr)
         self.assertFalse((self.root / '.git/index.lock').exists())

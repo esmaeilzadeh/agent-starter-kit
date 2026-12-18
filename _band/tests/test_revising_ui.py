@@ -101,13 +101,13 @@ def _run(root: Path, subject: str | None = None):
     app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"), default_timeout=30)
     if subject is not None:
         app.query_params["subject"] = subject
-    with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+    with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
         app.run(timeout=30)
     return app
 
 
 def _click(app, root: Path, key: str):
-    with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+    with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
         app.button(key=key).click().run(timeout=30)
     return app
 
@@ -257,7 +257,7 @@ class WorkbenchAppTests(unittest.TestCase):
             _commit(root, "Remove optional scenario references")
 
             app = _run(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app.selectbox(key="source_id").select("git:agent/product").run(timeout=30)
             self.assertFalse(app.exception, app.exception)
             self.assertNotIn("Current inputs could not be admitted", _text(app))
@@ -342,7 +342,7 @@ class WorkbenchAppTests(unittest.TestCase):
             _click(app, root, "route:back")
             self.assertEqual(app.session_state["_engineering_route"], "scenario-two")
 
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app.selectbox(key="source_id").select("git:agent/product").run(timeout=30)
             self.assertFalse(app.exception, app.exception)
             committed_text = _text(app)
@@ -371,7 +371,7 @@ class WorkbenchAppTests(unittest.TestCase):
             _click(app, root, "route:back")
             self.assertEqual(app.session_state["_engineering_route"], "scenario-two")
 
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app.selectbox(key="work_id").select("archive").run(timeout=30)
             self.assertFalse(app.exception, app.exception)
             self.assertIn("Committed · main", _text(app))

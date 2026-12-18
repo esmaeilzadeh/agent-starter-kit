@@ -28,7 +28,7 @@ bash -s -- --source "$source_repo" --ref "$REF" --expected-commit "$REF" \
 [[ -x "$HOME/.local/bin/karband" ]]
 [[ "$(git -C "$HOME/.local/share/karband/kit" rev-parse --is-shallow-repository)" == true ]]
 cache="$HOME/.local/share/karband/kit"
-test -f "$cache/_band/scripts/install-kit.sh"
+test -f "$cache/_band/scripts/install-band.sh"
 test ! -e "$cache/work"
 test ! -e "$cache/_band/tests"
 git -C "$cache" rev-list --objects --missing=print HEAD | grep '^?' >/dev/null

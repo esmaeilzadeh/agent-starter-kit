@@ -107,7 +107,7 @@ class DetailAppTests(unittest.TestCase):
             self.assertEqual(tests["WB-publish"]["scenario_ids"], ["scenario"])
             self.assertEqual(tests["WB-stale"]["scenario_ids"], ["scenario-stale"])
 
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"),
                                         default_timeout=30).run(timeout=30)
                 _open(app, "test:WB-publish")
@@ -151,7 +151,7 @@ class DetailAppTests(unittest.TestCase):
                     },
                     "historical_candidates": [],
                 }
-                with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}),
+                with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}),
                       patch("streamlit_app.workbench_loading.load_selected_detail",
                             return_value=detail)):
                     app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"),
@@ -260,7 +260,7 @@ class DetailAppTests(unittest.TestCase):
                     kwargs["expanded"] = True
                 return original_expander(*args, **kwargs)
 
-            with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}),
+            with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}),
                   patch.object(st, "expander", expand_helper)):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"),
                                         default_timeout=30).run(timeout=30)
@@ -317,7 +317,7 @@ class DetailAppTests(unittest.TestCase):
                 "timestamp": "2026-01-02T03:04:05Z", "options": choice["options"], "resolution": {},
             }]
             write_json(root, "work/pilot/engineering-model.json", model)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"),
                                         default_timeout=30).run(timeout=30)
                 _open(app, "build")
@@ -343,7 +343,7 @@ class DetailAppTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(root), "commit", "-qm", "Capture read-only decision"], check=True)
             model_path = root / "work/pilot/engineering-model.json"
             before = model_path.read_bytes()
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"),
                                         default_timeout=30).run(timeout=30)
                 source = next(item for item in app.selectbox if item.key == "source_id")
@@ -363,7 +363,7 @@ class DetailAppTests(unittest.TestCase):
             root = Path(directory)
             workbench_model(root)
             original = workbench_loading._working_source
-            with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}),
+            with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}),
                   patch.object(workbench_loading, "_working_source", wraps=original) as load_source):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"), default_timeout=30).run(timeout=30)
                 self.assertFalse(app.exception, app.exception)
@@ -390,7 +390,7 @@ class DetailAppTests(unittest.TestCase):
         consumer, _historical = evidence_workbench()
         try:
             original_history = workbench_loading.execution_history
-            with (patch.dict(os.environ, {"ASK_MODEL_ROOT": str(consumer.root)}),
+            with (patch.dict(os.environ, {"BAND_MODEL_ROOT": str(consumer.root)}),
                   patch.object(workbench_loading, "execution_history", wraps=original_history) as inspect_history):
                 app = AppTest.from_file(str(ROOT / "_band/ui/streamlit_app.py"), default_timeout=30).run(timeout=30)
                 self.assertFalse(app.exception, app.exception)

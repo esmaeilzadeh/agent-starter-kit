@@ -37,9 +37,9 @@ class ClientTests(unittest.TestCase):
             '#!/usr/bin/env python3\n'
             'import json, os, sys\n'
             'request = json.load(sys.stdin)\n'
-            'path = os.environ["ASK_MODEL_RUNTIME_CONFIG"]\n'
+            'path = os.environ["BAND_MODEL_RUNTIME_CONFIG"]\n'
             'config = json.load(open(path, encoding="utf-8"))\n'
-            'with open(os.environ["ASK_MODEL_RUNTIME_LOG"], "a", encoding="utf-8") as log:\n'
+            'with open(os.environ["BAND_MODEL_RUNTIME_LOG"], "a", encoding="utf-8") as log:\n'
             '    log.write(json.dumps(request) + "\\n")\n'
             'action = request["action"]\n'
             'if action == "catalog": response = config.get("catalog", {})\n'
@@ -57,9 +57,9 @@ class ClientTests(unittest.TestCase):
             encoding='utf-8',
         )
         self.adapter.chmod(0o755)
-        self.env['ASK_MODEL_RUNTIME_ADAPTER'] = str(self.adapter)
-        self.env['ASK_MODEL_RUNTIME_CONFIG'] = str(self.config)
-        self.env['ASK_MODEL_RUNTIME_LOG'] = str(self.log)
+        self.env['BAND_MODEL_RUNTIME_ADAPTER'] = str(self.adapter)
+        self.env['BAND_MODEL_RUNTIME_CONFIG'] = str(self.config)
+        self.env['BAND_MODEL_RUNTIME_LOG'] = str(self.log)
 
     def run_band(self, *args, input=None):
         return self.fx.run([str(self.root / 'band'), *args], cwd=self.root,

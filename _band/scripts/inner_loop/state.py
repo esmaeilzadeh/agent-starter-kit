@@ -36,7 +36,7 @@ def state_path(root: Path, work_id: str) -> Path:
 
 
 def _require_coordinator() -> None:
-    role = os.environ.get("ASK_INNER_LOOP_ROLE", "coordinator")
+    role = os.environ.get("BAND_INNER_LOOP_ROLE", "coordinator")
     if role == "worker":
         raise ProtocolViolation("worker must not write state.json (protocol violation)")
 

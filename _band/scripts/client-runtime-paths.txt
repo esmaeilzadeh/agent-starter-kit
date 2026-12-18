@@ -16,6 +16,6 @@ _band/docs/adr/0016-grilling-load-bearing-and-skill-before.md
 _band/docs/adr/0017-humanizer-docs-specs.md
 .agents/band
 .gitignore
-ask
-.ask.env.example
+band
+.band.env.example
 .band/README.md

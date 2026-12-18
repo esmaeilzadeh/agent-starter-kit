@@ -283,14 +283,14 @@ def migrate(args: argparse.Namespace) -> int:
     if not args.yes:
         raise ConfigError("migration requires explicit --yes confirmation")
     root = canonical_root(args.root)
-    legacy_path = root / ".ask.env"
+    legacy_path = root / ".band.env"
     check_components(legacy_path)
     info = legacy_path.lstat()
     if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
         raise ConfigError("legacy settings path is unsafe")
-    history_risk = (subprocess.run(["git", "-C", str(root), "ls-files", "--error-unmatch", "--", ".ask.env"],
+    history_risk = (subprocess.run(["git", "-C", str(root), "ls-files", "--error-unmatch", "--", ".band.env"],
                                    capture_output=True).returncode == 0)
-    staged = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--quiet", "--", ".ask.env"]).returncode == 1
+    staged = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--quiet", "--", ".band.env"]).returncode == 1
     before = legacy_path.read_bytes()
     text = before.decode("utf-8")
     values = parse_legacy(text)

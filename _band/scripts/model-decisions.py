@@ -52,8 +52,8 @@ def load_inputs(work_id: str):
 
 def project_config_path(*, write: bool = False) -> Path:
     root = ROOT.resolve()
-    local = root / '.agents' / 'ask.local' / 'bindings'
-    for path in (root / '.agents', root / '.agents' / 'ask.local', local):
+    local = root / '.agents' / 'band.local' / 'bindings'
+    for path in (root / '.agents', root / '.agents' / 'band.local', local):
         if path.is_symlink():
             raise ValueError(f'refuse symlinked project model path: {path}')
     target = local / 'models.yaml'
@@ -132,7 +132,7 @@ def runtime_config(bind: Path, runtime: str) -> dict:
 def effective_risk(work: dict, consumer: dict, env: dict,
                    submitted: str | None = None) -> str:
     value = (submitted or work.get('risk') or consumer.get('risk')
-             or env.get('ASK_RISK') or 'LOW')
+             or env.get('BAND_RISK') or 'LOW')
     risk = str(value).upper()
     if risk not in {'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'}:
         raise ValueError(f'invalid workstream risk: {risk}')
@@ -140,7 +140,7 @@ def effective_risk(work: dict, consumer: dict, env: dict,
 
 
 def runtime_request(runtime: str, action: str, **fields) -> dict:
-    adapter = os.environ.get('ASK_MODEL_RUNTIME_ADAPTER')
+    adapter = os.environ.get('BAND_MODEL_RUNTIME_ADAPTER')
     if not adapter:
         raise ValueError(f'{runtime} runtime adapter is unavailable')
     command = shlex.split(adapter)
@@ -209,7 +209,7 @@ def show_project(runtime: str) -> dict:
     _bind, defaults, consumer, cfg = project_inputs(runtime)
     risk = effective_risk({}, consumer, os.environ)
     env = dict(os.environ)
-    env['ASK_RISK'] = risk
+    env['BAND_RISK'] = risk
     selections = model_table(runtime, risk, defaults, cfg, consumer, {}, env)
     saved = project_plan(consumer, runtime)
     if not saved and runtime == 'codex':
@@ -332,7 +332,7 @@ def save_project(runtime: str, decision: dict) -> dict:
 
 def resolve_implementor(work_id: str, runtime: str | None = None) -> str:
     _path, bind, defaults, consumer, work = load_inputs(work_id)
-    runtime = runtime or work.get('runtime') or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
+    runtime = runtime or work.get('runtime') or os.environ.get('BAND_MODEL_RUNTIME') or 'codex'
     cfg = runtime_config(bind, runtime)
     plan = work.get('model_plan') or {}
     if plan.get('status') != 'confirmed' or plan.get('runtime') != runtime:
@@ -485,7 +485,7 @@ def save(work_id: str, decision: dict) -> dict:
 
     risk = effective_risk(work, consumer, os.environ, decision.get('risk'))
     env = dict(os.environ)
-    env['ASK_RISK'] = risk
+    env['BAND_RISK'] = risk
     previous = work.get('model_plan') or {}
     previous_runtime = previous.get('runtime')
     effort_before = previous.get('explicit_effort_overrides')
@@ -595,11 +595,11 @@ def save(work_id: str, decision: dict) -> dict:
 
 def show(work_id: str, runtime: str | None = None) -> dict:
     _path, bind, defaults, consumer, work = load_inputs(work_id)
-    runtime = runtime or work.get('runtime') or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
+    runtime = runtime or work.get('runtime') or os.environ.get('BAND_MODEL_RUNTIME') or 'codex'
     cfg = runtime_config(bind, runtime)
     risk = effective_risk(work, consumer, os.environ)
     env = dict(os.environ)
-    env['ASK_RISK'] = risk
+    env['BAND_RISK'] = risk
     selections = model_table(runtime, risk, defaults, cfg, consumer, work, env)
     saved = work.get('model_plan') or {}
     work_confirmed = saved.get('status') == 'confirmed' and saved.get('runtime') == runtime
@@ -639,14 +639,14 @@ def show(work_id: str, runtime: str | None = None) -> dict:
 def resolve(work_id: str, stage: str, runtime: str | None = None) -> str:
     path, bind, defaults, consumer, work = load_inputs(work_id)
     del path
-    runtime = runtime or work.get('runtime') or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
+    runtime = runtime or work.get('runtime') or os.environ.get('BAND_MODEL_RUNTIME') or 'codex'
     stage = '01-grill' if stage == 'continuation' else stage
     if stage not in _MODELS.STAGES:
         raise ValueError(f'unknown model stage: {stage}')
     cfg = runtime_config(bind, runtime)
     consumer = consumer_for_work(consumer, work, runtime)
     env = dict(os.environ)
-    env['ASK_RISK'] = effective_risk(work, consumer, env)
+    env['BAND_RISK'] = effective_risk(work, consumer, env)
     return _MODELS.validate_model(
         _MODELS.resolve_slug(stage, runtime, defaults, cfg, consumer, work, env),
         runtime, stage,
@@ -709,7 +709,7 @@ def decide(work_id: str, request: dict) -> dict:
         return outcome('investigate', 'gather missing facts before reassessing the decision')
     if confidence > 90 and not request.get('assessments'):
         return outcome('continue', 'confidence above policy threshold', confidence=confidence)
-    runtime = request.get('runtime') or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
+    runtime = request.get('runtime') or os.environ.get('BAND_MODEL_RUNTIME') or 'codex'
     try:
         cfg = runtime_config(_MODELS.bindings_dir(ROOT), runtime)
         ladder = _confidence_ladder(work_id, runtime, cfg)
@@ -889,7 +889,7 @@ def main() -> int:
         else:
             print(resolve_implementor(args.work_id, args.runtime))
     elif args.command == 'capability':
-        runtime = args.runtime or os.environ.get('ASK_MODEL_RUNTIME') or 'codex'
+        runtime = args.runtime or os.environ.get('BAND_MODEL_RUNTIME') or 'codex'
         print(json.dumps(capability(runtime), ensure_ascii=False))
     else:
         if args.project:

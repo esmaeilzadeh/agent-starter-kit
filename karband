@@ -418,7 +418,7 @@ karband_git_root() {
 
 karband_is_band_repo() {
   local root="$1"
-  [[ -n "$root" && ( -f "$root/.band/binding.json" || ( -d "$root/_band" && -x "$root/ask" ) ) ]]
+  [[ -n "$root" && ( -f "$root/.band/binding.json" || ( -d "$root/_band" && -x "$root/band" ) ) ]]
 }
 
 karband_confirm_add() {
@@ -513,7 +513,7 @@ if [[ "$cmd" == "--version" ]]; then
 fi
 
 if [[ $# -eq 2 && ( "$cmd" == start-work || "$cmd" == start ) && ( "$2" == --help || "$2" == -h ) ]]; then
-  exec "$KARBAND_DIR/ask" "$@"
+  exec "$KARBAND_DIR/band" "$@"
 fi
 
 # Use the launcher-owned upgrade helper even when the project has a legacy dispatcher.
@@ -523,7 +523,7 @@ if [[ "$cmd" == "upgrade" || "$cmd" == "upgrade-project" ]]; then
     echo 'karband: run upgrade in an Ask-based Git checkout. Run karband first to add the kit.' >&2
     exit 1
   fi
-  exec "$KARBAND_DIR/_band/scripts/upgrade-kit.sh" "$@"
+  exec "$KARBAND_DIR/_band/scripts/upgrade-band.sh" "$@"
 fi
 
 if [[ "$ask_repo" -eq 1 && -f "$KARBAND_DIR/_band/scripts/write-transaction.py" ]]; then
@@ -542,8 +542,8 @@ if [[ "$cmd" == "completion-install" ]]; then
 fi
 
 if [[ "$cmd" == "completion" ]]; then
-  if [[ -x "$KARBAND_DIR/ask" ]]; then
-    exec "$KARBAND_DIR/ask" completion "${2:-}"
+  if [[ -x "$KARBAND_DIR/band" ]]; then
+    exec "$KARBAND_DIR/band" completion "${2:-}"
   fi
   echo "karband: completion snippet needs the kit checkout next to this script" >&2
   exit 2
@@ -551,7 +551,7 @@ fi
 
 if [[ "$cmd" == "install" ]]; then
   shift
-  exec "$KARBAND_DIR/_band/scripts/install-kit.sh" "$@"
+  exec "$KARBAND_DIR/_band/scripts/install-band.sh" "$@"
 fi
 if [[ "$cmd" == "session" || "$cmd" == "stage" ]] && [[ ! -f "${git_root:-/nonexistent}/.band/binding.json" ]]; then
   if [[ "$cmd" == session ]]; then
@@ -577,11 +577,11 @@ if [[ "$ask_repo" -eq 1 ]]; then
     fi
     export BAND_ROOT="$git_root" BAND_RUNTIME="$KARBAND_DIR"
     cd "$git_root"
-    exec "$KARBAND_DIR/ask" "$@"
+    exec "$KARBAND_DIR/band" "$@"
   fi
   if [[ "$git_root" == "$KARBAND_DIR" ]]; then
     export BAND_ROOT="$git_root" BAND_RUNTIME="$KARBAND_DIR"
-    exec "$KARBAND_DIR/ask" "$@"
+    exec "$KARBAND_DIR/band" "$@"
   fi
   echo 'karband: legacy runtime detected; run karband upgrade to migrate repository bindings.' >&2
   exit 1

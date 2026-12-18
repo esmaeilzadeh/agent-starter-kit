@@ -93,11 +93,11 @@ copied into the client working tree.
 
 ## Credentials
 
-Review `.ask.env` before migration. Run `./band credentials migrate`; it parses
+Review `.band.env` before migration. Run `./band credentials migrate`; it parses
 assignments as data and never evaluates shell syntax. The supported
 `TRACKER_TOKEN` alias maps to the configured GitHub or Jira credential and is
 stored in a versioned private record. Only credential assignments are removed
-from `.ask.env`; comments and public tracker settings remain. Existing
+from `.band.env`; comments and public tracker settings remain. Existing
 conflicting private credentials stop migration before the legacy file is
 changed. Old private files containing only `TRACKER_TOKEN` are unbound to a
 tracker URL: migration and MCP launch stop without changing them. Re-enter the

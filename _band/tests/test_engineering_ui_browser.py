@@ -29,7 +29,7 @@ class WorkbenchBrowserJourney(unittest.TestCase):
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]
-        env = dict(os.environ, ASK_MODEL_ROOT=str(root), ASK_PYTHON=sys.executable,
+        env = dict(os.environ, BAND_MODEL_ROOT=str(root), ASK_PYTHON=sys.executable,
                    PYTHONPATH=str(ROOT / "_band/scripts"))
         server = subprocess.Popen([str(ROOT / "band"), "ui", "--server.headless=true",
                                    f"--server.port={port}", "--server.address=127.0.0.1"],

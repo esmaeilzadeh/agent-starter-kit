@@ -7,7 +7,7 @@ Do not put slugs in `.agents/band/stages/*.md` or in `models.defaults.yaml`.
 ## Overrides (first hit wins)
 
 1. `work/<work-id>/models.yaml` — used at spawn time (set `BAND_WORK_ID` when you want sync to bake it)
-2. Env / `.ask.env`: `ASK_MODEL_07_REVIEW=diverse` or `ASK_MODEL_07_REVIEW_CURSOR=claude-sonnet-5`
+2. Env / `.band.env`: `BAND_MODEL_07_REVIEW=diverse` or `BAND_MODEL_07_REVIEW_CURSOR=claude-sonnet-5`
 3. Project settings in `.agents/band.local/bindings/models.yaml` (optional). If absent, Karband reads the legacy `_band/bindings/models.yaml`.
 4. `models.defaults.yaml` (role or pool)
 5. `runtimes/<id>.yaml` (slug)

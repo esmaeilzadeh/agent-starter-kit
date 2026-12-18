@@ -16,7 +16,7 @@ Changing script behavior under `_band/scripts/` beyond path renames. Rewriting h
 
 - Root dispatcher file is `band` (Karband).
 - Protocol, scripts, tests, and band-author docs live under `_band/`.
-- `install-kit` / `upgrade-kit` copy and refresh `band` and `_band/`.
+- `install-band` / `upgrade-band` copy and refresh `band` and `_band/`.
 - ADRs and living docs say `band` / `_band/`, not `pek` / `part-engineering/`.
 
 ## Acceptance criteria

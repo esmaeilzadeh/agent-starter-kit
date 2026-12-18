@@ -45,14 +45,14 @@ def main():
     parser.add_argument('--fresh',action='store_true',help='execute checks even when retained repository evidence still applies')
     args=parser.parse_args()
     root=Path(os.environ.get('BAND_ROOT') or HERE.parents[3]).resolve()
-    runtime=Path(os.environ.get('ASK_TRACEABILITY_RUNTIME_ROOT') or root).resolve()
+    runtime=Path(os.environ.get('BAND_TRACEABILITY_RUNTIME_ROOT') or root).resolve()
     out_dir=Path(os.environ.get('VERIFY_OUT_DIR') or root)
     out_json=Path(os.environ.get('VERIFY_JSON') or out_dir/'verification-result.json')
     sha=git(root,'rev-parse','HEAD')
     branch=git(root,'rev-parse','--abbrev-ref','HEAD')
     work_id=os.environ.get('BAND_WORK_ID') or (branch.split('/')[1] if branch.startswith('agent/') else None)
-    anchor=os.environ.get('ASK_TRACEABILITY_ANCHOR_SHA') or sha
-    scope=os.environ.get('ASK_TRACEABILITY_SCOPE','workstream');task_id=os.environ.get('ASK_TRACEABILITY_TASK_ID')
+    anchor=os.environ.get('BAND_TRACEABILITY_ANCHOR_SHA') or sha
+    scope=os.environ.get('BAND_TRACEABILITY_SCOPE','workstream');task_id=os.environ.get('BAND_TRACEABILITY_TASK_ID')
     delivery_task_id=task_id if scope=='task' and work_id else None
     doc={'schema':'ask-verify-result/v1','commit_sha':sha,'result':'fail','checks':[]}
     receipt={'candidate_sha':sha,'result':'fail'}
@@ -115,8 +115,8 @@ def main():
                     env=build_environment(os.environ, check.get('env_allow', []), {
                         'BAND_ROOT':str(check_root), 'PYTHONDONTWRITEBYTECODE':'1',
                         **({'BAND_RUNTIME':os.environ['BAND_RUNTIME']} if os.environ.get('BAND_RUNTIME') and (root/'.band/binding.json').is_file() else {}),
-                        'ASK_TRACEABILITY_RUNTIME_ROOT':str(runtime),
-                        **({'ASK_TRACEABILITY_RUN_DIR':str(static_dir)} if static_dir else {}),
+                        'BAND_TRACEABILITY_RUNTIME_ROOT':str(runtime),
+                        **({'BAND_TRACEABILITY_RUN_DIR':str(static_dir)} if static_dir else {}),
                     })
                     if static_dir:
                         logfile=static_dir/(str(len(doc['checks']))+'.log')

@@ -187,7 +187,7 @@ class ClientTests(unittest.TestCase):
 
         client = self.fx.git_project(self.fx.root / "upgrade-client")
         installed_band = self.fx.run(
-            [str(ROOT / "_band/scripts/install-kit.sh"), "--skip-prepare", str(client)]
+            [str(ROOT / "_band/scripts/install-band.sh"), "--skip-prepare", str(client)]
         )
         self.assertEqual(installed_band.returncode, 0, installed_band.stderr)
         before = (client / "README.md").read_bytes()
@@ -346,10 +346,10 @@ class ClientTests(unittest.TestCase):
 
         client = self.fx.git_project(self.fx.root / "install-client")
         install = self.fx.run(
-            [str(kit / "_band/scripts/install-kit.sh"), "--force", str(client)]
+            [str(kit / "_band/scripts/install-band.sh"), "--force", str(client)]
         )
         self.assertNotEqual(install.returncode, 0, "install reported success after required prepare failed")
-        self.assertNotIn("install-kit: applied", install.stdout)
+        self.assertNotIn("install-band: applied", install.stdout)
 
         bootstrap_client = self.fx.git_project(self.fx.root / "bootstrap-client")
         bootstrap = self.fx.run(
@@ -361,12 +361,12 @@ class ClientTests(unittest.TestCase):
 
         upgrade_client = self.fx.git_project(self.fx.root / "upgrade-failure-client")
         upgrade = self.fx.run(
-            [str(kit / "_band/scripts/upgrade-kit.sh"), "--prepare"],
+            [str(kit / "_band/scripts/upgrade-band.sh"), "--prepare"],
             cwd=upgrade_client,
         )
         self.assertNotEqual(upgrade.returncode, 0, "upgrade reported success after prepare failed")
         self.assertIn("fixture failure", upgrade.stderr)
-        self.assertNotIn("upgrade-kit: refreshed", upgrade.stdout)
+        self.assertNotIn("upgrade-band: refreshed", upgrade.stdout)
 
     def test_tag_resolution_and_approval_follow_the_exact_commit(self) -> None:
         source, first = self._source_project("tagged-skill")

@@ -3,15 +3,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-[[ -f .ask.env.example ]]
-if grep -Eiq 'token=.+[A-Za-z0-9]{12,}' .ask.env.example; then
-  echo "FAIL: .ask.env.example looks like it contains a live token" >&2
+[[ -f .band.env.example ]]
+if grep -Eiq 'token=.+[A-Za-z0-9]{12,}' .band.env.example; then
+  echo "FAIL: .band.env.example looks like it contains a live token" >&2
   exit 1
 fi
-git check-ignore -q .ask.env
+git check-ignore -q .band.env
 git check-ignore -q .band/tracker-context.md
-if git check-ignore -q .ask.env.example; then
-  echo "FAIL: .ask.env.example must not be ignored" >&2
+if git check-ignore -q .band.env.example; then
+  echo "FAIL: .band.env.example must not be ignored" >&2
   exit 1
 fi
 if git check-ignore -q .band/README.md; then

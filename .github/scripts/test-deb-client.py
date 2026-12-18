@@ -195,7 +195,7 @@ if request['action'] == 'catalog':
 else:
     print(json.dumps({'model': 'gpt-6.1-sol', 'switch_supported': False}))
 ''')
-adapter_env = {'ASK_MODEL_RUNTIME_ADAPTER': shlex.join([sys.executable, str(adapter)])}
+adapter_env = {'BAND_MODEL_RUNTIME_ADAPTER': shlex.join([sys.executable, str(adapter)])}
 ask(root, 'model', 'decision', 'capability', '--work-id', work, contains='"catalog": "supported"',
     **adapter_env)
 ask(root, 'model', 'decision', 'resolve-implementor', '--work-id', work, contains='gpt-6.2-luna',
@@ -223,10 +223,10 @@ ask(root, 'prepare', SKIP_INSTALL='1', contains='package-test')
 ask(root, 'setup', '--help', contains='human-only')
 ask(root, 'ui', status=127, contains='Streamlit is unavailable')
 
-put(root, '.ask.env', 'ASK_TRACKER=github\nASK_TRACKER_URL=https://github.com/example/project\n'
+put(root, '.band.env', 'ASK_TRACKER=github\nASK_TRACKER_URL=https://github.com/example/project\n'
     'TRACKER_TOKEN=fixture-value\n').chmod(0o600)
 ask(root, 'credentials', 'migrate', contains='credentials migrated to private storage')
-expect('fixture-value' not in (root / '.ask.env').read_text(), 'legacy dummy credential was retained')
+expect('fixture-value' not in (root / '.band.env').read_text(), 'legacy dummy credential was retained')
 
 ask(root, 'inner-loop', 'check-paths', '--glob', 'src/**', 'src/lib.py', contains='ok')
 ask(root, 'inner-loop', 'check-paths', '--glob', 'src/**', 'outside.py', status=1, contains='reject: outside.py')

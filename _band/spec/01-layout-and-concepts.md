@@ -144,8 +144,8 @@ Create this structure:
 │   │   ├── record-result.sh
 │   │   ├── record-run.sh
 │   │   ├── sync-cursor-binding.sh
-│   │   ├── install-kit.sh
-│   │   ├── upgrade-kit.sh
+│   │   ├── install-band.sh
+│   │   ├── upgrade-band.sh
 │   │   └── setup.sh
 │   ├── cursor-commands/
 │   │   └── off-path.md
@@ -170,7 +170,7 @@ Create this structure:
 │   └── README.md
 ├── .later/
 │   └── README.md
-├── .ask.env.example
+├── .band.env.example
 ├── .band/
 │   └── README.md
 ├── ask
@@ -198,7 +198,7 @@ specs/ + work/        product engineering state (convention; created by start-wo
 all other root names  product (docs/, scripts/, tests/, src/, …)
 ```
 
-`install-kit` / `upgrade-kit` overlay the kit package and adapter only. They never write product `docs/`, `scripts/`, `tests/`, or `src/`.
+`install-band` / `upgrade-band` overlay the kit package and adapter only. They never write product `docs/`, `scripts/`, `tests/`, or `src/`.
 
 The layout is intentionally repository-oriented rather than platform-oriented.
 

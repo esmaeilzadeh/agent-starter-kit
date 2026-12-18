@@ -84,7 +84,7 @@ class BundleTests(unittest.TestCase):
 
     def install_from(self, kit, consumer):
         env = dict(os.environ, SKIP_INSTALL="1")
-        self.run_cmd([str(kit / "_band/scripts/install-kit.sh"), "--skip-prepare", str(consumer)], env=env)
+        self.run_cmd([str(kit / "_band/scripts/install-band.sh"), "--skip-prepare", str(consumer)], env=env)
 
     def run_cmd(self, command, *, cwd=None, env=None):
         return subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=True)

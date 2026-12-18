@@ -173,7 +173,7 @@ def load_yaml(path: Path) -> dict:
 
 
 def env_stage_key(stage: str) -> str:
-    return "ASK_MODEL_" + stage.upper().replace("-", "_")
+    return "BAND_MODEL_" + stage.upper().replace("-", "_")
 
 
 def value_from_overlay(data: dict, stage: str, runtime: str):
@@ -385,7 +385,7 @@ def resolve_slug(
     risk = (
         (work.get("risk") if work else None)
         or (consumer.get("risk") if consumer else None)
-        or env.get("ASK_RISK")
+        or env.get("BAND_RISK")
         or "LOW"
     )
     risk = str(risk).upper()
@@ -457,7 +457,7 @@ def render(tpl: str, **kw: str) -> str:
 
 def resolve_effort(stage: str, model: str, cfg: dict, consumer: dict, work: dict, env: dict) -> str | None:
     """Codex-only effort; explicit inheritance and unknown models stay unpinned."""
-    key = "ASK_EFFORT_" + stage.upper().replace("-", "_")
+    key = "BAND_EFFORT_" + stage.upper().replace("-", "_")
     value = env.get(key + "_CODEX", env.get(key))
     if value is None:
         consumer = project_consumer(consumer, work, "codex")
@@ -498,7 +498,7 @@ def main(root: Path | None = None) -> int:
     runtime = Path(os.environ.get("BAND_RUNTIME") or root) if shared else root
     bind = bindings_dir(runtime)
     defaults = load_yaml(bind / "models.defaults.yaml")
-    models = root / ".agents" / "ask.local" / "bindings" / "models.yaml"
+    models = root / ".agents" / "band.local" / "bindings" / "models.yaml"
     if not models.is_file():
         models = root / "_band" / "bindings" / "models.yaml"
     consumer = load_yaml(models)

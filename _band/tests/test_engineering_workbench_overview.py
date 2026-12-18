@@ -94,7 +94,7 @@ class WorkbenchTests(unittest.TestCase):
                     source_reads.append(path)
                 return original_read_text(path, *args, **kwargs)
 
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}), \
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}), \
                     patch("engineering_model.projection.inspect_evidence",
                           side_effect=AssertionError("overview must not inspect evidence")), \
                     patch.object(Path, "read_text", count_source_reads):
@@ -126,7 +126,7 @@ class WorkbenchTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as mixed_directory:
                 mixed_root = Path(mixed_directory)
                 _fixture(mixed_root, mixed_story=True)
-                with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(mixed_root)}):
+                with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(mixed_root)}):
                     mixed_app = _app(mixed_root)
                     self.assertFalse(mixed_app.exception, mixed_app.exception)
                     self.assertIn("Scenarios without a recorded story", _text(mixed_app))
@@ -158,7 +158,7 @@ class WorkbenchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             _fixture(root)
-            with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(root)}):
+            with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(root)}):
                 app = _app(root)
                 self.assertFalse(app.exception, app.exception)
                 self.assertTrue(app.button(key="route:back").disabled,
@@ -208,7 +208,7 @@ class WorkbenchTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as empty_directory:
                 empty_root = Path(empty_directory)
                 _fixture(empty_root, no_blocked=True)
-                with patch.dict(os.environ, {"ASK_MODEL_ROOT": str(empty_root)}):
+                with patch.dict(os.environ, {"BAND_MODEL_ROOT": str(empty_root)}):
                     empty_app = _app(empty_root)
                     self.assertFalse(empty_app.exception, empty_app.exception)
                     self.assertTrue(empty_app.button(key="route:back").disabled)

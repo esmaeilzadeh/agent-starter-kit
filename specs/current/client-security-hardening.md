@@ -1,4 +1,4 @@
-# Specification: Karband client security hardening
+# Specification: AskIt client security hardening
 
 ## Status
 
@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal and scope
 
-Protect client files, credentials, and repository trust during Karband setup, upgrade and use. Preserve project settings in Git and keep familiar CLI entry points. The existing upgrade preservation defect has its own repair record. Local verification is for trusted code. Managed execution of untrusted code and hosted workbench access are outside scope. Revision 2 also includes the approved upfront model decision and implementation-orchestrator handoff; existing security criteria are unchanged.
+Protect client files, credentials, and repository trust during AskIt setup, upgrade and use. Preserve project settings in Git and keep familiar CLI entry points. The existing upgrade preservation defect has its own repair record. Local verification is for trusted code. Managed execution of untrusted code and hosted workbench access are outside scope. Revision 2 also includes the approved upfront model decision and implementation-orchestrator handoff; existing security criteria are unchanged.
 
 ## Interfaces and constraints
 

@@ -242,7 +242,7 @@ _band/     # entire kit package (incl. kit scripts/tests/docs)
 AGENTS.md             # merge/append unless --force
 ask                   # Karband dispatcher
 skills-lock.json      # if present
-.ask.env.example      # placeholder env; never live tokens
+.band.env.example      # placeholder env; never live tokens
 .band/README.md        # tracker.md vs tracker-context.md
 ```
 

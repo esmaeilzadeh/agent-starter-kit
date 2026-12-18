@@ -7,15 +7,15 @@ import json
 import sys
 from pathlib import Path
 
-ASK_KIT_YAML = """schema: ask-checkplan/v1
+BAND_KIT_YAML = """schema: ask-checkplan/v1
 e2e: not_applicable
 no_production_datastore: true
 adapters: []
 presets:
-  - ask-kit
+  - band-kit
 """
 
-PRESETS = ("ask-kit", "typescript", "python")
+PRESETS = ("band-kit", "typescript", "python")
 
 ESLINT_NAMES = (
     "eslint.config.js",
@@ -103,8 +103,8 @@ def mixed_lint_disagreement(root: Path) -> bool:
 
 
 def preview_plan(root: Path, preset: str) -> str:
-    lines = [ASK_KIT_YAML.rstrip() if preset == "ask-kit" else f"presets:\n  - {preset}"]
-    if preset != "ask-kit":
+    lines = [BAND_KIT_YAML.rstrip() if preset == "band-kit" else f"presets:\n  - {preset}"]
+    if preset != "band-kit":
         lines = [
             "schema: ask-checkplan/v1",
             "e2e: not_applicable",
@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--root", default=".")
     p.add_argument(
         "--preset",
-        help="Non-interactive preset id for tests (e.g. ask-kit). Product agent labor may not use this.",
+        help="Non-interactive preset id for tests (e.g. band-kit). Product agent labor may not use this.",
     )
     p.add_argument(
         "--re-scaffold",
@@ -188,13 +188,13 @@ def main(argv: list[str] | None = None) -> int:
 
     root = Path(args.root).resolve()
     if args.wizard_preview:
-        preset = args.preset or "ask-kit"
+        preset = args.preset or "band-kit"
         print(preview_plan(root, preset), end="")
         return 0
 
     if not args.preset:
         require_tty()
-        body = preview_plan(root, "ask-kit")
+        body = preview_plan(root, "band-kit")
         if not args.confirm:
             print(body, file=sys.stderr)
             print(
