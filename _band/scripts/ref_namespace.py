@@ -77,6 +77,12 @@ def migrate_refs(root: Path) -> list[tuple[str, str]]:
             if symref:
                 raise RefNamespaceError(f"cannot migrate symbolic authority ref: {name}")
             target = _legacy_target(name)
+            symbolic = subprocess.run(["git", "symbolic-ref", "--quiet", target], cwd=root,
+                                      capture_output=True, text=True)
+            if symbolic.returncode == 0:
+                raise RefNamespaceError(f"cannot migrate onto symbolic authority ref: {target}")
+            if symbolic.returncode != 1:
+                raise RefNamespaceError(f"cannot inspect destination authority ref: {target}")
             existing = subprocess.run(["git", "rev-parse", "--verify", target], cwd=root,
                                       capture_output=True, text=True)
             if existing.returncode == 0 and existing.stdout.strip() != commit:

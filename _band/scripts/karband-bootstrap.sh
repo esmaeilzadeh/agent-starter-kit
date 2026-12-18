@@ -4,7 +4,7 @@
 set -euo pipefail
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  echo "karband: ask is not applicable in a non-git folder" >&2
+  echo "karband: Karband is not applicable in a non-git folder" >&2
   exit 1
 fi
 
@@ -17,7 +17,7 @@ if [[ -z "$KIT" && -x "${XDG_DATA_HOME:-$HOME/.local/share}/karband/band/band" ]
   KIT="${XDG_DATA_HOME:-$HOME/.local/share}/karband/band"
 fi
 if [[ -z "$KIT" ]]; then
-  echo "karband: no kit cache. Follow README.md's reviewed full-commit installation steps." >&2
+  echo "karband: no Karband cache. Follow README.md's reviewed full-commit installation steps." >&2
   exit 1
 fi
 

@@ -70,7 +70,7 @@ def project_root(path: Path) -> Path:
         raise ValueError("selected directory is not inside a Git checkout")
     root = Path(result.stdout.strip()).resolve(strict=True)
     if not (root / ".band/binding.json").is_file() and (not (root / "band").is_file() or not (root / "_band").is_dir()):
-        raise ValueError("selected checkout is not Ask-based")
+        raise ValueError("selected checkout is not Karband-enabled")
     return root
 
 

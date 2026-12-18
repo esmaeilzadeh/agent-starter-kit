@@ -48,6 +48,18 @@ class RefNamespaceTests(unittest.TestCase):
         self.assertEqual(self.ref("refs/ask/references/alpha"), self.one)
         self.assertEqual(self.ref("refs/band/references/alpha"), two)
 
+    def test_symbolic_destination_preserves_both_refs(self):
+        legacy = "refs/ask/references/alpha"
+        target = "refs/band/references/alpha"
+        subprocess.run(["git", "update-ref", legacy, self.one], cwd=self.root, check=True)
+        subprocess.run(["git", "symbolic-ref", target, legacy], cwd=self.root, check=True)
+        with self.assertRaisesRegex(RefNamespaceError, "symbolic"):
+            migrate_refs(self.root)
+        self.assertEqual(self.ref(legacy), self.one)
+        self.assertEqual(self.ref(target), self.one)
+        self.assertEqual(subprocess.check_output(["git", "symbolic-ref", target],
+                                                  cwd=self.root, text=True).strip(), legacy)
+
     def test_rejects_unknown_legacy_namespace(self):
         subprocess.run(["git", "update-ref", "refs/ask/unexpected/alpha", self.one], cwd=self.root, check=True)
         with self.assertRaisesRegex(RefNamespaceError, "unsupported"):

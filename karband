@@ -520,7 +520,7 @@ fi
 if [[ "$cmd" == "upgrade" || "$cmd" == "upgrade-project" ]]; then
   shift
   if [[ "$band_repo" -eq 0 && "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
-    echo 'karband: run upgrade in an Ask-based Git checkout. Run karband first to add the kit.' >&2
+    echo 'karband: run upgrade in a Karband-enabled Git checkout. Run karband first to add Karband.' >&2
     exit 1
   fi
   exec "$KARBAND_DIR/_band/scripts/upgrade-band.sh" "$@"
@@ -531,7 +531,7 @@ if [[ "$band_repo" -eq 1 && -f "$KARBAND_DIR/_band/scripts/write-transaction.py"
 fi
 
 if [[ "$cmd" == "trust" ]]; then
-  [[ "$band_repo" -eq 1 ]] || { echo "karband: run trust from an Ask-based Git checkout" >&2; exit 1; }
+  [[ "$band_repo" -eq 1 ]] || { echo "karband: run trust from a Karband-enabled Git checkout" >&2; exit 1; }
   karband_project_trust trust
   exit $?
 fi
@@ -545,7 +545,7 @@ if [[ "$cmd" == "completion" ]]; then
   if [[ -x "$KARBAND_DIR/band" ]]; then
     exec "$KARBAND_DIR/band" completion "${2:-}"
   fi
-  echo "karband: completion snippet needs the kit checkout next to this script" >&2
+  echo "karband: completion snippet needs the Karband checkout next to this script" >&2
   exit 2
 fi
 
@@ -563,7 +563,7 @@ if [[ "$cmd" == "session" || "$cmd" == "stage" ]] && [[ ! -f "${git_root:-/nonex
 fi
 
 if [[ -z "$git_root" ]]; then
-  echo "karband: ask is not applicable in a non-git folder." >&2
+  echo "karband: Karband is not applicable in a non-git folder." >&2
   exit 1
 fi
 
