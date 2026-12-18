@@ -84,3 +84,25 @@ None.
 
 **REJECTED** — fix the two findings, then rerun the required verification and
 review the resulting candidate revision.
+
+## Re-review addendum — 2026-12-18
+
+Reviewed follow-up commit `2e26e7b0467e4401df2ec1fc1cba2a179a7295cc` against
+the two findings above. Reviewer model/runtime: `gpt-6-luna` xhigh / ChatGPT
+Codex; parent model remains unavailable in this reviewer session.
+
+- **Finding 1 resolved.** `_band/scripts/ref_namespace.py` now checks the
+  destination with `git symbolic-ref --quiet` and refuses symbolic refs before
+  constructing the transaction. The new
+  `test_symbolic_destination_preserves_both_refs` checks the legacy ref remains,
+  the target still resolves to that commit, and the symbolic target is intact.
+  Ran `PYTHONPATH=_band/tests python3 -m unittest
+  test_ref_namespace.RefNamespaceTests.test_symbolic_destination_preserves_both_refs`:
+  1 test passed.
+- **Finding 2 resolved.** The cited launcher messages now use Karband wording in
+  `karband`, `karband-bootstrap.sh`, and `launcher-trust.py`. A targeted search
+  of those files found none of the cited Ask/kit phrases.
+- **New findings:** none in the follow-up diff reviewed.
+
+This focused re-review resolves the two prior findings. It does not replace the
+pending full repository verification recorded above.
