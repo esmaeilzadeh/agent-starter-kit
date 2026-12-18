@@ -43,7 +43,7 @@ def browser_session(model_root: Path = ROOT, work_id: str = "revising-workbench"
             browser = context = None
             try:
                 options = {"headless": True, "args": ["--no-sandbox"]}
-                channel = os.environ.get("ASK_BROWSER_CHANNEL")
+                channel = os.environ.get("BAND_BROWSER_CHANNEL")
                 executable = (os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
                               or shutil.which("google-chrome") or shutil.which("chromium"))
                 if channel:

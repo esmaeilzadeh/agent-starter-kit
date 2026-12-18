@@ -48,9 +48,9 @@ class ClientTests(unittest.TestCase):
 
     def env(self, **values):
         env = {key: value for key, value in os.environ.items()
-               if key not in {'STREAMLIT_SERVER_ADDRESS', 'ASK_PYTHON', 'CAPTURE_ARGV'}}
+               if key not in {'STREAMLIT_SERVER_ADDRESS', 'BAND_PYTHON', 'CAPTURE_ARGV'}}
         env.update(HOME=str(self.root / 'home'), XDG_CONFIG_HOME=str(self.root / 'config'),
-                   ASK_PYTHON=str(self.fake_python), CAPTURE_ARGV=str(self.capture))
+                   BAND_PYTHON=str(self.fake_python), CAPTURE_ARGV=str(self.capture))
         env.update(values)
         return env
 
@@ -124,7 +124,7 @@ class ClientTests(unittest.TestCase):
         python.write_text(f'#!/bin/sh\nexec "{sys.executable}" -S "$@"\n')
         python.chmod(0o755)
         data = self.root / "data with 'quotes"
-        result = self.run_fake(ASK_PYTHON=str(python), XDG_DATA_HOME=str(data))
+        result = self.run_fake(BAND_PYTHON=str(python), XDG_DATA_HOME=str(data))
         self.assertEqual(result.returncode, 127, result.stderr)
         self.assertIn('Streamlit is unavailable', result.stderr)
         self.assertIn(sys.executable, result.stderr)
@@ -136,7 +136,7 @@ class ClientTests(unittest.TestCase):
             ['python3', '-m', 'venv', str(environment)],
             [interpreter, '-m', 'pip', 'install', '-r',
              str(self.kit_root / '_band/ui/requirements.txt')],
-            [f'ASK_PYTHON={interpreter}', './band', 'ui'],
+            [f'BAND_PYTHON={interpreter}', './band', 'ui'],
         ])
 
     @staticmethod
@@ -189,7 +189,7 @@ class ClientTests(unittest.TestCase):
         (project_config / 'config.toml').write_text(
             f'[server]\naddress = "{ambient_address}"\n', encoding='utf-8')
         env = {key: value for key, value in os.environ.items()
-               if key not in {'ASK_PYTHON', 'STREAMLIT_SERVER_ADDRESS'}}
+               if key not in {'BAND_PYTHON', 'STREAMLIT_SERVER_ADDRESS'}}
         env.update(HOME=str(self.root / 'home'), XDG_CONFIG_HOME=str(self.root / 'config'),
                    PYTHONUSERBASE=str(Path.home() / '.local'),
                    STREAMLIT_SERVER_ADDRESS=ambient_address)

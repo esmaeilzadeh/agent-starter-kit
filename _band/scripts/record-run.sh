@@ -30,7 +30,7 @@ SHA="$HEAD_FULL"
 OUT="${OUT:-results/${RUN_ID}}"
 [[ -f "${OUT}/config.yaml" ]] || { echo "record-run: refusing — missing ${OUT}/config.yaml" >&2; exit 1; }
 [[ ! -e "${OUT}/run_manifest.json" ]] || { echo "record-run: refusing — run output already exists" >&2; exit 1; }
-export ASK_RUN_ROOT="$ROOT" ASK_RUN_ID="$RUN_ID" ASK_RUN_SHA="$SHA" ASK_RUN_METRIC="$METRIC" ASK_RUN_NOTES="$NOTES" ASK_RUN_OUT="$OUT"
+export BAND_RUN_ROOT="$ROOT" BAND_RUN_ID="$RUN_ID" BAND_RUN_SHA="$SHA" BAND_RUN_METRIC="$METRIC" BAND_RUN_NOTES="$NOTES" BAND_RUN_OUT="$OUT"
 python3 - <<'PY'
 import fcntl
 import hashlib
@@ -44,12 +44,12 @@ import subprocess
 import tempfile
 from datetime import datetime, timezone
 
-root = Path(os.environ["ASK_RUN_ROOT"]).resolve()
-run_id = os.environ["ASK_RUN_ID"]
-source_sha = os.environ["ASK_RUN_SHA"]
-metric = os.environ["ASK_RUN_METRIC"]
-notes = os.environ.get("ASK_RUN_NOTES") or ""
-out = Path(os.environ["ASK_RUN_OUT"])
+root = Path(os.environ["BAND_RUN_ROOT"]).resolve()
+run_id = os.environ["BAND_RUN_ID"]
+source_sha = os.environ["BAND_RUN_SHA"]
+metric = os.environ["BAND_RUN_METRIC"]
+notes = os.environ.get("BAND_RUN_NOTES") or ""
+out = Path(os.environ["BAND_RUN_OUT"])
 
 registry_path = root / "results/RUN_REGISTRY.md"
 if registry_path.exists():

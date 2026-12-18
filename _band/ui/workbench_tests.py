@@ -176,7 +176,7 @@ def render_test(projection: dict, test_id: str, *, detail: dict | None = None,
             st.caption("Runner (validated against selected test): " + str(test.get("runner_id", "unavailable")))
             st.caption("Phase: " + str(run.get("phase", "unavailable")) +
                        " · Scope: " + str(run.get("scope", "unavailable")) +
-                       " · Tkarband: " + str(run.get("task_id", "unavailable")))
+                       " · Task: " + str(run.get("task_id", "unavailable")))
             artifact = run.get("output_artifact")
             st.caption("Execution ID: unavailable (not exposed by retained history)")
             st.caption("Output artifact: " + str(artifact or "unavailable"))

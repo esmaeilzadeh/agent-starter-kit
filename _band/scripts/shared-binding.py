@@ -137,7 +137,7 @@ def apply(root: Path, action: str, prepare: bool) -> None:
                 target.write_bytes(path.read_bytes())
     if not source_project:
         legacy_cleanup(root)
-    (root / '.ask').mkdir(exist_ok=True)
+    (root / '.band').mkdir(exist_ok=True)
     (root / '.band/binding.json').write_text(json.dumps({'schema': SCHEMA}, indent=2) + '\n')
     if source_project:
         install(root)

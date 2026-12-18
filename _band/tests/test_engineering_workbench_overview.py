@@ -117,7 +117,7 @@ class WorkbenchTests(unittest.TestCase):
                 for phrase in ("Valid input", "Validate", "Accept", "Behavior assertion", "Build"):
                     self.assertIn(phrase, scenario_text)
                 route_controls = {item.key for item in app.button}
-                self.assertIn("scenario:scenario:tkarband:build", route_controls)
+                self.assertIn("scenario:scenario:task:build", route_controls)
                 self.assertIn("scenario:scenario:test:CASE-1", route_controls)
                 self.assertEqual(source_reads, [], "scenario details must not eagerly read test source")
 
@@ -139,7 +139,7 @@ class WorkbenchTests(unittest.TestCase):
                         defects.append("unassigned scenario missing from overview summary")
                     mixed_app.button(key="route:scenario-2").click().run(timeout=30)
                     self.assertFalse(mixed_app.exception, mixed_app.exception)
-                    mixed_app.button(key="scenario:scenario-2:tkarband:build").click().run(timeout=30)
+                    mixed_app.button(key="scenario:scenario-2:task:build").click().run(timeout=30)
                     self.assertFalse(mixed_app.exception, mixed_app.exception)
                     if mixed_app.session_state["_engineering_route"] != "build@scenario-2":
                         defects.append("shared task navigation selected the wrong scenario alias")

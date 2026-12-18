@@ -29,7 +29,7 @@ class WorkbenchBrowserJourney(unittest.TestCase):
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]
-        env = dict(os.environ, BAND_MODEL_ROOT=str(root), ASK_PYTHON=sys.executable,
+        env = dict(os.environ, BAND_MODEL_ROOT=str(root), BAND_PYTHON=sys.executable,
                    PYTHONPATH=str(ROOT / "_band/scripts"))
         server = subprocess.Popen([str(ROOT / "band"), "ui", "--server.headless=true",
                                    f"--server.port={port}", "--server.address=127.0.0.1"],
@@ -101,8 +101,8 @@ class WorkbenchBrowserJourney(unittest.TestCase):
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(
                     headless=True,
-                    **({"channel": os.environ["ASK_BROWSER_CHANNEL"]}
-                       if os.environ.get("ASK_BROWSER_CHANNEL") else {
+                    **({"channel": os.environ["BAND_BROWSER_CHANNEL"]}
+                       if os.environ.get("BAND_BROWSER_CHANNEL") else {
                            "executable_path": os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
                            or pw.chromium.executable_path}),
                     args=["--no-sandbox"],
@@ -251,8 +251,8 @@ class WorkbenchBrowserJourney(unittest.TestCase):
                 with sync_playwright() as pw:
                     browser = pw.chromium.launch(
                         headless=True,
-                        **({"channel": os.environ["ASK_BROWSER_CHANNEL"]}
-                           if os.environ.get("ASK_BROWSER_CHANNEL") else {
+                        **({"channel": os.environ["BAND_BROWSER_CHANNEL"]}
+                           if os.environ.get("BAND_BROWSER_CHANNEL") else {
                                "executable_path": os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
                                or pw.chromium.executable_path}),
                         args=["--no-sandbox"],

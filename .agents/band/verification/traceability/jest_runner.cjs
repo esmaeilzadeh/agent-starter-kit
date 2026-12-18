@@ -9,7 +9,7 @@ function testName(test) {
 }
 
 if (require.main !== module) {
-  const environment = require(process.env.ASK_JEST_ENVIRONMENT)
+  const environment = require(process.env.BAND_JEST_ENVIRONMENT)
   const BaseEnvironment = environment.TestEnvironment || environment.default || environment
   module.exports = class extends BaseEnvironment {
     constructor(config, context) {
@@ -48,7 +48,7 @@ if (require.main !== module) {
         const evidence = JSON.stringify({
           file: this.file, cases: this.cases, collectionFailed: this.collectionFailed,
         })
-        fs.appendFileSync(process.env.ASK_JEST_EVENTS, evidence + '\n', { mode: 0o600 })
+        fs.appendFileSync(process.env.BAND_JEST_EVENTS, evidence + '\n', { mode: 0o600 })
       }
     }
   }
@@ -77,7 +77,7 @@ function main() {
   }
 
   const eventsPath = output + '.jest-events'
-  const env = { ...process.env, ASK_JEST_ENVIRONMENT: configs[0].testEnvironment, ASK_JEST_EVENTS: eventsPath }
+  const env = { ...process.env, BAND_JEST_ENVIRONMENT: configs[0].testEnvironment, BAND_JEST_EVENTS: eventsPath }
   const flags = ['--runInBand', '--ci', '--watch=false', '--watchAll=false', '--coverage=false',
     '--no-cache', '--env', __filename, '--runTestsByPath']
   const batches = selected === null ? [files] : files.map(file => [file])

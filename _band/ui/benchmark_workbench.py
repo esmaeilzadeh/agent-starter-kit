@@ -160,11 +160,11 @@ def free_port():
 
 def start_server(model_root: Path, work_id: str | None = None):
     port = free_port()
-    ui_python = os.environ.get("ASK_UI_PYTHON")
+    ui_python = os.environ.get("BAND_UI_PYTHON")
     if not ui_python:
         bundled_python = ROOT / "_band/.venv/bin/python"
         ui_python = str(bundled_python) if bundled_python.is_file() else sys.executable
-    env = dict(os.environ, BAND_MODEL_ROOT=str(model_root), ASK_PYTHON=ui_python,
+    env = dict(os.environ, BAND_MODEL_ROOT=str(model_root), BAND_PYTHON=ui_python,
                PYTHONPATH=str(ROOT / "_band/scripts"))
     if work_id:
         env["BAND_WORK_ID"] = work_id
@@ -347,7 +347,7 @@ def run(model_root: Path, work_id: str, warm_samples=20, cold_samples=5,
             "code_file_bytes": sizes, "model_file_bytes": model_sizes,
             "environment": {"python": sys.version, "platform": platform.platform(),
                             "playwright": browser_version, "streamlit": streamlit_version,
-                            "browser_channel": os.environ.get("ASK_BROWSER_CHANNEL", "bundled-chromium")},
+                            "browser_channel": os.environ.get("BAND_BROWSER_CHANNEL", "bundled-chromium")},
             "warm_ms": [], "cold_start_to_ready_ms": [], "limits_ms": {
                 "overview": 1500, "metadata_navigation": 500, "filter": 500,
                 "source_result": 1000, "cold": 4000},
@@ -381,8 +381,8 @@ def run(model_root: Path, work_id: str, warm_samples=20, cold_samples=5,
     persist_partial()
     with sync_playwright() as pw:
         launch_options = {"headless": True, "args": ["--no-sandbox"]}
-        if os.environ.get("ASK_BROWSER_CHANNEL"):
-            launch_options["channel"] = os.environ["ASK_BROWSER_CHANNEL"]
+        if os.environ.get("BAND_BROWSER_CHANNEL"):
+            launch_options["channel"] = os.environ["BAND_BROWSER_CHANNEL"]
         elif os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE"):
             launch_options["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_EXECUTABLE"]
         browser = pw.chromium.launch(**launch_options)

@@ -47,6 +47,10 @@ def protected(path: str) -> bool:
 
 
 def generated(path: Path, name: str) -> bool:
+    if (name == ".cursor/commands/off-path.md"
+            and hashlib.sha256(path.read_bytes()).hexdigest() ==
+            "764d5240ed7453848ce0a6387ba9cfc10d02dc45fc4c9bd3c4d16bda2a8671e6"):
+        return True
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):

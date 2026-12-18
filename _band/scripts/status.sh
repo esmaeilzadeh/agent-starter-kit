@@ -59,10 +59,10 @@ if [[ "$WORK_ID_SET" -eq 1 && -z "$WORK_ID" ]]; then
   exit 2
 fi
 
-export ASK_STATUS_WORK_ID="$WORK_ID"
-export ASK_STATUS_JSON="$JSON"
-export ASK_STATUS_LATER_ONLY="$LATER_ONLY"
-export ASK_STATUS_WORK_ONLY="$WORK_ONLY"
+export BAND_STATUS_WORK_ID="$WORK_ID"
+export BAND_STATUS_JSON="$JSON"
+export BAND_STATUS_LATER_ONLY="$LATER_ONLY"
+export BAND_STATUS_WORK_ONLY="$WORK_ONLY"
 
 python3 - <<'PY'
 import json, os, re, subprocess, sys
@@ -274,10 +274,10 @@ def print_later_block(cards):
     for c in cards:
         print(f"{c['slug']:<28} {c['title']}")
 
-want = os.environ.get("ASK_STATUS_WORK_ID") or ""
-as_json = os.environ.get("ASK_STATUS_JSON") == "1"
-later_only = os.environ.get("ASK_STATUS_LATER_ONLY") == "1"
-work_only = os.environ.get("ASK_STATUS_WORK_ONLY") == "1"
+want = os.environ.get("BAND_STATUS_WORK_ID") or ""
+as_json = os.environ.get("BAND_STATUS_JSON") == "1"
+later_only = os.environ.get("BAND_STATUS_LATER_ONLY") == "1"
+work_only = os.environ.get("BAND_STATUS_WORK_ONLY") == "1"
 
 work_refs = []
 for line in git("for-each-ref", "--format=%(refname:short)", "refs/heads/agent", "refs/heads/maintenance").splitlines():

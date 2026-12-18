@@ -1,5 +1,5 @@
 # Adapter data for OpenCode. Refresh when OpenCode's catalog changes.
-# File-shape is mandatory. Live spawn is best-effort unless ASK_LIVE_SPAWN=opencode.
+# File-shape is mandatory. Live spawn is best-effort unless BAND_LIVE_SPAWN=opencode.
 # Docs pin: https://opencode.ai/docs/agents retrieved 2026-09-20.
 
 runtime: opencode

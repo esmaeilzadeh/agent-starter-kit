@@ -229,7 +229,7 @@ class WorkbenchAppTests(unittest.TestCase):
             _put(root, "docs/context.md",
                  b"# Scope\nA verified publication is visible to its intended readers.\n"
                  b"# After\nWorking-only surrounding text.\n")
-            app = _run(root, "tkarband:task")
+            app = _run(root, "task:task")
             self.assertFalse(app.exception, app.exception)
             self.assertTrue(_has_rendered_table(app, {"Task ID": "WB-003",
                                                       "Outcome": "Publish the selected result"}))
@@ -281,9 +281,9 @@ class WorkbenchAppTests(unittest.TestCase):
              "path": [("root", "Root"), ("execution:remote:shared", "Task")]},
         ]
         outline = {"entries": entries}
-        self.assertIsNone(resolve_subject_route(outline, projection, "tkarband:shared"))
+        self.assertIsNone(resolve_subject_route(outline, projection, "task:shared"))
         self.assertEqual(resolve_subject_route(outline, projection,
-                                              "tkarband:execution:remote:shared")[0],
+                                              "task:execution:remote:shared")[0],
                          "execution:remote:shared")
 
     def test_execution_only_task_does_not_inherit_colliding_product_context(self):
@@ -328,7 +328,7 @@ class WorkbenchAppTests(unittest.TestCase):
             self.assertEqual(app.session_state["_engineering_route_history"], ["capability"])
             self.assertIn("A developer can publish a verified result.", _text(app))
 
-            app = _run(root, "tkarband:task")
+            app = _run(root, "task:task")
             self.assertFalse(app.exception, app.exception)
             self.assertEqual(app.session_state["_engineering_route"], "WB-003")
             self.assertEqual(app.session_state["_engineering_route_history"],
@@ -360,13 +360,13 @@ class WorkbenchAppTests(unittest.TestCase):
             self.assertFalse(app.exception, app.exception)
             self.assertIn("A valid model", _text(app))
             self.assertIn("Only captured sources are used", _text(app))
-            _click(app, root, "scenario:scenario:tkarband:WB-003")
+            _click(app, root, "scenario:scenario:task:WB-003")
             self.assertEqual(app.session_state["_engineering_route"], "WB-003@scenario")
             _click(app, root, "route:back")
             self.assertEqual(app.session_state["_engineering_route"], "scenario")
 
             _click(app, root, "route:scenario-two")
-            _click(app, root, "scenario:scenario-two:tkarband:WB-003")
+            _click(app, root, "scenario:scenario-two:task:WB-003")
             self.assertEqual(app.session_state["_engineering_route"], "WB-003")
             _click(app, root, "route:back")
             self.assertEqual(app.session_state["_engineering_route"], "scenario-two")
@@ -383,7 +383,7 @@ class WorkbenchAppTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             _init_repository(root)
-            app = _run(root, "tkarband:task")
+            app = _run(root, "task:task")
             self.assertFalse(app.exception, app.exception)
             rendered = _text(app)
             for phrase in (

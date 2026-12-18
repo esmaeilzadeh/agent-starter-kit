@@ -34,7 +34,7 @@ class WorkbenchTests(unittest.TestCase):
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
         listener.close()
-        env = dict(os.environ, BAND_MODEL_ROOT=str(root), ASK_PYTHON=sys.executable,
+        env = dict(os.environ, BAND_MODEL_ROOT=str(root), BAND_PYTHON=sys.executable,
                    PYTHONPATH=str(ROOT / "_band/scripts"))
         proc = subprocess.Popen([str(ROOT / "band"), "ui", "--server.headless=true",
                                  f"--server.port={port}", "--server.address=127.0.0.1"],
@@ -302,8 +302,8 @@ class WorkbenchTests(unittest.TestCase):
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(
                     headless=True,
-                    **({"channel": os.environ["ASK_BROWSER_CHANNEL"]}
-                       if os.environ.get("ASK_BROWSER_CHANNEL") else {}),
+                    **({"channel": os.environ["BAND_BROWSER_CHANNEL"]}
+                       if os.environ.get("BAND_BROWSER_CHANNEL") else {}),
                     args=["--no-sandbox"])
                 page = browser.new_page()
                 page.goto(url, wait_until="domcontentloaded")
@@ -424,8 +424,8 @@ class WorkbenchTests(unittest.TestCase):
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(
                     headless=True,
-                    **({"channel": os.environ["ASK_BROWSER_CHANNEL"]}
-                       if os.environ.get("ASK_BROWSER_CHANNEL") else {}),
+                    **({"channel": os.environ["BAND_BROWSER_CHANNEL"]}
+                       if os.environ.get("BAND_BROWSER_CHANNEL") else {}),
                     args=["--no-sandbox"])
                 page = browser.new_page(viewport={"width": 390, "height": 844})
                 page.goto(url, wait_until="domcontentloaded")
@@ -534,8 +534,8 @@ class WorkbenchTests(unittest.TestCase):
                 with sync_playwright() as pw:
                     wide_browser = pw.chromium.launch(
                         headless=True,
-                        **({"channel": os.environ["ASK_BROWSER_CHANNEL"]}
-                           if os.environ.get("ASK_BROWSER_CHANNEL") else {}),
+                        **({"channel": os.environ["BAND_BROWSER_CHANNEL"]}
+                           if os.environ.get("BAND_BROWSER_CHANNEL") else {}),
                         args=["--no-sandbox"])
                     wide = wide_browser.new_page(viewport={"width": 1440, "height": 900})
                     wide.goto(wide_url, wait_until="domcontentloaded")

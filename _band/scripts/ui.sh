@@ -4,7 +4,7 @@ set -euo pipefail
 BAND_RUNTIME="${BAND_RUNTIME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ROOT="${BAND_ROOT:-$BAND_RUNTIME}"
 export BAND_MODEL_ROOT="${BAND_MODEL_ROOT:-$ROOT}"
-PYTHON_BIN="${ASK_PYTHON:-python3}"
+PYTHON_BIN="${BAND_PYTHON:-${BAND_UI_PYTHON:-${ASK_PYTHON:-python3}}}"
 
 declare -a streamlit_args=()
 address_set=false
@@ -64,10 +64,10 @@ except ImportError:
     environment = data.expanduser().absolute() / "karband/ui-venv"
     python = str(environment / "bin/python")
     print(f"ask ui: Streamlit is unavailable in {sys.executable}.", file=sys.stderr)
-    print("Create a UI environment from your terminal, then launch with ASK_PYTHON:", file=sys.stderr)
+    print("Create a UI environment from your terminal, then launch with BAND_PYTHON:", file=sys.stderr)
     print("  " + shlex.join(["python3", "-m", "venv", str(environment)]), file=sys.stderr)
     print("  " + shlex.join([python, "-m", "pip", "install", "-r", str(requirements)]), file=sys.stderr)
-    print(f"  ASK_PYTHON={shlex.quote(python)} ./band ui", file=sys.stderr)
+    print(f"  BAND_PYTHON={shlex.quote(python)} ./band ui", file=sys.stderr)
     raise SystemExit(127)
 main(prog_name="streamlit")
 ' run "$BAND_RUNTIME/_band/ui/streamlit_app.py" "${streamlit_args[@]}"

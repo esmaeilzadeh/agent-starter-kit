@@ -429,7 +429,7 @@ render_test(%r, %r, detail=%r)
         output = evidence_dir / f"WB-009-latency-{candidate_sha}.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.unlink(missing_ok=True)
-        env = dict(os.environ, ASK_BROWSER_CHANNEL=os.environ.get("ASK_BROWSER_CHANNEL", "chrome"))
+        env = dict(os.environ, BAND_BROWSER_CHANNEL=os.environ.get("BAND_BROWSER_CHANNEL", "chrome"))
         completed = __import__("subprocess").run([
             sys.executable, str(ROOT / "_band/ui/benchmark_workbench.py"),
             "--model-root", str(ROOT), "--work-id", "structured-agentic-environment",

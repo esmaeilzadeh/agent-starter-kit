@@ -94,7 +94,7 @@ main().catch(error => { console.error(error); process.exitCode = 1 })
 """
         subprocess.run(['node','-e',script,str(runner),str(self.root/'app.spec.ts')],
                        cwd=self.root,check=True,
-                       env=dict(os.environ,ASK_JEST_ENVIRONMENT=str(base),ASK_JEST_EVENTS=str(events)))
+                       env=dict(os.environ,BAND_JEST_ENVIRONMENT=str(base),BAND_JEST_EVENTS=str(events)))
         result=json.loads(events.read_text())
         self.assertTrue(result['collectionFailed'])
         self.assertEqual([case['case_id'] for case in result['cases']],

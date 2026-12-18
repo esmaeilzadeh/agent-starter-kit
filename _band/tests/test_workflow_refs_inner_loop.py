@@ -93,7 +93,7 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(load_state(self.root, "fixture-work"), state)
         self.assertEqual(persisted.get("schema"), "ask-workflow-envelope/v1")
         self.assertEqual(persisted.get("payload_schema"), "ask-inner-loop-state/v1")
-        self.assertEqual(persisted.get("references", {}).get("tkarband:6"),
+        self.assertEqual(persisted.get("references", {}).get("task:6"),
                          {"id": 6, "revision": 1})
         self.assertEqual(persisted.get("references", {}).get("test:6/1"),
                          "fixture-work/spec/1/plan/1/task/6/test/1@1")

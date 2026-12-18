@@ -66,7 +66,7 @@ def evaluate_completion(contracts, review, executions, trusted_context):
         semantic=(review or {}).get('review') or {}
         review_scope=semantic.get('scope','workstream')
         review_task=semantic.get('task_id')
-        if review.get('scope')!=review_scope or review.get('task_id')!=review_tkarband:
+        if review.get('scope')!=review_scope or review.get('task_id')!=review_task:
             errors.append('recorded semantic-review scope differs from reviewed scope')
         if scope=='workstream' and (review_scope!='workstream' or review_task is not None):errors.append('task-scoped semantic review cannot satisfy workstream completion')
         if scope=='task' and review_scope not in {'workstream','task'}:errors.append('semantic review scope does not cover task completion')

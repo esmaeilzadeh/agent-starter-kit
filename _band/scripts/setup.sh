@@ -224,7 +224,7 @@ MCP_JSON="${MCP_JSON:-$HOME/.cursor/mcp.json}"
 TOTAL_STAGES=4
 
 _store_tracker() {
-  printf '%s\0' "$ASK_TRACKER" "$ASK_TRACKER_URL" "${TRACKER_TOKEN:-}" |
+  printf '%s\0' "$BAND_TRACKER" "$BAND_TRACKER_URL" "${TRACKER_TOKEN:-}" |
     python3 "$BAND_RUNTIME/_band/scripts/tracker-config.py" store --root "$BAND_ROOT" --stdin-fields
 }
 
@@ -237,32 +237,32 @@ _add_memory_mcp() {
 banner "Ask setup (human-only)"
 stage "Choose issue tracker"
 say "gitlab · github · jira · none"
-ask ASK_TRACKER "Tracker:"
-ASK_TRACKER="$(printf '%s' "$ASK_TRACKER" | tr '[:upper:]' '[:lower:]')"
-case "$ASK_TRACKER" in jira|github|gitlab|none) ;; *) echo "setup: unknown tracker" >&2; exit 2 ;; esac
+ask BAND_TRACKER "Tracker:"
+BAND_TRACKER="$(printf '%s' "$BAND_TRACKER" | tr '[:upper:]' '[:lower:]')"
+case "$BAND_TRACKER" in jira|github|gitlab|none) ;; *) echo "setup: unknown tracker" >&2; exit 2 ;; esac
 
-ASK_TRACKER_URL=""
+BAND_TRACKER_URL=""
 TRACKER_TOKEN=""
 CONFIGURE_TRACKER_MCP=no
 MEMORY_MCP_NAME=""
 MEMORY_MCP_COMMAND=""
-if [[ "$ASK_TRACKER" != none ]]; then
+if [[ "$BAND_TRACKER" != none ]]; then
   stage "Tracker address and credentials"
-  case "$ASK_TRACKER" in
+  case "$BAND_TRACKER" in
     jira) prefill="https://jira.partcorp.ir/"; note "Default Jira URL is a Partai prefill; edit it for another host." ;;
     github) prefill="https://github.com/" ;;
     gitlab) prefill="https://gitlab.com" ;;
   esac
   say "Prefill: $prefill"
-  ask ASK_TRACKER_URL "HTTPS tracker URL:"
-  [[ -n "$ASK_TRACKER_URL" ]] || ASK_TRACKER_URL="$prefill"
-  if ! printf '%s' "$ASK_TRACKER_URL" | python3 "$BAND_RUNTIME/_band/scripts/tracker-config.py" validate-url --stdin >/dev/null; then
+  ask BAND_TRACKER_URL "HTTPS tracker URL:"
+  [[ -n "$BAND_TRACKER_URL" ]] || BAND_TRACKER_URL="$prefill"
+  if ! printf '%s' "$BAND_TRACKER_URL" | python3 "$BAND_RUNTIME/_band/scripts/tracker-config.py" validate-url --stdin >/dev/null; then
     warn "Tracker URL must use HTTPS and must not contain credentials."
     exit 2
   fi
-  case "$ASK_TRACKER" in
+  case "$BAND_TRACKER" in
     jira)
-      open_url "${ASK_TRACKER_URL%/}/secure/ViewProfile.jspa"
+      open_url "${BAND_TRACKER_URL%/}/secure/ViewProfile.jspa"
       step "Create or copy a Jira personal access token (or API token)."
       ask_secret TRACKER_TOKEN "Paste the Jira token:"
       if confirm "Configure the Jira MCP in ${MCP_JSON}?"; then
@@ -304,8 +304,8 @@ esac
 
 stage "Current issue context"
 say "Epic/story stay in gitignored .band/tracker-context.md."
-ask ASK_EPIC "Current epic (optional):"
-ask ASK_STORY "Current story (optional):"
+ask BAND_EPIC "Current epic (optional):"
+ask BAND_STORY "Current story (optional):"
 _store_tracker
 if [[ "$CONFIGURE_TRACKER_MCP" == yes ]]; then
   python3 "$BAND_RUNTIME/_band/scripts/tracker-config.py" mcp \
@@ -315,8 +315,8 @@ if [[ -n "$MEMORY_MCP_NAME" ]]; then
   _add_memory_mcp "$MEMORY_MCP_NAME" "$MEMORY_MCP_COMMAND"
 fi
 printf '{"epic":%s,"story":%s}\n' \
-  "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]), end="")' "${ASK_EPIC:-}")" \
-  "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]), end="")' "${ASK_STORY:-}")" |
+  "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]), end="")' "${BAND_EPIC:-}")" \
+  "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]), end="")' "${BAND_STORY:-}")" |
   python3 "$BAND_RUNTIME/_band/scripts/tracker-config.py" context --root "$BAND_ROOT" --stdin
 note "Credentials are private; public tracker settings are local to this checkout."
 note "Restart Cursor (or toggle MCP servers) after changing MCP servers."

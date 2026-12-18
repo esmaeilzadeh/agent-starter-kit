@@ -13,7 +13,8 @@ import sys
 from inner_loop.checkpoint import _atomic_write
 
 
-INTERVAL_ENV = "ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"
+INTERVAL_ENV = "BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"
+LEGACY_INTERVAL_ENV = "ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
 STATUSES = ("running", "waiting", "interrupted", "complete")
 
@@ -23,7 +24,7 @@ def _now() -> datetime:
 
 
 def interval() -> int:
-    raw = os.environ.get(INTERVAL_ENV, "60")
+    raw = os.environ.get(INTERVAL_ENV, os.environ.get(LEGACY_INTERVAL_ENV, "60"))
     if not raw.isdigit() or int(raw) <= 0:
         raise ValueError(f"{INTERVAL_ENV} must be a positive integer")
     return int(raw)

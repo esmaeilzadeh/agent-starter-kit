@@ -108,7 +108,7 @@ def demo_gate(root, snapshot, task_node_id, *, expected_snapshot_digest=None,
     if not {("Specification: Engineering Model and local workbench", "Projections and evidence"),
             ("Specification: Engineering Model and local workbench", "Interactive UI")} <= selected_sections:
         reasons.append("required representative specification passages are incomplete")
-    retained_root = Path(retained_root or os.environ.get("ASK_RWB_RETAINED_ROOT", root)).resolve()
+    retained_root = Path(retained_root or os.environ.get("BAND_RWB_RETAINED_ROOT", root)).resolve()
     admission, admission_error = _captured_demo_identities(root, retained_root, snapshot, task_node_id)
     if admission_error:
         reasons.append(admission_error)

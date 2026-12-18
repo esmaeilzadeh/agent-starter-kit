@@ -50,7 +50,7 @@ class AgentCheckpointTests(unittest.TestCase):
 
     def env(self, **extra):
         env = {key: value for key, value in os.environ.items()
-               if key not in {"BAND_ROOT", "BAND_WORK_ID", "ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"}}
+               if key not in {"BAND_ROOT", "BAND_WORK_ID", "BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"}}
         env.update(BAND_ROOT=str(self.root), PYTHONDONTWRITEBYTECODE="1")
         env.update(extra)
         return env
@@ -92,13 +92,13 @@ class AgentCheckpointTests(unittest.TestCase):
         note = self.note()
         updated = datetime.fromisoformat(note.read_text().splitlines()[1].split(": ", 1)[1])
         with patch.dict(module.os.environ, {}, clear=False):
-            module.os.environ.pop("ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS", None)
+            module.os.environ.pop("BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS", None)
             times = iter((updated + timedelta(seconds=59), updated + timedelta(seconds=60)))
             with patch.object(module, "_now", side_effect=lambda: next(times)):
                 self.assertEqual(module.interval(), 60)
                 self.assertFalse(module.is_due(note, module.interval()))
                 self.assertTrue(module.is_due(note, module.interval()))
-            module.os.environ["ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"] = "5"
+            module.os.environ["BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS"] = "5"
             times = iter((updated + timedelta(seconds=4), updated + timedelta(seconds=5)))
             with patch.object(module, "_now", side_effect=lambda: next(times)):
                 self.assertEqual(module.interval(), 5)
@@ -122,12 +122,12 @@ class AgentCheckpointTests(unittest.TestCase):
         for invalid in ("0", "-1", "1.5", "", "nonsense"):
             result = self.ask("agent-checkpoint", "save", "--work-id", "w", "--actor",
                               "coordinator", "--status", "waiting", input="replacement",
-                              env={"ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS": invalid})
+                              env={"BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS": invalid})
             self.assertNotEqual(result.returncode, 0, invalid)
             self.assertIn("interval", (result.stderr + result.stdout).lower(), invalid)
             self.assertEqual(path.read_bytes(), before, invalid)
             due = self.ask("agent-checkpoint", "due", "--work-id", "w", "--actor",
-                           "coordinator", env={"ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS": invalid})
+                           "coordinator", env={"BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS": invalid})
             self.assertNotEqual(due.returncode, 0, invalid)
             self.assertIn("interval", (due.stderr + due.stdout).lower(), invalid)
             self.assertEqual(path.read_bytes(), before, invalid)
@@ -197,7 +197,7 @@ class AgentCheckpointTests(unittest.TestCase):
         authority = "work/w/intent.md and work/w/inner-loop/tasks.yaml"
         (self.root / "work/w/inner-loop").mkdir(parents=True, exist_ok=True)
         (self.root / "work/w/intent.md").write_text("approved intent: checkpoint feature\n")
-        (self.root / "work/w/inner-loop/tasks.yaml").write_text("tkarband: AGC-CHECKPOINT\nscope: approved\n")
+        (self.root / "work/w/inner-loop/tasks.yaml").write_text("task: AGC-CHECKPOINT\nscope: approved\n")
         answer_path = self.root / "work/w/answer.md"
         answer = "Use the existing public CLI; retain the approved seven-case scope."
         running = (f"stage=06\nscope=AGC-CHECKPOINT\napprovals=intent, plan, test plan\n"

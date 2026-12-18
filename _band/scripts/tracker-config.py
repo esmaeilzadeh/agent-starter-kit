@@ -16,12 +16,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-PUBLIC_KEYS = {"ASK_TRACKER", "ASK_TRACKER_URL", "JIRA_URL", "ASK_EPIC", "ASK_STORY",
+PUBLIC_KEYS = {"BAND_TRACKER", "BAND_TRACKER_URL", "JIRA_URL", "BAND_EPIC", "BAND_STORY",
                "MEMORY_CHOICE", "MEMORY_CMD", "MEMORY_PATH"}
+LEGACY_PUBLIC_KEYS = {"ASK_TRACKER", "ASK_TRACKER_URL", "ASK_EPIC", "ASK_STORY"}
 SECRET_KEYS = {"GITHUB_TOKEN", "JIRA_PERSONAL_TOKEN"}
 LEGACY_SECRET_KEYS = {"TRACKER_TOKEN"}
-ALL_KEYS = PUBLIC_KEYS | SECRET_KEYS | LEGACY_SECRET_KEYS
-PUBLIC_JSON_KEYS = {"tracker", "url", *(key.lower() for key in PUBLIC_KEYS)}
+ALL_KEYS = PUBLIC_KEYS | LEGACY_PUBLIC_KEYS | SECRET_KEYS | LEGACY_SECRET_KEYS
+PUBLIC_JSON_KEYS = {"tracker", "url", *(key.lower() for key in PUBLIC_KEYS | LEGACY_PUBLIC_KEYS)}
 BASE_ENV = {"PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "TMPDIR"}
 
 
@@ -294,8 +295,8 @@ def migrate(args: argparse.Namespace) -> int:
     before = legacy_path.read_bytes()
     text = before.decode("utf-8")
     values = parse_legacy(text)
-    tracker = values.get("ASK_TRACKER", "jira").lower()
-    url = values.get("ASK_TRACKER_URL", values.get("JIRA_URL", ""))
+    tracker = values.get("BAND_TRACKER", values.get("ASK_TRACKER", "jira")).lower()
+    url = values.get("BAND_TRACKER_URL", values.get("ASK_TRACKER_URL", values.get("JIRA_URL", "")))
     secrets = {key: values[key] for key in SECRET_KEYS if values.get(key)}
     legacy_token = values.get("TRACKER_TOKEN")
     if legacy_token:
@@ -313,7 +314,7 @@ def migrate(args: argparse.Namespace) -> int:
                 raise ConfigError("legacy tracker token conflicts with existing private credentials")
     store(root, root,
           {"tracker": tracker, "url": url, "credentials": secrets,
-           "settings": {key: value for key, value in values.items() if key in PUBLIC_KEYS}})
+           "settings": {new: values.get(new, values.get(old, "")) for new, old in (("BAND_EPIC", "ASK_EPIC"), ("BAND_STORY", "ASK_STORY")) if new in values or old in values}})
     current = legacy_path.lstat()
     if (stat.S_ISLNK(current.st_mode) or not stat.S_ISREG(current.st_mode)
             or legacy_path.read_bytes() != before):

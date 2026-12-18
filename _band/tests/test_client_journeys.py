@@ -26,7 +26,7 @@ class ClientTests(unittest.TestCase):
         settings.write_text("risk: HIGH\ncodex:\n  07-review: gpt-6-astra\n", encoding="utf-8")
         legacy = client / ".band.env"
         legacy.write_text(
-            "ASK_TRACKER=github\nASK_TRACKER_URL=https://github.com/example/project\n"
+            "BAND_TRACKER=github\nBAND_TRACKER_URL=https://github.com/example/project\n"
             "TRACKER_TOKEN=dummy-never-real\nJIRA_PERSONAL_TOKEN=dummy-second-secret\n",
             encoding="utf-8",
         )
@@ -87,8 +87,8 @@ class ClientTests(unittest.TestCase):
         migrated_env = legacy.read_text(encoding="utf-8")
         if "dummy-never-real" in migrated_env:
             failures.append("legacy secret remained in the active worktree after migration")
-        self.assertIn("ASK_TRACKER=github", migrated_env)
-        self.assertIn("ASK_TRACKER_URL=https://github.com/example/project", migrated_env)
+        self.assertIn("BAND_TRACKER=github", migrated_env)
+        self.assertIn("BAND_TRACKER_URL=https://github.com/example/project", migrated_env)
         if "rotate" not in (migration.stdout + migration.stderr).lower():
             failures.append("migration did not warn about rotating the legacy token")
         self.assertNotIn("dummy-never-real", migration.stdout + migration.stderr)

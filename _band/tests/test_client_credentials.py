@@ -194,7 +194,7 @@ class ClientTests(unittest.TestCase):
 
         legacy_env = project / ".band.env"
         legacy_env.write_text(
-            "ASK_TRACKER=jira\nASK_TRACKER_URL=https://jira.example.test\n"
+            "BAND_TRACKER=jira\nBAND_TRACKER_URL=https://jira.example.test\n"
             "TRACKER_TOKEN=dummy-old-token\n",
             encoding="utf-8",
         )
@@ -238,8 +238,8 @@ class ClientTests(unittest.TestCase):
         marker = self.fx.root / "migration-shell-ran"
         legacy = project / ".band.env"
         legacy.write_text(
-            "# preserve this comment\nASK_TRACKER=jira\n"
-            "ASK_TRACKER_URL=https://jira.example.test\n"
+            "# preserve this comment\nBAND_TRACKER=jira\n"
+            "BAND_TRACKER_URL=https://jira.example.test\n"
             "MEMORY_CHOICE=2\nTRACKER_TOKEN='$(touch " + str(marker) + ")'\n"
             "GITHUB_TOKEN=dummy-other-private-token\n",
             encoding="utf-8",

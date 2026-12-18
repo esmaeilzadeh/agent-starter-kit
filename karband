@@ -418,7 +418,7 @@ karband_git_root() {
 
 karband_is_band_repo() {
   local root="$1"
-  [[ -n "$root" && ( -f "$root/.band/binding.json" || ( -d "$root/_band" && -x "$root/band" ) ) ]]
+  [[ -n "$root" && ( -f "$root/.band/binding.json" || -f "$root/.ask/binding.json" || ( -d "$root/_band" && -x "$root/band" ) || ( -d "$root/_ask" && -x "$root/ask" ) ) ]]
 }
 
 karband_confirm_add() {
