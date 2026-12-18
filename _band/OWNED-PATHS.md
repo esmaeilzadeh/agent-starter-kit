@@ -1,6 +1,6 @@
 # Shared defaults and client ownership
 
-The independent Git checkout at `${XDG_DATA_HOME:-~/.local/share}/karband/kit/`
+The independent Git checkout at `${XDG_DATA_HOME:-~/.local/share}/karband/band/`
 owns kit scripts, Markdown skills, stage contracts, bindings, policies, templates,
 and optional UI files. Update it once from a reviewed revision; every bound
 repository uses it. Shared updates preserve client files.

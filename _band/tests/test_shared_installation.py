@@ -27,7 +27,7 @@ class SharedInstallationTests(unittest.TestCase):
         self.run_cmd(['git', 'config', 'user.name', 'Fixture'], self.source)
         self.run_cmd(['git', 'config', 'user.email', 'fixture@example.invalid'], self.source)
         self.launcher = self.base / 'home/.local/bin/karband'
-        self.cache = self.base / 'data with spaces/karband/kit'
+        self.cache = self.base / 'data with spaces/karband/band'
 
     def run_cmd(self, argv, cwd=None, success=True, env=None, timeout=180):
         result = subprocess.run(list(map(str, argv)), cwd=cwd or self.base,

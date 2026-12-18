@@ -60,7 +60,7 @@ def _commit_is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
     ).returncode == 0
 
 
-def _candidate_in_task_lineage(root: Path, task: dict, candidate: str) -> bool:
+def _candidate_in_task_lineage(root: Path, tkarband: dict, candidate: str) -> bool:
     """Accept current in-place work or the selected task branch before its FF."""
     if _commit_is_ancestor(root, candidate, git(root, 'rev-parse', 'HEAD')):
         return True
@@ -811,7 +811,7 @@ def record_review(root: Path, work_id: str, task_id: str, reviewer: str, policy:
         return _record_review(root, work_id, task_id, reviewer, policy, evidence, verdict, boundary)
 
 
-def validate_review(root: Path, task: dict, candidate: Candidate) -> dict:
+def validate_review(root: Path, tkarband: dict, candidate: Candidate) -> dict:
     review = (task.get('evidence') or {}).get('review') or {}
     expected = dict(candidate.identity, result_digest=candidate.result_digest)
     if any(review.get(k) != v for k, v in expected.items()):
@@ -1204,7 +1204,7 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
     return report
 
 
-def reuse_checkpointed_verification(root: Path, work_id: str, task: dict,
+def reuse_checkpointed_verification(root: Path, work_id: str, tkarband: dict,
                                     candidate: Candidate) -> dict | None:
     """Return an exact retained passing receipt when pre-FF recovery can reuse it."""
     evidence = (task.get('evidence') or {}).get('verification')

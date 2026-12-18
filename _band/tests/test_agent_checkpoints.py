@@ -197,7 +197,7 @@ class AgentCheckpointTests(unittest.TestCase):
         authority = "work/w/intent.md and work/w/inner-loop/tasks.yaml"
         (self.root / "work/w/inner-loop").mkdir(parents=True, exist_ok=True)
         (self.root / "work/w/intent.md").write_text("approved intent: checkpoint feature\n")
-        (self.root / "work/w/inner-loop/tasks.yaml").write_text("task: AGC-CHECKPOINT\nscope: approved\n")
+        (self.root / "work/w/inner-loop/tasks.yaml").write_text("tkarband: AGC-CHECKPOINT\nscope: approved\n")
         answer_path = self.root / "work/w/answer.md"
         answer = "Use the existing public CLI; retain the approved seven-case scope."
         running = (f"stage=06\nscope=AGC-CHECKPOINT\napprovals=intent, plan, test plan\n"

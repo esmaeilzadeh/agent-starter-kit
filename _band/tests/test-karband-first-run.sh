@@ -6,7 +6,7 @@ KARBAND="$ROOT/karband"
 # exercises separate consumer directories, so let each command resolve from
 # its working directory instead of writing generated projections into the kit.
 unset BAND_ROOT BAND_RUNTIME
-export KARBAND_KIT_ROOT="$ROOT"
+export KARBAND_ROOT="$ROOT"
 export KARBAND_SKIP_SETUP=1
 export KARBAND_SKIP_COMPLETION_INSTALL=1
 export KARBAND_INSTALL_FLAGS=--skip-prepare
@@ -40,7 +40,7 @@ out="$("$KARBAND" status 2>&1)"
 code=$?
 set -e
 [[ "$code" -ne 0 ]]
-printf '%s\n' "$out" | grep -q 'not ask-based'
+printf '%s\n' "$out" | grep -q 'not Karband-based'
 ! printf '%s\n' "$out" | grep -q start-work
 [[ ! -e "$TMP/ask" ]]
 [[ ! -d "$TMP/_band" ]]
@@ -52,7 +52,7 @@ printf '%s\n' "$help" | grep -q 'installed launcher'
 
 # Explicit overlay does not imply trust; commands stay gated until that choice.
 set +e
-out="$(KARBAND_ADD_ASK=1 "$KARBAND" status 2>&1)"
+out="$(KARBAND_ADD_BAND=1 "$KARBAND" status 2>&1)"
 code=$?
 set -e
 [[ "$code" -ne 0 ]]

@@ -15,7 +15,7 @@ Writes gitignored .band.env and .band/tracker-context.md.
 Writes .band/tracker.md (type + public URL; safe to commit).
 Merges MCP stubs into ~/.cursor/mcp.json using ${env:...} only.
 
-This repo must already be ask-based (_band/ and ./band). Adding the kit
+This repo must already be Karband-based (_band/ and ./band). Adding the kit
 is karband's confirm-to-add step, not this wizard.
 EOF
   exit 0

@@ -235,7 +235,10 @@ def capture(root, work_id, *, model_bytes=None, overrides=None):
         if relative in overrides:
             value = overrides[relative]
             return ("present", value) if value is not None else ("missing", None)
-        return read_input(root, relative)
+        status, raw = read_input(root, relative)
+        if status == "missing" and relative == "_ask/scripts/engineering_model/validation.py":
+            return read_input(root, "_band/scripts/engineering_model/validation.py")
+        return status, raw
     model_path = f"work/{work_id}/engineering-model.json"
     if model_bytes is None:
         status, model_bytes = read(model_path)

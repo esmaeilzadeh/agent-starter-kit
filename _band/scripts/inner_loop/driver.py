@@ -62,7 +62,7 @@ def _implementation_handoff(root: Path, work_id: str) -> None:
         raise ValueError(reason or "implementation model handoff is blocked")
 
 
-def _depends(task: dict) -> list[str]:
+def _depends(tkarband: dict) -> list[str]:
     deps = task.get("depends_on") or []
     if deps is None:
         return []

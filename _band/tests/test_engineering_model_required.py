@@ -19,6 +19,23 @@ from inner_loop.driver import run_until
 
 
 class RequiredModelTests(unittest.TestCase):
+    def test_snapshot_resolves_one_retired_product_source_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workbench_model(root)
+            current = root / "_band/scripts/engineering_model/validation.py"
+            current.parent.mkdir(parents=True)
+            current.write_text("current source\n")
+            model_path = root / "work/pilot/engineering-model.json"
+            model = json.loads(model_path.read_text())
+            model["nodes"].append({"id": "legacy-source", "type": "implementation",
+                                   "title": "Historical source path", "lifecycle": "active",
+                                   "reference": {"path": "_ask/scripts/engineering_model/validation.py"}})
+            model_path.write_text(json.dumps(model))
+            snapshot = capture(root, "pilot")
+            self.assertEqual(snapshot.files["_ask/scripts/engineering_model/validation.py"],
+                             b"current source\n")
+
     def test_missing_model_refuses_before_named_action_or_inner_loop_state_write(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

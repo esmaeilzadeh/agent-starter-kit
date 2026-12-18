@@ -12,7 +12,7 @@ A sibling `python` symlink under the user data directory lets the user-local
 launcher select it on every invocation. A missing interpreter stops the launcher
 instead of falling back to the host Python. The
 first invocation creates a user-owned independent Git checkout under
-`${XDG_DATA_HOME:-~/.local/share}/karband/kit/`. Client repositories receive only
+`${XDG_DATA_HOME:-~/.local/share}/karband/band/`. Client repositories receive only
 explicit opt-in bindings; shared defaults and scripts stay outside them.
 The package contains a runtime-only Git snapshot with no development history,
 tests, or product specs. Its `release-source-commit` records the tagged source

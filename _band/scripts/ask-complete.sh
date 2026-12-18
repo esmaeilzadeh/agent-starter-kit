@@ -31,7 +31,7 @@ ask_complete_commands() {
   ask_complete_emit update "update shared defaults from a reviewed revision"
   ask_complete_emit upgrade "refresh band-owned files from the local Karband package"
   ask_complete_emit prepare "install pinned Community Skills"
-  ask_complete_emit setup "tracker/MCP wizard (repo must already be ask-based)"
+  ask_complete_emit setup "tracker/MCP wizard (repo must already be Karband-based)"
   ask_complete_emit help "this help text"
   ask_complete_emit completion "print bash|zsh tab-completion snippet"
   ask_complete_emit -h "help"

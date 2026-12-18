@@ -109,7 +109,7 @@ task worktree/branch is Plan-ok if integrate is **fast-forward only** (task
 branch is a descendant of `coordinator_sha`). Cherry-pick and rebase onto the
 coordinator are forbidden.
 
-Each writing task:
+Each writing tkarband:
 
 1. Declares seam/module `owned_paths` globs (not a file list) and `depends_on`.
 2. Starts from a recorded coordinator SHA on a clean coordinator tree
@@ -169,7 +169,7 @@ to `owned_paths` only.
 Review commits nothing. Debug uses the same commit allowlist as that task’s
 implementer. Review/debug may write scratch.
 
-**Out of glob mid-task:** do not auto-expand. Classify:
+**Out of glob mid-tkarband:** do not auto-expand. Classify:
 
 - Extra files not required → revert; one remediation round.
 - Files required but outside the glob → status `blocked`; escalate or queue a

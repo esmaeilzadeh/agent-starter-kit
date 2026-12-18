@@ -242,14 +242,14 @@ compdef _band_kit_complete ask karband ./band
 EOF
       ;;
     *)
-      echo "ask: completion supports bash or zsh" >&2
+      echo "karband: completion supports bash or zsh" >&2
       exit 2
       ;;
   esac
 }
 
 missing_runtime() {
-  printf 'ask: missing %s. From a trusted Karband checkout, run:\n  ./band install --skip-prepare %q\n' "$1" "$ROOT" >&2
+  printf 'karband: missing %s. From a trusted Karband checkout, run:\n  ./band install --skip-prepare %q\n' "$1" "$ROOT" >&2
   exit 1
 }
 
@@ -339,7 +339,7 @@ case "$cmd" in
     if [[ -f "$ROOT/.band/binding.json" ]]; then exec "$SCRIPTS/upgrade-band.sh" "$@"; fi
     launcher=/usr/bin/karband
     if [[ ! -x "$launcher" ]] && ! launcher="$(command -v karband)"; then
-      echo 'ask: install the Karband package first, then run ./band upgrade.' >&2
+      echo 'karband: install the Karband package first, then run ./band upgrade.' >&2
       exit 1
     fi
     cd "$ROOT"
@@ -372,7 +372,7 @@ case "$cmd" in
     if [[ -x "$SCRIPTS/${cmd}.sh" ]]; then
       exec "$SCRIPTS/${cmd}.sh" "$@"
     fi
-    echo "ask: unknown command '$cmd'" >&2
+    echo "karband: unknown command '$cmd'" >&2
     usage >&2
     exit 2
     ;;

@@ -64,7 +64,7 @@ def render_scenario(projection: dict, scenario_id: str, *, on_open=None) -> None
             st.caption(f"{task.get('status', 'not recorded')} · {via}")
             if on_open:
                 selection_id = task.get("selection_id", task_id)
-                st.button("Open task", key=f"scenario:{scenario_id}:task:{selection_id}",
+                st.button("Open task", key=f"scenario:{scenario_id}:tkarband:{selection_id}",
                           on_click=on_open, args=("task", selection_id))
 
     st.markdown("#### Verifying tests")

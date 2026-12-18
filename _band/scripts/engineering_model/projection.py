@@ -417,7 +417,7 @@ def markdown(projection):
             product_label = (f"{product.get('work_id')}:{product.get('node_id')}"
                              if isinstance(product, dict) else "unbound")
             lines.append(f"- `{task['id']}`: {task['status']} (product `{product_label}`, execution `{execution_label}`)")
-            if "readiness_status" in task:
+            if "readiness_status" in tkarband:
                 readiness = task.get("readiness_status") or "unavailable"
                 readiness_source = task.get("readiness_source", "unavailable")
                 lifecycle = task.get("model_lifecycle") or "unavailable"

@@ -161,7 +161,7 @@ class ClientTests(unittest.TestCase):
         source = self.fx.make_untrusted_source(marker)
         wrong_commit = "0" * 40
 
-        cache = self.fx.cache / "karband/kit"
+        cache = self.fx.cache / "karband/band"
         cache.mkdir(parents=True)
         old_launcher = cache / "karband"
         old_launcher.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
@@ -203,7 +203,7 @@ class ClientTests(unittest.TestCase):
         shutil.rmtree(cache)
         installed.unlink()
         launcher = self.fx.install_launcher()
-        cache = self.fx.cache / "karband/kit"
+        cache = self.fx.cache / "karband/band"
         modified_marker = self.fx.root / "modified-cache-helper-ran"
         helper = cache / "_band/scripts/install-user-completion.sh"
         helper_path = "_band/scripts/install-user-completion.sh"
@@ -231,7 +231,7 @@ class ClientTests(unittest.TestCase):
 
         bootstrap = self.fx.run(
             ["bash", str(cache / "_band/scripts/karband-bootstrap.sh")], cwd=client,
-            env=self.fx.env | {"KARBAND_KIT_ROOT": str(cache)},
+            env=self.fx.env | {"KARBAND_ROOT": str(cache)},
         )
         self.assertNotEqual(bootstrap.returncode, 0)
         self.assertIn("cached release", bootstrap.stderr)
@@ -354,7 +354,7 @@ class ClientTests(unittest.TestCase):
         bootstrap_client = self.fx.git_project(self.fx.root / "bootstrap-client")
         bootstrap = self.fx.run(
             ["bash", str(kit / "_band/scripts/karband-bootstrap.sh")], cwd=bootstrap_client,
-            env=self.fx.env | {"KARBAND_KIT_ROOT": str(kit), "KARBAND_INSTALL_FLAGS": "--force"},
+            env=self.fx.env | {"KARBAND_ROOT": str(kit), "KARBAND_INSTALL_FLAGS": "--force"},
         )
         self.assertNotEqual(bootstrap.returncode, 0, "bootstrap reported success after prepare failed")
         self.assertNotIn("karband: done", bootstrap.stdout)

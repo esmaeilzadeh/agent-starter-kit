@@ -47,7 +47,7 @@ class WorkbenchBrowserTests(unittest.TestCase):
 
     def test_direct_story_task_standalone_shared_back_and_exact_counts(self):
         before = git_fingerprint(ROOT)
-        with browser_session(subject="task:inspect-genuine-wb003", block_external=True) as (page, _):
+        with browser_session(subject="tkarband:inspect-genuine-wb003", block_external=True) as (page, _):
             task_title = "Inspect the genuine historical WB-003 evidence flow"
             expect(page.get_by_role("heading", name=task_title, exact=True)).to_be_visible()
             expect(page.get_by_text("work/structured-agentic-environment/plan.md", exact=False)).to_be_visible()
@@ -79,7 +79,7 @@ class WorkbenchBrowserTests(unittest.TestCase):
         )
 
     def test_keyboard_narrow_layout_focus_contrast_and_text_status(self):
-        with browser_session(subject="task:inspect-genuine-wb003", block_external=True,
+        with browser_session(subject="tkarband:inspect-genuine-wb003", block_external=True,
                              viewport={"width": 390, "height": 844}) as (page, _):
             task_title = "Inspect the genuine historical WB-003 evidence flow"
             heading = page.get_by_role("heading", name=task_title, exact=True)
@@ -126,7 +126,7 @@ class WorkbenchBrowserTests(unittest.TestCase):
 
     def test_exact_representative_story_uses_genuine_wb003_evidence(self):
         before = git_fingerprint(ROOT)
-        with browser_session(subject="task:inspect-genuine-wb003", block_external=True) as (page, _):
+        with browser_session(subject="tkarband:inspect-genuine-wb003", block_external=True) as (page, _):
             task_title = "Inspect the genuine historical WB-003 evidence flow"
             expect(page.get_by_role("heading", name=task_title, exact=True)).to_be_visible()
             page.get_by_role("button", name="Open scenario", exact=True).click()

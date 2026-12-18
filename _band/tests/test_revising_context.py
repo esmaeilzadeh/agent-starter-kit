@@ -452,7 +452,7 @@ class PassageAdmissionTests(unittest.TestCase):
                               "work/product/review.json", selected_task_id="task")
             except Exception as exc:
                 self.assertEqual(getattr(exc, "diagnostic", {}).get("code"), "EM015_CONTEXT_REQUIRED",
-                                 f"direct coordinator review helper must guard selected Task: {exc!r}")
+                                 f"direct coordinator review helper must guard selected Tkarband: {exc!r}")
             else:
                 self.fail("direct review helper must refuse before review side effects for missing Task context")
             from _band.scripts.inner_loop.driver import integrate_ready
@@ -460,7 +460,7 @@ class PassageAdmissionTests(unittest.TestCase):
                 integrate_ready(root, "product", "WB-003")
             except Exception as exc:
                 self.assertEqual(getattr(exc, "diagnostic", {}).get("code"), "EM015_CONTEXT_REQUIRED",
-                                 f"driver integration must guard its explicit Task: {exc!r}")
+                                 f"driver integration must guard its explicit Tkarband: {exc!r}")
             else:
                 self.fail("driver integration must refuse before candidate reads for missing Task context")
             try:

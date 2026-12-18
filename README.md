@@ -236,7 +236,7 @@ karband
 karband trust
 ```
 
-`karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/kit/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_band/docs/client-security.md#remove-previously-tracked-band-files)
+`karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/band/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_band/docs/client-security.md#remove-previously-tracked-band-files)
 
 Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/karband.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_band/docs/client-security.md#session-hooks).
 

@@ -1091,7 +1091,7 @@ Instead of asking:
 
 > Which option has the most features?
 
-we ask:
+we karband:
 
 > Which option gives us the best ownership and complexity distribution for this problem?
 
@@ -1099,7 +1099,7 @@ we ask:
 
 # A Practical Decision Framework
 
-Before adopting a significant technology, I would now ask:
+Before adopting a significant technology, I would now karband:
 
 ### What complexity does it remove?
 

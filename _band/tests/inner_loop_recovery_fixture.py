@@ -44,7 +44,7 @@ def write_legacy_fixture(root: Path) -> dict[str, bytes]:
     return files
 
 
-def legacy_provenance_files(candidate_sha: str, *, active_task: str | None = None,
+def legacy_provenance_files(candidate_sha: str, *, active_tkarband: str | None = None,
                             capability: str = "ask-traceability/v1",
                             missing_review_tasks: set[str] | None = None) -> dict[str, bytes]:
     """Small immutable-shape fixture for legacy audit and proposal checks."""
@@ -58,7 +58,7 @@ def legacy_provenance_files(candidate_sha: str, *, active_task: str | None = Non
         task_id = str(number)
         status = ("integrated" if number == 1 else "blocked" if number == 2
                   else "pending")
-        if task_id == active_task:
+        if task_id == active_tkarband:
             status = "running"
         tasks[task_id] = {
             "status": status,

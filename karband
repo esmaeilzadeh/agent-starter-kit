@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # karband — installer and daily command for the Karband.
 # Install from a checkout at a reviewed full commit SHA with self-install.
-# In an ask-based git repo (_band/ + ./band): same as ./band.
+# In an Karband-based git repo (_band/ + ./band): same as ./band.
 # Otherwise: refuse non-git folders; ask before adding the kit. No silent overlay.
 set -euo pipefail
 
@@ -21,8 +21,8 @@ Usage:
 
 Then in an app git repo:
   karband
-  # confirm to add ask, then use karband like ./band
-  karband setup   # tracker/MCP wizard (after the repo is ask-based)
+  # confirm to add Karband, then use karband like ./band
+  karband setup   # tracker/MCP wizard (after the repo is Karband-based)
 EOF
 }
 
@@ -214,7 +214,7 @@ karband_self_install() {
     return 2
   fi
 
-  local CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/karband/kit"
+  local CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/karband/band"
   local BIN="$PREFIX/bin"
   local CACHE_PARENT STAGING BACKUP="" RELEASE FETCHED_REF ACTUAL_COMMIT RUNTIME_PATHS
 
@@ -305,24 +305,24 @@ PY_ROOT
       echo "karband: --here is not applicable in a non-git folder" >&2
       return 1
     fi
-    if [[ "${KARBAND_ADD_ASK:-}" != "1" ]]; then
+    if [[ "${KARBAND_ADD_BAND:-}" != "1" ]]; then
       if [[ ! -t 0 || ! -t 1 ]]; then
-        echo "karband: --here would add ask capability. Re-run in a terminal and confirm." >&2
+        echo "karband: --here would add Karband capability. Re-run in a terminal and confirm." >&2
         return 1
       fi
-      echo "karband: --here adds ask capability to $(git rev-parse --show-toplevel)."
-      printf "Add ask capability to this repo? [y/N] "
+      echo "karband: --here adds Karband capability to $(git rev-parse --show-toplevel)."
+      printf "Add Karband capability to this repo? [y/N] "
       local here_ans=""
       read -r here_ans || true
       case "$here_ans" in
         y|Y|yes|YES) ;;
         *)
-          echo "karband: not adding ask."
+          echo "karband: not adding Karband."
           return 1
           ;;
       esac
     fi
-    "$CACHE/ask" install --skip-prepare "$(git rev-parse --show-toplevel)"
+    "$CACHE/band" install --skip-prepare "$(git rev-parse --show-toplevel)"
   fi
 
   case ":$PATH:" in
@@ -384,7 +384,7 @@ fi
 if [[ -f "$KARBAND_DIR/runtime.bundle" ]]; then
   package_commit="$(<"$KARBAND_DIR/release-commit")"
   package_ref="$(<"$KARBAND_DIR/release-tag")"
-  shared="${XDG_DATA_HOME:-$HOME/.local/share}/karband/kit"
+  shared="${XDG_DATA_HOME:-$HOME/.local/share}/karband/band"
   if [[ "${1:-}" == "update" || ! -x "$shared/karband" ]]; then
     karband_self_install --source "$KARBAND_DIR/runtime.bundle" --ref "$package_ref" --expected-commit "$package_commit"
   fi
@@ -404,7 +404,7 @@ if [[ "${1:-}" == "verify-release-cache" ]]; then
   karband_release_record "$KARBAND_DIR" check
   exit
 fi
-KARBAND_CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/karband/kit"
+KARBAND_CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/karband/band"
 if [[ -d "$KARBAND_CACHE" && "$(cd "$KARBAND_CACHE" && pwd -P)" == "$KARBAND_DIR" ]]; then
   if [[ -L "$(dirname "$KARBAND_CACHE")/runtime.lock" ]]; then echo 'karband: unsafe runtime lock' >&2; exit 1; fi
   exec {KARBAND_COMMAND_LOCK}>"$(dirname "$KARBAND_CACHE")/runtime.lock"
@@ -422,22 +422,22 @@ karband_is_band_repo() {
 }
 
 karband_confirm_add() {
-  if [[ "${KARBAND_ADD_ASK:-}" == "1" ]]; then
+  if [[ "${KARBAND_ADD_BAND:-}" == "1" ]]; then
     return 0
   fi
   if [[ ! -t 0 || ! -t 1 ]]; then
-    echo "karband: this git repo is not ask-based (run karband install to bind this repository)." >&2
-    echo "karband: re-run in a terminal and confirm to add ask capability." >&2
+    echo "karband: this git repo is not Karband-based (run karband install to bind this repository)." >&2
+    echo "karband: re-run in a terminal and confirm to add Karband capability." >&2
     return 1
   fi
-  echo "karband: this git repo is not ask-based (run karband install to bind this repository)."
-  printf "Add ask capability to this repo? [y/N] "
+  echo "karband: this git repo is not Karband-based (run karband install to bind this repository)."
+  printf "Add Karband capability to this repo? [y/N] "
   local ans=""
   read -r ans || true
   case "$ans" in
     y|Y|yes|YES) return 0 ;;
     *)
-      echo "karband: not adding ask."
+      echo "karband: not adding Karband."
       return 1
       ;;
   esac
@@ -587,7 +587,7 @@ if [[ "$ask_repo" -eq 1 ]]; then
   exit 1
 fi
 
-# Git repo, but not ask-based: never dump kit commands; never overlay silently.
+# Git repo, but not Karband-based: never dump kit commands; never overlay silently.
 if ! karband_confirm_add; then
   exit 2
 fi

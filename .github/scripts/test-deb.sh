@@ -52,7 +52,7 @@ PY
 rm "$tmp/data/karband/python"
 "$launcher" update
 "$tmp/prefix/bin/karband" --version
-runtime="$tmp/data/karband/kit"
+runtime="$tmp/data/karband/band"
 test -d "$runtime/.git"
 test -f "$runtime/_band/scripts/shared-binding.py"
 test -f "$runtime/_band/ui/workbench_tests.py"

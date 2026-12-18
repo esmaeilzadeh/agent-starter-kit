@@ -222,7 +222,7 @@ def _execution_runs(root: Path, work_id: str, task_id: str,
             and (not plan_digest or row.get("plan_digest") == plan_digest)]
 
 
-def new_attempt(task_id: str, task: dict, root: Path, work_id: str, revision: int) -> dict:
+def new_attempt(task_id: str, tkarband: dict, root: Path, work_id: str, revision: int) -> dict:
     number = int(task.get("attempt_number") or 0) + 1
     return {
         "attempt_number": number,

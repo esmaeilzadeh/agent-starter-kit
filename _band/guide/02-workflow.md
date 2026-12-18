@@ -129,7 +129,7 @@ For a statement such as:
 
 > "Make cancellation fast."
 
-it might ask:
+it might karband:
 
 ```text
 What latency is considered fast?
