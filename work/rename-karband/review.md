@@ -106,3 +106,16 @@ Codex; parent model remains unavailable in this reviewer session.
 
 This focused re-review resolves the two prior findings. It does not replace the
 pending full repository verification recorded above.
+
+## Focused re-review addendum — 2026-12-18
+
+Reviewed follow-up commit `76c60252aed6029978cdda57526ec8dae5979f24`.
+`.github/scripts/test-deb.sh:86` now expects the `#install-karband` URL. This
+matches the missing-launcher text emitted by the shared binding wrapper in
+`_band/scripts/shared-binding.py:152`, and the corresponding README heading is
+`## Install Karband` (`README.md:203`). The shared-installation fixture clones
+the committed source, so updating this assertion is consistent with the
+candidate launcher.
+
+No issue found in this focused change; no tests were run as part of this
+read-only re-review. Full verification remains the next evidence gate.
