@@ -83,7 +83,7 @@ PATH="$tmp/no-karband" ./band status > "$tmp/missing-karband.out" 2> "$tmp/missi
 test "$code" = 127
 test ! -s "$tmp/missing-karband.out"
 grep -Fq 'This repository requires Karband' "$tmp/missing-karband.err"
-grep -Fq 'https://github.com/esmaeilzadeh/agent-starter-kit#install-askit' "$tmp/missing-karband.err"
+grep -Fq 'https://github.com/esmaeilzadeh/agent-starter-kit#install-karband' "$tmp/missing-karband.err"
 grep -Fq 'rerun ./band' "$tmp/missing-karband.err"
 ./band session > "$tmp/wrapper-session"
 grep -Fq 'Karband session instructions' "$tmp/wrapper-session"
