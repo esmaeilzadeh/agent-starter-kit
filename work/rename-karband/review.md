@@ -119,3 +119,16 @@ candidate launcher.
 
 No issue found in this focused change; no tests were run as part of this
 read-only re-review. Full verification remains the next evidence gate.
+
+## Compatibility-fix review addendum — 2026-12-18
+
+Reviewed commit `a3436f75d4c2a65fa7c482f2c9c2328410e98b0e` read-only with
+`gpt-6-luna` xhigh. The legacy schema and policy paths are selected only for
+legacy accepted-test schemas; pin, digest, and approved-review checks remain in
+place. The runner fallback reads only fixed paths from the pinned base commit,
+and `BAND_RUNTIME` is scoped independently from the candidate `BAND_ROOT`.
+Fixture digest changes are in-memory/disposable and leave historical `work/**`
+records untouched.
+
+**APPROVED.** No finding. Tests were not run during review; verification was
+run separately.

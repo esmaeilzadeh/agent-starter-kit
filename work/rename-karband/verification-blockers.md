@@ -17,6 +17,22 @@ the authorized develop restart. This is not a release candidate yet.
 
 ## Still blocked
 
+- Latest full `./band verify` ran on `a3436f75d4c2a65fa7c482f2c9c2328410e98b0e`
+  with a temporary adapter reporting the user-confirmed Luna identity. All
+  CheckPlan entries passed except the same three inner-loop checks. The
+  verification environment intentionally strips `BAND_MODEL_RUNTIME_ADAPTER`,
+  so that assumption did not reach those commands.
+- Those three commands were rerun directly on the same code revision with the
+  adapter and `BAND_RUNTIME` explicitly set: recovery passed 48 tests,
+  reliability passed 30 tests plus 13 milestone tests, and `test-inner-loop.sh`
+  passed. Logs are `/tmp/karband-recovery-a3436f75-luna-assumed.log`,
+  `/tmp/karband-reliability-a3436f75-luna-assumed.log`, and
+  `/tmp/karband-inner_loop-a3436f75-luna-assumed.log`.
+- The rerun exposed and fixed preserved-history compatibility in commit
+  `a3436f75`: the disposable P1 fixture now binds its updated spec digest;
+  legacy accepted policy identities and historical runner paths remain
+  readable; isolated verification receives the selected runtime root. Historical
+  `work/**` artifacts were not edited.
 - Final full `./band verify` ran on `611ab1813025d2c043af250586c566a38b1f2e0e`
   and exited 1. Its only failing CheckPlan entries were
   `test-inner-loop-recovery.sh` (32/48 failures),
