@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery`
-- **Start later:** new session, `./band start-work red-evidence-policy`
+- **Start later:** new session, `./ask start-work red-evidence-policy`
 - **First stage:** 00 Explore (the desired evidence rule and its limits need discovery)
 - **Tags:** testing, TDD, traceability, policy
 - **Attribution:** user direction during `continuation-recovery` on 2026-10-25

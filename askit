@@ -1,0 +1,603 @@
+#!/usr/bin/env bash
+# askit — installer and daily command for the Agent Starter Kit.
+# Install from a checkout at a reviewed full commit SHA with self-install.
+# In an ask-based git repo (_ask/ + ./ask): same as ./ask.
+# Otherwise: refuse non-git folders; ask before adding the kit. No silent overlay.
+set -euo pipefail
+
+askit_self_install_usage() {
+  cat <<EOF
+askit self-install — put this command on PATH
+
+Usage:
+  askit self-install --source <git-url-or-path> --ref <full-sha> \\
+    --expected-commit <same-full-sha> [--prefix <dir>] [--here]
+
+  --source   kit git URL or local clone
+  --ref      full commit SHA to check out
+  --expected-commit  same full commit SHA, checked before install
+  --prefix   install prefix; askit goes in <prefix>/bin (default: ~/.local)
+  --here     also bind the current Git repository
+
+Then in an app git repo:
+  askit
+  # confirm to add ask, then use askit like ./ask
+  askit setup   # tracker/MCP wizard (after the repo is ask-based)
+EOF
+}
+
+askit_release_record() {
+  python3 - "$1" "$2" "${3:-}" <<'PY'
+import hashlib, json, os, re, stat, subprocess, sys, tempfile
+from pathlib import Path
+
+cache, action, commit = Path(sys.argv[1]).resolve(strict=True), sys.argv[2], sys.argv[3]
+os.environ["GIT_NO_REPLACE_OBJECTS"] = "1"
+os.environ["GIT_OPTIONAL_LOCKS"] = "0"
+config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config").expanduser().absolute()
+for part in (config, *config.parents):
+    if part != part.parent and part.is_symlink():
+        raise SystemExit("askit: trusted release record path cannot contain symlinks")
+config = config.resolve()
+try:
+    root = subprocess.run(["git", "rev-parse", "--show-toplevel"], text=True,
+                          capture_output=True, check=True).stdout.strip()
+    root = Path(root).resolve()
+except (subprocess.CalledProcessError, OSError):
+    root = None
+if root and (config == root or root in config.parents):
+    raise SystemExit("askit: trusted release records must be stored outside the project")
+
+directory = config / "askit"
+directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+if directory.is_symlink() or directory.stat().st_uid != os.getuid():
+    raise SystemExit("askit: trusted release directory must be owned by the current user")
+os.chmod(directory, 0o700)
+record = directory / "trusted-releases.json"
+if record.exists():
+    if record.is_symlink() or not record.is_file():
+        raise SystemExit("askit: trusted release record must be a regular file")
+    info = record.stat()
+    if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
+        raise SystemExit("askit: trusted release record must be private and user-owned")
+    try:
+        data = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        raise SystemExit("askit: trusted release record is invalid")
+else:
+    data = {"schema": "askit-trusted-releases/v1", "releases": {}}
+if data.get("schema") != "askit-trusted-releases/v1" or not isinstance(data.get("releases"), dict):
+    raise SystemExit("askit: trusted release record is invalid")
+
+head = subprocess.run(["git", "-C", str(cache), "rev-parse", "--verify", "HEAD"],
+                      text=True, capture_output=True, check=True).stdout.strip()
+index = subprocess.run(["git", "-C", str(cache), "diff-index", "--cached", "--quiet", "HEAD", "--"],
+                       capture_output=True)
+if index.returncode not in {0, 1}:
+    raise SystemExit("askit: cannot inspect cached release index; reinstall a verified commit")
+status = subprocess.run(["git", "-C", str(cache), "status", "--porcelain", "--untracked-files=all"],
+                        text=True, capture_output=True, check=True).stdout
+if not re.fullmatch(r"[0-9a-f]{40}", head) or index.returncode or status:
+    raise SystemExit("askit: cached release is modified; reinstall a verified commit")
+
+object_format = subprocess.run(["git", "-C", str(cache), "rev-parse", "--show-object-format"],
+                               text=True, capture_output=True, check=True).stdout.strip()
+git = ["git", "-C", str(cache)]
+sparse = subprocess.run([*git, "config", "--bool", "core.sparseCheckout"],
+                        text=True, capture_output=True).stdout.strip() == "true"
+paths = []
+if sparse:
+    manifest = subprocess.check_output(
+        [*git, "show", "HEAD:_ask/scripts/client-runtime-paths.txt"], text=True)
+    paths = ["askit", *manifest.splitlines()]
+entries = subprocess.run([*git, "--literal-pathspecs", "ls-tree", "-rz", "--full-tree", "HEAD",
+                          "--", *paths],
+                         capture_output=True, check=True).stdout.split(b"\0")
+verified = set()
+for entry in entries:
+    if not entry:
+        continue
+    metadata, raw_path = entry.split(b"\t", 1)
+    mode, kind, expected = metadata.decode("ascii").split()
+    target = cache / os.fsdecode(raw_path)
+    parent = target.parent
+    while parent != cache:
+        if parent.is_symlink():
+            raise SystemExit("askit: cached release contains a modified path; reinstall a verified commit")
+        parent = parent.parent
+    try:
+        info = target.lstat()
+        if mode == "120000" and stat.S_ISLNK(info.st_mode):
+            content = os.fsencode(os.readlink(target))
+        elif mode in {"100644", "100755"} and stat.S_ISREG(info.st_mode):
+            if bool(info.st_mode & 0o111) != (mode == "100755"):
+                raise SystemExit("askit: cached release contains a modified mode; reinstall a verified commit")
+            content = target.read_bytes()
+        else:
+            raise SystemExit("askit: cached release contains a modified file type; reinstall a verified commit")
+    except OSError as error:
+        raise SystemExit(f"askit: cannot verify cached release path {target}: {error}")
+    blob = hashlib.new(object_format, b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
+    if kind != "blob" or blob != expected:
+        raise SystemExit("askit: cached release contents differ from the trusted commit; reinstall a verified commit")
+    verified.add(target)
+
+if sparse:
+    def scan_error(error):
+        raise error
+
+    for current, dirs, files in os.walk(cache, onerror=scan_error):
+        here = Path(current)
+        if here == cache and ".git" in dirs:
+            dirs.remove(".git")
+        for name in files + [name for name in dirs if (here / name).is_symlink()]:
+            if here / name not in verified:
+                raise SystemExit("askit: cached release contains unexpected files; reinstall a verified commit")
+
+untracked = subprocess.run([*git, "ls-files", "--others", "-z"],
+                           capture_output=True, check=True).stdout
+if untracked:
+    raise SystemExit("askit: cached release contains untracked files; reinstall a verified commit")
+
+key = str(cache)
+if action == "store":
+    if head != commit:
+        raise SystemExit("askit: cached release does not match the verified commit")
+    data["releases"][key] = head
+elif action == "check":
+    trusted = data["releases"].get(key)
+    if trusted is None:
+        if not sys.stdin.isatty() or not sys.stdout.isatty():
+            raise SystemExit(f"askit: no trusted release record for {head}; rerun interactively or self-install with --expected-commit")
+        print(f"askit: trust installed kit release {head} for {cache}?")
+        if input("Trust this commit? [y/N] ").strip().lower() not in {"y", "yes"}:
+            raise SystemExit("askit: release trust was not granted")
+        data["releases"][key] = head
+    elif trusted != head:
+        raise SystemExit("askit: cached release commit changed; reinstall a verified commit")
+    else:
+        raise SystemExit(0)
+else:
+    raise SystemExit("askit: invalid trusted release action")
+
+fd, temporary = tempfile.mkstemp(prefix=".trusted-releases-", dir=directory)
+try:
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        json.dump(data, stream, indent=2)
+        stream.write("\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, record)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+PY
+}
+
+askit_self_install() {
+  local SOURCE="${KIT_SOURCE_REPO:-https://github.com/esmaeilzadeh/agent-starter-kit.git}"
+  local REF="${KIT_REF:-main}"
+  local EXPECTED_COMMIT="${KIT_COMMIT:-}"
+  local PREFIX="${ASKIT_PREFIX:-$HOME/.local}"
+  local HERE=0
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --source) SOURCE="$2"; shift 2 ;;
+      --ref) REF="$2"; shift 2 ;;
+      --expected-commit) EXPECTED_COMMIT="$2"; shift 2 ;;
+      --prefix) PREFIX="$2"; shift 2 ;;
+      --here) HERE=1; shift ;;
+      -h|--help)
+        askit_self_install_usage
+        return 0
+        ;;
+      *)
+        echo "askit: unknown self-install arg $1 (try --help)" >&2
+        return 2
+        ;;
+    esac
+  done
+
+  if [[ -z "${HOME:-}" ]]; then
+    echo "askit: HOME is not set" >&2
+    return 1
+  fi
+
+  if [[ -z "$EXPECTED_COMMIT" && "$REF" =~ ^[0-9a-f]{40}$ ]]; then
+    EXPECTED_COMMIT="$REF"
+  fi
+  if [[ ! "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+    echo "askit: a full expected commit is required (--expected-commit or a full-SHA --ref)" >&2
+    echo "askit: use the pinned download or checkout instructions at https://github.com/esmaeilzadeh/agent-starter-kit#install-askit" >&2
+    return 2
+  fi
+
+  local CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
+  local BIN="$PREFIX/bin"
+  local CACHE_PARENT STAGING BACKUP="" RELEASE FETCHED_REF ACTUAL_COMMIT RUNTIME_PATHS
+
+  if [[ -d "$SOURCE" ]]; then
+    SOURCE="$(cd "$SOURCE" && pwd -P)"
+  fi
+
+  echo "askit: kit $SOURCE @ $REF"
+  echo "askit: cache $CACHE"
+
+  CACHE_PARENT="$(dirname "$CACHE")"
+  python3 - "$CACHE" <<'PY_ROOT'
+import os, pathlib, subprocess, sys
+path = pathlib.Path(sys.argv[1]).absolute()
+for parent in (path, *path.parents):
+    if parent.is_symlink():
+        raise SystemExit('askit: shared installation path must not contain symlinks')
+result = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
+if result.returncode == 0 and path.resolve().is_relative_to(pathlib.Path(result.stdout.strip()).resolve()):
+    raise SystemExit('askit: shared installation must be outside the client repository')
+PY_ROOT
+  mkdir -p "$CACHE_PARENT"
+  if [[ -L "$CACHE_PARENT/runtime.lock" ]]; then echo 'askit: unsafe runtime lock' >&2; return 1; fi
+  local ASKIT_UPDATE_LOCK
+  exec {ASKIT_UPDATE_LOCK}>"$CACHE_PARENT/runtime.lock"
+  if ! flock -n -x "$ASKIT_UPDATE_LOCK"; then
+    echo 'askit: shared runtime is in use; retry the update after active commands finish.' >&2
+    return 1
+  fi
+  STAGING="$(mktemp -d "$CACHE_PARENT/kit.XXXXXX")"
+  trap 'trap - RETURN; [[ -z "${STAGING:-}" ]] || rm -rf "$STAGING"; exec {ASKIT_UPDATE_LOCK}>&-' RETURN
+  RELEASE="$STAGING/repo"
+  git init -q "$RELEASE"
+  git -C "$RELEASE" remote add -- origin "$SOURCE"
+  if git -C "$RELEASE" fetch --depth 1 --no-tags --filter=blob:none origin "$REF"; then
+    FETCHED_REF=FETCH_HEAD
+  else
+    RELEASE="$STAGING/fallback"
+    if ! git clone --no-checkout -- "$SOURCE" "$RELEASE"; then
+      echo "askit: unable to fetch selected source revision $REF" >&2
+      return 1
+    fi
+    FETCHED_REF="$REF"
+  fi
+  ACTUAL_COMMIT="$(git -C "$RELEASE" rev-parse --verify "$FETCHED_REF^{commit}" 2>/dev/null || true)"
+  if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+    echo "askit: release revision mismatch (expected $EXPECTED_COMMIT, fetched $ACTUAL_COMMIT)" >&2
+    return 1
+  fi
+  # Older launchers verify a full checkout. The committed path list opts in to a slim cache.
+  if RUNTIME_PATHS="$(git -C "$RELEASE" show "$ACTUAL_COMMIT:_ask/scripts/client-runtime-paths.txt" 2>/dev/null)"; then
+    { printf '/askit\n'; sed 's#^#/#' <<< "$RUNTIME_PATHS"; } |
+      git -C "$RELEASE" sparse-checkout set --no-cone --stdin
+  fi
+  git -C "$RELEASE" checkout -q --detach "$ACTUAL_COMMIT"
+  if [[ -n "$(git -C "$RELEASE" status --porcelain --untracked-files=all)" ]]; then
+    echo "askit: fetched release working tree is not clean" >&2
+    return 1
+  fi
+  if [[ ! -x "$RELEASE/askit" ]]; then
+    echo "askit: verified release is missing askit" >&2
+    return 1
+  fi
+
+  if [[ -e "$CACHE" || -L "$CACHE" ]]; then
+    askit_release_record "$CACHE" check || return $?
+    BACKUP="$CACHE.previous.$$"
+    mv "$CACHE" "$BACKUP"
+  fi
+  if ! mv "$RELEASE" "$CACHE"; then
+    [[ -z "$BACKUP" ]] || mv "$BACKUP" "$CACHE"
+    echo "askit: cannot publish verified release cache" >&2
+    return 1
+  fi
+  if ! askit_release_record "$CACHE" store "$ACTUAL_COMMIT"; then
+    mv "$CACHE" "$RELEASE"
+    [[ -z "$BACKUP" ]] || mv "$BACKUP" "$CACHE"
+    return 1
+  fi
+  [[ -z "$BACKUP" ]] || rm -rf "$BACKUP"
+
+  mkdir -p "$BIN"
+  ln -sfn "$CACHE/askit" "$BIN/askit"
+  echo "askit: $BIN/askit -> $CACHE/askit"
+
+  if [[ "$HERE" -eq 1 ]]; then
+    if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      echo "askit: --here is not applicable in a non-git folder" >&2
+      return 1
+    fi
+    if [[ "${ASKIT_ADD_ASK:-}" != "1" ]]; then
+      if [[ ! -t 0 || ! -t 1 ]]; then
+        echo "askit: --here would add ask capability. Re-run in a terminal and confirm." >&2
+        return 1
+      fi
+      echo "askit: --here adds ask capability to $(git rev-parse --show-toplevel)."
+      printf "Add ask capability to this repo? [y/N] "
+      local here_ans=""
+      read -r here_ans || true
+      case "$here_ans" in
+        y|Y|yes|YES) ;;
+        *)
+          echo "askit: not adding ask."
+          return 1
+          ;;
+      esac
+    fi
+    "$CACHE/ask" install --skip-prepare "$(git rev-parse --show-toplevel)"
+  fi
+
+  case ":$PATH:" in
+    *":$BIN:"*) ;;
+    *)
+      echo "askit: $BIN is not on PATH. Add this to your shell rc:"
+      echo "  export PATH=\"$BIN:\$PATH\""
+      ;;
+  esac
+
+  echo "askit: done. In an app git repo, run askit and confirm to add the kit."
+}
+
+# Installer entry point. Installation requires an explicit expected commit.
+_askit0="${0##*/}"
+if [[ "$_askit0" == "bash" || "$_askit0" == "sh" || "$_askit0" == "-bash" || "$_askit0" == "-sh" ]]; then
+  askit_self_install "$@"
+  exit
+fi
+
+askit_home() {
+  local s="${BASH_SOURCE[0]}"
+  while [[ -L "$s" ]]; do
+    local t
+    t="$(readlink "$s")"
+    if [[ "$t" == /* ]]; then
+      s="$t"
+    else
+      s="$(cd "$(dirname "$s")" && pwd)/$t"
+    fi
+  done
+  cd "$(dirname "$s")" && pwd
+}
+
+ASKIT_DIR="$(askit_home)"
+# Packaged commands select their private interpreter before bootstrap or updates.
+private_python=""
+if [[ -f "$ASKIT_DIR/runtime.bundle" ]]; then
+  private_python="$ASKIT_DIR/python"
+elif [[ -f "$ASKIT_DIR/release-version" ]]; then
+  private_python="$ASKIT_DIR/../python"
+fi
+if [[ -n "$private_python" ]]; then
+  if [[ ! -x "$private_python/bin/python3" ]]; then
+    echo 'askit: bundled Python is missing; reinstall the AskIt package' >&2
+    exit 1
+  fi
+  unset PYTHONHOME PYTHONPATH
+  export PYTHONDONTWRITEBYTECODE=1
+  export PATH="$(cd "$private_python/bin" && pwd -P):$PATH"
+fi
+
+if [[ "${1:-}" == "self-install" || "${1:-}" == "update" ]] && [[ ! -f "$(dirname "$(readlink -f "$0")")/runtime.bundle" ]]; then
+  shift
+  askit_self_install "$@"
+  exit
+fi
+
+if [[ -f "$ASKIT_DIR/runtime.bundle" ]]; then
+  package_commit="$(<"$ASKIT_DIR/release-commit")"
+  package_ref="$(<"$ASKIT_DIR/release-tag")"
+  shared="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
+  if [[ "${1:-}" == "update" || ! -x "$shared/askit" ]]; then
+    askit_self_install --source "$ASKIT_DIR/runtime.bundle" --ref "$package_ref" --expected-commit "$package_commit"
+  fi
+  # Keep this outside Git; package upgrades replace the interpreter in place.
+  if [[ -e "${shared%/kit}/python" && ! -L "${shared%/kit}/python" ]]; then
+    echo 'askit: bundled Python pointer must be a symlink' >&2
+    exit 1
+  fi
+  ln -sfn "$(cd "$ASKIT_DIR/python" && pwd -P)" "${shared%/kit}/python"
+  [[ "${1:-}" != "update" ]] || exit 0
+  exec "$shared/askit" "$@"
+fi
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$ASKIT_DIR/_ask/scripts:$ASKIT_DIR/.agents/ask"
+unset ASK_ROOT ASK_RUNTIME ASKIT_TRANSACTION_ACTIVE
+if [[ "${1:-}" == "verify-release-cache" ]]; then
+  askit_release_record "$ASKIT_DIR" check
+  exit
+fi
+ASKIT_CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/askit/kit"
+if [[ -d "$ASKIT_CACHE" && "$(cd "$ASKIT_CACHE" && pwd -P)" == "$ASKIT_DIR" ]]; then
+  if [[ -L "$(dirname "$ASKIT_CACHE")/runtime.lock" ]]; then echo 'askit: unsafe runtime lock' >&2; exit 1; fi
+  exec {ASKIT_COMMAND_LOCK}>"$(dirname "$ASKIT_CACHE")/runtime.lock"
+  flock -s "$ASKIT_COMMAND_LOCK"
+  askit_release_record "$ASKIT_DIR" check || exit $?
+fi
+
+askit_git_root() {
+  git rev-parse --show-toplevel 2>/dev/null
+}
+
+askit_is_ask_repo() {
+  local root="$1"
+  [[ -n "$root" && ( -f "$root/.ask/binding.json" || ( -d "$root/_ask" && -x "$root/ask" ) ) ]]
+}
+
+askit_confirm_add() {
+  if [[ "${ASKIT_ADD_ASK:-}" == "1" ]]; then
+    return 0
+  fi
+  if [[ ! -t 0 || ! -t 1 ]]; then
+    echo "askit: this git repo is not ask-based (run askit install to bind this repository)." >&2
+    echo "askit: re-run in a terminal and confirm to add ask capability." >&2
+    return 1
+  fi
+  echo "askit: this git repo is not ask-based (run askit install to bind this repository)."
+  printf "Add ask capability to this repo? [y/N] "
+  local ans=""
+  read -r ans || true
+  case "$ans" in
+    y|Y|yes|YES) return 0 ;;
+    *)
+      echo "askit: not adding ask."
+      return 1
+      ;;
+  esac
+}
+
+askit_usage() {
+  cat <<'EOF'
+askit — installed launcher for the Agent Starter Kit
+
+Usage:
+  askit trust                 trust this checkout's executable identity
+  askit upgrade [--prepare]   refresh/migrate this repository's bindings
+  askit session               load shared workflow and project customizations
+  askit stage <name>          load a shared stage and project customization
+  askit install <repo>        explicitly bind a repository
+  askit unbind                remove managed bindings; retain project settings
+  askit update [options]      install a reviewed shared revision (self-install options)
+  askit --version             show the local AskIt revision
+  askit completion            print shell completion code
+  askit completion-install    opt in to installing shell completion
+  askit <command>             run a command in a trusted Ask checkout
+EOF
+}
+
+askit_project_trust() {
+  python3 "$ASKIT_DIR/_ask/scripts/launcher-trust.py" "$1" --root "$git_root"
+}
+
+askit_add_kit() {
+  ASKIT_DIR="$ASKIT_DIR" "$ASKIT_DIR/_ask/scripts/askit-bootstrap.sh"
+}
+
+COMPLETE_LIB="$ASKIT_DIR/_ask/scripts/ask-complete.sh"
+if [[ -f "$COMPLETE_LIB" ]]; then
+  # shellcheck source=scripts/ask-complete.sh
+  source "$COMPLETE_LIB"
+fi
+
+cmd="${1:-}"
+
+git_root="$(askit_git_root || true)"
+ask_repo=0
+if askit_is_ask_repo "$git_root"; then
+  ask_repo=1
+fi
+
+if [[ "$cmd" == "--complete" ]]; then
+  shift
+  if [[ "$ask_repo" -eq 1 ]]; then
+    if declare -F ask_print_completions >/dev/null; then
+      ask_print_completions "$@"
+    fi
+  else
+    if declare -F ask_complete_emit >/dev/null; then
+      ask_complete_emit self-install "install askit from a reviewed full-commit checkout"
+    fi
+  fi
+  exit 0
+fi
+
+if [[ "$cmd" == "-h" || "$cmd" == "--help" || "$cmd" == "help" ]]; then
+  askit_usage
+  exit 0
+fi
+
+if [[ "$cmd" == "--version" ]]; then
+  if [[ -r "$ASKIT_DIR/release-version" ]]; then
+    printf 'askit %s\n' "$(<"$ASKIT_DIR/release-version")"
+  else
+    printf 'askit %s\n' "$(git -C "$ASKIT_DIR" rev-parse --short HEAD)"
+  fi
+  exit 0
+fi
+
+if [[ $# -eq 2 && ( "$cmd" == start-work || "$cmd" == start ) && ( "$2" == --help || "$2" == -h ) ]]; then
+  exec "$ASKIT_DIR/ask" "$@"
+fi
+
+# Use the launcher-owned upgrade helper even when the project has a legacy dispatcher.
+if [[ "$cmd" == "upgrade" || "$cmd" == "upgrade-project" ]]; then
+  shift
+  if [[ "$ask_repo" -eq 0 && "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
+    echo 'askit: run upgrade in an Ask-based Git checkout. Run askit first to add the kit.' >&2
+    exit 1
+  fi
+  exec "$ASKIT_DIR/_ask/scripts/upgrade-kit.sh" "$@"
+fi
+
+if [[ "$ask_repo" -eq 1 && -f "$ASKIT_DIR/_ask/scripts/write-transaction.py" ]]; then
+  python3 "$ASKIT_DIR/_ask/scripts/write-transaction.py" recover --root "$git_root" || exit $?
+fi
+
+if [[ "$cmd" == "trust" ]]; then
+  [[ "$ask_repo" -eq 1 ]] || { echo "askit: run trust from an Ask-based Git checkout" >&2; exit 1; }
+  askit_project_trust trust
+  exit $?
+fi
+
+if [[ "$cmd" == "completion-install" ]]; then
+  ASKIT_DIR="$ASKIT_DIR" "$ASKIT_DIR/_ask/scripts/install-user-completion.sh"
+  exit $?
+fi
+
+if [[ "$cmd" == "completion" ]]; then
+  if [[ -x "$ASKIT_DIR/ask" ]]; then
+    exec "$ASKIT_DIR/ask" completion "${2:-}"
+  fi
+  echo "askit: completion snippet needs the kit checkout next to this script" >&2
+  exit 2
+fi
+
+if [[ "$cmd" == "install" ]]; then
+  shift
+  exec "$ASKIT_DIR/_ask/scripts/install-kit.sh" "$@"
+fi
+if [[ "$cmd" == "session" || "$cmd" == "stage" ]] && [[ ! -f "${git_root:-/nonexistent}/.ask/binding.json" ]]; then
+  if [[ "$cmd" == session ]]; then
+    shift
+    exec python3 "$ASKIT_DIR/_ask/scripts/session-start.py" "$@"
+  fi
+  shift
+  exec python3 "$ASKIT_DIR/_ask/scripts/session-start.py" --stage "${1:?stage required}"
+fi
+
+if [[ -z "$git_root" ]]; then
+  echo "askit: ask is not applicable in a non-git folder." >&2
+  exit 1
+fi
+
+if [[ "$ask_repo" -eq 1 ]]; then
+  if [[ -f "$git_root/.ask/binding.json" ]]; then
+    if [[ "$cmd" != session && "$cmd" != stage ]]; then
+      python3 -c 'import sys; from pathlib import Path; from shared_runtime import binding; binding(Path(sys.argv[1]))' "$git_root"
+    fi
+    if [[ "$cmd" != "session" && "$cmd" != "stage" && "$cmd" != "access-check" ]]; then
+      askit_project_trust check || exit $?
+    fi
+    export ASK_ROOT="$git_root" ASK_RUNTIME="$ASKIT_DIR"
+    cd "$git_root"
+    exec "$ASKIT_DIR/ask" "$@"
+  fi
+  if [[ "$git_root" == "$ASKIT_DIR" ]]; then
+    export ASK_ROOT="$git_root" ASK_RUNTIME="$ASKIT_DIR"
+    exec "$ASKIT_DIR/ask" "$@"
+  fi
+  echo 'askit: legacy runtime detected; run askit upgrade to migrate repository bindings.' >&2
+  exit 1
+fi
+
+# Git repo, but not ask-based: never dump kit commands; never overlay silently.
+if ! askit_confirm_add; then
+  exit 2
+fi
+
+askit_add_kit
+git_root="$(askit_git_root)"
+if [[ ! -f "$git_root/.ask/binding.json" ]]; then
+  echo "askit: installation did not produce a repository binding" >&2
+  exit 1
+fi
+
+echo "askit: kit added; run askit trust in a terminal before using project commands." >&2
+exit 2

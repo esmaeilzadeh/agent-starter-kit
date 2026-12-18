@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `structured-agentic-environment` side conversation (2026-10-09)
-- **Start later:** new session, `./band start-work agent-decision-clarity`
+- **Start later:** new session, `./ask start-work agent-decision-clarity`
 - **First stage:** 00 Explore; the desired outcome is clear, but the full conflict inventory and refactor boundaries need investigation
 
 ## Why

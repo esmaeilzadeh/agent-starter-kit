@@ -1,5 +1,5 @@
 {
-  "schema": "band-spec/v1",
+  "schema": "ask-spec/v1",
   "work_id": "revising-workbench",
   "revision": 5,
   "criteria": [

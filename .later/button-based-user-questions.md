@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `revising-workbench` inbox request (2026-10-16)
-- **Start later:** new session, `./band start-work button-based-user-questions`
+- **Start later:** new session, `./ask start-work button-based-user-questions`
 - **First stage:** 01 Grill; destination is clear
 
 ## Why

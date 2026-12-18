@@ -41,7 +41,7 @@ requiring every item to belong to an Epic or Story; changing evidence authority.
 The adopted agent/coordinator intake owns subject resolution during its initial
 Explore/Grill work selection, before branch creation, intent recording or delivery
 admission. It invokes the shared read-only context resolver. The proposed CLI
-`./band model context` exposes the same resolution for inspection; testing that
+`./ask model context` exposes the same resolution for inspection; testing that
 command alone does not establish that the coordinator invokes it.
 
 Resolve explicit request subjects first, using referenced repository items, later
@@ -62,7 +62,7 @@ definition path and records it in the intent.
 
 ## Relationships and identity
 
-Adopt `band-engineering-model/v2` explicitly. Preserve baseline node types, stable
+Adopt `ask-engineering-model/v2` explicitly. Preserve baseline node types, stable
 IDs, lifecycle rules and legal dependency pairs. An intent is optional, with at
 most one per model. Feature, requirement, Story, Scenario and Task may each have
 zero or one legal containment parent. A Story expresses a user outcome and may
@@ -193,7 +193,7 @@ planning or claim that this Story previously existed.
 | Plan entry | `work/structured-agentic-environment/plan.md`, `Work breakdown`, row `WB-003` |
 | Main-spec context | `specs/current/structured-agentic-environment.md`, `Projections and evidence` and `Interactive UI` |
 | Concrete flow | `WB-evidence-identity` in that work's `test-plan.json`, bound to its inspected digest |
-| Test | `_band/tests/test_engineering_workbench_evidence.py`, `test_engineering_workbench_evidence.WorkbenchTests.test_results_match_work_test_run_and_contract` |
+| Test | `_ask/tests/test_engineering_workbench_evidence.py`, `test_engineering_workbench_evidence.WorkbenchTests.test_results_match_work_test_run_and_contract` |
 | Necessary test context | Same-revision `WorkbenchTests.setUp`, `_report`, `_ledger`, `_blob_digest`, `git`, `write` and `commit`, including their fixture values and imported production boundary |
 | Retained Task result | `work/structured-agentic-environment/inner-loop/results/WB-003.json` |
 | Recorded candidate | `70dd295aacff869857081a94870d02fcbf4d640c` |

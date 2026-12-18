@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery`
-- **Start later:** new session, `./band start-work fast-inner-loop-tests`
+- **Start later:** new session, `./ask start-work fast-inner-loop-tests`
 - **First stage:** 00 Explore
 - **Tags:** testing, test-performance, refactoring
 - **Attribution:** CR-3 verification candidate `7b78d049c8741a0effeee19e665a0da3d40ac738`; recovery/reliability/traceability test timings

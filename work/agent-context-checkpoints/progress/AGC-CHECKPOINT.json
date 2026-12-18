@@ -1,0 +1,662 @@
+{
+  "attempt_history": [],
+  "attempt_id": "AGC-CHECKPOINT:attempt-1",
+  "checkpoint_sha": "b853c02a4c7a8eb0d5285681c26277728634dae7",
+  "integration": {
+    "candidate_sha": "07c25c00e0faf927daa992da641278b16a708660",
+    "result": "pass",
+    "resulting_sha": "07c25c00e0faf927daa992da641278b16a708660",
+    "traceability_run_ids": [
+      "4d73ae63601a4e6aa6f335d3a2055255"
+    ],
+    "tree_sha": "8847817256c4e84db0a6331105166bab38b141e9"
+  },
+  "recovery": [],
+  "reviews": [
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "boundary": "ok",
+      "candidate_sha": "07c25c00e0faf927daa992da641278b16a708660",
+      "evidence": "work/agent-context-checkpoints/inner-loop/evidence/AGC-CHECKPOINT-review-07c25c00.md",
+      "evidence_digest": "4ed7b1bb150c69c67bc0cc5dbf4ddae4ca62cf0223d0c33b635bb1b9f282dd66",
+      "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+      "result_digest": "e3b1f83a84de2a357d2be8ae16100998db2d9fd804e4be22800442d864ee6865",
+      "reviewer": "checkpoint_review",
+      "verdict": "APPROVED"
+    },
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "boundary": "ok",
+      "candidate_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+      "evidence": "work/agent-context-checkpoints/inner-loop/evidence/AGC-CHECKPOINT-review-b2201921.md",
+      "evidence_digest": "36edcc044bf7de5229d089eab2a170997ec2810d317d134cd82a5bc8788cde70",
+      "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+      "result_digest": "4b814b7afeb3a88012374e74a6e54f8494e6040d7fba0e4e34530115e9ea1734",
+      "reviewer": "checkpoint_review",
+      "verdict": "REJECTED"
+    },
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "boundary": "ok",
+      "candidate_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+      "evidence": "work/agent-context-checkpoints/inner-loop/evidence/AGC-CHECKPOINT-review.md",
+      "evidence_digest": "a47acdbb35760cab75d013a633c05378e39751cf6a76307e6a2ace0431902063",
+      "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+      "result_digest": "ddf28c0e35ee890db4979a72dbdd2503bce8337bbfab7810e8c37603338ff794",
+      "reviewer": "checkpoint_review",
+      "verdict": "REJECTED"
+    }
+  ],
+  "runs": [
+    {
+      "attribution": "historical-unattached",
+      "candidate_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": "setup_or_runtime_error",
+          "outcome": "error",
+          "source_sha": "57db2fe98fb11ad741b9cb88b7d076d7a06927f8",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "ab9bcb023ea45961198ef70c72c753b02cc052ed414460ae6bbed78ff40c4ce2",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "32e4b33a846447c78590b2b14f44b952",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "86c7bed9664ef959ff15f7c7d497bbf7721e21ad",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "bff9b91024b05ba8b164793a14506bfd2905e7945ecf3dc866e0352cc88ac99d",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "f37873b4eeca492b9f495584d9817874",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "historical-unattached",
+      "candidate_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "5b51bab6c4110af8c91ef5bee7a90815ffc32166f00d3f97db00e7f7361ff4c6",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "2ad58b92cad44a9098bbb73f45f583a9",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1969d25482ca214446b1387ad53827c1be06027b",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "b8fbf6da6ad8a3e10b9a2c5e0f79cf4581539883d5cb8abd17261ee688cfdc1a",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "8878b154567f4e8f8f95dd06ee336946",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "ff3091ec8098cb28f9bd56b8f95cfb7c025c7ebe9544de512e541fa445bb2975",
+      "phase": "final_green",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "8d91faa85d37451e8d321d1e79890a6d",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "historical-unattached",
+      "candidate_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "4a50a8c15eebaf6653fe5fe66ae1af3139ec053a273702fbc277bfd6f6233fb1",
+      "phase": "final_green",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "7eae91db0ba84d39b007bacb8add3bed",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "34e84d92fe852f9c842afa58afd43f7bda0c3834f5e85edfadddb0047d8ca29c",
+      "phase": "final_green",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "63b067dbc3654b58b67c84147280ef4e",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "07c25c00e0faf927daa992da641278b16a708660",
+      "cases": [
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C07"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C03"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C05"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C06"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C01"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C02"
+        },
+        {
+          "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "07c25c00e0faf927daa992da641278b16a708660",
+          "test_id": "AGC-C04"
+        }
+      ],
+      "digest": "e00b02cb44ab50621ae0f87787c12fecbb2541afccc8791e42f107d8f352b30a",
+      "phase": "final_green",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "4d73ae63601a4e6aa6f335d3a2055255",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-CHECKPOINT"
+    }
+  ],
+  "schema": "ask-task-milestone/v1",
+  "source_base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+  "source_candidate_sha": "07c25c00e0faf927daa992da641278b16a708660",
+  "status": "integrated",
+  "submissions": [
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "candidate_sha": "07c25c00e0faf927daa992da641278b16a708660",
+      "notes_sha256": "da91d285a6c7890b883662a77716bb8267efa8f59079bf151c4f4a390fdf99b5",
+      "sha256": "e3b1f83a84de2a357d2be8ae16100998db2d9fd804e4be22800442d864ee6865",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "candidate_sha": "07c25c00e0faf927daa992da641278b16a708660",
+      "notes_sha256": "87c3b161046953948fed44c3513e291008081e1b8a8ae51f7450dbcc1298ce57",
+      "sha256": "0dbbb3bff3d05792ea04106ddc5c57cfe3fd057ea225b2c2f59aa0f6117d8689",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "candidate_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+      "notes_sha256": "5841d984262a8ef674994537b38a0cf3caabf87cb66a14169b4bb9f523dcce8f",
+      "sha256": "4b814b7afeb3a88012374e74a6e54f8494e6040d7fba0e4e34530115e9ea1734",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "candidate_sha": "b2201921ab06138ce3d55b06685e5c2c528ff0e8",
+      "notes_sha256": "e07ace2d2435ec7d97e3c804684fce5990307a5d4ae4f32a64d69c100a6cec5f",
+      "sha256": "93ee570259faef81c597f18a4dffca551c3caff5207d2963a55065b6246c1854",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "78fa728fccbd8fd6842fbe18236f6941702e666c",
+      "candidate_sha": "634b447a16cb7ce34ae4f67114a0696d3f1512f4",
+      "notes_sha256": "fe52d675f31866f24d1cff60dd11e3926b03913e687c47a5176935514102e885",
+      "sha256": "ddf28c0e35ee890db4979a72dbdd2503bce8337bbfab7810e8c37603338ff794",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    }
+  ],
+  "supporting_artifacts": [
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/evidence/AGC-CHECKPOINT-review-07c25c00.md",
+      "sha256": "4ed7b1bb150c69c67bc0cc5dbf4ddae4ca62cf0223d0c33b635bb1b9f282dd66"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-CHECKPOINT.json",
+      "sha256": "e3b1f83a84de2a357d2be8ae16100998db2d9fd804e4be22800442d864ee6865"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-CHECKPOINT.json",
+      "sha256": "0dbbb3bff3d05792ea04106ddc5c57cfe3fd057ea225b2c2f59aa0f6117d8689"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-CHECKPOINT.json",
+      "sha256": "4b814b7afeb3a88012374e74a6e54f8494e6040d7fba0e4e34530115e9ea1734"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-CHECKPOINT.json",
+      "sha256": "93ee570259faef81c597f18a4dffca551c3caff5207d2963a55065b6246c1854"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-CHECKPOINT.json",
+      "sha256": "ddf28c0e35ee890db4979a72dbdd2503bce8337bbfab7810e8c37603338ff794"
+    }
+  ],
+  "task_id": "AGC-CHECKPOINT",
+  "work_id": "agent-context-checkpoints"
+}

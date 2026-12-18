@@ -318,7 +318,7 @@ supporting requirement was removed.
 ### Authority and identity
 
 Contract references resolve through the existing coordinator-owned
-`refs/band/accepted-tests/<work-id>` authority and its retained accepted history.
+`refs/ask/accepted-tests/<work-id>` authority and its retained accepted history.
 Candidate-controlled JSON and short aliases cannot authorize new obligations,
 change accepted content, or supply independent review decisions. Run and review
 references retain the existing coordinator registration requirements.
@@ -381,7 +381,7 @@ unavailable dependencies and refuses any claim of verified completeness.
 
 ## Interfaces
 
-- Existing `./band` workflow entry points retain their purpose and safety checks.
+- Existing `./ask` workflow entry points retain their purpose and safety checks.
 - The Plan specifies schema versions, configuration keys, reference resolution,
   selective output, and migration/export interfaces before implementation.
 - New readers normalize legacy and new records to the same validation semantics.

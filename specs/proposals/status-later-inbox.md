@@ -6,11 +6,11 @@ CURRENT
 
 ## Goal
 
-`./band status` shows parked `.later/` cards as a second inventory, with `--later-only` and `--work-only` to print one inventory. Tab completion offers those flags.
+`./ask status` shows parked `.later/` cards as a second inventory, with `--later-only` and `--work-only` to print one inventory. Tab completion offers those flags.
 
 ## Non-goals
 
-- A later-inbox subcommand (`./band later` or similar)
+- A later-inbox subcommand (`./ask later` or similar)
 - Issue-tracker sync for cards
 - Live workstream fields on later rows (stage, branch, tip, warnings, artifacts)
 - `--later-id`
@@ -109,27 +109,27 @@ Check combinations after parse, order-independent. Messages on stderr, prefix `s
 
 ### Help and completion
 
-`./band` usage for `status`, and `status.sh -h`/`--help`, list `--work-id`, `--json`, `--later-only`, `--work-only`.
+`./ask` usage for `status`, and `status.sh -h`/`--help`, list `--work-id`, `--json`, `--later-only`, `--work-only`.
 
-`band-complete.sh` / `./band --complete` offers `--later-only` and `--work-only` for `status`. Already-used flags are omitted. These flags take no value. Completion may still offer illegal combinations; runtime rejects them.
+`ask-complete.sh` / `./ask --complete` offers `--later-only` and `--work-only` for `status`. Already-used flags are omitted. These flags take no value. Completion may still offer illegal combinations; runtime rejects them.
 
 ### Docs that must match this contract
 
 Update these files so they describe the later block. Later cards stay not-live. No later-inbox subcommand. No tracker sync.
 
-- `_band/spec/04-scripts-and-git.md` §23.4 and §30.1
-- `_band/docs/adr/0015-later-inbox.md`
+- `_ask/spec/04-scripts-and-git.md` §23.4 and §30.1
+- `_ask/docs/adr/0015-later-inbox.md`
 - `.later/README.md`
-- `_band/policies/workflow.md`
+- `_ask/policies/workflow.md`
 - `ask` dispatcher `status` help line
 
 ## Interfaces
 
 ```text
-./band status [--work-id <id>] [--json] [--later-only] [--work-only]
+./ask status [--work-id <id>] [--json] [--later-only] [--work-only]
 ```
 
-Implementation: `_band/scripts/status.sh`. Completion: `_band/scripts/band-complete.sh`.
+Implementation: `_ask/scripts/status.sh`. Completion: `_ask/scripts/ask-complete.sh`.
 
 ## Constraints
 
@@ -155,22 +155,22 @@ Implementation: `_band/scripts/status.sh`. Completion: `_band/scripts/band-compl
 
 ## Acceptance criteria
 
-- `./band status` in a repo with `.later/foo.md` (`# Title here`) prints a `later:` block whose row is slug `foo` and title `Title here`, after the workstream table.
+- `./ask status` in a repo with `.later/foo.md` (`# Title here`) prints a `later:` block whose row is slug `foo` and title `Title here`, after the workstream table.
 - `.later/README.md` plus `.later/foo.md` → one later row `foo` (README skipped).
 - Only `.later/README.md` → no `later:` block.
 - Zero workstream rows and `.later/park.md` → today’s empty-workstream one-liner, blank line, then the later block.
-- `./band status --work-only` with later cards present prints no `later:` block.
-- `./band status --later-only` prints the later block and no `LIFE`/`WORK-ID` header and no `status: default=`.
-- `./band status --later-only` with no cards prints `status: no later cards in .later/` and exit 0.
-- `./band status --later-only --work-only` exits 2; stderr contains both flag names.
-- `./band status --later-only --work-id anything` exits 2; stderr contains `--work-id`.
-- `./band status --work-id <live-id>` omits later even when cards exist (human and JSON `later: []`).
-- `./band status --json` includes `"later"`; `--work-only --json` has `"later": []`; `--later-only --json` has `"workstreams": []`.
+- `./ask status --work-only` with later cards present prints no `later:` block.
+- `./ask status --later-only` prints the later block and no `LIFE`/`WORK-ID` header and no `status: default=`.
+- `./ask status --later-only` with no cards prints `status: no later cards in .later/` and exit 0.
+- `./ask status --later-only --work-only` exits 2; stderr contains both flag names.
+- `./ask status --later-only --work-id anything` exits 2; stderr contains `--work-id`.
+- `./ask status --work-id <live-id>` omits later even when cards exist (human and JSON `later: []`).
+- `./ask status --json` includes `"later"`; `--work-only --json` has `"later": []`; `--later-only --json` has `"workstreams": []`.
 - A card whose slug matches a live work-id still appears in later (default / `--later-only`).
 - Title: `#NoSpace` → empty title; first heading `## Why` then `# Real` → title `Real`; H1 on line 3 still used.
 - Workstream JSON objects keep today’s fields.
-- `./band --complete` for `status` lists `--later-only` and `--work-only`.
-- `_band/tests/test-status.sh` covers the cases above that are machine-checkable in a temp git repo.
+- `./ask --complete` for `status` lists `--later-only` and `--work-only`.
+- `_ask/tests/test-status.sh` covers the cases above that are machine-checkable in a temp git repo.
 - Build Spec §23.4 / §30.1, ADR 0015, `.later/README.md`, `workflow.md`, and `ask` status help describe the later block.
 
 ## Open questions

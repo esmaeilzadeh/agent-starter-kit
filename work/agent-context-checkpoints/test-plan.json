@@ -1,0 +1,502 @@
+{
+  "schema": "ask-test-plan/v1",
+  "work_id": "agent-context-checkpoints",
+  "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+  "obligations": [
+    {
+      "criterion_id": "AGC-01",
+      "required_types": [
+        "integration"
+      ]
+    },
+    {
+      "criterion_id": "AGC-02",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "AGC-03",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "AGC-04",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "AGC-05",
+      "required_types": [
+        "unit",
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "AGC-06",
+      "required_types": [
+        "unit",
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "AGC-07",
+      "required_types": [
+        "integration"
+      ]
+    }
+  ],
+  "runners": [
+    {
+      "id": "agent-checkpoints",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_ask/tests",
+        "-p",
+        "test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "agent-models",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_ask/tests",
+        "-p",
+        "test_agent_models.py"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "AGC-C01",
+      "criterion_ids": [
+        "AGC-02"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable workstream and an initially saved checkpoint with a controlled test clock",
+        "when": "Default and positive override intervals are checked immediately before and at the boundary, and a transition save is requested before due",
+        "then": [
+          "Default is 60 seconds; override 5 is honored; due is false at 59/4 and true at 60/5 seconds",
+          "A waiting transition replaces the running note immediately despite not being due"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-02",
+          "checks": [
+            "Assert exact default and override due boundaries using a patched utility clock after an initial successful public save assertion",
+            "Assert read shows the new waiting status and new summary at a not-due boundary"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_interval_due_and_transition_saves",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-C02",
+      "criterion_ids": [
+        "AGC-02"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A valid running checkpoint and saved bytes",
+        "when": "Separate save and due processes receive interval values 0, -1, 1.5, empty, and nonnumeric text",
+        "then": [
+          "Every invalid setting exits nonzero with a visible interval diagnostic",
+          "The valid checkpoint bytes remain unchanged"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-02",
+          "checks": [
+            "Assert rejection and diagnostic for each invalid value using an ordinary loop, without subtests",
+            "Compare exact checkpoint bytes after every failed save and due operation"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_invalid_intervals_preserve_previous_bytes",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-C03",
+      "criterion_ids": [
+        "AGC-03"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A valid coordinator checkpoint with recorded bytes",
+        "when": "Atomic replacement is fault-injected after the same-directory temporary file is written",
+        "then": [
+          "The save fails visibly and the previous bytes remain readable",
+          "Temporary file cleanup leaves no replacement or incomplete note"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-03",
+          "checks": [
+            "Assert initial public save succeeds before loading the new utility inside the test body",
+            "Patch the utility replacement call to raise OSError, assert failure, exact old bytes, readable old summary and no leftover temporary file"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_failed_atomic_replace_preserves_previous_checkpoint",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-C04",
+      "criterion_ids": [
+        "AGC-03"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "An outside sentinel and fixtures with traversal IDs, reserved child assignment coordinator, symlinked work/checkpoints ancestors or leaf, executable leaf and directory leaf",
+        "when": "Save and read target the invalid actor/path combinations",
+        "then": [
+          "All unsafe requests fail visibly without outside writes",
+          "Coordinator and distinct child assignment paths cannot alias"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-03",
+          "checks": [
+            "Assert nonzero statuses for traversal, reserved coordinator child alias, ancestor and leaf symlinks, executable and nonregular targets",
+            "Compare sentinel and old valid checkpoint bytes; assert distinct child/coordinator files retain their own summaries"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_unsafe_actor_and_paths_preserve_outside_files",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-C05",
+      "criterion_ids": [
+        "AGC-02",
+        "AGC-04"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Synthetic intent/task authority artifacts, coordinator and child summaries, and no reusable native conversation",
+        "when": "Separate CLI processes save dispatch/running, child waiting, coordinator recorded-answer/resume, interrupted recovery and completion notes, reading both actors in new processes",
+        "then": [
+          "New processes recover exact statuses, scope, authority references, question, answer reference, next action and timestamps",
+          "Coordinator and child both finish complete; another assignment remains separate"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-02",
+          "checks": [
+            "Assert running, waiting, interrupted and complete metadata and immediate saves without sleeping"
+          ]
+        },
+        {
+          "criterion_id": "AGC-04",
+          "checks": [
+            "Assert exact saved summary excerpts and artifact references from independent read processes, including recorded-answer and authorized-next-action references",
+            "Assert coordinator summary records stage, approvals and child logical/native identity and checkpoint path"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_fresh_process_clarification_and_recovery_lifecycle",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-C06",
+      "criterion_ids": [
+        "AGC-01",
+        "AGC-04"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable binding fixture with all four runtime outputs generated from canonical templates",
+        "when": "Session/task-loop and every emitted stage profile are followed to the shared delegation policy",
+        "then": [
+          "All runtime formats reach the one shared contract",
+          "Fresh assignment, artifact-backed waiting/answer/resume, cooperative checkpoint and recovery safeguards are present"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-01",
+          "checks": [
+            "Assert each of Cursor, Claude, Codex and OpenCode generated profiles carries the shared contract pointer, including all emitted stages",
+            "Assert shared contract requires no inherited coordinator transcript, supplied work/task/scope/artifact references, mandatory runtime instructions and relevant code access",
+            "Assert runtime notes use supported fresh-context mechanisms; Codex requires inspecting the native schema and choosing no-history options rather than a hard-coded universal parameter; same-assignment resume preserves its own history"
+          ]
+        },
+        {
+          "criterion_id": "AGC-04",
+          "checks": [
+            "Assert recovery contract requires reading authority references, actual Git and runner state, available budget, approved scope and one-writer/clean-tree gates",
+            "Assert operational content lists progress/files/commits/verification/questions/decisions with concise rationale/uncertainties/next actions, and excludes credentials/private chain-of-thought",
+            "Assert notes confer no execution, approval or verification authority"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_generated_runtime_contract_reachability",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-C07",
+      "criterion_ids": [
+        "AGC-07"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A tiny Git fixture with a passing counted verification command and its original receipt",
+        "when": "Regular checkpoint Markdown changes, then source changes, executable checkpoint files and symlink checkpoint files are evaluated by verification and the unchanged clean gate",
+        "then": [
+          "Only regular nonexecutable checkpoint Markdown changes retain the original receipt and execution count",
+          "Source/mode/symlink changes invalidate reuse; dirty source remains blocked"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-07",
+          "checks": [
+            "Assert regular note-only changes preserve exact verification receipt and check invocation count",
+            "Assert real source changes alongside notes rerun checks; executable and symlink note variants rerun or reject reuse",
+            "Assert ./ask check-clean still rejects unreconciled note/source changes and names the dirty source, with no change to inner_loop/clean.py",
+            "Assert policy says notes are operational output rather than approval, execution, runner or verification authority"
+          ]
+        }
+      ],
+      "runner_id": "agent-checkpoints",
+      "case_id": "test_agent_checkpoints.AgentCheckpointTests.test_checkpoint_identity_exclusion_preserves_source_and_mode_guards",
+      "source_paths": [
+        "_ask/tests/test_agent_checkpoints.py"
+      ]
+    },
+    {
+      "id": "AGC-M01",
+      "criterion_ids": [
+        "AGC-06"
+      ],
+      "type": "unit",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A new Codex project with no submitted project/workstream record",
+        "when": "The existing model decision show/proposal API resolves the proposed plan",
+        "then": [
+          "Sol high is proposed for 01,02,03,05,07,10 and Luna high for 00,04,06,08,09",
+          "Proposal implementation policy is exact and consent remains false"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-06",
+          "checks": [
+            "Compare the complete eleven-stage model and effort table exactly, not a few substrings",
+            "Assert exact implementation proposal, unconfirmed project/workstream status, and no consent file mutation from show or installation defaults"
+          ]
+        }
+      ],
+      "runner_id": "agent-models",
+      "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+      "source_paths": [
+        "_ask/tests/test_agent_models.py"
+      ]
+    },
+    {
+      "id": "AGC-M02",
+      "criterion_ids": [
+        "AGC-05",
+        "AGC-06"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Two disposable repositories and an authenticated synthetic native capability adapter with the exact selected model/effort support",
+        "when": "Project A submits the displayed Codex plan once; a later workstream shows/resolves it; project B and another runtime are queried",
+        "then": [
+          "A stores its submitted choice and later workstream reuses models, efforts and exact implementor without another question",
+          "B and other runtime remain unconfirmed; install/upgrade does not copy source consent"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-05",
+          "checks": [
+            "Assert stored runtime-scoped consent and submitted choice in A project configuration; new-workstream show is confirmed and resolve/resolve-implementor return the saved choices",
+            "Assert B, a second runtime and fresh installed/upgrade fixture have no inherited consent; compare preexisting unrelated project settings"
+          ]
+        },
+        {
+          "criterion_id": "AGC-06",
+          "checks": [
+            "Assert the submitted Codex matrix and exact Luna implementor survive a simulated newer available Luna catalog",
+            "Assert other runtimes retain native identifiers rather than Codex identifiers"
+          ]
+        }
+      ],
+      "runner_id": "agent-models",
+      "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+      "source_paths": [
+        "_ask/tests/test_agent_models.py"
+      ]
+    },
+    {
+      "id": "AGC-M03",
+      "criterion_ids": [
+        "AGC-05"
+      ],
+      "type": "unit",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Confirmed project defaults, an existing confirmed workstream decision, a legacy exact workstream override and a workstream in a different runtime",
+        "when": "Show, resolve and resolve-implementor load each workstream and a project submission is changed explicitly",
+        "then": [
+          "Existing workstream decisions/efforts/policies and legacy exact choices remain authoritative and unchanged",
+          "Only new eligible workstreams inherit the matching runtime project decision"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-05",
+          "checks": [
+            "Compare existing workstream files byte-for-byte before/after project submit/change and repeated show/resolve",
+            "Assert exact workstream model and effort selections beat project inheritance; legacy exact implementor remains unchanged without inferred historical consent",
+            "Assert another-runtime workstream does not become confirmed from Codex consent"
+          ]
+        }
+      ],
+      "runner_id": "agent-models",
+      "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+      "source_paths": [
+        "_ask/tests/test_agent_models.py"
+      ]
+    },
+    {
+      "id": "AGC-M04",
+      "criterion_ids": [
+        "AGC-05"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A previously submitted project plan plus unconfirmed fixtures and a controlled runtime adapter",
+        "when": "Malformed submission, unknown stage/model, unavailable model/effort, missing capability evidence, and unsafe project-record paths are submitted",
+        "then": [
+          "Every invalid or unverifiable submission fails precisely and preserves previous settings/consent",
+          "Unconfirmed fixtures remain unconfirmed; no model is silently substituted"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-05",
+          "checks": [
+            "Assert nonzero result and named missing model/effort/runtime/capability diagnostic as appropriate; missing evidence requests only the missing decision",
+            "Compare existing project settings and consent bytes after every rejected submission; assert no new consent in previously unconfirmed fixtures",
+            "Assert symlinked/nonregular project config targets and symlinked ancestors cannot overwrite an outside sentinel"
+          ]
+        }
+      ],
+      "runner_id": "agent-models",
+      "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+      "source_paths": [
+        "_ask/tests/test_agent_models.py"
+      ]
+    },
+    {
+      "id": "AGC-M05",
+      "criterion_ids": [
+        "AGC-06"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Generated stage instructions and a confirmed Sol-high Challenge project default",
+        "when": "Grill/model workflow instructions are inspected, a warranted Astra-medium reason is recorded in a synthetic challenge artifact and default resolution is repeated",
+        "then": [
+          "Grill reuses submitted project decisions and asks one model choice only when unconfirmed or an actual change/capability issue exists",
+          "Ordinary Challenge stays Sol high and Astra medium requires a recorded reason and actual identity without mutating saved defaults"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "AGC-06",
+          "checks": [
+            "Assert generated Grill protocol reaches one-time submitted-choice persistence and runtime availability verification; intent approval and Accept remain separate",
+            "Assert generated Challenge contract requires Sol high by default and permits only warranted Astra medium with reason and actual model/effort in challenge artifact",
+            "Compare project/workstream model bytes and default Sol-high resolution before/after synthetic exception recording; generated policy checks establish reachability, not native execution"
+          ]
+        }
+      ],
+      "runner_id": "agent-models",
+      "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+      "source_paths": [
+        "_ask/tests/test_agent_models.py"
+      ]
+    }
+  ],
+  "task_scopes": [
+    {
+      "task_id": "AGC-CHECKPOINT",
+      "test_ids": [
+        "AGC-C01",
+        "AGC-C02",
+        "AGC-C03",
+        "AGC-C04",
+        "AGC-C05",
+        "AGC-C06",
+        "AGC-C07"
+      ]
+    },
+    {
+      "task_id": "AGC-MODELS",
+      "test_ids": [
+        "AGC-M01",
+        "AGC-M02",
+        "AGC-M03",
+        "AGC-M04",
+        "AGC-M05"
+      ]
+    }
+  ]
+}

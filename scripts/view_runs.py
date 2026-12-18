@@ -60,7 +60,7 @@ st.title("SHA-bound experiment runs")
 st.caption("Cite path + git_sha + metric. Config lives in each run directory.")
 rows = _rows()
 if not rows:
-    st.info("No registry rows yet. Commit a `results/<run-id>/config.yaml`, train, then `./band record-run`.")
+    st.info("No registry rows yet. Commit a `results/<run-id>/config.yaml`, train, then `./ask record-run`.")
 else:
     st.dataframe(
         [{k: r[k] for k in ("run-id", "metric", "git_sha", "path")} for r in rows],

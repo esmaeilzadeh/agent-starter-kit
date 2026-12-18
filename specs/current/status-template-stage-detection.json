@@ -1,12 +1,12 @@
 {
-  "schema": "band-spec/v1",
+  "schema": "ask-spec/v1",
   "work_id": "status-template-stage-detection",
   "revision": 1,
   "criteria": [
     {
       "id": "STATUS-001",
       "given": "A workstream has no earlier substantive intent or Explore handoff, no result or acceptance evidence, and no meaningful plan approach, populated task row, or review verdict, even if stock guidance, incomplete rows, or findings without a verdict are present",
-      "when": "./band status reports its stage",
+      "when": "./ask status reports its stage",
       "then": [
         "The reported stage is seeded"
       ],
@@ -15,7 +15,7 @@
     {
       "id": "STATUS-002",
       "given": "A workstream has a meaningful plan approach, a populated plan task row, a substantive review verdict, or findings without a verdict",
-      "when": "./band status reports its stage",
+      "when": "./ask status reports its stage",
       "then": [
         "A populated task row advances the stage to planned",
         "A meaningful approach advances the stage to planned",
@@ -36,7 +36,7 @@
       "reason": "This is an agent workflow instruction; the appropriate evidence is direct inspection of the canonical stage contract and its generated runtime projection.",
       "review_decision": {
         "decision": "APPROVED",
-        "policy": "_band/policies/delegation.md",
+        "policy": "_ask/policies/delegation.md",
         "reviewer": "gpt-6.1-sol / independent Spec Challenge",
         "recorded_by": "Codex coordinator"
       }

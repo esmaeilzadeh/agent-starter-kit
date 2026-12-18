@@ -2,7 +2,7 @@
 
 Terms used to describe promised behavior and delivery work in the Engineering
 Workbench. This glossary records the human's 2026-10-16 modeling decisions;
-the proposed specification defines their observable requirements. Starter Band
+the proposed specification defines their observable requirements. Starter Kit
 protocol vocabulary remains in `CONTEXT.md`.
 
 ## Language

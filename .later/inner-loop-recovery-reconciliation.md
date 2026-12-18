@@ -26,7 +26,7 @@ pending-with-zero-attempt reconciliation. Never synthesize a past attempt or
 rewind source to hide the mismatch. Plan this work with Sol-high alongside
 milestone evidence and laddered escalation under the latest direction recorded
 in `work/client-security-hardening/completion-scope.md`. Keep the current frozen
-band pin unchanged and conduct band maintenance with dogfooding disabled.
+kit pin unchanged and conduct kit maintenance with dogfooding disabled.
 
 ## Note
 

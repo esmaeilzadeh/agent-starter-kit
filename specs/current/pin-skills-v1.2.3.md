@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal
 
-`./band prepare` installs Explore-bound Community Skills from `mattpocock/skills#v1.2.3`.
+`./ask prepare` installs Explore-bound Community Skills from `mattpocock/skills#v1.2.3`.
 
 ## Non-goals
 
@@ -28,9 +28,9 @@ All `revision: "v1.2.3"`. Lock file updated by prepare. Spec schema example uses
 ## Acceptance criteria
 
 - Manifest and lock say `v1.2.3` for those four skills.
-- `./band prepare` exits 0 and prints ok for each.
-- `SKIP_INSTALL=1 ./band prepare` still refuses `latest`.
-- `./band verify` passes.
+- `./ask prepare` exits 0 and prints ok for each.
+- `SKIP_INSTALL=1 ./ask prepare` still refuses `latest`.
+- `./ask verify` passes.
 
 ## Source intent
 

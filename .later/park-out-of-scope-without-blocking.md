@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `shorter-hashes` Task 2, 2026-10-21
-- **Start later:** new session, `./band start-work park-out-of-scope-without-blocking`
+- **Start later:** new session, `./ask start-work park-out-of-scope-without-blocking`
 - **First stage:** 01 Grill; destination is clear
 - **Tags:** workflow, triage, bugs, features, refactoring
 - **Attribution:** `shorter-hashes` Task 2; candidate base `a8c598967e44bcabf12c38ef486d57059d2d23b5`

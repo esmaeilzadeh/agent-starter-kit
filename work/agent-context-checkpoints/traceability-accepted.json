@@ -1,0 +1,68 @@
+{
+  "schema": "ask-accepted-tests/v1",
+  "capability": "ask-traceability/v1",
+  "contract_sha": "f8e6f0217b4d241d9c3710ff2cd63e1edf0a171e",
+  "work_id": "agent-context-checkpoints",
+  "reviewer": "context-spec-challenge",
+  "recorded_by": "root",
+  "policy": "_ask/policies/delegation.md",
+  "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+  "plan_review": {
+    "schema": "ask-plan-review/v1",
+    "decision": "APPROVED",
+    "reviewer": "context-spec-challenge",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "runtime": "codex",
+    "parent_model": "unavailable",
+    "contract_sha": "22084afbff8ae31858cc5cd7ec803d81e4e6dda6",
+    "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+    "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+    "task_graph_sha256": "f0eeb8d683f0e13cf4075065c8baa62a7ce3d1484b50bc690e99421911ea203d",
+    "amendment_assessment": {
+      "decision": "APPROVED",
+      "scope": "Only coordinator.md and context-implementation.md operational checkpoint paths were added to both task owned_paths, with matching plan text. The two tasks remain serialized by AGC-MODELS depending on AGC-CHECKPOINT; root authors the coordinator note and the sole task writer may commit the notes. No production ownership, requirement, case, type obligation or task dependency changed.",
+      "test_adequacy": "The prior independent per-criterion/type and twelve-case scope assessment in plan-review.json remains applicable. Independently recomputed canonical spec and test-plan digests match the original approval. No additional behavior tests are needed for these ownership-only additions.",
+      "metadata_descendants": "A descendant that adds only this review and operational coordinator/reviewer checkpoint notes may be used for normal contract pinning if its spec, test-plan, TaskGraph and production source remain identical to the reviewed contract. This statement does not approve any further graph or behavior amendment."
+    },
+    "unused_state_correction": {
+      "decision": "APPROVED",
+      "scope": "One-time correction of this workstream's unused preimplementation initializer, preserving original authority and history. This is not recovery adoption of task execution or evidence and grants no implementation/completion authority.",
+      "observed_state": {
+        "revision": 0,
+        "coordinator_sha": "66628ddf18552c05bef6d1817b22cf9972a7f087",
+        "state_sha256": "e2818b490c21de5b759f57d3c6fccc9aa43b253a77d79fda8f35c7769263543a",
+        "checkpoint_sha": "8463c28083c64d2e9dbcb02a4f288e3837ecf44c",
+        "accepted_tests_ref_sha": "6c587af430ecb7adf57e127328637ceb94ec09f6",
+        "tasks": "AGC-CHECKPOINT and AGC-MODELS are pending, attempt_number 0, with empty bases, task branches, result paths, evidence and attempt histories. No runtime results or traceability execution runs exist.",
+        "handoff_sha256": "ab2eb29ffa257eac950ece31b41d622d06f6cb10bbd2cc9d6fdf1a069dabd72f"
+      },
+      "evidence": [
+        "Access check passed. Clean check identifies only the self-generated orchestrator-handoff.json as unretained runtime; no production source change was found.",
+        "Public recovery-propose was reproduced and fails: historical accepted contract pin is unavailable at the coordinator. Git confirms traceability-accepted.json is absent from coordinator 66628ddf.",
+        "Public cas-init preserves/restores existing state/checkpoint rather than advancing its coordinator; public cas-apply only increments the unchanged document. Recovery adoption requires the unavailable historical pin. No suitable public correction command was found in the bounded CLI and implementation inspection.",
+        "git bundle verify confirms agent-context-checkpoints-preentry.bundle is complete and valid, containing old checkpoint 8463c28083c64d2e9dbcb02a4f288e3837ecf44c and accepted-tests authority 6c587af430ecb7adf57e127328637ceb94ec09f6.",
+        "Inspected /tmp/reinitialize-unused-agent-context-state.py: it verifies unused state and bundle, copies inner-loop and model-state bytes into a private SHA-verified archive, preserves the old checkpoint via an atomic ref transaction, deletes only the active checkpoint ref and exact old state cache, leaves state.lock and all current model-state/observation bytes in place."
+      ],
+      "bundle": {
+        "path": "/home/mohamad/.local/state/askit/source-recovery/agent-context-checkpoints-preentry.bundle",
+        "sha256": "08acbecad06732322198cc323bb08e2e162d0495ee0cb747a232c6316240c6b1"
+      },
+      "required_sequence": [
+        "Keep the Luna writer paused and exclude concurrent state/ref/cache mutation throughout correction; recheck exact unused-state and old-ref preconditions immediately before mutation. Stop if any attempt, result, execution, unexpected source change or ref drift appears.",
+        "Commit the reviewed amendment/operational records and record its normal independently reviewed accepted pin before initializing the replacement coordinator state. Preserve prior accepted-tests authority/history refs through normal pinning.",
+        "Verify the complete export and private byte-for-byte archive with SHA inventory. Preserve old checkpoint 8463c28083c64d2e9dbcb02a4f288e3837ecf44c under a separate recovery ref in the same compare-and-swap ref transaction that removes only its active checkpoint ref. Preserve all unrelated refs and all tracked source, contracts and approvals.",
+        "Remove only the exact copied revision-zero state.json cache. Keep the existing persistent state.lock file and actual current model-state including orchestrator-handoff.json unchanged; archived copies are additional recovery material, not replacement identity observations.",
+        "Run public cas-init after the amended accepted-pin commit exists at the current coordinator. Verify the fresh coordinator SHA includes that pin, both tasks remain pending at attempt 0, the new retained checkpoint captures the unchanged actual observation, and original recovery ref/archive/bundle remain available.",
+        "Run check-clean, exact contract validation and required implementation-entry gates before public task run. Any failure blocks task start; no previous failed preflight is presented as success."
+      ],
+      "technical_assessment": "The bounded correction is safe because no task attempt or execution evidence exists, every original byte/ref remains recoverable, and replacement state begins at the same untouched task statuses with current reviewed authority. The ref transaction and archive prevent silent history loss; retaining actual model observation avoids fabricated identity. Do not apply this procedure to a workstream with execution history or other state without a new review."
+    },
+    "findings": [],
+    "limitations": "Reviewer performed read-only inspection and wrote review/checkpoint artifacts only. The correction and subsequent gates have not been executed or certified by this review."
+  },
+  "plan_review_digest": "cdca4ca1c52a03db91a8ea0ac795151814ce5e52811ed460167bd50e4a9f3eb8",
+  "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+  "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+  "graph_digest": "55a72e86a89409006801f591be04ee3a43174bc9002fa3e44cba5c7d3c412362"
+}

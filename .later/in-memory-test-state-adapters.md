@@ -3,7 +3,7 @@
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `inner-loop-hardening`
 - **Tracker:** https://github.com/esmaeilzadeh/agent-starter-kit/issues/44
-- **Start later:** new session, `./band start-work in-memory-test-state-adapters`
+- **Start later:** new session, `./ask start-work in-memory-test-state-adapters`
 - **First stage:** 00 Explore
 
 ## Why

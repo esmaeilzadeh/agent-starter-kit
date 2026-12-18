@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery`, 2026-10-24
-- **Start later:** new session, `./band start-work task-activity-routing-flows`
+- **Start later:** new session, `./ask start-work task-activity-routing-flows`
 - **First stage:** 00 Explore; identify the activity types and their distinct evidence and approval needs before settling the route model
 - **Tags:** routing, task-types, workflow
 - **Attribution:** user's request to investigate the gate across task types and define a flow
@@ -59,6 +59,6 @@ This card records an investigation and proposed workflow design; it does not
 authorize changing the current request gate. The current gate is recorded in
 `work/continuation-recovery/request-routing-guard.md`,
 `AGENTS.md`, `.cursor/rules/workflow-guidance.mdc`, and
-`_band/policies/workflow.md`. Coordinate with `.later/agent-decision-clarity.md`
+`_ask/policies/workflow.md`. Coordinate with `.later/agent-decision-clarity.md`
 if its broader prompt/rule inventory is active, and keep this work focused on
 task classification and route flows.

@@ -21,7 +21,7 @@ The runtime-agent synchronization check must restore every generated runtime-age
 
 ## Interfaces
 
-Existing test seam: `EntrypointTests.test_I09_runtime_agent_sync_preserves_candidate_tree`. Verification entrypoint: `./band verify`. No public interface changes.
+Existing test seam: `EntrypointTests.test_I09_runtime_agent_sync_preserves_candidate_tree`. Verification entrypoint: `./ask verify`. No public interface changes.
 
 ## Constraints
 
@@ -41,7 +41,7 @@ Preserve candidate immutability and the existing source-stability guard. Histori
 ## Acceptance criteria
 
 - `STAB-001`: on the historical candidate, the original regression reproduces the four modified Codex files; on the current candidate, the normal and forced-failure paths restore exact projections and leave a clean worktree.
-- Full `./band verify` passes on the final committed candidate and its isolated checkout is clean.
+- Full `./ask verify` passes on the final committed candidate and its isolated checkout is clean.
 - The later card is removed only after evidence is committed.
 
 ## Open questions

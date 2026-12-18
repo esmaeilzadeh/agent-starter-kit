@@ -1,0 +1,120 @@
+reasoning_effort:
+  codex:
+    00-explore: high
+    01-grill: high
+    02-spec: high
+    03-spec-challenge: high
+    04-spec-change: high
+    05-plan: high
+    06-implement: high
+    07-review: high
+    08-refactor: high
+    09-verify: high
+    10-accept: high
+codex:
+  00-explore: gpt-6-luna
+  01-grill: gpt-6.1-sol
+  02-spec: gpt-6.1-sol
+  03-spec-challenge: gpt-6.1-sol
+  04-spec-change: gpt-6-luna
+  05-plan: gpt-6.1-sol
+  06-implement: gpt-6-luna
+  07-review: gpt-6.1-sol
+  08-refactor: gpt-6-luna
+  09-verify: gpt-6-luna
+  10-accept: gpt-6.1-sol
+risk: LOW
+runtime: codex
+model_plan:
+  status: confirmed
+  source: grill
+  submission: change
+  runtime: codex
+  risk: LOW
+  implementation_policy: exact
+  explicit_overrides:
+    - "00-explore"
+    - "01-grill"
+    - "02-spec"
+    - "03-spec-challenge"
+    - "04-spec-change"
+    - "05-plan"
+    - "06-implement"
+    - "07-review"
+    - "08-refactor"
+    - "09-verify"
+    - "10-accept"
+  materialized_overrides: []
+  selections:
+    00-explore:
+      role: thinking
+      model: gpt-6-luna
+      source: exact-override
+      reasoning_effort: high
+    01-grill:
+      role: thinking
+      model: gpt-6.1-sol
+      source: exact-override
+      reasoning_effort: high
+    02-spec:
+      role: thinking
+      model: gpt-6.1-sol
+      source: exact-override
+      reasoning_effort: high
+    03-spec-challenge:
+      role: adversarial
+      model: gpt-6.1-sol
+      source: exact-override
+      reasoning_effort: high
+    04-spec-change:
+      role: thinking
+      model: gpt-6-luna
+      source: exact-override
+      reasoning_effort: high
+    05-plan:
+      role: typing
+      model: gpt-6.1-sol
+      source: exact-override
+      reasoning_effort: high
+    06-implement:
+      role: typing
+      model: gpt-6-luna
+      source: exact-override
+      reasoning_effort: high
+    07-review:
+      role: review
+      model: gpt-6.1-sol
+      source: exact-override
+      reasoning_effort: high
+    08-refactor:
+      role: typing
+      model: gpt-6-luna
+      source: exact-override
+      reasoning_effort: high
+    09-verify:
+      role: typing
+      model: gpt-6-luna
+      source: exact-override
+      reasoning_effort: high
+    10-accept:
+      role: thinking
+      model: gpt-6.1-sol
+      source: exact-override
+      reasoning_effort: high
+  review_relationship:
+    review_stage: "07-review"
+    implementation_stage: "06-implement"
+    review_model: gpt-6.1-sol
+    implementation_model: gpt-6-luna
+  explicit_effort_overrides:
+    - "00-explore"
+    - "01-grill"
+    - "02-spec"
+    - "03-spec-challenge"
+    - "04-spec-change"
+    - "05-plan"
+    - "06-implement"
+    - "07-review"
+    - "08-refactor"
+    - "09-verify"
+    - "10-accept"

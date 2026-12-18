@@ -3,7 +3,7 @@
 - **Status:** parked (not live; no new workstream started)
 - **Found during:** `revising-workbench` side conversation, 2026-10-16
 - **Tracker:** pending; GitHub issue creation failed because `api.github.com` was unreachable
-- **Start later:** new session, `./band start-work task-aware-model-routing`
+- **Start later:** new session, `./ask start-work task-aware-model-routing`
 - **First stage:** 01 Grill; destination is clear, routing thresholds and naming need confirmation
 
 ## Why
@@ -66,17 +66,17 @@ are hypotheses to evaluate, not demonstrated savings or approved configuration.
 
 ### Binding direction to evaluate
 
-- In `.agents/band/bindings/models.defaults.yaml`, map `05-plan` to `thinking`
+- In `.agents/ask/bindings/models.defaults.yaml`, map `05-plan` to `thinking`
   rather than `typing`, matching the existing effective Sol override. Keep
   portable stage roles separate from vendor model slugs.
-- In `.agents/band/bindings/runtimes/codex.yaml`, retain `thinking: gpt-6.1-sol`
+- In `.agents/ask/bindings/runtimes/codex.yaml`, retain `thinking: gpt-6.1-sol`
   and `typing: gpt-6-luna`; propose `adversarial: gpt-6.1-sol`,
   `cheap: gpt-6.1-sol`, and `diverse: gpt-6-astra`. The `cheap` pool would then
   mean cheaper than Astra, not the cheapest available model; clarify or revise
   that name as part of the design.
 - Set stage reasoning defaults for `03-spec-challenge: high`, `05-plan: high`,
   and `09-verify: low`; retain model defaults of Sol/medium, Luna/medium,
-  and Astra/high. Account for `_band/bindings/models.yaml` precedence, including
+  and Astra/high. Account for `_ask/bindings/models.yaml` precedence, including
   its existing Plan override.
 - Check effects on other runtimes before changing the portable stage map.
   Preserve existing override semantics and record effective model/effort in
@@ -96,7 +96,7 @@ Related cards: `stage-model-subagents` covers stage-agent bindings and provenanc
 `phase-coordinator-models` covers switching the parent coordinator separately.
 
 Official model guidance consulted during the discussion:
-[Sol](https://developers.openai.com/api/docs/models/gpt-6-astra).
-[Luna](https://developers.openai.com/api/docs/models/gpt-6.1-sol), and
-[Astra](https://developers.openai.com/api/docs/models/gpt-6-luna),
+[Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
+[Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), and
+[Astra](https://developers.openai.com/api/docs/models/gpt-6-astra).
 Recheck availability, pricing, and task fit when this card is started.

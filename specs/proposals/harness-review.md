@@ -10,7 +10,7 @@ Source: work/harness-review/intent.md and the reliability handoff. Repair R1/R2.
 
 ## Evidence contract
 
-Future TaskResult uses schema band-task-result/v2 with work_id, task_id, base_sha, candidate_sha (full Git commits), existing TDD or typed exemption, and notes. At spawn record the coordinator SHA as task base. Candidate must descend from that base. Only the running task may integrate.
+Future TaskResult uses schema ask-task-result/v2 with work_id, task_id, base_sha, candidate_sha (full Git commits), existing TDD or typed exemption, and notes. At spawn record the coordinator SHA as task base. Candidate must descend from that base. Only the running task may integrate.
 
 TDD retains seam, red/green command, output and integer exit_code (red nonzero, green zero); it is history, not executed verification. Typed exemptions are documentation-only, generated-projections or non-behavioral-config, with nonempty reason and reviewer_ack exactly true. Both routes require coordinator-recorded APPROVED review with boundary ok, reviewer identity, canonical delegation-policy pointer and an existing review artifact. The record binds work/task/base/candidate, the TaskResult bytes, review artifact bytes and exemption reason. A worker result cannot acknowledge itself. The coordinator may record REJECTED decisions; they cannot integrate.
 
@@ -35,8 +35,8 @@ Integration holds the state lock through validation, candidate verification, Git
 5. Two real processes applying the same revision cannot both succeed. Concurrent starts cannot leave two running writers.
 6. Concurrent initialization preserves existing state. Readers observe complete JSON throughout updates; interruption before replacement preserves old readable state.
 7. Resume/cancellation preserve revisions and single-writer invariants, including retry after FF-before-fold interruption.
-8. Existing shell checks and full ./band verify pass. Do not infer security or comparative performance from these tests.
+8. Existing shell checks and full ./ask verify pass. Do not infer security or comparative performance from these tests.
 
 ## E2E
 
-not_applicable: CLI/disposable-Git contract journeys belong to band. Test data: temporary repositories/state files. Reset: remove fixture directories after processes stop. No production datastore or external service.
+not_applicable: CLI/disposable-Git contract journeys belong to ask-kit. Test data: temporary repositories/state files. Reset: remove fixture directories after processes stop. No production datastore or external service.

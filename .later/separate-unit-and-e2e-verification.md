@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery` side conversation (2026-10-22)
-- **Start later:** new session, `./band start-work separate-unit-and-e2e-verification`
+- **Start later:** new session, `./ask start-work separate-unit-and-e2e-verification`
 - **First stage:** 00 Explore; inspect the verification and inner-loop execution paths and establish where costly E2E checks are repeated
 - **Tags:** workflow, verification, testing, e2e, unit-tests, cost
 - **Publication status:** draft; pushed on a topic branch based on `origin/develop`, pending integration into `develop`

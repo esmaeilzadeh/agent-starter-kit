@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `structured-agentic-environment` side conversation (2026-10-09)
-- **Start later:** new session, `./band start-work live-task-progress`
+- **Start later:** new session, `./ask start-work live-task-progress`
 - **First stage:** 01 Grill; destination is clear, runtime integration needs confirmation
 
 ## Why

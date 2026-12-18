@@ -6,15 +6,15 @@ CURRENT
 
 ## Goal
 
-A facilitator-ready demo walks Path A (clear intent) and optional Path B (Explore) using a tiny `band-status` vehicle. The demo is documentation only.
+A facilitator-ready demo walks Path A (clear intent) and optional Path B (Explore) using a tiny `kit-status` vehicle. The demo is documentation only.
 
 ## Non-goals
 
-Implementing `demo-band-status` / `scripts/band-status.sh` in this workstream. Phase 3 / CI.
+Implementing `demo-kit-status` / `scripts/kit-status.sh` in this workstream. Phase 3 / CI.
 
 ## Behavior
 
-- Demo lives at `_band/docs/demo/end-to-end-plan.md` (moved with band-author docs).
+- Demo lives at `_ask/docs/demo/end-to-end-plan.md` (moved with kit-author docs).
 - Root `README.md` and `AGENTS.md` link to it.
 - Path B must not claim `start-work` seeds `explore-map.md`.
 
@@ -23,7 +23,7 @@ Implementing `demo-band-status` / `scripts/band-status.sh` in this workstream. P
 - Demo file exists and covers Path A, Path B, interrupts, checklist.
 - `AGENTS.md` / README point at it.
 - Path B tells the agent to create the explore-map from the template.
-- `./band verify` passes.
+- `./ask verify` passes.
 
 ## Source intent
 

@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery` side conversation, 2026-10-22
-- **Start later:** new session, `./band start-work full-suite-baseline-before-work-start`
+- **Start later:** new session, `./ask start-work full-suite-baseline-before-work-start`
 - **First stage:** 01 Grill; destination is clear
 - **Tags:** workflow, testing, git-flow, continuation
 - **Attribution:** user-reported gap in work-start verification

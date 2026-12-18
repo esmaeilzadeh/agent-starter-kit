@@ -1,0 +1,635 @@
+{
+  "attempt_history": [],
+  "attempt_id": "AGC-MODELS:attempt-1",
+  "checkpoint_sha": "868df79516b6f118ff4f0a8ff2cf0770f6a9d040",
+  "integration": {
+    "candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+    "result": "pass",
+    "resulting_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+    "traceability_run_ids": [
+      "010ef9e5c2b64a1fa3ec7a413e5a2d85"
+    ],
+    "tree_sha": "43ff0cf1df804e93b4b8b2b5b8ed976705fc2e32"
+  },
+  "recovery": [],
+  "reviews": [
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "boundary": "ok",
+      "candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+      "evidence": "work/agent-context-checkpoints/inner-loop/evidence/AGC-MODELS-review-70525fe0.md",
+      "evidence_digest": "6590fe818852516536a5f65486432297722694b7e37a74823e0518ed6213a403",
+      "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+      "result_digest": "c537e5b1494467c0c6ac17b57df8c2626229b604df4983ea12e06d304222d3f9",
+      "reviewer": "context_models_review",
+      "verdict": "APPROVED"
+    },
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "boundary": "ok",
+      "candidate_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+      "evidence": "work/agent-context-checkpoints/inner-loop/evidence/AGC-MODELS-review-2d489035.md",
+      "evidence_digest": "a6b5ff9befcbc28074accf4f99222ca82681bf7bde4524ee1a7b1d1e3b228ce9",
+      "policy_digest": "3a2b145be38dd13c81f3afed6fa3235dd56c19fb431d9d1cc8827d099e1937f2",
+      "result_digest": "ae1be90ccfad06c7c9cd1b7601eb47d240c05afbd94c0e1884de153b03dacecb",
+      "reviewer": "context_models_review",
+      "verdict": "REJECTED"
+    }
+  ],
+  "runs": [
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "8f350ac3922d0dd08df7eae9d33141f1bbb92d16",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "8f350ac3922d0dd08df7eae9d33141f1bbb92d16",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "8f350ac3922d0dd08df7eae9d33141f1bbb92d16",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "8f350ac3922d0dd08df7eae9d33141f1bbb92d16",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "8f350ac3922d0dd08df7eae9d33141f1bbb92d16",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "8f350ac3922d0dd08df7eae9d33141f1bbb92d16",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "a00992ad4e3c119adc7e575098b87b8567fc3ac1ebb6d5be8d3c9e1fdbdde039",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "3bbc66e253474155b51575c54f44bae3",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "0410ef5fceb31e85242ef51b6dced4320b23ce86",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "0410ef5fceb31e85242ef51b6dced4320b23ce86",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "0410ef5fceb31e85242ef51b6dced4320b23ce86",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "0410ef5fceb31e85242ef51b6dced4320b23ce86",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "0410ef5fceb31e85242ef51b6dced4320b23ce86",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "0410ef5fceb31e85242ef51b6dced4320b23ce86",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "b4740375a284d01414b765ff58cef2cc35ceac08b8b301b3c3bff0245a1a3ad1",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "49c10edb5ac94effaae0803839cefbfe",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "f598857a262561e17f8b04ead8cd20ea04cce07a",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "f598857a262561e17f8b04ead8cd20ea04cce07a",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "f598857a262561e17f8b04ead8cd20ea04cce07a",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "f598857a262561e17f8b04ead8cd20ea04cce07a",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "f598857a262561e17f8b04ead8cd20ea04cce07a",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "f598857a262561e17f8b04ead8cd20ea04cce07a",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "310942e86ed56e587181e15251526a6ad480ab675931da284e587dd2e0afe6f7",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "aedd9d7f1277498fbacab50642017f37",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "5f1c94ee5d1dc95e64752d701e97be8cd4478fdb",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "5f1c94ee5d1dc95e64752d701e97be8cd4478fdb",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "5f1c94ee5d1dc95e64752d701e97be8cd4478fdb",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "5f1c94ee5d1dc95e64752d701e97be8cd4478fdb",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "5f1c94ee5d1dc95e64752d701e97be8cd4478fdb",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "5f1c94ee5d1dc95e64752d701e97be8cd4478fdb",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "c0c2a86a0282518114c48e6752d7baf32052bd633a644dc5fa7e4829a015128e",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "aa28fe550b8f450fb2e3ec4efb6a2b8d",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "1eb977d203a87f7abc6d88b5f8ba48fd38842937",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "1eb977d203a87f7abc6d88b5f8ba48fd38842937",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1eb977d203a87f7abc6d88b5f8ba48fd38842937",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "1eb977d203a87f7abc6d88b5f8ba48fd38842937",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "1eb977d203a87f7abc6d88b5f8ba48fd38842937",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "1eb977d203a87f7abc6d88b5f8ba48fd38842937",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "3f63a24bc4a48e938ad0c7ea99fc548b526cc4e3d1459a85e6364a1161599e55",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "b4e04e3d333a4aa69c6f920d2ea045b3",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "59e98b6e51bb3297c8180cb1866d789b1c2f15c4",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "59e98b6e51bb3297c8180cb1866d789b1c2f15c4",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "59e98b6e51bb3297c8180cb1866d789b1c2f15c4",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "59e98b6e51bb3297c8180cb1866d789b1c2f15c4",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "59e98b6e51bb3297c8180cb1866d789b1c2f15c4",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "59e98b6e51bb3297c8180cb1866d789b1c2f15c4",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "5bfdc284bff294c09282a5916eb6bbef0f4bdaa28303d1d694cd024d5341a5da",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "9588a05cc5de41098418735be4d326aa",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "f4344f4a98eda10bb65472e93f329b5b48de8fa949ba59e0eefa3256e5fe6831",
+      "phase": "final_green",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "fca1743af66348f795631b233364ffab",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "300b84d329b40e99ee64dec6c6e8c7ec052940e0386bbe2bd354710f6548fc35",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "899567d8eb14412f9390ad16aa397002",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "bc60179ee1f89761ddcda082eab851b2d44a496c922e149a58a9769be9e8b817",
+      "phase": "red",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "7a4b36baebd5416f831b87b8960d332c",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+      "cases": [
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_challenge_exception_and_grill_reuse_contract_preserve_default",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+          "test_id": "AGC-M05"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_invalid_or_unavailable_project_submission_preserves_consent",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+          "test_id": "AGC-M04"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_project_submission_reused_only_in_own_repository_and_runtime",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+          "test_id": "AGC-M02"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_unconfirmed_codex_proposal_has_exact_high_matrix",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+          "test_id": "AGC-M01"
+        },
+        {
+          "case_id": "test_agent_models.AgentModelTests.test_workstream_and_legacy_exact_choices_override_project_inheritance",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+          "test_id": "AGC-M03"
+        }
+      ],
+      "digest": "3a0f048a895b16f7ee0b977e5c1f66e778e3ba0c87c8e6e565c78cfa90b26b48",
+      "phase": "final_green",
+      "plan_digest": "59d82574370c4a2fbe50944fe402d7487d84d1f051cdbf30d9fb55129bc729be",
+      "run_id": "010ef9e5c2b64a1fa3ec7a413e5a2d85",
+      "scope": "task",
+      "spec_digest": "fd327f500cdb41980563dd43f5d3817f270d90330846e0c10e6a6a1b490bc0ae",
+      "task_id": "AGC-MODELS"
+    }
+  ],
+  "schema": "ask-task-milestone/v1",
+  "source_base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+  "source_candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+  "status": "integrated",
+  "submissions": [
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+      "notes_sha256": "6a40457b8a3b9d4eb4c4dfe5a3ecdb957f0b73a3f54c476de2ca2ed8c9ffc184",
+      "sha256": "c537e5b1494467c0c6ac17b57df8c2626229b604df4983ea12e06d304222d3f9",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "candidate_sha": "70525fe081c41ebba577e8891d16031d0c6063b7",
+      "notes_sha256": "8dce2e0838aa4a234a8f9796074e0f5cfb1fb8ca2608e55c80f690beb0f7d4d4",
+      "sha256": "5218cc6c53c1859515736ef0aebfb9b44527e492dcdb1b5c9efe5c6121cbe251",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "candidate_sha": "b02fcb22d9b93b4f672e241e594b1e535659cbe9",
+      "notes_sha256": "15ee721d4225c12d5fb0f145ec534b5ab1b28d269affeffdfec7ec328d0179b9",
+      "sha256": "ba8fb3b47b4b135b747af62e0649561acb2ab4ec33d5fc786f97cf0682f7d068",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "candidate_sha": "7437485759a2dea6aa40c3f74329d49f9bf1594c",
+      "notes_sha256": "6b867f184081ed6639d0d373b0d632b501d7d4493211471e477b0c3c4d43bcc3",
+      "sha256": "7ed2f32880891b98515cde07ff0088aff4fe4f69135841485d50b62eefe268b1",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    },
+    {
+      "base_sha": "d8ca3369dfd58b893d36810eaf0e92e488ba6b13",
+      "candidate_sha": "2d489035f3e3ced9bee6edb3381dd4bdaa49e088",
+      "notes_sha256": "a7310b35151761e08b3f97daca9bc8bb308c95a1033152a94c1a9942709ccc79",
+      "sha256": "ae1be90ccfad06c7c9cd1b7601eb47d240c05afbd94c0e1884de153b03dacecb",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    }
+  ],
+  "supporting_artifacts": [
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/evidence/AGC-MODELS-review-70525fe0.md",
+      "sha256": "6590fe818852516536a5f65486432297722694b7e37a74823e0518ed6213a403"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-MODELS.json",
+      "sha256": "c537e5b1494467c0c6ac17b57df8c2626229b604df4983ea12e06d304222d3f9"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-MODELS.json",
+      "sha256": "5218cc6c53c1859515736ef0aebfb9b44527e492dcdb1b5c9efe5c6121cbe251"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-MODELS.json",
+      "sha256": "ba8fb3b47b4b135b747af62e0649561acb2ab4ec33d5fc786f97cf0682f7d068"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-MODELS.json",
+      "sha256": "7ed2f32880891b98515cde07ff0088aff4fe4f69135841485d50b62eefe268b1"
+    },
+    {
+      "path": "work/agent-context-checkpoints/inner-loop/results/AGC-MODELS.json",
+      "sha256": "ae1be90ccfad06c7c9cd1b7601eb47d240c05afbd94c0e1884de153b03dacecb"
+    }
+  ],
+  "task_id": "AGC-MODELS",
+  "work_id": "agent-context-checkpoints"
+}

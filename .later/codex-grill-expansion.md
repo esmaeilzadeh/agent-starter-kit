@@ -3,7 +3,7 @@
 - **Status:** parked (not live; no new `agent/*`)
 - **Found during:** `structured-agentic-environment`, modeling Grill, 2026-10-15
 - **Tracker:** https://github.com/esmaeilzadeh/agent-starter-kit/issues/49
-- **Start later:** new session, `./band start-work codex-grill-expansion`
+- **Start later:** new session, `./ask start-work codex-grill-expansion`
 - **First stage:** 00 Explore: root cause and Cursor/Codex parity are unconfirmed.
 
 ## Why
@@ -12,7 +12,7 @@ During `structured-agentic-environment` modeling discussion (2026-10-15), the us
 
 ## Proposed What (unapproved)
 
-Investigate whether the earlier Cursor fix is missing from the Codex bundle, whether protocol pointers/load paths fail to deliver it, or whether this is instruction-following failure despite loaded guidance. Do not assume bundle drift: `.agents/band/stages/01-grill.md` already requires expanded alternatives, tradeoffs and failure modes; both generated runtime agents point to that contract, and the parent had read it in this session.
+Investigate whether the earlier Cursor fix is missing from the Codex bundle, whether protocol pointers/load paths fail to deliver it, or whether this is instruction-following failure despite loaded guidance. Do not assume bundle drift: `.agents/ask/stages/01-grill.md` already requires expanded alternatives, tradeoffs and failure modes; both generated runtime agents point to that contract, and the parent had read it in this session.
 
 Proposed outcome (unapproved): preserve understandable explanations when presenting the entire question set. Each load-bearing question should explain the decision in plain language, concrete examples, alternatives, consequences and failure modes enough for an informed refusal. “All questions in one shot” controls batching, not explanation depth. Keep assumptions separate and do not infer approval.
 

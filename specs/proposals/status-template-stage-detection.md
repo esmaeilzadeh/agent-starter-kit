@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal
 
-Make `./band status` report a stage only when its artifact contains evidence of that completed stage, and make the first intent approval pause resumable from a clean worktree.
+Make `./ask status` report a stage only when its artifact contains evidence of that completed stage, and make the first intent approval pause resumable from a clean worktree.
 
 ## Non-goals
 
@@ -24,8 +24,8 @@ Make `./band status` report a stage only when its artifact contains evidence of 
 
 ## Interfaces
 
-- `./band status [--work-id <id>] [--json]` keeps its existing interface and reports evidence-based stages.
-- `./band confirm-intent` keeps its existing interface and digest-bound approval behavior.
+- `./ask status [--work-id <id>] [--json]` keeps its existing interface and reports evidence-based stages.
+- `./ask confirm-intent` keeps its existing interface and digest-bound approval behavior.
 
 ## Constraints
 
@@ -49,7 +49,7 @@ Make `./band status` report a stage only when its artifact contains evidence of 
 
 ## Acceptance criteria
 
-- `./band status` on a Git fixture containing untouched stock plan and review templates reports `seeded`.
+- `./ask status` on a Git fixture containing untouched stock plan and review templates reports `seeded`.
 - A fixture with a populated task row or meaningful approach reports at least `planned`; a fixture with a recorded verdict reports `reviewed`.
 - Findings without a verdict and incomplete task rows do not advance to `reviewed` or `planned`.
 - The 01 Grill contract explicitly requires committing the completed intent and generated scaffold before presenting the approval choice, and committing revisions before re-presenting it.
