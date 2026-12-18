@@ -1,5 +1,5 @@
 {
-  "schema": "ask-spec/v1",
+  "schema": "band-spec/v1",
   "work_id": "codex-model-refresh",
   "revision": 3,
   "criteria": [

@@ -65,7 +65,7 @@ import json
 from pathlib import Path
 path = Path('work/demo/engineering-model.json')
 model = json.loads(path.read_text())
-assert model['schema'] == 'ask-engineering-model/v2'
+assert model['schema'] == 'band-engineering-model/v2'
 assert model['work_id'] == 'demo'
 assert model['revision'] == 1
 assert model['nodes'][0]['type'] == 'intent'

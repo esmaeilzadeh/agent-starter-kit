@@ -19,7 +19,7 @@ class VerificationStateTests(unittest.TestCase):
         self.git('config', 'user.name', 'Fixture')
         self.git('config', 'user.email', 'fixture@example.invalid')
         self.put('.gitignore', 'calls.log\nverification-result.json\n')
-        self.put('.agents/verification.yaml', 'schema: ask-checkplan/v1\n'
+        self.put('.agents/verification.yaml', 'schema: band-checkplan/v1\n'
                  'no_production_datastore: true\nchecks:\n'
                  '  - id: behavior\n    command: python3 check.py\n')
         self.put('app.py', 'VALUE = 1\n')

@@ -203,7 +203,7 @@ class WorkbenchTests(unittest.TestCase):
         plan = json.loads(plan_path.read_text())
         plan["task_scopes"] = [{"task_id": "build", "test_ids": ["U"]},
                                {"task_id": "review-build", "test_ids": ["E"]}]
-        graph = {"schema": "ask-inner-loop-tasks/v1", "work_id": "w", "tasks": [
+        graph = {"schema": "band-inner-loop-tasks/v1", "work_id": "w", "tasks": [
             {"id": "build", "title": "Build", "outcome": "Render the promised uppercase output",
              "depends_on": [], "owned_paths": ["app.py"]},
             {"id": "review-build", "title": "Review build", "outcome": "Review the output",
@@ -213,14 +213,14 @@ class WorkbenchTests(unittest.TestCase):
         consumer.write("work/w/test-plan.json", plan)
         consumer.write("work/w/inner-loop/tasks.yaml", task_graph_yaml(graph))
         consumer.write("work/w/inner-loop/state.json", {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w", "revision": 1,
             "tasks": {
                 "build": {"status": "integrated", "result_path": "work/w/inner-loop/results/build.json"},
                 "review-build": {"status": "pending", "result_path": ""},
             },
         })
         consumer.write("work/w/inner-loop/results/build.json", {
-            "schema": "ask-task-result/v2", "work_id": "w", "task_id": "build",
+            "schema": "band-task-result/v2", "work_id": "w", "task_id": "build",
             "candidate_sha": consumer.sha, "result": "passed",
         })
         consumer.commit("add recorded story and task journey fixture")
@@ -244,7 +244,7 @@ class WorkbenchTests(unittest.TestCase):
         consumer.write("work/w-alt/test-plan.json", alt_plan)
         consumer.write("work/w-alt/inner-loop/tasks.yaml", task_graph_yaml(alt_graph))
         consumer.write("work/w-alt/inner-loop/state.json", {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w-alt", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w-alt", "revision": 1,
             "tasks": {"build": {"status": "pending", "result_path": ""},
                       "review-build": {"status": "pending", "result_path": ""}},
         })

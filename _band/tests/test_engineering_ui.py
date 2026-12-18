@@ -59,7 +59,7 @@ class UiIntegrationTests(unittest.TestCase):
                                        {"task_id": "review-build", "test_ids": ["E"]}]
         consumer.write("work/w/test-plan.json", current_plan)
         consumer.write("work/w/inner-loop/tasks.yaml",
-                       "schema: ask-inner-loop-tasks/v1\nwork_id: w\ntasks:\n"
+                       "schema: band-inner-loop-tasks/v1\nwork_id: w\ntasks:\n"
                        "  - id: build\n    depends_on: []\n    owned_paths: [app.py]\n"
                        "  - id: review-build\n    depends_on: [build]\n    owned_paths: [app.py]\n")
         consumer.commit("change current test ownership while retaining prior contract evidence")

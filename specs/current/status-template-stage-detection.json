@@ -1,5 +1,5 @@
 {
-  "schema": "ask-spec/v1",
+  "schema": "band-spec/v1",
   "work_id": "status-template-stage-detection",
   "revision": 1,
   "criteria": [

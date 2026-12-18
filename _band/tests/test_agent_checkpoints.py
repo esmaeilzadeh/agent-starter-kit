@@ -308,7 +308,7 @@ class AgentCheckpointTests(unittest.TestCase):
         ignore = self.root / ".gitignore"
         ignore.write_text(ignore.read_text() + "\ncalls.log\n")
         (self.root / ".agents/verification.yaml").write_text(
-            "schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n"
+            "schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n"
             "  - id: behavior\n    command: python3 -c \"from pathlib import Path; "
             "p=Path('calls.log'); p.write_text(p.read_text()+'run\\n' if p.exists() else 'run\\n')\"\n")
         self.git("add", ".agents/verification.yaml")

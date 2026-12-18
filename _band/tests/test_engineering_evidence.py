@@ -159,7 +159,7 @@ class EvidenceTests(unittest.TestCase):
         finally:
             test_path.write_bytes(original)
 
-        self.consumer.git('update-ref', '-d', 'refs/ask/accepted-tests/w')
+        self.consumer.git('update-ref', '-d', 'refs/band/accepted-tests/w')
         missing = self.inspect()
         self.assertEqual(missing['status'], 'unavailable', missing)
         self.assertFalse(missing['current_completion'])

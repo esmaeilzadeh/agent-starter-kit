@@ -1,5 +1,6 @@
 """Coherent local project reference inventory and immutable source vectors."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import fcntl
 import hashlib
@@ -108,7 +109,7 @@ def _inventory(root, integration_ref, archive_ref, shared_owners):
         if existing is None:
             existing = owners[owner] = {"kind": kind, "refs": {}}
         existing["refs"][ref] = sha
-    raw = _git(root, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads/agent", "refs/ask/references")
+    raw = _git(root, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads/agent", "refs/band/references")
     for row in raw.splitlines():
         if not row:
             continue
@@ -143,8 +144,8 @@ def _inventory(root, integration_ref, archive_ref, shared_owners):
         if name.startswith("refs/heads/agent/"):
             owner = name.removeprefix("refs/heads/agent/")
             add_owner(owner, "live", name, sha)
-        elif name.startswith("refs/ask/references/"):
-            owner = name.removeprefix("refs/ask/references/")
+        elif name.startswith("refs/band/references/"):
+            owner = name.removeprefix("refs/band/references/")
             if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", owner):
                 raise ProjectError("invalid_owner", f"invalid shared owner ref: {name}")
             if owner in live:
@@ -171,7 +172,7 @@ def _context_refs(root, selected_refs):
     """Normalize catalog refs to graph content, excluding decision metadata."""
     refs = {}
     for name, sha in selected_refs.items():
-        if not name.startswith("refs/ask/references/"):
+        if not name.startswith("refs/band/references/"):
             refs[name] = sha
             continue
         owner = name.rsplit("/", 1)[-1]
@@ -182,7 +183,7 @@ def _context_refs(root, selected_refs):
         except (ProjectError, UnicodeDecodeError, json.JSONDecodeError):
             refs[name] = sha
             continue
-        if (not isinstance(catalog, dict) or catalog.get("schema") != "ask-reference-catalog/v1"
+        if (not isinstance(catalog, dict) or not schema_matches(catalog.get("schema"), 'band-reference-catalog/v1')
                 or catalog.get("owner") != owner or not isinstance(catalog.get("decisions", []), list)):
             refs[name] = sha
             continue
@@ -240,12 +241,15 @@ def capture_project(repository_root, integration_ref="refs/heads/develop",
                                                 and ref_storage.stdout.strip() != "files"):
         return {"status": "incomplete", "reason": "unsupported_ref_storage",
                 "scope": "local-cooperating-repository"}
-    lock_path = common / "ask-locks" / "references.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_paths = [common / directory / "references.lock"
+                  for directory in ("ask-locks", "band-locks")]
+    for lock_path in lock_paths:
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
     last_error = None
     last_code = "discovery_incomplete"
     for attempt in range(max(1, retries)):
-        with lock_path.open("a+b") as lock:
+        with lock_paths[0].open("a+b") as legacy_lock, lock_paths[1].open("a+b") as lock:
+            fcntl.flock(legacy_lock.fileno(), fcntl.LOCK_EX)
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
             try:
                 before, owners = _inventory(root, integration_ref, archive_ref, shared_owners)
@@ -273,6 +277,7 @@ def capture_project(repository_root, integration_ref="refs/heads/develop",
                 last_code = exc.code
             finally:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+                fcntl.flock(legacy_lock.fileno(), fcntl.LOCK_UN)
     return {"status": "incomplete", "reason": last_code,
             "detail": last_error, "scope": "local-cooperating-repository"}
 
@@ -324,7 +329,7 @@ def load_project_graph(repository_root, capture):
     unresolved = []
     latest_entries = {}
     for owner in sorted(capture.get("owners", {})):
-        authority_ref = f"refs/ask/references/{owner}"
+        authority_ref = f"refs/band/references/{owner}"
         authority_sha = capture.get("refs", {}).get(authority_ref)
         if not authority_sha:
             unresolved.append({"owner": owner, "reason": "catalog_authority_missing"})
@@ -338,7 +343,7 @@ def load_project_graph(repository_root, capture):
             unresolved.append({"owner": owner, "reason": getattr(exc, "code", "catalog_invalid"),
                                "detail": str(exc)})
             continue
-        if (not isinstance(catalog, dict) or catalog.get("schema") != "ask-reference-catalog/v1"
+        if (not isinstance(catalog, dict) or not schema_matches(catalog.get("schema"), 'band-reference-catalog/v1')
                 or catalog.get("owner") != owner or type(catalog.get("generation")) is not int
                 or not isinstance(catalog.get("entries"), list)
                 or not isinstance(catalog.get("snapshots"), dict)):
@@ -422,7 +427,7 @@ def load_project_graph(repository_root, capture):
         elif owner_info.get("kind") == "archive":
             candidate_ref = capture.get("integration_ref") or capture.get("archive_ref")
         else:
-            candidate_ref = f"refs/ask/references/{owner}"
+            candidate_ref = f"refs/band/references/{owner}"
         candidate_commit = capture.get("refs", {}).get(candidate_ref)
         if not candidate_commit or not isinstance(snapshot, dict):
             unresolved.append({"owner": owner, "reference": entry.get("reference"),

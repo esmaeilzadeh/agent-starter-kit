@@ -324,7 +324,7 @@ e2e: inherit | not_applicable
 
 ```json
 {
-  "schema": "ask-inner-loop-state/v1",
+  "schema": "band-inner-loop-state/v1",
   "work_id": "",
   "revision": 0,
   "coordinator_sha": "",
@@ -351,7 +351,7 @@ this file.
 
 ```json
 {
-  "schema": "ask-task-result/v1",
+  "schema": "band-task-result/v1",
   "task_id": "",
   "commit_shas": [],
   "tdd": null,

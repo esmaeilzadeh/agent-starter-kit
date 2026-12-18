@@ -30,12 +30,12 @@ class Consumer:
             shutil.copytree(SOURCE/'_band/bindings',self.root/'_band/bindings',ignore=shutil.ignore_patterns('__pycache__'))
             shutil.copy2(SOURCE/'band',self.root/'band')
             self.write(POLICY,(SOURCE/POLICY).read_text())
-        self.write('.agents/verification.yaml',"schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n  - id: syntax\n    tier: mandatory\n    command: python3 -c 'import app'\n")
+        self.write('.agents/verification.yaml',"schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n  - id: syntax\n    tier: mandatory\n    command: python3 -c 'import app'\n")
         self.write('app.py',"import sys\ndef render(value): return value\nif __name__=='__main__': print(render(sys.argv[1]))\n")
         if not behavior_change:self.write('app.py',"import sys\ndef render(value): return value.upper()\nif __name__=='__main__': print(render(sys.argv[1]))\n")
         self.write('test_app.py',"import subprocess,sys,unittest\nfrom app import render\nclass Cases(unittest.TestCase):\n def test_unit(self): self.assertEqual(render('hello'),'HELLO')\n def test_cli(self):\n  p=subprocess.run([sys.executable,'app.py','hello'],capture_output=True,text=True)\n  self.assertEqual(p.returncode,0)\n  self.assertEqual(p.stdout.strip(),'HELLO')\n")
-        self.spec={'schema':'ask-spec/v1','work_id':'w','revision':1,'criteria':[{'id':'C1','given':'lowercase text','when':'rendered through domain or CLI','then':['uppercase text is returned'],'verification_mode':'tests'}]}
-        self.plan={'schema':'ask-test-plan/v1','work_id':'w','spec_digest':digest(self.spec),'obligations':[{'criterion_id':'C1','required_types':['unit','e2e']}],
+        self.spec={'schema':'band-spec/v1','work_id':'w','revision':1,'criteria':[{'id':'C1','given':'lowercase text','when':'rendered through domain or CLI','then':['uppercase text is returned'],'verification_mode':'tests'}]}
+        self.plan={'schema':'band-test-plan/v1','work_id':'w','spec_digest':digest(self.spec),'obligations':[{'criterion_id':'C1','required_types':['unit','e2e']}],
                    'runners':[{'id':'r','adapter':'unittest','argv':['python3','-m','unittest','test_app']}],'task_scopes':[],
                    'tests':[{'id':name,'criterion_ids':['C1'],'type':kind,'change_kind':change_kind,'scenario':{'given':'hello','when':'rendered '+kind,'then':['HELLO']},'expected_assertions':[{'criterion_id':'C1','checks':['Exact HELLO output']}],'runner_id':'r','case_id':'test_app.Cases.test_'+method,'source_paths':['test_app.py']} for name,kind,method in [('U','unit','unit'),('E','e2e','cli')]]}
         if node:
@@ -49,7 +49,7 @@ test('cli', () => assert.equal(
   'HELLO'
 ))
 """)
-            self.write('.agents/verification.yaml', """schema: ask-checkplan/v1
+            self.write('.agents/verification.yaml', """schema: band-checkplan/v1
 no_production_datastore: true
 checks:
   - id: syntax
@@ -61,10 +61,10 @@ checks:
                 test.update(case_id='test_app.cjs::'+name,source_paths=['test_app.cjs'])
         if omit_e2e: self.plan['runners'][0]['argv'][-1]='test_app.Cases.test_unit'
         if tasks:
-            self.write('work/w/inner-loop/tasks.yaml','schema: ask-inner-loop-tasks/v1\nwork_id: w\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [app.py]\n')
+            self.write('work/w/inner-loop/tasks.yaml','schema: band-inner-loop-tasks/v1\nwork_id: w\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [app.py]\n')
             self.plan['task_scopes']=[{'task_id':'a','test_ids':['U','E']}]
             if tasks=='split':
-                self.write('work/w/inner-loop/tasks.yaml','schema: ask-inner-loop-tasks/v1\nwork_id: w\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [app.py]\n  - id: b\n    depends_on: [a]\n    owned_paths: [app.py]\n')
+                self.write('work/w/inner-loop/tasks.yaml','schema: band-inner-loop-tasks/v1\nwork_id: w\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [app.py]\n  - id: b\n    depends_on: [a]\n    owned_paths: [app.py]\n')
                 self.plan['task_scopes']=[{'task_id':'a','test_ids':['U']},{'task_id':'b','test_ids':['E']}]
         if node and tasks:
             graph='work/w/inner-loop/tasks.yaml'
@@ -101,7 +101,7 @@ checks:
         plan=self.contracts['plan'];base=self.contracts['pin']['contract_sha']
         inv=inventory(self.root,base,self.sha,plan)
         test_ids=[t['id'] for t in plan['tests']];criterion_ids=sorted({cid for t in plan['tests'] for cid in t['criterion_ids']})
-        return {'schema':'ask-test-review/v2','reviewer':'fixture-independent','candidate_sha':self.sha,'base_sha':base,'spec_digest':digest(self.spec),'plan_digest':digest(plan),
+        return {'schema':'band-test-review/v2','reviewer':'fixture-independent','candidate_sha':self.sha,'base_sha':base,'spec_digest':digest(self.spec),'plan_digest':digest(plan),
                 'scope':'workstream','task_id':None,'test_ids':test_ids,'criterion_ids':criterion_ids,'source_digests':source_digests(self.root,self.sha,plan),
                 'inspected_sources':inv['inspected_sources'],'changed_cases':inv['changed_cases'],'inventory_exclusions':{},
                 'criteria':[{'id':'C1','coverage_decision':'APPROVED','assessment':'Exact uppercase output checked at domain and public CLI','type_adequacy':{kind:{'decision':'APPROVED','assessment':assessment} for kind,assessment in [('unit','Calls public render with known literal result'),('e2e','Separate app process checks documented stdout and exit status')]}}],

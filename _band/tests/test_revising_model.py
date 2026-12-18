@@ -93,7 +93,7 @@ class V2ModelTests(unittest.TestCase):
                          "EM001_ILLEGAL_EDGE"} <= codes)
         self.assertEqual(invalid, before, "validation leaves the submitted definition unchanged")
 
-        v1 = {"schema": "ask-engineering-model/v1", "work_id": "product", "revision": 1,
+        v1 = {"schema": "band-engineering-model/v1", "work_id": "product", "revision": 1,
               "nodes": [{"id": "task", "type": "task", "title": "Task", "lifecycle": "active"}],
               "edges": []}
         v1_codes = {item["code"] for item in validate(v1, ".", "product")}
@@ -281,7 +281,7 @@ class FlowTests(unittest.TestCase):
             alternate, ".", "product", reference_bytes=refs)})
 
         external = copy.deepcopy(document)
-        foreign_plan = {"schema": "ask-test-plan/v1", "work_id": "delivery", "tests": [
+        foreign_plan = {"schema": "band-test-plan/v1", "work_id": "delivery", "tests": [
             {"id": "WB-external", "scenario": {"given": "Given", "when": "When", "then": ["Then"]}}]}
         selected_plan = plan()
         selected_plan["flow_mappings"] = [reviewed_mapping(

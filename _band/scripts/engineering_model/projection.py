@@ -1,5 +1,6 @@
 """Deterministic machine and Markdown views over an admitted snapshot."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import hashlib
 import json
@@ -122,7 +123,7 @@ def _scenario_views(snapshot, model, evidence_by_reference):
         view = {"id": node["id"], "title": node["title"], "reference": reference}
         if criterion is not None:
             view["criterion_id"] = criterion["id"]
-            if model.get("schema") == "ask-engineering-model/v2":
+            if schema_matches(model.get("schema"), 'band-engineering-model/v2'):
                 view["criterion"] = {field: criterion[field] for field in
                                      ("given", "when", "then", "verification_mode")
                                      if field in criterion}
@@ -131,7 +132,7 @@ def _scenario_views(snapshot, model, evidence_by_reference):
                     view[field] = criterion[field]
         else:
             view["canonical_status"] = "unavailable"
-        if model.get("schema") == "ask-engineering-model/v2":
+        if schema_matches(model.get("schema"), 'band-engineering-model/v2'):
             selector = node.get("case")
             if selector is None:
                 view["canonical_status"] = "not-selected" if node.get("lifecycle") == "draft" else "unavailable"
@@ -304,13 +305,13 @@ def project(snapshot, root, *, node_id=None, candidate_sha=None, include_evidenc
             state = decode(raw)
         except (UnicodeError, ValueError, TypeError):
             state = None
-        if (model.get("schema") == "ask-engineering-model/v1" and owner == snapshot.work_id
+        if (schema_matches(model.get("schema"), 'band-engineering-model/v1') and owner == snapshot.work_id
                 and isinstance(state, dict) and isinstance(state.get("tasks"), dict)
                 and state.get("schema") is None
                 and (state.get("work_id") is None or state.get("work_id") == owner)):
             runtime_states[owner] = {"state": state, "source": "task-state"}
             continue
-        if (not isinstance(state, dict) or state.get("schema") != "ask-inner-loop-state/v1"
+        if (not isinstance(state, dict) or not schema_matches(state.get("schema"), 'band-inner-loop-state/v1')
                 or state.get("work_id") != owner or not isinstance(state.get("tasks"), dict)):
             runtime_states[owner] = {"state": None, "source": "unavailable-malformed-owner-state"}
         else:
@@ -363,7 +364,7 @@ def project(snapshot, root, *, node_id=None, candidate_sha=None, include_evidenc
     if node_id is not None:
         attention = [item for item in attention if item["id"] == node_id]
     projection = {
-        "schema": "ask-engineering-projection/v1",
+        "schema": "band-engineering-projection/v1",
         "work_id": snapshot.work_id,
         "snapshot": snapshot.identity,
         "model": model,
@@ -372,7 +373,7 @@ def project(snapshot, root, *, node_id=None, candidate_sha=None, include_evidenc
         "workbench": workbench,
         "attention": attention,
         "scenarios": scenarios,
-        "evidence": {"schema": "ask-engineering-evidence-set/v1",
+        "evidence": {"schema": "band-engineering-evidence-set/v1",
                      "by_workstream": evidence_by_workstream},
     }
     if node_id is not None:
@@ -403,7 +404,7 @@ def markdown(projection):
         render_branch(root)
     lines.extend(["", "## Tasks"])
     projected_work = projection.get("workbench", {}).get("tasks", [])
-    if projection.get("model", {}).get("schema") != "ask-engineering-model/v2":
+    if not schema_matches(projection.get("model", {}).get("schema"), 'band-engineering-model/v2'):
         for task in projection["tasks"]:
             lines.append(f"- `{task['id']}`: {task['status']} (lifecycle: {task['lifecycle']})")
             for blocker in task["blockers"]:

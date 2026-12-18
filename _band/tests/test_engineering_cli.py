@@ -99,7 +99,7 @@ class CliJourneyTests(unittest.TestCase):
             write_json(root, "specs/current/pilot.json", spec)
             write_json(root, "work/pilot/engineering-model.json", model)
             write_json(root, "work/pilot/test-plan.json", {
-                "schema": "ask-test-plan/v1", "work_id": "pilot",
+                "schema": "band-test-plan/v1", "work_id": "pilot",
                 "spec_digest": digest(spec),
                 "obligations": [{"criterion_id": "P-001", "required_types": ["unit"]}],
                 "runners": [{"id": "fixture-runner", "adapter": "unittest",

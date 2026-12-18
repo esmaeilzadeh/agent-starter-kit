@@ -77,7 +77,7 @@ class ClientTests(unittest.TestCase):
         plan = project / ".agents/verification.yaml"
         plan.parent.mkdir(parents=True, exist_ok=True)
         plan.write_text(
-            "schema: ask-checkplan/v1\nchecks:\n  - id: local\n"
+            "schema: band-checkplan/v1\nchecks:\n  - id: local\n"
             "    command: python3 verify-check\n"
             f"  - id: absolute\n    command: python3 {configured_source}\n"
             "  - id: quoted-glob\n"
@@ -90,7 +90,7 @@ class ClientTests(unittest.TestCase):
         absolute_source = project / "absolute-check"
         absolute_source.write_text("print('absolute one')\n", encoding="utf-8")
         plan.write_text(
-            f"schema: ask-checkplan/v1\nchecks:\n  - id: absolute\n"
+            f"schema: band-checkplan/v1\nchecks:\n  - id: absolute\n"
             f"    command: python3 {absolute_source}\n", encoding="utf-8",
         )
         with_absolute = self.identity(project)
@@ -176,7 +176,7 @@ class ClientTests(unittest.TestCase):
         marker = self.fx.root / 'dispatcher-ran'
         helper.write_text('from pathlib import Path\nPath(' + repr(str(marker)) + ').write_text("executed")\n')
         (project / '.agents/verification.yaml').write_text(
-            'schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n'
+            'schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n'
             '  - id: client-check\n    command: python3 client-check.py\n')
         env = {**self.fx.env, "KARBAND_TEST_MARKER": str(marker)}
 

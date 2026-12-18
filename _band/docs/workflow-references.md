@@ -51,7 +51,7 @@ decisions at `reassess`; it never rewrites consumer pins.
 ## Explicit legacy migration
 
 Migration reads `work/<owner>/references/migration.json`, whose schema is
-`ask-reference-migration/v1`. Each entry must explicitly name the old reference,
+`band-reference-migration/v1`. Each entry must explicitly name the old reference,
 new logical ID, immutable full Git commit and repository-relative source path,
 stable item ID, and comparison profile. `source_sha256` may pin the source
 bytes as an additional check. The original record is left untouched. Mappings
@@ -60,7 +60,7 @@ historical revisions, reviews, or executions are inferred.
 
 ```json
 {
-  "schema": "ask-reference-migration/v1",
+  "schema": "band-reference-migration/v1",
   "owner": "demo",
   "mappings": [{
     "legacy_reference": "plan-legacy-id",
@@ -86,10 +86,16 @@ is refused.
 run manifests and summaries use `eval-run-meta/v2` and carry a numeric
 `repository-runs/run/<n>@1` reference. Full source commit and digest bindings
 live once in `results/references/integrity.json`, anchored by
-`refs/ask/references/repository-runs`. Existing `eval-run-meta/v1` records and
+`refs/band/references/repository-runs`. Existing `eval-run-meta/v1` records and
 registry rows remain readable without rewriting.
 
 `start-work` publishes `agent/<work-id>` refs while holding the persistent
-Git-common-directory `ask-locks/references.lock`, the same lock used by project
-capture and catalog publication. It still branches from `develop` and refuses
-dirty trees before creating a ref.
+Git-common-directory `ask-locks/references.lock` followed by
+`band-locks/references.lock`, shared with project capture and catalog
+publication so old and renamed clients serialize. Repository commands migrate
+the allowlisted `refs/ask/{accepted-tests-history,accepted-tests,evidence,
+inner-loop,quarantine,references,source-recovery,test-candidates}/...` refs to
+`refs/band/...` in one Git transaction. Existing identical targets are safe;
+divergent targets or unknown namespaces stop without deleting either ref.
+Legacy lock files remain so older clients coordinate during rollout. It still
+branches from `develop` and refuses dirty trees before creating a ref.

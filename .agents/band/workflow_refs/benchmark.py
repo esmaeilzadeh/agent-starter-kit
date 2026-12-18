@@ -1,5 +1,6 @@
 """Reproduce the frozen legacy workflow-reference benchmark."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import hashlib
 import importlib.metadata
@@ -216,7 +217,7 @@ def capture_baseline(root, manifest_path=None):
     manifest, manifest_bytes = _read_json(path, "baseline manifest")
     _verify_contract_files(root, manifest_bytes)
 
-    if manifest.get("schema") != "ask-reference-benchmark/v1":
+    if not schema_matches(manifest.get("schema"), 'band-reference-benchmark/v1'):
         raise BenchmarkError("unsupported frozen benchmark manifest")
     if manifest.get("baseline_source") != EXPECTED_BASELINE_SOURCE:
         raise BenchmarkError("frozen baseline source changed")
@@ -308,7 +309,7 @@ def capture_baseline(root, manifest_path=None):
         missing = sorted(set(file_table) - used_files)
         raise BenchmarkError(f"frozen corpus contains unassigned files: {', '.join(missing)}")
     return {
-        "schema": "ask-reference-benchmark/v1",
+        "schema": "band-reference-benchmark/v1",
         "baseline_source": EXPECTED_BASELINE_SOURCE,
         "tokenizer": dict(EXPECTED_TOKENIZER),
         "workload_version": workload,

@@ -410,7 +410,7 @@ class ClientTests(unittest.TestCase):
         (project / '.agents').mkdir()
         marker_file = self.fx.root / 'dispatcher-ran'
         (project / '.agents/verification.yaml').write_text(
-            'schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n'
+            'schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n'
             f'  - id: client-check\n    command: "touch {marker_file}"\n')
         installed = self._install(project, "--skip-prepare")
         self.assertEqual(installed.returncode, 0, installed.stderr)

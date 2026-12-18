@@ -104,7 +104,7 @@ def execute(args,root):
         runtime=Path(os.environ.get('BAND_TRACEABILITY_RUNTIME_ROOT') or root).resolve()
         state=root/'work'/args.work_id/'inner-loop/state.json'
         retained=subprocess.run(
-            ['git','rev-parse','--verify',f'refs/ask/inner-loop/{args.work_id}'],
+            ['git','rev-parse','--verify',f'refs/band/inner-loop/{args.work_id}'],
             cwd=root,capture_output=True,text=True,
         )
         if (args.scope=='task' and args.task_id and runtime==root
@@ -156,8 +156,8 @@ def execute(args,root):
     elif args.command=='migrate':
         spec=root/'specs/current'/f'{args.work_id}.json';plan=root/'work'/args.work_id/'test-plan.json'
         if not spec.exists():
-            write_json(spec,{'schema':'ask-spec/v1','work_id':args.work_id,'revision':1,'criteria':[]})
-        if not plan.exists():write_json(plan,{'schema':'ask-test-plan/v1','work_id':args.work_id,'spec_digest':'REQUIRES_REVIEW','obligations':[],'tests':[],'runners':[],'task_scopes':[]})
+            write_json(spec,{'schema':'band-spec/v1','work_id':args.work_id,'revision':1,'criteria':[]})
+        if not plan.exists():write_json(plan,{'schema':'band-test-plan/v1','work_id':args.work_id,'spec_digest':'REQUIRES_REVIEW','obligations':[],'tests':[],'runners':[],'task_scopes':[]})
         doc={'status':'migration_required','reason':'Fill canonical criteria/test obligations, independently review, commit, then accept-plan. Historical reports and consumer YAML preserved.'}
     else:doc=check_completion(root,args.work_id,sha,anchor,getattr(args,'scope','workstream'),getattr(args,'task_id',None))
     return doc,1 if doc.get('status') in {'fail','migration_required'} else 0

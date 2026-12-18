@@ -215,11 +215,11 @@ class ClientTests(unittest.TestCase):
         inner = self.work / 'inner-loop'
         inner.mkdir(exist_ok=True)
         (inner / 'tasks.yaml').write_text(
-            'schema: ask-inner-loop-tasks/v1\nwork_id: ' + self.work_id +
+            'schema: band-inner-loop-tasks/v1\nwork_id: ' + self.work_id +
             '\ntasks:\n  - id: task\n    depends_on: []\n    owned_paths: [src/**]\n',
             encoding='utf-8')
         (self.root / '.agents/verification.yaml').write_text(
-            'schema: ask-checkplan/v1\nno_production_datastore: true\n', encoding='utf-8')
+            'schema: band-checkplan/v1\nno_production_datastore: true\n', encoding='utf-8')
         seed_traceability(self.root, self.work_id)
         prepared = self.fx.run(['git', '-C', str(self.root), 'add', '.agents/verification.yaml',
                                 'work/' + self.work_id, 'specs/current/' + self.work_id + '.json',

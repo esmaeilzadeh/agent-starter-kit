@@ -184,7 +184,7 @@ deleting the working file does not bypass admission.
 
 Opening or validating a v1 model never converts it. `./band model migrate`
 requires the current admitted snapshot digest, a proposed v2 JSON document, and
-an `ask-engineering-migration-review/v1` approval bound to the canonical source,
+an `band-engineering-migration-review/v1` approval bound to the canonical source,
 target, and preservation-diff digests. Removed IDs, changed historical node
 fields, references, or stale review digests refuse. The target passes the same
 pre/action/post/publication journal and generation-pointer guard as other model
@@ -192,7 +192,7 @@ actions. If a Task is selected, its unique spec and plan passages are resolved
 from the exact proposed target snapshot before the migration action runs; the
 current v1 snapshot still receives the ordinary pre-check.
 
-`ask-workbench-comprehension/v1` records bind ten attributable human answers to
+`band-workbench-comprehension/v1` records bind ten attributable human answers to
 the candidate, snapshot, selected Task/Scenario/Test and inspected dependency
 digests. Validation preserves failed assessments and marks changed bindings
 stale. It does not generate answers or certify the human. A resolved passage

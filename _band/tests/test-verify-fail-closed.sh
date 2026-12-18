@@ -35,7 +35,7 @@ printf '%s\n' "$out" | grep -qiE 'wizard|verification.yaml' || {
 
 # empty checks → fail
 mkdir -p "$TMP/.agents"
-printf '%s\n' 'schema: ask-checkplan/v1' 'checks: []' > "$TMP/.agents/verification.yaml"
+printf '%s\n' 'schema: band-checkplan/v1' 'checks: []' > "$TMP/.agents/verification.yaml"
 set +e
 out="$(BAND_ROOT="$TMP" VERIFY_OUT_DIR="$TMP" "$ROOT/_band/scripts/verify.sh" 2>&1)"
 code=$?
@@ -46,7 +46,7 @@ set -e
 mkdir -p "$TMP/.agents/band/verification"
 cp -a "$ROOT/.agents/band/verification/." "$TMP/.agents/band/verification/"
 cat > "$TMP/.agents/verification.yaml" <<'YAML'
-schema: ask-checkplan/v1
+schema: band-checkplan/v1
 no_production_datastore: false
 adapters:
   - test-db
@@ -70,7 +70,7 @@ printf '%s\n' "$out" | grep -qi 'isolation leak' || {
 # Standalone maintenance uses repository checks without feature artifacts.
 git -C "$TMP" checkout -qb maintenance/structure
 cat > "$TMP/.agents/verification.yaml" <<'YAML'
-schema: ask-checkplan/v1
+schema: band-checkplan/v1
 no_production_datastore: true
 checks:
   - id: preserved-invariant

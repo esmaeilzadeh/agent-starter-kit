@@ -162,7 +162,7 @@ publish_milestones(Path(ROOT), 'w')
         sibling = self.git('commit-tree', self.git('rev-parse', candidate + '^{tree}'),
                            '-p', candidate, '-m', 'reviewed sibling')
         self.git('update-ref', 'refs/heads/agent/w', sibling, publication)
-        record = {'schema': 'ask-inner-loop-reconciliation/v1', 'work_id': 'w', 'task_id': 'T1',
+        record = {'schema': 'band-inner-loop-reconciliation/v1', 'work_id': 'w', 'task_id': 'T1',
             'previous_checkpoint_sha': read_checkpoint(self.root, 'w')[0],
             'previous_revision': state['revision'], 'previous_attempt_id': 'T1:attempt-1',
             'interrupted_candidate_sha': candidate, 'new_attempt_id': 'T1:attempt-2',
@@ -196,7 +196,7 @@ publish_milestones(Path(ROOT), 'w')
     def test_retained_semantic_review_is_runtime_and_tamper_is_dirty(self):
         path = self.root / ('work/w/traceability/reviews/' + 'a' * 40 + '.json')
         path.parent.mkdir(parents=True)
-        path.write_text('{"schema":"ask-recorded-test-review/v1"}')
+        path.write_text('{"schema":"band-recorded-test-review/v1"}')
         _publish_state(self.root, 'w', self.state)
         self.assertEqual(dirty_paths(self.root), [])
         path.write_text('{"forged":true}')
@@ -205,7 +205,7 @@ publish_milestones(Path(ROOT), 'w')
     def test_public_summary_excludes_raw_command_and_output(self):
         path = self.root / 'work/w/inner-loop/results/T1.json'
         path.parent.mkdir(parents=True)
-        path.write_text(json.dumps({'schema': 'ask-task-result/v2', 'candidate_sha': self.state['coordinator_sha'],
+        path.write_text(json.dumps({'schema': 'band-task-result/v2', 'candidate_sha': self.state['coordinator_sha'],
             'notes': 'SECRET-CANARY', 'tdd': {'red': {'command': 'SECRET-CANARY', 'output': 'SECRET-CANARY', 'exit_code': 1, 'continuity_receipt': {'output': 'SECRET-CANARY'}}}}))
         _publish_state(self.root, 'w', self.state)
         generated = records(self.root, 'w', read_checkpoint(self.root, 'w'))
@@ -236,7 +236,7 @@ publish_milestones(Path(ROOT), 'w')
     def test_migration_preserves_bytes_and_history(self):
         path = self.root / 'work/w/inner-loop/results/T1.json'
         path.parent.mkdir(parents=True)
-        raw = b'{"schema":"ask-task-result/v2"}\n'
+        raw = b'{"schema":"band-task-result/v2"}\n'
         path.write_bytes(raw)
         name = str(path.relative_to(self.root))
         self.git('add', name)

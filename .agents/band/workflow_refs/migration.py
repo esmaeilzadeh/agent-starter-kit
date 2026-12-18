@@ -1,5 +1,6 @@
 """Explicit legacy mapping and authority-preserving reference bundles."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import hashlib
 import json
@@ -10,7 +11,7 @@ import tempfile
 import zipfile
 
 from .identity import ReferenceError, parse_reference
-from .store import (CatalogError, _lock, _publish_catalog, _read_catalog_bytes,
+from .store import (CatalogError, _lock, _unlock, _publish_catalog, _read_catalog_bytes,
                     _recover_pending, _repo_info, _ref, _ref_value,
                     _trusted_catalog, initialize_catalog, register_revision,
                     resolve_version)
@@ -36,7 +37,7 @@ def migrate(repository_root, owner):
     """Register only mappings explicitly declared against immutable sources.
 
     The declaration is ``work/<owner>/references/migration.json`` and uses
-    ``ask-reference-migration/v1``. Original source files are never rewritten.
+    ``band-reference-migration/v1``. Original source files are never rewritten.
     """
     root = Path(repository_root).resolve()
     _validate_owner(owner)
@@ -45,7 +46,7 @@ def migrate(repository_root, owner):
         value = json.loads(declaration.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CatalogError("migration_missing", "explicit migration declaration is unavailable") from exc
-    if (not isinstance(value, dict) or value.get("schema") != "ask-reference-migration/v1"
+    if (not isinstance(value, dict) or not schema_matches(value.get("schema"), 'band-reference-migration/v1')
             or value.get("owner") != owner or not isinstance(value.get("mappings"), list)):
         raise CatalogError("unsupported", "migration declaration schema or owner is unsupported")
     catalog_path = root / "work" / owner / "references" / "integrity.json"
@@ -98,9 +99,7 @@ def migrate(repository_root, owner):
                 catalog["generation"] += 1
                 _publish_catalog(catalog_path, owner, root, common, relative, catalog, old_ref)
         finally:
-            import fcntl
-            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-            stream.close()
+            _unlock(stream)
         resolve_version(catalog_path, target, root)
         outcomes.append({"legacy_reference": legacy, "reference": target,
                          "source_sha256": actual})
@@ -119,9 +118,7 @@ def export_bundle(repository_root, owner, output_path):
         _recover_pending(catalog_path, owner, root, relative)
         catalog, authority = _trusted_catalog(catalog_path, owner, root, relative)
     finally:
-        import fcntl
-        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-        stream.close()
+        _unlock(stream)
     if catalog is None or authority is None:
         raise CatalogError("missing_authority", "cannot export an unregistered catalog")
     ref = _ref(owner)
@@ -131,7 +128,7 @@ def export_bundle(repository_root, owner, output_path):
     with tempfile.TemporaryDirectory(prefix="ask-refs-export-") as temp:
         bundle = Path(temp) / "objects.bundle"
         _git(root, "bundle", "create", str(bundle), ref)
-        manifest = {"schema": "ask-reference-bundle/v1", "owner": owner,
+        manifest = {"schema": "band-reference-bundle/v1", "owner": owner,
                     "authority_ref": ref, "authority_commit": authority,
                     "catalog_sha256": hashlib.sha256(authority_bytes).hexdigest(),
                     "bundle_sha256": hashlib.sha256(bundle.read_bytes()).hexdigest()}
@@ -163,7 +160,7 @@ def import_bundle(repository_root, bundle_path):
             bundle_bytes = archive.read("objects.bundle")
     except (OSError, zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CatalogError("invalid_bundle", "reference bundle is invalid") from exc
-    if (not isinstance(manifest, dict) or manifest.get("schema") != "ask-reference-bundle/v1"
+    if (not isinstance(manifest, dict) or not schema_matches(manifest.get("schema"), 'band-reference-bundle/v1')
             or hashlib.sha256(catalog_bytes).hexdigest() != manifest.get("catalog_sha256")
             or hashlib.sha256(bundle_bytes).hexdigest() != manifest.get("bundle_sha256")):
         raise CatalogError("integrity_mismatch", "bundle payload does not match its manifest")

@@ -8,7 +8,7 @@ from decimal import Decimal, DecimalException
 from pathlib import Path
 
 from .identity import parse_reference
-from .store import (CatalogError, _lock, _recover_pending, _repo_info,
+from .store import (CatalogError, _lock, _unlock, _recover_pending, _repo_info,
                     _trusted_catalog, resolve_version)
 
 
@@ -23,8 +23,7 @@ def _resolve_decision(repository_root, catalog_path, parsed):
         _recover_pending(catalog_path, owner, root, relative)
         catalog, _ref_value = _trusted_catalog(catalog_path, owner, root, relative)
     finally:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
-        lock.close()
+        _unlock(lock)
     if catalog is None:
         raise CatalogError("missing_authority", "trusted catalog is not registered")
     decisions = catalog.get("decisions", [])

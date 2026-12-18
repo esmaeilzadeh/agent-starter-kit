@@ -110,7 +110,7 @@ m._store(path/'trust.json',{'schema':'karband-project-trust/v1','root':str(root)
         self.assertEqual(missing.returncode, 127)
         self.assertEqual(missing.stdout, '')
         self.assertIn('This repository requires Karband', missing.stderr)
-        self.assertIn('https://github.com/esmaeilzadeh/agent-starter-kit#install-askit', missing.stderr)
+        self.assertIn('https://github.com/esmaeilzadeh/agent-starter-kit#install-karband', missing.stderr)
         self.assertIn('rerun ./band', missing.stderr)
         installed = isolated / 'karband'
         installed.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit 23\n")
@@ -185,7 +185,7 @@ m._store(path/'trust.json',{'schema':'karband-project-trust/v1','root':str(root)
         (root / 'tests').mkdir()
         (root / 'tests/test_app.py').write_text('import unittest\nfrom app import total\nclass AppTest(unittest.TestCase):\n def test_total(self): self.assertEqual(total(2, 3), 5)\n')
         plan = root / '.agents/verification.yaml'
-        plan.write_text('schema: ask-checkplan/v1\nno_production_datastore: true\nadapters: []\nchecks:\n'
+        plan.write_text('schema: band-checkplan/v1\nno_production_datastore: true\nadapters: []\nchecks:\n'
                         '  - id: client-root\n    tier: mandatory\n'
                         '    command: "test -f README.md && test ! -d _band && test -n \\"$BAND_RUNTIME\\""\n')
         plan.write_text(plan.read_text() + '  - id: client-tests\n    tier: mandatory\n    command: python3 -m unittest discover -s tests\n')
@@ -303,7 +303,7 @@ assert policy_digest(root) == policy_digest_at(root, 'HEAD'), 'retained legacy p
         self.git(root, 'checkout', '-qb', 'agent/demo')
         graph = root / 'work/demo/inner-loop/tasks.yaml'
         graph.parent.mkdir(parents=True)
-        graph.write_text('schema: ask-inner-loop-tasks/v1\nwork_id: demo\ntasks:\n'
+        graph.write_text('schema: band-inner-loop-tasks/v1\nwork_id: demo\ntasks:\n'
                          '  - id: build\n    depends_on: []\n    owned_paths: [src/**]\n')
         helper = ROOT / '_band/tests/traceability_support.py'
         subprocess.run(['python3', str(helper), 'seed', str(root), 'demo'], check=True, env=self.env,

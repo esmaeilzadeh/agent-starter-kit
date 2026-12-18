@@ -50,8 +50,10 @@ fi
 # with capture_project through the persistent Git-common-dir lock.
 COMMON_DIR="$(git rev-parse --git-common-dir)"
 if [[ "$COMMON_DIR" != /* ]]; then COMMON_DIR="$ROOT/$COMMON_DIR"; fi
-mkdir -p "$COMMON_DIR/ask-locks"
-exec {REF_LOCK_FD}>>"$COMMON_DIR/ask-locks/references.lock"
+mkdir -p "$COMMON_DIR/ask-locks" "$COMMON_DIR/band-locks"
+exec {LEGACY_REF_LOCK_FD}>>"$COMMON_DIR/ask-locks/references.lock"
+exec {REF_LOCK_FD}>>"$COMMON_DIR/band-locks/references.lock"
+flock -x "$LEGACY_REF_LOCK_FD"
 flock -x "$REF_LOCK_FD"
 if git show-ref --verify --quiet "refs/heads/${BRANCH}"; then
   git checkout -q "$BRANCH"

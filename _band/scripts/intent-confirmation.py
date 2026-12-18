@@ -9,11 +9,12 @@ from pathlib import Path
 import re
 import sys
 import unicodedata
+from schema_ids import schema_in, schema_matches
 
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SCHEMA = "ask-intent-confirmation/v1"
-CHOICE_SCHEMA = "ask-intent-confirmation/v2"
+SCHEMA = "band-intent-confirmation/v1"
+CHOICE_SCHEMA = "band-intent-confirmation/v2"
 PROMPT = "Do you approve the complete intent and every listed assumption as written?"
 
 
@@ -50,7 +51,7 @@ def validate(root: Path, work_id: str) -> str | None:
         intent_digest = hashlib.sha256(intent_path.read_bytes()).hexdigest()
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         return f"cannot read intent confirmation: {exc}"
-    if not isinstance(confirmation, dict) or confirmation.get("schema") not in {SCHEMA, CHOICE_SCHEMA}:
+    if not isinstance(confirmation, dict) or not schema_in(confirmation.get("schema"), {SCHEMA, CHOICE_SCHEMA}):
         return f"{confirmation_path.relative_to(root)} has an unsupported schema"
     if confirmation.get("work_id") != work_id:
         return "intent confirmation work_id does not match"
@@ -58,7 +59,7 @@ def validate(root: Path, work_id: str) -> str | None:
         return "confirmation must cover the complete intent and its assumptions"
     if confirmation.get("prompt") != PROMPT:
         return "confirmation was not recorded against the complete-intent approval question"
-    if confirmation["schema"] == CHOICE_SCHEMA:
+    if schema_matches(confirmation["schema"], CHOICE_SCHEMA):
         if confirmation.get("human_choice") != "approve":
             return "recorded choice is not an explicit approval"
     else:

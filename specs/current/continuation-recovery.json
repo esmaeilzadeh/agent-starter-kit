@@ -1,5 +1,5 @@
 {
-  "schema": "ask-spec/v1",
+  "schema": "band-spec/v1",
   "work_id": "continuation-recovery",
   "revision": 1,
   "criteria": [
@@ -17,7 +17,7 @@
       "given": "A cooperative coordinator continues a workstream with retained execution history and potentially missing or conflicting local state",
       "when": "Task state, evidence, recovery or writer admission is evaluated across runs",
       "then": [
-        "Persist coordinator checkpoints outside the ignored worktree cache, under `refs/ask/inner-loop/<work-id>`, with immutable Git objects. Bind work/task identities, stable original initialization anchor, state generation, contract identities, source/base/candidate commits, and referenced result/run/review/integration artifacts and their digests. Store the actual required artifact bytes, not only paths to ignored files. Required source/base/candidate/runner and historical authority commits must remain Git-reachable through checkpoint parent edges, and artifact bytes through its tree; validate the full closure after fixture GC and self-contained bundle transfer."
+        "Persist coordinator checkpoints outside the ignored worktree cache, under `refs/band/inner-loop/<work-id>`, with immutable Git objects. Bind work/task identities, stable original initialization anchor, state generation, contract identities, source/base/candidate commits, and referenced result/run/review/integration artifacts and their digests. Store the actual required artifact bytes, not only paths to ignored files. Required source/base/candidate/runner and historical authority commits must remain Git-reachable through checkpoint parent edges, and artifact bytes through its tree; validate the full closure after fixture GC and self-contained bundle transfer."
       ],
       "verification_mode": "tests"
     },

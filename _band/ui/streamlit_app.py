@@ -216,16 +216,16 @@ def _capture_committed_view(root: Path, work_id: str, ref: str) -> dict:
                     references[relative] = linked_references
                 if not isinstance(linked, dict):
                     continue
-                if linked.get("schema") == "ask-spec/v1":
+                if linked.get("schema") == "band-spec/v1":
                     pending.add(str(Path(relative).with_suffix(".md")))
                     feature = linked.get("feature_specification")
                     if isinstance(feature, str):
                         pending.add(feature)
-                elif linked.get("schema") == "ask-feature-spec/v1":
+                elif linked.get("schema") == "band-feature-spec/v1":
                     parent = linked.get("extends")
                     if isinstance(parent, str):
                         pending.add(parent)
-                elif linked.get("schema") == "ask-test-plan/v1":
+                elif linked.get("schema") == "band-test-plan/v1":
                     linked_work = linked.get("work_id")
                     if isinstance(linked_work, str):
                         pending.add(f"specs/current/{linked_work}.json")

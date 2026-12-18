@@ -32,12 +32,12 @@ class ReferenceTests(unittest.TestCase):
             root = Path(directory)
             payload = b'{"items":[{"id":"SH-01","then":["original"]}]}\n'
             commit = make_git_repo(root, payload)
-            subprocess.run(["git", "update-ref", "refs/ask/accepted-tests/alpha", commit],
+            subprocess.run(["git", "update-ref", "refs/band/accepted-tests/alpha", commit],
                            cwd=root, check=True)
             catalog = root / "work/alpha/references/integrity.json"
             initialize_catalog(catalog, "alpha")
             accepted_before = subprocess.check_output(
-                ["git", "rev-parse", "refs/ask/accepted-tests/alpha"], cwd=root, text=True
+                ["git", "rev-parse", "refs/band/accepted-tests/alpha"], cwd=root, text=True
             ).strip()
             for invalid in (commit[:39], "a" * 41, "a" * 63):
                 with self.assertRaises(CatalogError):
@@ -109,7 +109,7 @@ class ReferenceTests(unittest.TestCase):
             }, "run-1", "run-evidence/1", next_payload, expected_generation=3)
             self.assertEqual(run["reference"], "alpha/run/1@1")
             doc = json.loads(catalog.read_text())
-            self.assertEqual(doc["schema"], "ask-reference-catalog/v1")
+            self.assertEqual(doc["schema"], "band-reference-catalog/v1")
             self.assertEqual(len(doc["entries"]), 4)
             self.assertEqual(len(doc.get("snapshots", {})), 3)
             snapshot_ids = [entry.get("snapshot_id") for entry in doc["entries"]]
@@ -120,7 +120,7 @@ class ReferenceTests(unittest.TestCase):
             self.assertNotIn("snapshot", doc["entries"][0], "entries must refer to the shared snapshot table")
             self.assertEqual(doc["entries"][0]["reference"], "alpha/spec/1@1")
             accepted_after = subprocess.check_output(
-                ["git", "rev-parse", "refs/ask/accepted-tests/alpha"], cwd=root, text=True
+                ["git", "rev-parse", "refs/band/accepted-tests/alpha"], cwd=root, text=True
             ).strip()
             self.assertEqual(accepted_after, accepted_before, "catalog publication must not change accepted-tests authority")
 

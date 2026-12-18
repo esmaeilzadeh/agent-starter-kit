@@ -23,6 +23,7 @@ git branch develop
 ./_band/scripts/start-work.sh demo
 common="$(git rev-parse --git-common-dir)"
 [[ "$common" == /* ]] || common="$PWD/$common"
+test -f "$common/band-locks/references.lock"
 test -f "$common/ask-locks/references.lock"
 if [[ -e work/demo/explore-map.md ]]; then
   echo "FAIL: start-work must not seed explore-map.md" >&2

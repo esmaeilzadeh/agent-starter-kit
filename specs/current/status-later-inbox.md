@@ -111,7 +111,7 @@ Check combinations after parse, order-independent. Messages on stderr, prefix `s
 
 `./band` usage for `status`, and `status.sh -h`/`--help`, list `--work-id`, `--json`, `--later-only`, `--work-only`.
 
-`ask-complete.sh` / `./band --complete` offers `--later-only` and `--work-only` for `status`. Already-used flags are omitted. These flags take no value. Completion may still offer illegal combinations; runtime rejects them.
+`band-complete.sh` / `./band --complete` offers `--later-only` and `--work-only` for `status`. Already-used flags are omitted. These flags take no value. Completion may still offer illegal combinations; runtime rejects them.
 
 ### Docs that must match this contract
 
@@ -129,7 +129,7 @@ Update these files so they describe the later block. Later cards stay not-live. 
 ./band status [--work-id <id>] [--json] [--later-only] [--work-only]
 ```
 
-Implementation: `_band/scripts/status.sh`. Completion: `_band/scripts/ask-complete.sh`.
+Implementation: `_band/scripts/status.sh`. Completion: `_band/scripts/band-complete.sh`.
 
 ## Constraints
 

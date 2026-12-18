@@ -12,7 +12,7 @@ def observe_once(root, work_id):
             published = load_published(root, work_id)
         except (OSError, ValueError, KeyError, TypeError):
             published = None
-    return {"schema": "ask-engineering-observation/v1", "work_id": work_id,
+    return {"schema": "band-engineering-observation/v1", "work_id": work_id,
             "valid": not diagnostics, "diagnostics": diagnostics,
             "snapshot": published.identity if published is not None else None,
             "current_input": snapshot.identity if snapshot is not None else None,

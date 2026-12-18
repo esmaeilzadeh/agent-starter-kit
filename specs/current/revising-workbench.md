@@ -62,7 +62,7 @@ definition path and records it in the intent.
 
 ## Relationships and identity
 
-Adopt `ask-engineering-model/v2` explicitly. Preserve baseline node types, stable
+Adopt `band-engineering-model/v2` explicitly. Preserve baseline node types, stable
 IDs, lifecycle rules and legal dependency pairs. An intent is optional, with at
 most one per model. Feature, requirement, Story, Scenario and Task may each have
 zero or one legal containment parent. A Story expresses a user outcome and may

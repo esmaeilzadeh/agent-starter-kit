@@ -7,10 +7,10 @@ continues to own static checks. The Python package
 
 ## Prepare and pin
 
-1. Spec creates `specs/current/<work-id>.json` (`ask-spec/v1`), with stable
+1. Spec creates `specs/current/<work-id>.json` (`band-spec/v1`), with stable
    criterion IDs and observable Given/When/Then. Review-only criteria require a
    reason and an attributable APPROVED decision under the delegation policy.
-2. Plan creates `work/<work-id>/test-plan.json` (`ask-test-plan/v1`). Map every
+2. Plan creates `work/<work-id>/test-plan.json` (`band-test-plan/v1`). Map every
    testable criterion to explicit required types (`unit`, `integration`, `e2e`),
    case IDs, scenarios, per-criterion assertions and source paths. Task scopes
    match the accepted TaskGraph exactly. Review-only tasks may have empty cases.
@@ -26,7 +26,7 @@ continues to own static checks. The Python package
    ```
 
 4. Commit `traceability-accepted.json`. The coordinator operation also writes
-   `refs/ask/accepted-tests/<work-id>`, an authority commit outside the candidate
+   `refs/band/accepted-tests/<work-id>`, an authority commit outside the candidate
    tree; a candidate source commit cannot advance it. Source-only transfers require
    reviewed registration of that local ref before new completion. It pins the spec, plan, TaskGraph and
    delegation policy. A task candidate cannot change these obligations. Revise
@@ -87,7 +87,7 @@ use that exemption or a regression label; exemption and recognized red history
 are mutually exclusive. New behavior always needs executed red.
 
 After implementation, commit the candidate. Independent review writes
-`ask-test-review/v1` JSON bound to candidate, spec/plan/source digests, inventory
+`band-test-review/v1` JSON bound to candidate, spec/plan/source digests, inventory
 base (`contract_sha`), inspected sources, mapped changed test IDs and explained
 exclusions for unmapped cases. Each criterion needs explicit
 coverage and per-required-type decisions; each test needs an assertion assessment,

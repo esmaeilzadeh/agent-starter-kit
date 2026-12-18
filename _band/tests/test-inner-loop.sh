@@ -13,7 +13,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # --- cycle ---
 mkdir -p "$TMP/work/cycle/inner-loop"
 cat > "$TMP/work/cycle/inner-loop/tasks.yaml" <<'YAML'
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: cycle
 tasks:
   - id: a
@@ -33,7 +33,7 @@ printf '%s\n' "$out" | grep -q cycle || fail "cycle status in output: $out"
 # --- path_conflict: overlap, no depends_on ---
 mkdir -p "$TMP/work/conflict/inner-loop"
 cat > "$TMP/work/conflict/inner-loop/tasks.yaml" <<'YAML'
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: conflict
 tasks:
   - id: a
@@ -53,7 +53,7 @@ printf '%s\n' "$out" | grep -q path_conflict || fail "path_conflict status: $out
 # --- overlap with depends_on is ok ---
 mkdir -p "$TMP/work/ordered/inner-loop"
 cat > "$TMP/work/ordered/inner-loop/tasks.yaml" <<'YAML'
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: ordered
 tasks:
   - id: a
@@ -69,7 +69,7 @@ printf '%s\n' "$out" | grep -q '^ok$' || fail "ordered overlap should be ok: $ou
 # --- CAS ---
 mkdir -p "$TMP/work/cas/inner-loop"
 cat > "$TMP/work/cas/inner-loop/tasks.yaml" <<'YAML'
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: cas
 tasks:
   - id: t
@@ -201,7 +201,7 @@ git -C "$DRV" commit -q -m base
 git -C "$DRV" checkout -q -b agent/drv
 mkdir -p "$DRV/work/drv/inner-loop/results"
 cat > "$DRV/work/drv/inner-loop/tasks.yaml" <<'YAML'
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: drv
 tasks:
   - id: t-a
@@ -218,7 +218,7 @@ cp -R "$ROOT/_band/scripts/inner_loop" "$DRV/_band/scripts/"
 mkdir -p "$DRV/.agents/band"
 cp -R "$ROOT/.agents/band/verification" "$DRV/.agents/band/"
 cat > "$DRV/.agents/verification.yaml" <<'YAML'
-schema: ask-checkplan/v1
+schema: band-checkplan/v1
 no_production_datastore: true
 checks:
   - id: fixture-check
@@ -239,7 +239,7 @@ root=Path(sys.argv[1]);tid=sys.argv[2]
 state=json.loads((root/'work/drv/inner-loop/state.json').read_text())
 path=root/f'work/drv/inner-loop/results/{tid}.json'
 result=json.loads(path.read_text())
-result.update(schema='ask-task-result/v2',work_id='drv',task_id=tid,
+result.update(schema='band-task-result/v2',work_id='drv',task_id=tid,
               base_sha=state['tasks'][tid]['base_sha'],
               candidate_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip())
 path.write_text(json.dumps(result))
@@ -257,7 +257,7 @@ printf '%s\n' "$out" | grep -q 'waiting=t-a' || fail "second run waits, no secon
 
 # missing TDD
 cat > "$DRV/work/drv/inner-loop/results/t-a.json" <<'JSON'
-{"schema":"ask-task-result/v1","task_id":"t-a","tdd":null,"exemption":null}
+{"schema":"band-task-result/v1","task_id":"t-a","tdd":null,"exemption":null}
 JSON
 bind_result t-a
 set +e
@@ -269,7 +269,7 @@ printf '%s\n' "$out" | grep -qi 'tdd\|integrat' || fail "missing TDD message: $o
 
 # exemption without reviewer_ack
 cat > "$DRV/work/drv/inner-loop/results/t-a.json" <<'JSON'
-{"schema":"ask-task-result/v1","task_id":"t-a","tdd":null,"exemption":{"kind":"documentation-only","reason":"x"}}
+{"schema":"band-task-result/v1","task_id":"t-a","tdd":null,"exemption":{"kind":"documentation-only","reason":"x"}}
 JSON
 bind_result t-a
 set +e
@@ -281,7 +281,7 @@ printf '%s\n' "$out" | grep -qi 'reviewer_ack\|exemption' || fail "exemption mes
 
 # red then green
 cat > "$DRV/work/drv/inner-loop/results/t-a.json" <<'JSON'
-{"schema":"ask-task-result/v1","task_id":"t-a","tdd":{"seam":"a","red":{"command":"t","output":"FAIL","exit_code":1},"green":{"command":"t","output":"PASS","exit_code":0}},"exemption":null}
+{"schema":"band-task-result/v1","task_id":"t-a","tdd":{"seam":"a","red":{"command":"t","output":"FAIL","exit_code":1},"green":{"command":"t","output":"PASS","exit_code":0}},"exemption":null}
 JSON
 bind_result t-a
 record_review t-a
@@ -292,7 +292,7 @@ printf '%s\n' "$st" | grep -q 't-a	integrated' || fail "t-a integrated: $st"
 
 # exemption with reviewer_ack
 cat > "$DRV/work/drv/inner-loop/results/t-b.json" <<'JSON'
-{"schema":"ask-task-result/v1","task_id":"t-b","tdd":null,"exemption":{"kind":"documentation-only","reason":"x","reviewer_ack":true}}
+{"schema":"band-task-result/v1","task_id":"t-b","tdd":null,"exemption":{"kind":"documentation-only","reason":"x","reviewer_ack":true}}
 JSON
 bind_result t-b
 record_review t-b
@@ -309,7 +309,7 @@ grep -q base "$DRV/f" || fail "resume did not restore coordinator file"
 # cancel
 mkdir -p "$DRV/work/cnl/inner-loop"
 cat > "$DRV/work/cnl/inner-loop/tasks.yaml" <<'YAML'
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: cnl
 tasks:
   - id: x

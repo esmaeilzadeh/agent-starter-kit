@@ -264,7 +264,7 @@ Use a terminal with Bash, Git, Python 3.10+, and rsync:
   [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Could not resolve release $tag" >&2; exit 1; }
   installer="$(mktemp)" || exit
   trap 'rm -f "$installer"' EXIT
-  curl -fsSLo "$installer" "https://raw.githubusercontent.com/esmaeilzadeh/agent-starter-kit/$sha/askit" &&
+  curl -fsSLo "$installer" "https://raw.githubusercontent.com/esmaeilzadeh/agent-starter-kit/$sha/karband" &&
     bash "$installer" self-install --ref "$sha" --expected-commit "$sha"
 )
 ```

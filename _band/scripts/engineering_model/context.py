@@ -68,7 +68,7 @@ def resolve(root, work_id, request, *, branch=None):
     request = request if isinstance(request, dict) else {}
     snapshot = capture(root, work_id)
     diagnostics = snapshot.diagnostics(root)
-    result = {"schema": "ask-engineering-context/v1", "work_id": work_id,
+    result = {"schema": "band-engineering-context/v1", "work_id": work_id,
               "disposition": "chooser", "subject": None, "source": None,
               "snapshot": snapshot.identity, "diagnostics": diagnostics,
               "relationships": [], "contribution": None, "exclusions": [],

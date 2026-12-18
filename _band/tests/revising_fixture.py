@@ -10,7 +10,7 @@ def digest(value):
 
 def model(work_id="product"):
     return {
-        "schema": "ask-engineering-model/v2", "work_id": work_id, "revision": 1,
+        "schema": "band-engineering-model/v2", "work_id": work_id, "revision": 1,
         "nodes": [
             {"id": "capability", "type": "feature", "title": "Capability", "lifecycle": "active"},
             {"id": "story", "type": "story", "title": "Outcome", "lifecycle": "active"},
@@ -31,7 +31,7 @@ def model(work_id="product"):
 
 
 def plan():
-    result = {"schema": "ask-test-plan/v1", "work_id": "product", "tests": [
+    result = {"schema": "band-test-plan/v1", "work_id": "product", "tests": [
         {"id": "WB-publish", "criterion_ids": ["EM-007"], "scenario": {
             "given": "A valid publication proposal", "when": "Publish", "then": ["It is published"]}},
         {"id": "WB-stale", "criterion_ids": ["EM-007"], "scenario": {
@@ -48,7 +48,7 @@ def reviewed_mapping(scenario_case, test_case):
 
 
 def reference_bytes():
-    spec = {"schema": "ask-spec/v1", "work_id": "product", "revision": 1,
+    spec = {"schema": "band-spec/v1", "work_id": "product", "revision": 1,
             "criteria": [{"id": "EM-007", "given": "A proposal", "when": "Published", "then": ["Result"]}]}
     canonical_plan = plan()
     return {"specs/current/product.json": json.dumps(spec).encode(),

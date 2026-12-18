@@ -44,7 +44,7 @@ def graph_document(work_id: str, node_count: int, variant: str = "valid") -> dic
     elif variant == "cycle":
         edges.append({"type": "depends_on", "source": "task-00000",
                       "target": f"task-{task_count - 1:05d}"})
-    return {"schema": "ask-engineering-model/v1", "work_id": work_id,
+    return {"schema": "band-engineering-model/v1", "work_id": work_id,
             "revision": 1, "nodes": nodes, "edges": edges}
 
 
@@ -200,7 +200,7 @@ def run(work_id: str, repeats: int, output: Path) -> dict:
                 })
 
     report = {
-        "schema": "ask-engineering-benchmark/v1",
+        "schema": "band-engineering-benchmark/v1",
         "candidate": "Python validator with stdlib graph traversal",
         "implementation_status": "initial candidate; language/tool selection remains open",
         "source": {
@@ -518,7 +518,7 @@ def run_guard(work_id, repeats):
             })
     if _guard_sources() != hashes:
         raise RuntimeError("benchmark implementation inputs changed during measurement; rerun on stable sources")
-    return {"schema": "ask-engineering-guard-benchmark/v1", "candidate": "actual Python actions.edit",
+    return {"schema": "band-engineering-guard-benchmark/v1", "candidate": "actual Python actions.edit",
             "source": {"commit": commit, "files_sha256": hashes,
                 "content_may_include_uncommitted_changes": True,
                 "tree_sha256": hashlib.sha256(_json_bytes(hashes)).hexdigest()},

@@ -14,6 +14,14 @@ from verification.environment import build_environment
 from verification.traceability.contracts import digest
 
 
+def schema_matches(actual, expected):
+    if isinstance(actual, str) and actual.startswith('ask-'):
+        actual = 'band-' + actual[4:]
+    if isinstance(expected, str) and expected.startswith('ask-'):
+        expected = 'band-' + expected[4:]
+    return actual == expected
+
+
 def _report(path):
     parts = path.parts
     return (path == Path('verification-result.json')
@@ -79,7 +87,7 @@ def retained_result(root, sha, output, identity, checks):
     try:
         result = json.loads(output.read_text())
         previous = result['commit_sha']
-        if (result.get('schema') != 'ask-verify-result/v1'
+        if (not schema_matches(result.get('schema'), 'band-verify-result/v1')
                 or result.get('input_identity') != identity
                 or result.get('result') not in {'pass', 'fail'}
                 or not isinstance(previous, str) or not re.fullmatch('[0-9a-f]{40,64}', previous)):

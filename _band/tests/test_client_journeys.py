@@ -34,7 +34,7 @@ class ClientTests(unittest.TestCase):
         verification = client / ".agents/verification.yaml"
         verification.parent.mkdir(parents=True)
         verification.write_text(
-            "schema: ask-checkplan/v1\ne2e: required\n"
+            "schema: band-checkplan/v1\ne2e: required\n"
             "no_production_datastore: true\nadapters: []\n"
             "checks:\n  - id: filtered-environment\n    tier: mandatory\n"
             "    command: python3 check-verify-env.py\n",
@@ -289,7 +289,7 @@ class ClientTests(unittest.TestCase):
         graph = loop_checkout / "work/model-flow/inner-loop/tasks.yaml"
         graph.parent.mkdir(parents=True, exist_ok=True)
         graph.write_text(
-            "schema: ask-inner-loop-tasks/v1\nwork_id: model-flow\ntasks:\n"
+            "schema: band-inner-loop-tasks/v1\nwork_id: model-flow\ntasks:\n"
             "  - id: implementation\n    depends_on: []\n    owned_paths: [src/**]\n",
             encoding="utf-8",
         )

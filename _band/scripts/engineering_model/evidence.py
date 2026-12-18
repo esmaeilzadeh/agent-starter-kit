@@ -19,7 +19,7 @@ def inspect(root, work_id, candidate_sha=None):
     can have ``current_completion`` true; this projection grants no acceptance.
     """
     root = Path(root).resolve()
-    result = {'schema': 'ask-engineering-evidence/v1', 'work_id': work_id,
+    result = {'schema': 'band-engineering-evidence/v1', 'work_id': work_id,
               'status': 'invalid', 'candidate_sha': candidate_sha, 'current_sha': None,
               'historical': False, 'current_completion': False, 'scenarios': []}
     try:
@@ -30,7 +30,7 @@ def inspect(root, work_id, candidate_sha=None):
         except Invalid:
             result['status'] = 'unavailable'
             result['completion'] = {
-                'schema': 'ask-completion/v1', 'status': 'fail', 'scope': 'workstream',
+                'schema': 'band-completion/v1', 'status': 'fail', 'scope': 'workstream',
                 'task_id': None, 'candidate_sha': candidate_sha, 'input_digests': {},
                 'criterion_evidence': [], 'missing_evidence': [],
                 'errors': ['Git evidence inspection is unavailable because the configured model root is not a Git checkout.'],
@@ -68,7 +68,7 @@ def inspect(root, work_id, candidate_sha=None):
     except (Invalid, OSError, ValueError, TypeError) as exc:
         result['status'] = evidence_state(exc)
         result['completion'] = {
-            'schema': 'ask-completion/v1', 'status': 'fail', 'scope': 'workstream',
+            'schema': 'band-completion/v1', 'status': 'fail', 'scope': 'workstream',
             'task_id': None, 'candidate_sha': result['candidate_sha'], 'input_digests': {},
             'criterion_evidence': [], 'missing_evidence': [], 'errors': [str(exc)],
             'execution_artifacts': [],

@@ -1,4 +1,5 @@
 """Exact passage selectors over caller-supplied, captured repository bytes."""
+from .schema_ids import schema_matches
 from pathlib import Path, PureWindowsPath
 import re
 
@@ -241,7 +242,7 @@ def delivery_task_execution(snapshot, work_id, task_id):
     """
     if not isinstance(task_id, str) or not task_id.strip():
         raise ValueError("delivery task ID must be nonempty text")
-    if snapshot.document.get("schema") != "ask-engineering-model/v2":
+    if not schema_matches(snapshot.document.get("schema"), 'band-engineering-model/v2'):
         return None
     execution = {"work_id": work_id, "task_id": task_id}
     if any(isinstance(node, dict) and node.get("type") == "task"

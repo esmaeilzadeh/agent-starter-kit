@@ -1,5 +1,5 @@
 {
-  "schema": "ask-test-results/v1",
+  "schema": "band-test-results/v1",
   "run_id": "EXAMPLE_ONLY",
   "scope": "workstream",
   "task_id": null,

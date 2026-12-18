@@ -14,7 +14,7 @@ code=0
 out="$(env -u KARBAND_REF -u KARBAND_COMMIT bash -s <"$ROOT/karband" 2>&1)" || code=$?
 [[ "$code" -eq 2 ]]
 [[ "$out" == *"full expected commit is required"* ]]
-[[ "$out" == *"#install-askit"* ]]
+[[ "$out" == *"#install-karband"* ]]
 [[ ! -e "$HOME/.local/bin/karband" ]]
 
 # Exercise the installer entry point with a pinned source revision.

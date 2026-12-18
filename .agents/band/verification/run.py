@@ -54,7 +54,7 @@ def main():
     anchor=os.environ.get('BAND_TRACEABILITY_ANCHOR_SHA') or sha
     scope=os.environ.get('BAND_TRACEABILITY_SCOPE','workstream');task_id=os.environ.get('BAND_TRACEABILITY_TASK_ID')
     delivery_task_id=task_id if scope=='task' and work_id else None
-    doc={'schema':'ask-verify-result/v1','commit_sha':sha,'result':'fail','checks':[]}
+    doc={'schema':'band-verify-result/v1','commit_sha':sha,'result':'fail','checks':[]}
     receipt={'candidate_sha':sha,'result':'fail'}
     completion=None
     checkout=None;tmp=None;identity=None;checks=None
@@ -146,7 +146,7 @@ def main():
         if diagnostic:doc['diagnostics']=getattr(exc,'diagnostics',[diagnostic])
         print('verify: '+doc['error'],file=sys.stderr)
         if work_id and (completion is None or diagnostic):
-            completion={'schema':'ask-completion/v1','status':'fail','scope':scope,'task_id':task_id,'candidate_sha':sha,'input_digests':{},'criterion_evidence':[],'missing_evidence':[],'errors':[str(exc)],'execution_artifacts':[]}
+            completion={'schema':'band-completion/v1','status':'fail','scope':scope,'task_id':task_id,'candidate_sha':sha,'input_digests':{},'criterion_evidence':[],'missing_evidence':[],'errors':[str(exc)],'execution_artifacts':[]}
             write_json(runtime/'work'/work_id/'traceability'/'completion.json',completion)
             write_json(runtime/'work'/work_id/'traceability'/('static-'+sha+'.json'),receipt)
     finally:

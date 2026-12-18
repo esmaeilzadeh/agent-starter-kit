@@ -1,4 +1,5 @@
 """Validate candidate-bound human comprehension records without certifying people."""
+from .schema_ids import schema_matches
 import hashlib
 import json
 import os
@@ -7,7 +8,7 @@ import re
 import subprocess
 from datetime import datetime
 
-SCHEMA = "ask-workbench-comprehension/v1"
+SCHEMA = "band-workbench-comprehension/v1"
 PROMPTS = ("purpose", "spec_context", "plan_context", "concrete_flow", "setup",
            "action", "expected_observation", "assertion", "actual_outcome", "applicability")
 
@@ -28,7 +29,7 @@ REPRESENTATIVE_RUN_ID = "799924ec199b4717a3eabf4fb39a1bdc"
 
 def validate_record(record, expected):
     """Return valid/failed/stale/invalid; never create or infer human answers."""
-    if not isinstance(record, dict) or record.get("schema") != SCHEMA:
+    if not isinstance(record, dict) or not schema_matches(record.get("schema"), SCHEMA):
         return {"status": "invalid", "diagnostics": ["record schema is invalid"]}
     if not isinstance(expected, dict):
         return {"status": "invalid", "diagnostics": ["expected binding must be an object"]}
@@ -220,7 +221,7 @@ def _verify_retained_evidence(root, work_id, task_id, case, selected_test):
     task_result, result_raw = _read_json(
         root / "work" / work_id / "inner-loop" / "results" / f"{task_id}.json", root)
     state, _state_raw = _read_json(root / "work" / work_id / "inner-loop" / "state.json", root)
-    if (task_result.get("schema") != "ask-task-result/v2" or task_result.get("work_id") != work_id
+    if (not schema_matches(task_result.get("schema"), 'band-task-result/v2') or task_result.get("work_id") != work_id
             or task_result.get("task_id") != task_id):
         raise ValueError("retained TaskResult identity is invalid")
     candidate_sha = task_result.get("candidate_sha")
@@ -346,8 +347,8 @@ def _canonical_digest(value):
 def _validate_accepted_contract(root, work_id, case, expected_spec_digest,
                                 expected_contract_plan_digest, candidate_sha, accepted):
     contract_sha = accepted.get("contract_sha")
-    if (accepted.get("schema") != "ask-accepted-tests/v1"
-            or accepted.get("capability") != "ask-traceability/v1"
+    if (not schema_matches(accepted.get("schema"), 'band-accepted-tests/v1')
+            or not schema_matches(accepted.get("capability"), 'band-traceability/v1')
             or accepted.get("work_id") != work_id
             or accepted.get("spec_digest") != expected_spec_digest
             or accepted.get("plan_digest") != expected_contract_plan_digest

@@ -1,2 +1,2 @@
 """Structured, coordinator-pinned spec-to-test completion evidence."""
-CAPABILITY = 'ask-traceability/v1'
+CAPABILITY = 'band-traceability/v1'

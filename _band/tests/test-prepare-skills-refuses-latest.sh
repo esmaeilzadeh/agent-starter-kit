@@ -9,6 +9,7 @@ cp "$ROOT/_band/skills/prepare-skills.sh" "$TMP/_band/skills/"
 cp "$ROOT/_band/skills/manifest.yaml" "$TMP/_band/skills/manifest.yaml"
 cp "$ROOT/_band/skills/dependency-pins.json" "$TMP/_band/skills/dependency-pins.json"
 cp "$ROOT/_band/scripts/distribution.py" "$TMP/_band/scripts/distribution.py"
+cp "$ROOT/_band/scripts/schema_ids.py" "$TMP/_band/scripts/schema_ids.py"
 cat > "$TMP/.agents/band.local/skills/manifest.yaml" <<'YAML'
 skills:
   bad:

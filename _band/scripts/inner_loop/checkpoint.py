@@ -1,5 +1,6 @@
 """Git-retained, content-addressed snapshots of coordinator state and evidence."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import hashlib
 import json
@@ -11,11 +12,11 @@ import sys
 import tempfile
 
 
-SCHEMA = "ask-inner-loop-checkpoint/v1"
-STATE_SCHEMA = "ask-inner-loop-state/v1"
-REF_PREFIX = "refs/ask/inner-loop/"
-REFERENCE_PREFIX = "refs/ask/references/"
-ENVELOPE_SCHEMA = "ask-workflow-envelope/v1"
+SCHEMA = "band-inner-loop-checkpoint/v1"
+STATE_SCHEMA = "band-inner-loop-state/v1"
+REF_PREFIX = "refs/band/inner-loop/"
+REFERENCE_PREFIX = "refs/band/references/"
+ENVELOPE_SCHEMA = "band-workflow-envelope/v1"
 RECORDS_PATH = "inner-loop/integrity-records.json"
 
 
@@ -149,7 +150,7 @@ def _read_tree(root: Path, commit: str) -> tuple[dict, dict[str, bytes]]:
         manifest = json.loads(files["checkpoint.json"])
     except (KeyError, ValueError) as exc:
         raise CheckpointError("checkpoint manifest is missing or invalid") from exc
-    if not isinstance(manifest, dict) or manifest.get("schema") != SCHEMA:
+    if not isinstance(manifest, dict) or not schema_matches(manifest.get("schema"), SCHEMA):
         raise CheckpointError("unsupported checkpoint schema")
     if not isinstance(manifest.get("work_id"), str):
         raise CheckpointError("checkpoint work_id is invalid")
@@ -488,7 +489,7 @@ def _state_items(state: dict) -> tuple[list[dict], dict[str, str]]:
 
 def _commit_record_source(root: Path, work_id: str, items: list[dict]) -> tuple[str, str, bytes]:
     source_path = f"work/{work_id}/{RECORDS_PATH}"
-    content = (json.dumps({"schema": "ask-inner-loop-records/v1", "items": items},
+    content = (json.dumps({"schema": "band-inner-loop-records/v1", "items": items},
                           ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
     blob = _blob(root, content)
     tree = _tree(root, {source_path: blob})
@@ -554,7 +555,7 @@ def _resolve_state(root: Path, work_id: str, raw: bytes, checkpoint_sha: str,
         stored = json.loads(raw)
     except (UnicodeDecodeError, ValueError) as exc:
         raise CheckpointError("checkpoint has no valid state snapshot") from exc
-    if not isinstance(stored, dict) or stored.get("schema") != ENVELOPE_SCHEMA:
+    if not isinstance(stored, dict) or not schema_matches(stored.get("schema"), ENVELOPE_SCHEMA):
         return stored
     authority = manifest.get("integrity_authority")
     if (not isinstance(authority, str) or not _commit_exists(root, authority)
@@ -572,7 +573,7 @@ def _resolve_state(root: Path, work_id: str, raw: bytes, checkpoint_sha: str,
         pinned = json.loads(_git(root, "show", f"{authority}:work/{work_id}/references/integrity.json"))
     except (CheckpointError, ValueError) as exc:
         raise CheckpointError("checkpoint authority has no valid integrity catalog") from exc
-    if (not isinstance(pinned, dict) or pinned.get("schema") != "ask-reference-catalog/v1"
+    if (not isinstance(pinned, dict) or not schema_matches(pinned.get("schema"), 'band-reference-catalog/v1')
             or pinned.get("owner") != work_id
             or pinned.get("generation") != manifest.get("integrity_generation")
             or not isinstance(pinned.get("entries"), list)):
@@ -582,7 +583,7 @@ def _resolve_state(root: Path, work_id: str, raw: bytes, checkpoint_sha: str,
         normalized = codec.normalize_envelope(stored)
         context = normalized["context"]
         if (context != {"owner": work_id, "type": "task", "spec": 1, "plan": 1}
-                or normalized["schema"] != STATE_SCHEMA):
+                or not schema_matches(normalized["schema"], STATE_SCHEMA)):
             raise CheckpointError("compact checkpoint context does not match its owner")
         state = normalized["payload"]
         if not isinstance(state, dict) or state.get("work_id") != work_id:
@@ -713,10 +714,10 @@ def export_bundle(root: Path, work_id: str, destination: Path) -> None:
     if subprocess.run(["git", "show-ref", "--verify", "--quiet", catalog_ref],
                       cwd=root).returncode == 0:
         refs.append(catalog_ref)
-    authority_ref = f"refs/ask/accepted-tests/{work_id}"
+    authority_ref = f"refs/band/accepted-tests/{work_id}"
     for line in _git(root, "for-each-ref", "--format=%(refname)", authority_ref,
-                     f"refs/ask/accepted-tests-history/{work_id}/").decode().splitlines():
-        if line == authority_ref or line.startswith(f"refs/ask/accepted-tests-history/{work_id}/"):
+                     f"refs/band/accepted-tests-history/{work_id}/").decode().splitlines():
+        if line == authority_ref or line.startswith(f"refs/band/accepted-tests-history/{work_id}/"):
             refs.append(line)
     if _contract_sha(root, work_id) and authority_ref not in refs:
         raise CheckpointError("missing accepted-tests authority; restore it from the source machine before exporting")
@@ -734,15 +735,15 @@ def import_bundle(root: Path, work_id: str, source: Path) -> str:
     _git(root, "bundle", "verify", str(source))
     ref = _ref(work_id)
     catalog_ref = REFERENCE_PREFIX + work_id
-    checkpoint_quarantine = f"refs/ask/quarantine/{work_id}-checkpoint"
-    catalog_quarantine = f"refs/ask/quarantine/{work_id}-catalog"
+    checkpoint_quarantine = f"refs/band/quarantine/{work_id}-checkpoint"
+    catalog_quarantine = f"refs/band/quarantine/{work_id}-catalog"
     with tempfile.TemporaryDirectory(prefix="ask-checkpoint-") as temp:
         heads = _git(root, "bundle", "list-heads", str(source)).decode().splitlines()
         available_refs = {line.split()[-1] for line in heads if len(line.split()) >= 2}
-        authority_ref = f"refs/ask/accepted-tests/{work_id}"
+        authority_ref = f"refs/band/accepted-tests/{work_id}"
         if _contract_sha(root, work_id) and authority_ref not in available_refs:
             raise CheckpointError("bundle omits accepted-tests authority; re-export with current tooling on the source machine")
-        history_prefix = f"refs/ask/accepted-tests-history/{work_id}/"
+        history_prefix = f"refs/band/accepted-tests-history/{work_id}/"
         authority_updates = []
         for line in heads:
             sha, name = line.split()

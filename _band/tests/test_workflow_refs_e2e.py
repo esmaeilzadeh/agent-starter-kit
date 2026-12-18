@@ -112,7 +112,7 @@ class ReferenceTests(unittest.TestCase):
         # rewriting the original document or dropping its historical mapping.
         legacy_source = repo.root / "work/demo/items.json"
         migration = repo.root / "work/demo/references/migration.json"
-        migration.write_text(json.dumps({"schema": "ask-reference-migration/v1", "owner": "demo",
+        migration.write_text(json.dumps({"schema": "band-reference-migration/v1", "owner": "demo",
             "mappings": [{"legacy_reference": "legacy-plan-42",
                           "logical_id": "demo/spec/9/plan/9/item/9",
                           "snapshot": {"commit": repo.source_sha, "path": "work/demo/items.json"},
@@ -244,8 +244,8 @@ class ReferenceTests(unittest.TestCase):
                      ["beta/spec/1/plan/1/task/1/test/1@1"], True, True, True)]
         decision_refs = []
         # A later valid decision publication must not hide an intervening ABA.
-        repo.git("update-ref", "refs/ask/references/transient", repo.source_sha)
-        repo.git("update-ref", "-d", "refs/ask/references/transient")
+        repo.git("update-ref", "refs/band/references/transient", repo.source_sha)
+        repo.git("update-ref", "-d", "refs/band/references/transient")
         for index, value in enumerate(decisions):
             evidence = repo.root / f"decision-{index}.json"
             evidence.write_text(json.dumps(value))

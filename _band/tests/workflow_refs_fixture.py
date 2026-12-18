@@ -51,7 +51,7 @@ class ReferenceRepository:
         self.catalog_sha = self.git("rev-parse", "HEAD")
         for owner in owners:
             self.git("update-ref", f"refs/heads/agent/{owner}", self.source_sha)
-            self.git("update-ref", f"refs/ask/references/{owner}", self.catalog_sha)
+            self.git("update-ref", f"refs/band/references/{owner}", self.catalog_sha)
 
     def git(self, *args):
         return subprocess.run(["git", *args], cwd=self.root, check=True,
@@ -159,15 +159,15 @@ class CompletionRepository:
         policy = self.root / POLICY
         policy.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / POLICY, policy)
-        self.write(".agents/verification.yaml", "schema: ask-checkplan/v1\nchecks:\n  - id: syntax\n    tier: mandatory\n    command: python3 -c 'import ast; ast.parse(open(\"app.py\").read())'\n")
+        self.write(".agents/verification.yaml", "schema: band-checkplan/v1\nchecks:\n  - id: syntax\n    tier: mandatory\n    command: python3 -c 'import ast; ast.parse(open(\"app.py\").read())'\n")
         self.write("app.py", "def value(): return 'ready'\n")
         self.write("test_app.py", "import unittest\nfrom app import value\nclass Cases(unittest.TestCase):\n def test_value(self): self.assertEqual(value(), 'ready')\n")
-        self.spec = {"schema": "ask-spec/v1", "work_id": "e2e", "revision": 1,
+        self.spec = {"schema": "band-spec/v1", "work_id": "e2e", "revision": 1,
                      "criteria": [{"id": "C1", "given": "a valid accepted consumer",
                                    "when": "Verify evaluates current evidence",
                                    "then": ["completion passes only for exact recorded evidence"],
                                    "verification_mode": "tests"}]}
-        self.plan = {"schema": "ask-test-plan/v1", "work_id": "e2e",
+        self.plan = {"schema": "band-test-plan/v1", "work_id": "e2e",
                      "spec_digest": digest(self.spec),
                      "obligations": [{"criterion_id": "C1", "required_types": ["unit"]}],
                      "runners": [{"id": "unit", "adapter": "unittest",
@@ -215,11 +215,11 @@ class CompletionRepository:
     def create_semantic_review(self):
         from verification.traceability.contracts import digest
         from verification.traceability.evidence import inventory, record_test_review, source_digests
-        base = self.git("rev-parse", f"refs/ask/accepted-tests/e2e")
+        base = self.git("rev-parse", f"refs/band/accepted-tests/e2e")
         # record_test_review validates against the coordinator contract, not this ref's identity.
         accepted = json.loads(self.git("show", f"{base}:accepted.json"))
         inv = inventory(self.root, accepted["contract_sha"], self.candidate, self.plan)
-        review = {"schema": "ask-test-review/v2", "reviewer": "independent",
+        review = {"schema": "band-test-review/v2", "reviewer": "independent",
                   "candidate_sha": self.candidate, "base_sha": accepted["contract_sha"],
                   "spec_digest": digest(self.spec), "plan_digest": digest(self.plan),
                   "scope": "workstream", "task_id": None, "test_ids": ["T1"],

@@ -5,6 +5,7 @@ generation, and append-only revision entries. The JSON file is the public
 catalog; every entry binds an exact Git snapshot and payload digest.
 """
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import fcntl
 import hashlib
@@ -158,7 +159,7 @@ def _read_catalog(path: Path, owner: str) -> dict:
         catalog = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CatalogError("missing", f"catalog is missing or invalid: {path}") from exc
-    if (not isinstance(catalog, dict) or catalog.get("schema") != "ask-reference-catalog/v1"
+    if (not isinstance(catalog, dict) or not schema_matches(catalog.get("schema"), 'band-reference-catalog/v1')
             or catalog.get("owner") != owner or type(catalog.get("generation")) is not int
             or catalog["generation"] < 0 or not isinstance(catalog.get("entries"), list)):
         raise CatalogError("invalid_catalog", "catalog schema, owner, generation, or entries are invalid")
@@ -198,15 +199,28 @@ def _repo_info(path: Path) -> tuple[Path, Path, str]:
 
 def _lock(path: Path):
     _root, common, _relative = _repo_info(path)
-    lock_path = common / "ask-locks" / "references.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    stream = lock_path.open("a+b")
-    fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
-    return stream
+    streams = []
+    try:
+        for directory in ("ask-locks", "band-locks"):
+            lock_path = common / directory / "references.lock"
+            lock_path.parent.mkdir(parents=True, exist_ok=True)
+            stream = lock_path.open("a+b")
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+            streams.append(stream)
+        return streams
+    except BaseException:
+        _unlock(streams)
+        raise
+
+
+def _unlock(streams):
+    for stream in reversed(streams):
+        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+        stream.close()
 
 
 def _ref(owner: str) -> str:
-    return f"refs/ask/references/{owner}"
+    return f"refs/band/references/{owner}"
 
 
 def _ref_value(root: Path, ref: str) -> str | None:
@@ -227,7 +241,7 @@ def _read_catalog_bytes(raw: bytes, owner: str) -> dict:
         catalog = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CatalogError("invalid_catalog", "trusted catalog JSON is invalid") from exc
-    if (not isinstance(catalog, dict) or catalog.get("schema") != "ask-reference-catalog/v1"
+    if (not isinstance(catalog, dict) or not schema_matches(catalog.get("schema"), 'band-reference-catalog/v1')
             or catalog.get("owner") != owner or type(catalog.get("generation")) is not int
             or catalog["generation"] < 0 or not isinstance(catalog.get("entries"), list)
             or not isinstance(catalog.get("snapshots"), dict)):
@@ -283,7 +297,7 @@ def _publish_catalog(path: Path, owner: str, root: Path, common: Path,
     raw = _catalog_bytes(catalog)
     blob = _git(root, "hash-object", "-w", "--stdin", input_bytes=raw).decode().strip()
     head = _git(root, "rev-parse", "HEAD").decode().strip()
-    index_path = common / "ask-locks" / f"references-index-{uuid.uuid4().hex}"
+    index_path = common / "band-locks" / f"references-index-{uuid.uuid4().hex}"
     env = os.environ.copy()
     env["GIT_INDEX_FILE"] = str(index_path)
     try:
@@ -353,13 +367,12 @@ def initialize_catalog(path, owner):
         catalog, old_ref = _trusted_catalog(path, owner, root, relative)
         if catalog is not None:
             return catalog
-        catalog = {"schema": "ask-reference-catalog/v1", "owner": owner,
+        catalog = {"schema": "band-reference-catalog/v1", "owner": owner,
                    "generation": 0, "snapshots": {}, "entries": []}
         _publish_catalog(path, owner, root, common, relative, catalog, old_ref)
         return catalog
     finally:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-        stream.close()
+        _unlock(stream)
 
 
 def _review_references(catalog: dict, owner: str) -> list[tuple[str, dict]]:
@@ -514,8 +527,7 @@ def register_revision(catalog_path, owner, logical_id, snapshot, item_id, profil
             after_publish()
         return entry
     finally:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-        stream.close()
+        _unlock(stream)
 
 
 def resolve_version(catalog_path, reference, repository_root=None):
@@ -533,8 +545,7 @@ def resolve_version(catalog_path, reference, repository_root=None):
         _recover_pending(path, parsed["owner"], root, relative)
         catalog, _ref_value_current = _trusted_catalog(path, parsed["owner"], root, relative)
     finally:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-        stream.close()
+        _unlock(stream)
     if catalog is None:
         raise CatalogError("missing_authority", "trusted catalog is not registered")
     matches = [entry for entry in catalog["entries"] if entry.get("reference") == parsed["canonical"]]

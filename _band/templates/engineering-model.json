@@ -1,5 +1,5 @@
 {
-  "schema": "ask-engineering-model/v2",
+  "schema": "band-engineering-model/v2",
   "work_id": "<work-id>",
   "revision": 1,
   "nodes": [

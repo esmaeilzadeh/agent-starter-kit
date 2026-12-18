@@ -87,7 +87,7 @@ for completion_command in completion --complete; do
     echo "FAIL: $completion_command succeeded without the completion library" >&2
     exit 1
   fi
-  printf '%s\n' "$out" | grep -Fq 'missing _band/scripts/ask-complete.sh'
+  printf '%s\n' "$out" | grep -Fq 'missing _band/scripts/band-complete.sh'
 done
 
-echo "PASS: ask help, dispatch, completion, and missing-runtime recovery guidance"
+echo "PASS: band help, dispatch, completion, and missing-runtime recovery guidance"

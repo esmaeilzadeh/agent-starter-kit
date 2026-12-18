@@ -24,7 +24,7 @@ class WorkbenchPerformanceTests(unittest.TestCase):
                          output_path=output, test_id="WB-evidence-identity")
         except Exception as exc:
             partial = json.loads(output.read_text(encoding="utf-8")) if output.is_file() else {
-                "schema": "ask-workbench-browser-benchmark/v1",
+                "schema": "band-workbench-browser-benchmark/v1",
                 "code_candidate_sha": __import__("subprocess").run(
                     ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                     text=True, check=False).stdout.strip(),

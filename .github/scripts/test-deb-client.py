@@ -231,20 +231,20 @@ expect('fixture-value' not in (root / '.band.env').read_text(), 'legacy dummy cr
 ask(root, 'inner-loop', 'check-paths', '--glob', 'src/**', 'src/lib.py', contains='ok')
 ask(root, 'inner-loop', 'check-paths', '--glob', 'src/**', 'outside.py', status=1, contains='reject: outside.py')
 put(root, f'work/{work}/inner-loop/tasks.yaml',
-    f'schema: ask-inner-loop-tasks/v1\nwork_id: {work}\ntasks:\n'
+    f'schema: band-inner-loop-tasks/v1\nwork_id: {work}\ntasks:\n'
     '  - id: app\n    depends_on: []\n    owned_paths: [src/**]\n')
 ask(root, 'inner-loop', 'validate', work, contains='ok')
 ask(root, 'inner-loop', 'status', work, status=1, contains='no state')
 ask(root, 'inner-loop', 'reconcile', work, contains='"status": "ready"')
 ask(root, 'traceability', 'validate-plan', work, status=1,
     contains=f'migration_required: missing specs/current/{work}.json at HEAD')
-spec = {'schema': 'ask-spec/v1', 'work_id': work, 'revision': 1,
+spec = {'schema': 'band-spec/v1', 'work_id': work, 'revision': 1,
         'criteria': [{'id': 'C1', 'given': 'Valid input', 'when': 'Validated',
                       'then': ['Accepted'], 'verification_mode': 'tests'}]}
 put(root, f'specs/current/{work}.json', json.dumps(spec))
 put(root, 'test_app.py', 'import unittest\nclass Cases(unittest.TestCase):\n'
     '    def test_behavior(self):\n        self.assertEqual(2 + 3, 5)\n')
-plan = {'schema': 'ask-test-plan/v1', 'work_id': work,
+plan = {'schema': 'band-test-plan/v1', 'work_id': work,
         'spec_digest': hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
         'obligations': [{'criterion_id': 'C1', 'required_types': ['unit']}],
         'runners': [{'id': 'unit', 'adapter': 'unittest',
@@ -282,7 +282,7 @@ bundle = base / 'run-references.json'
 ask(root, 'refs', 'export', 'repository-runs', '--out', str(bundle))
 ask(root, 'refs', 'import', str(bundle))
 
-ask(root, 'traceability', 'validate-plan', work, contains='ask-test-plan/v1')
+ask(root, 'traceability', 'validate-plan', work, contains='band-test-plan/v1')
 review = f'work/{work}/plan-review.json'
 put(root, review, json.dumps({
     'decision': 'APPROVED', 'reviewer': 'fixture-independent',
@@ -291,7 +291,7 @@ put(root, review, json.dumps({
 }))
 ask(root, 'traceability', 'accept-plan', work, '--reviewer', 'fixture-independent',
     '--recorded-by', 'fixture-coordinator', '--evidence', review,
-    contains='ask-accepted-tests/v1')
+    contains='band-accepted-tests/v1')
 commit(root, 'Pin reviewed fixture test obligations')
 ask(root, 'traceability', 'run', work, contains='"outcome": "passed"')
 

@@ -156,4 +156,4 @@ class WorkbenchBrowserTests(unittest.TestCase):
 
         self.assertEqual(len(PROMPTS), 10)
         self.assertEqual(validate_record(None, {})["status"], "invalid")
-        self.assertEqual(validate_record({"schema": "ask-workbench-comprehension/v1"}, {})["status"], "invalid")
+        self.assertEqual(validate_record({"schema": "band-workbench-comprehension/v1"}, {})["status"], "invalid")

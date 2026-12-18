@@ -1,5 +1,6 @@
 """Work-ID-scoped reconciliation before state initialization or writer admission."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import ast
 import fnmatch
@@ -73,7 +74,7 @@ def _source_is_clean(root: Path, allowed_evidence_paths: set[str] | None = None)
 
 def _valid_recovery_review(review: dict, work_id: str) -> bool:
     valid = (
-        review.get("schema") == "ask-recovery-adoption-review/v1"
+        schema_matches(review.get("schema"), 'band-recovery-adoption-review/v1')
         and review.get("decision") == "APPROVED"
         and isinstance(review.get("reviewer"), str)
         and bool(review["reviewer"].strip())
@@ -503,7 +504,7 @@ def _scope_compatible_result(root: Path, work_id: str, task_id: str,
             continue
         if (not isinstance(report, dict)
                 or row.get("digest") != hashlib.sha256(raw).hexdigest()
-                or report.get("schema") != "ask-test-results/v1"
+                or not schema_matches(report.get("schema"), 'band-test-results/v1')
                 or report.get("run_id") != run_id
                 or report.get("candidate_sha") != result.get("candidate_sha")
                 or report.get("scope") != "task"
@@ -785,7 +786,7 @@ def _completion_projection_matches(root: Path, work_id: str, raw: bytes, *,
     """Validate changed projections without treating diagnostics as pass evidence."""
     try:
         report = json.loads(raw)
-        if not isinstance(report, dict) or report.get("schema") != "ask-completion/v1":
+        if not isinstance(report, dict) or not schema_matches(report.get("schema"), 'band-completion/v1'):
             return False
         candidate = report.get("candidate_sha")
         scope, task_id = report.get("scope"), report.get("task_id")
@@ -1236,7 +1237,7 @@ def inspect(root: Path, work_id: str, graph: dict, state: dict | None = None,
         result_docs.append((relative, result, raw))
         if task_id not in tasks:
             conflicts.append(f"{relative}: result filename names a task absent from the accepted graph")
-        if result.get("schema") != "ask-task-result/v2":
+        if not schema_matches(result.get("schema"), 'band-task-result/v2'):
             conflicts.append(f"{relative}: unsupported TaskResult schema")
         if result.get("work_id") != work_id:
             conflicts.append(f"{relative}: TaskResult work_id mismatch")
@@ -1568,7 +1569,7 @@ def recovery_proposal(root: Path, work_id: str, *,
     elif work_id == "client-security-hardening":
         raise ValueError("the approved CSH-10 early-Red continuity mapping is required")
     return {
-        "schema": "ask-recovery-adoption-proposal/v1",
+        "schema": "band-recovery-adoption-proposal/v1",
         "work_id": work_id,
         "branch": branch,
         "observed_revision": state.get("revision"),
@@ -1642,7 +1643,7 @@ def recovery_adopt(root: Path, work_id: str, proposal_path: Path,
                != proposal.get("early_red_continuity_sha256")
             or review.get("scope") != "exact-recovery-adoption"):
         raise ValueError("recovery proposal lacks an exact independent approval")
-    if proposal.get("schema") != "ask-recovery-adoption-proposal/v1" or proposal.get("work_id") != work_id:
+    if not schema_matches(proposal.get("schema"), 'band-recovery-adoption-proposal/v1') or proposal.get("work_id") != work_id:
         raise ValueError("unsupported or wrong-work recovery proposal")
 
     def validate(doc: dict):
@@ -1706,7 +1707,7 @@ def recovery_adopt(root: Path, work_id: str, proposal_path: Path,
         if (doc.get("recovery_adoptions") or []):
             raise CasConflict("a different recovery adoption was already recorded")
         receipt = {
-            "schema": "ask-recovery-adoption-receipt/v1",
+            "schema": "band-recovery-adoption-receipt/v1",
             "proposal_sha256": proposal_digest,
             "review_sha256": review_digest,
             "proposal_path": proposal_rel,
@@ -1766,7 +1767,7 @@ def retained_adoption_continuity(root: Path, work_id: str, state: dict,
             or not isinstance(receipts, list) or len(receipts) != 1):
         return None
     receipt = receipts[0]
-    if not isinstance(receipt, dict) or receipt.get("schema") != "ask-recovery-adoption-receipt/v1":
+    if not isinstance(receipt, dict) or not schema_matches(receipt.get("schema"), 'band-recovery-adoption-receipt/v1'):
         return None
     if not _is_ancestor(root, receipt.get("source_head", ""),
                         state.get("coordinator_sha", "")):
@@ -1818,7 +1819,7 @@ def retained_adoption_continuity(root: Path, work_id: str, state: dict,
             or review.get("candidate_sha") != receipt.get("source_head")
             or review.get("early_red_continuity_sha256")
                != proposal.get("early_red_continuity_sha256")
-            or proposal.get("schema") != "ask-recovery-adoption-proposal/v1"
+            or not schema_matches(proposal.get("schema"), 'band-recovery-adoption-proposal/v1')
             or proposal.get("work_id") != work_id
             or proposal.get("branch") != f"agent/{work_id}"
             or proposal.get("source_head") != receipt.get("source_head")
@@ -2026,7 +2027,7 @@ def audit_legacy_workstream(root: Path, work_id: str, product_ref: str) -> dict:
     pin_path = f"work/{work_id}/traceability-accepted.json"
     pin_raw = _legacy_ref_bytes(root, commit, pin_path)
     pin = _legacy_json(pin_raw)
-    authority_ref = f"refs/ask/accepted-tests/{work_id}"
+    authority_ref = f"refs/band/accepted-tests/{work_id}"
     authority_proc = _git(root, "rev-parse", "--verify", authority_ref)
     authority_sha = authority_proc.stdout.strip() if authority_proc.returncode == 0 else ""
     authority_raw = _git_bytes(root, "show", f"{authority_sha}:accepted.json") if authority_sha else None
@@ -2047,13 +2048,13 @@ def audit_legacy_workstream(root: Path, work_id: str, product_ref: str) -> dict:
                     if isinstance(task, dict) and task.get("status") == "running"]
     if active_tasks:
         conflicts.append("legacy state has active writers: " + ", ".join(sorted(active_tasks)))
-    if not pin or pin.get("schema") != "ask-accepted-tests/v1":
+    if not pin or not schema_matches(pin.get("schema"), 'band-accepted-tests/v1'):
         conflicts.append("tracked accepted pin has an unsupported or missing schema")
-    if state.get("schema") != "ask-inner-loop-state/v1":
+    if not schema_matches(state.get("schema"), 'band-inner-loop-state/v1'):
         conflicts.append("legacy state has an unsupported or missing schema")
-    if not authority or authority.get("schema") != "ask-accepted-tests/v1":
+    if not authority or not schema_matches(authority.get("schema"), 'band-accepted-tests/v1'):
         conflicts.append("accepted-tests authority has an unsupported or missing schema")
-    if authority and authority.get("capability") != "ask-traceability/v1":
+    if authority and not schema_matches(authority.get("capability"), 'band-traceability/v1'):
         conflicts.append("accepted-tests authority names an unsupported verifier capability")
     if identity_differences:
         conflicts.append("tracked accepted pin differs from accepted-tests authority: "
@@ -2076,7 +2077,7 @@ def audit_legacy_workstream(root: Path, work_id: str, product_ref: str) -> dict:
         result_raw, result_source = _legacy_artifact(root, commit, result_path)
         result = _legacy_json(result_raw)
         result_sha = hashlib.sha256(result_raw).hexdigest() if result_raw is not None else None
-        result_valid = bool(result and result.get("schema") == "ask-task-result/v2"
+        result_valid = bool(result and schema_matches(result.get("schema"), 'band-task-result/v2')
                             and result.get("work_id") == work_id
                             and result.get("task_id") == task_id)
         base_sha = result.get("base_sha") if result_valid else (task_state or {}).get("base_sha")
@@ -2158,7 +2159,7 @@ def audit_legacy_workstream(root: Path, work_id: str, product_ref: str) -> dict:
         checks = integration.get("checks") if isinstance(integration, dict) else None
         verification_ok = bool(
             verification and result_valid and record
-            and integration.get("schema") == "ask-integration-evidence/v1"
+            and schema_matches(integration.get("schema"), 'band-integration-evidence/v1')
             and integration.get("work_id") == work_id
             and integration.get("task_id") == task_id
             and integration.get("base_sha") == base_sha
@@ -2243,7 +2244,7 @@ def audit_legacy_workstream(root: Path, work_id: str, product_ref: str) -> dict:
         if task_id in {str(i) for i in range(6, 11)} and isinstance(task, dict)
     }
     return {
-        "schema": "ask-legacy-reconciliation/v1",
+        "schema": "band-legacy-reconciliation/v1",
         "work_id": work_id,
         "product": {"ref": product_ref, "commit": commit,
                     "state_path": state_path,
@@ -2296,11 +2297,11 @@ def audit_legacy_workstream(root: Path, work_id: str, product_ref: str) -> dict:
 
 def legacy_adoption_proposal(audit: dict) -> dict:
     """Prepare a reviewable proposal only; this function never adopts or schedules."""
-    if audit.get("schema") != "ask-legacy-reconciliation/v1":
+    if not schema_matches(audit.get("schema"), 'band-legacy-reconciliation/v1'):
         raise ValueError("unsupported legacy reconciliation report")
     tasks = audit.get("task_audit") or []
     return {
-        "schema": "ask-legacy-adoption-proposal/v1",
+        "schema": "band-legacy-adoption-proposal/v1",
         "audit_sha256": _legacy_digest(audit),
         "product_preimage": audit.get("product"),
         "authority_preimage": audit.get("accepted_authority"),
@@ -2328,7 +2329,7 @@ def legacy_adoption_proposal(audit: dict) -> dict:
 def validate_legacy_adoption_proposal(root: Path, audit: dict, proposal: dict) -> dict:
     """Validate exact preimages and independent review without performing adoption."""
     errors: list[str] = []
-    if proposal.get("schema") != "ask-legacy-adoption-proposal/v1":
+    if not schema_matches(proposal.get("schema"), 'band-legacy-adoption-proposal/v1'):
         errors.append("unsupported proposal schema")
     if proposal.get("audit_sha256") != _legacy_digest(audit):
         errors.append("proposal does not bind the exact reconciliation report")

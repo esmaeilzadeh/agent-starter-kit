@@ -44,7 +44,7 @@ class ReferenceTests(unittest.TestCase):
 
     def state(self):
         return {
-            "schema": "ask-inner-loop-state/v1",
+            "schema": "band-inner-loop-state/v1",
             "work_id": "fixture-work",
             "revision": 4,
             "coordinator_sha": self.git("rev-parse", "HEAD"),
@@ -91,8 +91,8 @@ class ReferenceTests(unittest.TestCase):
 
         self.assertEqual(restored, state)
         self.assertEqual(load_state(self.root, "fixture-work"), state)
-        self.assertEqual(persisted.get("schema"), "ask-workflow-envelope/v1")
-        self.assertEqual(persisted.get("payload_schema"), "ask-inner-loop-state/v1")
+        self.assertEqual(persisted.get("schema"), "band-workflow-envelope/v1")
+        self.assertEqual(persisted.get("payload_schema"), "band-inner-loop-state/v1")
         self.assertEqual(persisted.get("references", {}).get("task:6"),
                          {"id": 6, "revision": 1})
         self.assertEqual(persisted.get("references", {}).get("test:6/1"),
@@ -124,7 +124,7 @@ class ReferenceTests(unittest.TestCase):
         )
         self.assertEqual(imported_state, state)
         self.assertTrue(subprocess.run(
-            ["git", "show-ref", "--verify", "--quiet", "refs/ask/references/fixture-work"],
+            ["git", "show-ref", "--verify", "--quiet", "refs/band/references/fixture-work"],
             cwd=imported_root,
         ).returncode == 0)
 
@@ -146,7 +146,7 @@ class ReferenceTests(unittest.TestCase):
         recovered = load_state(self.root, "fixture-work")
         self.assertEqual(recovered["tasks"]["6"]["status"], "interrupted")
         self.assertEqual(recovered["tasks"]["6"]["attempt_history"][-1]["status"], "interrupted")
-        self.assertEqual(json.loads(state_path.read_text())["schema"], "ask-inner-loop-state/v1")
+        self.assertEqual(json.loads(state_path.read_text())["schema"], "band-inner-loop-state/v1")
 
     def test_evidence_projection_and_exact_runner(self):
         state = self.state()
@@ -181,18 +181,18 @@ class ReferenceTests(unittest.TestCase):
         graph_path = self.root / "work/fixture-work/inner-loop/tasks.yaml"
         graph_path.parent.mkdir(parents=True, exist_ok=True)
         graph_path.write_text(
-            "schema: ask-inner-loop-tasks/v1\nwork_id: fixture-work\ntasks:\n"
+            "schema: band-inner-loop-tasks/v1\nwork_id: fixture-work\ntasks:\n"
             "  - id: '6'\n    depends_on: []\n    owned_paths: [task_cases.py]\n"
             "  - id: '7'\n    depends_on: []\n    owned_paths: [task_cases.py]\n"
         )
         spec = {
-            "schema": "ask-spec/v1", "work_id": "fixture-work", "revision": 1,
+            "schema": "band-spec/v1", "work_id": "fixture-work", "revision": 1,
             "criteria": [{"id": "C1", "given": "A mapped case exists",
                           "when": "the selected task runs", "then": ["its accepted case runs"],
                           "verification_mode": "tests"}],
         }
         plan = {
-            "schema": "ask-test-plan/v1", "work_id": "fixture-work",
+            "schema": "band-test-plan/v1", "work_id": "fixture-work",
             "spec_digest": digest(spec),
             "obligations": [{"criterion_id": "C1", "required_types": ["unit"]}],
             "runners": [{"id": "unit", "adapter": "unittest",

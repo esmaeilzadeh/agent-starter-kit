@@ -183,7 +183,7 @@ edit(root, 'pilot', os.environ['EXPECTED'], proposal)
             model["nodes"] = []
             write_json(root, "work/pilot/engineering-model.json", model)
             (root / "work/pilot/plan.md").write_text("# Plan\n", encoding="utf-8")
-            (root / ".agents/verification.yaml").write_text("schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n  - command: 'false'\n    tier: mandatory\n", encoding="utf-8")
+            (root / ".agents/verification.yaml").write_text("schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n  - command: 'false'\n    tier: mandatory\n", encoding="utf-8")
             git("add", ".")
             git("commit", "-qm", "invalid adopted fixture")
             sha = git("rev-parse", "HEAD")
@@ -415,7 +415,7 @@ edit(root, 'pilot', os.environ['EXPECTED'], proposal)
             target.unlink()
             deleted = model_command(root, "admit", "--work-id", "pilot")
             self.assertEqual(deleted.returncode, 1, deleted.stderr)
-            spec["schema"] = "ask-spec/v1"
+            spec["schema"] = "band-spec/v1"
             write_json(root, "specs/current/pilot.json", spec)
             created = model_command(root, "admit", "--work-id", "pilot")
             self.assertEqual(created.returncode, 0, created.stderr)

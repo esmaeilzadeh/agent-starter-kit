@@ -105,7 +105,7 @@ class AppTest(unittest.TestCase):
         self.assertEqual(total(2, 3), 5)
 PY
 cat > .agents/verification.yaml <<'YAML'
-schema: ask-checkplan/v1
+schema: band-checkplan/v1
 no_production_datastore: true
 adapters: []
 checks:

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-SCHEMA = "ask-inner-loop-state/v1"
+SCHEMA = "band-inner-loop-state/v1"
 
 
 class ProtocolViolation(RuntimeError):

@@ -1,5 +1,6 @@
 """Join captured task scopes to Engineering Model relationships."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 from .identities import execution_identity, product_identity
 from inner_loop.yaml_lite import parse_yaml
@@ -92,7 +93,7 @@ def build_workbench(snapshot, model, model_task_states, runtime_states=None):
     # V1 workbench views retain their historical criterion association. V2
     # scenarios select one canonical case, so criterion overlap cannot create
     # a concrete flow edge; only an explicit covers relation can do that.
-    if model.get("schema") != "ask-engineering-model/v2":
+    if not schema_matches(model.get("schema"), 'band-engineering-model/v2'):
         for case_id, test in test_definitions.items():
             scenario_ids_by_case.setdefault(case_id, set()).update(
                 scenario_id
@@ -146,7 +147,7 @@ def build_workbench(snapshot, model, model_task_states, runtime_states=None):
                                if isinstance(item, dict) and isinstance(item.get("id"), str)}
     task_rows = []
     for task_id, definition in sorted(task_definitions.items()):
-        is_v2 = model.get("schema") == "ask-engineering-model/v2"
+        is_v2 = schema_matches(model.get("schema"), 'band-engineering-model/v2')
         identity = (work_id, task_id)
         products = model_task_by_execution.get(identity, []) if is_v2 else []
         product_node = products[0] if len(products) == 1 else None
@@ -217,7 +218,7 @@ def build_workbench(snapshot, model, model_task_states, runtime_states=None):
                                if row.get("product_node_id") is not None}
     for task in model_task_states:
         task_id = task.get("id")
-        if model.get("schema") == "ask-engineering-model/v2":
+        if schema_matches(model.get("schema"), 'band-engineering-model/v2'):
             if task_id in bound_product_node_ids:
                 continue
         elif task_id in known_task_ids:
@@ -249,7 +250,7 @@ def build_workbench(snapshot, model, model_task_states, runtime_states=None):
             "model_status": task.get("status"), "readiness_status": task.get("status"),
             "readiness_blockers": task.get("blockers", []),
         }
-        if model.get("schema") == "ask-engineering-model/v2":
+        if schema_matches(model.get("schema"), 'band-engineering-model/v2'):
             row.update(product_identity=task.get("product_identity"),
                        execution_identity=task.get("execution_identity"),
                        identity_source="engineering-model",

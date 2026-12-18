@@ -102,7 +102,7 @@ def task_rows(projection: dict) -> list[dict]:
     nodes = {str(item.get("id")): item for item in projection.get("model", {}).get("nodes", [])}
     decisions = {identity: node for identity, node in nodes.items()
                  if node.get("type") == "decision"}
-    is_v2 = projection.get("model", {}).get("schema") == "ask-engineering-model/v2"
+    is_v2 = projection.get("model", {}).get("schema") == "band-engineering-model/v2"
     id_counts = {}
     for item in projected:
         identity = str(item.get("id"))

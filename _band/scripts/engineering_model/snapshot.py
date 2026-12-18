@@ -4,6 +4,7 @@ Filesystem capture is not an atomic filesystem transaction. Admission must
 validate these bytes and compare a fresh capture before publishing them.
 """
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 from dataclasses import dataclass
 from dataclasses import field
@@ -271,16 +272,16 @@ def capture(root, work_id, *, model_bytes=None, overrides=None):
             references[relative] = linked_references
         if not isinstance(linked, dict):
             continue
-        if linked.get("schema") == "ask-spec/v1":
+        if schema_matches(linked.get("schema"), 'band-spec/v1'):
             pending.add(str(Path(relative).with_suffix(".md")))
             feature = linked.get("feature_specification")
             if isinstance(feature, str):
                 pending.add(feature)
-        elif linked.get("schema") == "ask-feature-spec/v1":
+        elif schema_matches(linked.get("schema"), 'band-feature-spec/v1'):
             extended = linked.get("extends")
             if isinstance(extended, str):
                 pending.add(extended)
-        elif linked.get("schema") == "ask-test-plan/v1":
+        elif schema_matches(linked.get("schema"), 'band-test-plan/v1'):
             linked_id = linked.get("work_id")
             if isinstance(linked_id, str) and SLUG.fullmatch(linked_id):
                 pending.add(f"specs/current/{linked_id}.json")
@@ -363,13 +364,13 @@ def _looks_like_envelope(raw):
         value = decode(raw)
     except (UnicodeError, ValueError, TypeError):
         return False
-    return isinstance(value, dict) and value.get("schema") == "ask-workflow-envelope/v1"
+    return isinstance(value, dict) and schema_matches(value.get("schema"), 'band-workflow-envelope/v1')
 
 
 def _normalize_record(raw):
     """Decode legacy JSON or normalize one typed compact envelope."""
     value = decode(raw)
-    if not isinstance(value, dict) or value.get("schema") != "ask-workflow-envelope/v1":
+    if not isinstance(value, dict) or not schema_matches(value.get("schema"), 'band-workflow-envelope/v1'):
         return value, {}
     import sys
     workflow_refs_root = Path(__file__).resolve().parents[3] / ".agents" / "band"
@@ -381,7 +382,7 @@ def _normalize_record(raw):
         raise ValueError("compact input codec is unavailable") from exc
     normalized = normalize_envelope(value)
     payload = normalized["payload"]
-    if (not isinstance(payload, dict) or payload.get("schema") != normalized["schema"]):
+    if (not isinstance(payload, dict) or not schema_matches(payload.get("schema"), normalized["schema"])):
         raise ValueError("compact payload schema does not match its normalized document")
     return payload, normalized["references"]
 

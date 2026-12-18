@@ -92,7 +92,7 @@ When that TaskGraph file exists, follow `.agents/band/task-loop.md` and run `./b
 
 One committing writer. Done when the current task is `integrated`, `blocked`, or `escalated`.
 
-Future submissions use candidate-bound `ask-task-result/v2`. After committing the candidate, emit its work/task/base/candidate identity and TDD history or typed exemption. Follow `_band/docs/inner-loop-evidence.md` for the result format and coordinator-recorded review. Integration executes the candidate CheckPlan; worker-reported green fields alone cannot advance state.
+Future submissions use candidate-bound `band-task-result/v2`. After committing the candidate, emit its work/task/base/candidate identity and TDD history or typed exemption. Follow `_band/docs/inner-loop-evidence.md` for the result format and coordinator-recorded review. Integration executes the candidate CheckPlan; worker-reported green fields alone cannot advance state.
 
 ## E2E
 

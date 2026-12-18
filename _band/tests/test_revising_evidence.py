@@ -221,7 +221,7 @@ class EvidenceIdentityTests(unittest.TestCase):
                      "source_sha": source, "exit_code": 0 if outcome == "passed" else 1,
                      "collection_status": "ok", "output_artifact": artifact,
                      "output_digest": output_digest}
-        report = {"schema": "ask-test-results/v1", "run_id": run_id,
+        report = {"schema": "band-test-results/v1", "run_id": run_id,
                   "candidate_sha": candidate, "spec_digest": "spec-1",
                   "plan_digest": plan_digest, "scope": "task", "task_id": "task-1",
                   "recorded_at": recorded_at, "executions": [execution], "cases": [case]}
@@ -395,7 +395,7 @@ class EvidenceIdentityTests(unittest.TestCase):
         self.assertEqual(tampered_log["status"], "invalid", tampered_log)
         self.assertIn("execution log", " ".join(tampered_log["completion"]["errors"]))
 
-        consumer.git("update-ref", "-d", "refs/ask/accepted-tests/w")
+        consumer.git("update-ref", "-d", "refs/band/accepted-tests/w")
         missing_authority = inspect(consumer.root, "w")
         self.assertEqual(missing_authority["status"], "unavailable", missing_authority)
         self.assertFalse(missing_authority["current_completion"])

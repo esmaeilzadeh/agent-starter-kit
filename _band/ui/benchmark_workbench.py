@@ -47,7 +47,7 @@ def structural_workload(task_count: int) -> dict:
         (root / f"work/{work_id}/inner-loop").mkdir(parents=True)
         (root / "specs/current").mkdir(parents=True)
         (root / "tests").mkdir()
-        spec = {"schema": "ask-spec/v1", "work_id": work_id, "revision": 1,
+        spec = {"schema": "band-spec/v1", "work_id": work_id, "revision": 1,
                 "criteria": [{"id": "C1", "given": "Input", "when": "Rendered",
                               "then": ["Output"], "verification_mode": "tests"}]}
         spec_bytes = json.dumps(spec, sort_keys=True).encode()
@@ -55,7 +55,7 @@ def structural_workload(task_count: int) -> dict:
         (root / f"specs/current/{work_id}.md").write_text("# Structural workload\n", encoding="utf-8")
         spec_digest = hashlib.sha256(json.dumps(
             spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-        plan = {"schema": "ask-test-plan/v1", "work_id": work_id, "spec_digest": spec_digest,
+        plan = {"schema": "band-test-plan/v1", "work_id": work_id, "spec_digest": spec_digest,
                 "obligations": [{"criterion_id": "C1", "required_types": ["unit"]}],
                 "runners": [{"id": "scale", "adapter": "unittest",
                              "argv": ["python3", "-m", "unittest", "test_scale"]}],
@@ -69,7 +69,7 @@ def structural_workload(task_count: int) -> dict:
         ]
         edges = [{"type": "contains", "source": "purpose", "target": "requirement"},
                  {"type": "contains", "source": "requirement", "target": "scenario"}]
-        graph_lines = ["schema: ask-inner-loop-tasks/v1", f"work_id: {work_id}", "tasks:"]
+        graph_lines = ["schema: band-inner-loop-tasks/v1", f"work_id: {work_id}", "tasks:"]
         source_paths = []
         for index in range(task_count):
             task_id, test_id, case_node = f"task-{index:04d}", f"TEST-{index:04d}", f"case-{index:04d}"
@@ -95,7 +95,7 @@ def structural_workload(task_count: int) -> dict:
                 "scenario": {"given": "Input", "when": "Rendered", "then": ["Output"]},
                 "expected_assertions": [{"criterion_id": "C1", "checks": ["Output"]}],
             })
-        model = {"schema": "ask-engineering-model/v1", "work_id": work_id, "revision": 1,
+        model = {"schema": "band-engineering-model/v1", "work_id": work_id, "revision": 1,
                  "nodes": nodes, "edges": edges}
         docs = {
             f"work/{work_id}/engineering-model.json": json.dumps(model, sort_keys=True).encode(),

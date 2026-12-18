@@ -318,7 +318,7 @@ supporting requirement was removed.
 ### Authority and identity
 
 Contract references resolve through the existing coordinator-owned
-`refs/ask/accepted-tests/<work-id>` authority and its retained accepted history.
+`refs/band/accepted-tests/<work-id>` authority and its retained accepted history.
 Candidate-controlled JSON and short aliases cannot authorize new obligations,
 change accepted content, or supply independent review decisions. Run and review
 references retain the existing coordinator registration requirements.

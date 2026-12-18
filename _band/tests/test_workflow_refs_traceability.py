@@ -55,7 +55,7 @@ class ReferenceTests(unittest.TestCase):
             intent = work / "intent.md"
             intent.write_bytes(b"# Approved intent\n\nUse numeric references.\n")
             record = {
-                "schema": "ask-intent-confirmation/v2",
+                "schema": "band-intent-confirmation/v2",
                 "work_id": "example",
                 "scope": "complete-intent-and-assumptions",
                 "prompt": "Do you approve the complete intent and every listed assumption as written?",
@@ -78,10 +78,10 @@ class ReferenceTests(unittest.TestCase):
                                   "example/v1", context)
         reordered = json.dumps({"references": {}, "payload": {"items": [{"value": 4, "name": "n"}]},
                                 "context": {"type": "spec", "owner": "team"},
-                                "payload_schema": "example/v1", "schema": "ask-workflow-envelope/v1"})
+                                "payload_schema": "example/v1", "schema": "band-workflow-envelope/v1"})
         self.assertEqual(normalize_envelope(encoded), normalize_envelope(reordered))
         with self.assertRaises(EnvelopeError):
-            normalize_envelope({"schema": "ask-workflow-envelope/v1",
+            normalize_envelope({"schema": "band-workflow-envelope/v1",
                                 "payload_schema": "example/v1", "context": context,
                                 "references": {}})
 

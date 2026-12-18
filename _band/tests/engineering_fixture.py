@@ -25,7 +25,7 @@ def referenced_model(root):
     model["nodes"].append({"id": "requirement", "type": "requirement", "title": "Requirement",
                            "lifecycle": "active", "reference": {"path": "specs/current/pilot.json", "id": "P-001"}})
     model["edges"].append({"type": "contains", "source": "purpose", "target": "requirement"})
-    spec = {"schema": "ask-spec/v1", "work_id": "pilot", "revision": 1,
+    spec = {"schema": "band-spec/v1", "work_id": "pilot", "revision": 1,
             "criteria": [{"id": "P-001", "given": "Valid input", "when": "Validate", "then": ["Accept"],
                           "verification_mode": "tests"}]}
     write_json(root, "specs/current/pilot.json", spec)
@@ -36,7 +36,7 @@ def referenced_model(root):
 
 def decision_model():
     return {
-        "schema": "ask-engineering-model/v1", "work_id": "pilot", "revision": 1,
+        "schema": "band-engineering-model/v1", "work_id": "pilot", "revision": 1,
         "nodes": [
             {"id": "purpose", "type": "intent", "title": "Purpose", "lifecycle": "active"},
             {"id": "choice", "type": "decision", "title": "Choose", "lifecycle": "open",
@@ -64,7 +64,7 @@ def workbench_model(root):
         {"type": "contains", "source": "requirement", "target": "scenario"},
         {"type": "covers", "source": "case", "target": "scenario"},
     ])
-    plan = {"schema": "ask-test-plan/v1", "work_id": "pilot",
+    plan = {"schema": "band-test-plan/v1", "work_id": "pilot",
         "spec_digest": hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
         "obligations": [{"criterion_id": "P-001", "required_types": ["unit"]}],
         "runners": [{"id": "fixture", "adapter": "unittest", "argv": ["python3", "-m", "unittest", "test_fixture"]}],
@@ -79,7 +79,7 @@ def workbench_model(root):
     task_graph = Path(root) / "work/pilot/inner-loop/tasks.yaml"
     task_graph.parent.mkdir(parents=True, exist_ok=True)
     task_graph.write_text(
-        "schema: ask-inner-loop-tasks/v1\n"
+        "schema: band-inner-loop-tasks/v1\n"
         "work_id: pilot\n"
         "tasks:\n"
         "  - id: build\n"
@@ -135,7 +135,7 @@ def evidence_workbench():
             {"type": "covers", "source": "case", "target": "scenario"},
         ])
         consumer.write("specs/current/w.md", "# Uppercase specification\n")
-        consumer.write("specs/current/other.json", json.dumps({"schema": "ask-spec/v1", "work_id": "other",
+        consumer.write("specs/current/other.json", json.dumps({"schema": "band-spec/v1", "work_id": "other",
             "revision": 1, "criteria": [{"id": "O1", "given": "Given another input",
             "when": "When inspected", "then": ["Show the second behavior"],
             "verification_mode": "tests"}]}))

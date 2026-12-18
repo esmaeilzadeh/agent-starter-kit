@@ -1,5 +1,6 @@
 """One policy evaluator for Verify, integration, acceptance and result recording."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 from pathlib import Path
 import json
 import subprocess
@@ -38,7 +39,7 @@ def evaluate_completion(contracts, review, executions, trusted_context):
     scope=trusted_context.get('scope','workstream');task_id=trusted_context.get('task_id')
     errors=[];missing=[];rows=[];artifacts=[]
     spec=contracts['spec'];plan=contracts['plan'];pin=contracts['pin'];work_id=spec['work_id']
-    report={'schema':'ask-completion/v1','status':'fail','scope':scope,'task_id':task_id,'candidate_sha':sha,
+    report={'schema':'band-completion/v1','status':'fail','scope':scope,'task_id':task_id,'candidate_sha':sha,
             'input_digests':{'spec':digest(spec),'plan':digest(plan),'accepted':digest(pin),'review':digest(review),'executions':digest(executions)},
             'criterion_evidence':rows,'missing_evidence':missing,'errors':errors,'execution_artifacts':artifacts}
     try:
@@ -56,7 +57,7 @@ def evaluate_completion(contracts, review, executions, trusted_context):
         selected=scoped_tests(plan,scope,task_id)
         selected_ids=[t['id'] for t in selected]
         sources=source_digests(root,sha,plan,None if scope=='workstream' else selected_ids)
-        if (not isinstance(review,dict) or review.get('schema')!='ask-recorded-test-review/v1'
+        if (not isinstance(review,dict) or not schema_matches(review.get('schema'), 'band-recorded-test-review/v1')
             or review.get('candidate_sha')!=sha or review.get('contract_digest')!=digest(pin)
             or review.get('policy')!=POLICY or review.get('policy_digest')!=pin['policy_digest']
             or review.get('review_digest')!=digest(review.get('review'))
@@ -132,7 +133,7 @@ def evaluate_completion(contracts, review, executions, trusted_context):
                                                    adoption_context=adoption_context if adopted_early_red else None)
                 report_adapter=file_digest_bytes(read_at(root,execution_report['candidate_sha'],
                     '.agents/band/verification/traceability/unittest_runner.py'))
-            if (execution_report.get('schema')!='ask-test-results/v1'
+            if (not schema_matches(execution_report.get('schema'), 'band-test-results/v1')
                 or (not historical_decision and (execution_report.get('spec_digest')!=digest(spec)
                     or execution_report.get('plan_digest')!=digest(plan)))
                 or execution_report.get('runner_identity')!={'capability':CAPABILITY,'adapter_digest':report_adapter}):errors.append(f'{run_id}: stale contracts or runner')

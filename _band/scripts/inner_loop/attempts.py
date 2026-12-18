@@ -1,5 +1,6 @@
 """Coordinator-controlled task attempt transitions."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import copy
 import fcntl
@@ -13,7 +14,7 @@ from inner_loop.state import ProtocolViolation, state_transaction
 
 
 def accepted_plan_ref(root: Path, work_id: str) -> str:
-    ref = f"refs/ask/accepted-tests/{work_id}"
+    ref = f"refs/band/accepted-tests/{work_id}"
     proc = subprocess.run(["git", "rev-parse", "--verify", ref], cwd=root,
                           capture_output=True, text=True)
     if proc.returncode:
@@ -83,14 +84,14 @@ def _reviewed_reconciliation(root: Path, work_id: str, task_id: str, doc: dict):
         record = json.loads(raw)
     except (OSError, ValueError) as exc:
         raise ProtocolViolation(f"attempt reconciliation is unreadable: {exc}") from exc
-    if not isinstance(record, dict) or record.get("schema") != "ask-inner-loop-reconciliation/v1":
+    if not isinstance(record, dict) or not schema_matches(record.get("schema"), 'band-inner-loop-reconciliation/v1'):
         raise ProtocolViolation("attempt reconciliation has an unsupported schema")
     pin_ref = accepted_plan_ref(root, work_id)
     pin_digest = accepted_plan_digest(root, work_id)
     head = subprocess.run(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=root,
                           capture_output=True, text=True)
     checkpoint = subprocess.run(
-        ["git", "rev-parse", "--verify", f"refs/ask/inner-loop/{work_id}"], cwd=root,
+        ["git", "rev-parse", "--verify", f"refs/band/inner-loop/{work_id}"], cwd=root,
         capture_output=True, text=True,
     )
     expected = {

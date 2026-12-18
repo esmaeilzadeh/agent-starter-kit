@@ -39,12 +39,12 @@ class IntegrationTests(unittest.TestCase):
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         self.write(".gitignore", "work/w/inner-loop/state.*\nwork/w/inner-loop/results/\nwork/w/inner-loop/evidence/\n")
-        self.write(".agents/verification.yaml", "schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n  - id: required\n    tier: mandatory\n    command: 'true'\n")
+        self.write(".agents/verification.yaml", "schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n  - id: required\n    tier: mandatory\n    command: 'true'\n")
         source = Path(__file__).resolve().parents[2] / ".agents/band/verification"
         shutil.copytree(source, self.root / ".agents/band/verification",
                         ignore=shutil.ignore_patterns("__pycache__"))
         self.write("_band/policies/delegation.md", "Coordinator delegates review to an identified review agent.\n")
-        self.write("work/w/inner-loop/tasks.yaml", "schema: ask-inner-loop-tasks/v1\nwork_id: w\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [src/**]\n  - id: b\n    depends_on: [a]\n    owned_paths: [src/**]\n")
+        self.write("work/w/inner-loop/tasks.yaml", "schema: band-inner-loop-tasks/v1\nwork_id: w\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [src/**]\n  - id: b\n    depends_on: [a]\n    owned_paths: [src/**]\n")
         self.write("src/value", "base\n")
         seed_traceability(self.root,"w")
         self.commit("base")
@@ -55,7 +55,7 @@ class IntegrationTests(unittest.TestCase):
         self.commit("candidate")
         self.candidate = self.git("rev-parse", "HEAD")
         self.result = {
-            "schema": "ask-task-result/v2", "work_id": "w", "task_id": "a",
+            "schema": "band-task-result/v2", "work_id": "w", "task_id": "a",
             "base_sha": self.base, "candidate_sha": self.candidate,
             "tdd": {"seam": "src", "red": {"command": "test", "output": "FAIL", "exit_code": 1},
                     "green": {"command": "test", "output": "PASS", "exit_code": 0}},
@@ -86,7 +86,7 @@ class IntegrationTests(unittest.TestCase):
                              "work/w/inner-loop/evidence/review.md", **options)
 
     def check(self, command=None):
-        content = "schema: ask-checkplan/v1\nno_production_datastore: true\n"
+        content = "schema: band-checkplan/v1\nno_production_datastore: true\n"
         if command is not None:
             content += f"checks:\n  - id: required\n    tier: mandatory\n    command: {json.dumps(command)}\n"
         self.write(".agents/verification.yaml", content)

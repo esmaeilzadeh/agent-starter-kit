@@ -15,6 +15,7 @@ mkdir -p _band/scripts specs/current work/demo
 cp "$ROOT/_band/scripts/check-clean-worktree.sh" _band/scripts/
 cp "$ROOT/_band/scripts/check-workstream.sh" _band/scripts/
 cp "$ROOT/_band/scripts/intent-confirmation.py" _band/scripts/
+cp "$ROOT/_band/scripts/schema_ids.py" _band/scripts/
 cp -r "$ROOT/_band/scripts/engineering_model" _band/scripts/
 cp -r "$ROOT/_band/scripts/inner_loop" _band/scripts/
 mkdir -p .agents
@@ -79,7 +80,7 @@ fi
 
 python3 _band/scripts/intent-confirmation.py confirm --root "$TMP" --work-id demo \
   --choice approve
-python3 -c 'import json; c=json.load(open("work/demo/intent-confirmation.json")); assert c["schema"] == "ask-intent-confirmation/v2" and c["human_choice"] == "approve"'
+python3 -c 'import json; c=json.load(open("work/demo/intent-confirmation.json")); assert c["schema"] == "band-intent-confirmation/v2" and c["human_choice"] == "approve"'
 git add . && git commit -qm 'record submitted approval choice'
 ./_band/scripts/check-workstream.sh demo >/dev/null
 

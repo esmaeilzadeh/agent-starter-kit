@@ -48,7 +48,7 @@ class EvidenceTests(unittest.TestCase):
                      'assessment':'Both original assertions remain represented by the reviewed stronger assertion.'}
                     for index,letter in enumerate(('a','b'))],
                 'additional_current_assertions':[]})
-        continuity={'schema':'ask-early-red-continuity/v1','work_id':'client-security-hardening',
+        continuity={'schema':'band-early-red-continuity/v1','work_id':'client-security-hardening',
             'task_id':'CSH-10','run_id':'01ba1187a3584c9184579b9af66fdc07',
             'candidate_sha':'371e4a5741f34afb0b2c37401fc847dc14309664',
             'original_plan_digest':digest(plan),'original_spec_digest':digest(spec),
@@ -68,22 +68,22 @@ class EvidenceTests(unittest.TestCase):
                     'adopted-candidate',continuity,decisions)
     def test_adoption_continuity_survives_later_checkpoint_descendants(self):
         from inner_loop.checkpoint import read_checkpoint
-        continuity={'schema':'ask-early-red-continuity/v1'}
+        continuity={'schema':'band-early-red-continuity/v1'}
         continuity_sha=hashlib.sha256(json.dumps(continuity,sort_keys=True,
             separators=(',',':')).encode()).hexdigest()
-        proposal={'schema':'ask-recovery-adoption-proposal/v1','work_id':'w','branch':'agent/w',
+        proposal={'schema':'band-recovery-adoption-proposal/v1','work_id':'w','branch':'agent/w',
             'source_head':'source','source_tree':'tree',
             'checkpoint_commit':'prior','observed_revision':0,
             'early_red_continuity':continuity,'early_red_continuity_sha256':continuity_sha}
         proposal_digest=hashlib.sha256(json.dumps(proposal,sort_keys=True,
             separators=(',',':')).encode()).hexdigest()
-        review={'schema':'ask-recovery-adoption-review/v1','decision':'APPROVED',
+        review={'schema':'band-recovery-adoption-review/v1','decision':'APPROVED',
             'reviewer':'gpt-6.1-sol (medium)','reviewer_model':'gpt-6.1-sol','reviewer_effort':'medium',
             'recorded_by':'coordinator','scope':'exact-recovery-adoption',
             'proposal_sha256':proposal_digest,'candidate_sha':'source',
             'early_red_continuity_sha256':continuity_sha}
         proposal_raw=json.dumps(proposal).encode();review_raw=json.dumps(review).encode()
-        receipt={'schema':'ask-recovery-adoption-receipt/v1','proposal_sha256':proposal_digest,
+        receipt={'schema':'band-recovery-adoption-receipt/v1','proposal_sha256':proposal_digest,
             'review_sha256':hashlib.sha256(review_raw).hexdigest(),
             'proposal_path':'work/w/inner-loop/evidence/proposal.json',
             'review_path':'work/w/inner-loop/evidence/review.json',

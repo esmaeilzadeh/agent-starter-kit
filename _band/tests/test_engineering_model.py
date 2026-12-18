@@ -179,11 +179,19 @@ class ModelEditTests(unittest.TestCase):
 
 
 class ModelValidationTests(unittest.TestCase):
+    def test_previous_ask_schema_remains_readable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            model = decision_model()
+            self.assertEqual(validate(model, root, "pilot"), [])
+            model["schema"] = "ask-engineering-model/v1"
+            self.assertEqual(validate(model, root, "pilot"), [])
+
     def test_valid_broad_model_and_external_refs(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_json(root, "specs/current/pilot.json", {
-                "schema": "ask-spec/v1", "work_id": "pilot", "revision": 1,
+                "schema": "band-spec/v1", "work_id": "pilot", "revision": 1,
                 "criteria": [
                     {"id": "REQ-1", "given": "A request", "when": "Processed", "then": ["It succeeds"]},
                     {"id": "SCN-1", "given": "A scenario", "when": "Run", "then": ["It is covered"]},
@@ -196,7 +204,7 @@ class ModelValidationTests(unittest.TestCase):
             write_json(root, "evidence/run.json", {"status": "available"})
 
             model = {
-                "schema": "ask-engineering-model/v1", "work_id": "pilot", "revision": 1,
+                "schema": "band-engineering-model/v1", "work_id": "pilot", "revision": 1,
                 "nodes": [
                     {"id": "purpose", "type": "intent", "title": "Purpose", "lifecycle": "active"},
                     {"id": "delivery", "type": "feature", "title": "Delivery", "lifecycle": "active"},
@@ -260,7 +268,7 @@ class ModelValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             base = {
-                "schema": "ask-engineering-model/v1", "work_id": "pilot", "revision": 1,
+                "schema": "band-engineering-model/v1", "work_id": "pilot", "revision": 1,
                 "nodes": [
                     {"id": "purpose", "type": "intent", "title": "Purpose", "lifecycle": "active"},
                     {"id": "delivery", "type": "feature", "title": "Delivery", "lifecycle": "active"},
@@ -364,7 +372,7 @@ class ModelValidationTests(unittest.TestCase):
             write_json(root, "specs/current/pilot.json", spec)
             write_json(root, "work/pilot/engineering-model.json", model)
             write_json(root, "docs/feature.json", {
-                "schema": "ask-feature-spec/v1", "id": "feature", "status": "CURRENT",
+                "schema": "band-feature-spec/v1", "id": "feature", "status": "CURRENT",
                 "extends": "../outside.json",
             })
             feature_errors = capture(root, "pilot").diagnostics(root)
@@ -488,7 +496,7 @@ class ProjectionTests(unittest.TestCase):
             source.parent.mkdir(parents=True)
             source.write_text("def validate(): pass\n", encoding="utf-8")
             write_json(root, "work/pilot/test-plan.json", {
-                "schema": "ask-test-plan/v1", "work_id": "pilot",
+                "schema": "band-test-plan/v1", "work_id": "pilot",
                 "spec_digest": digest(_spec),
                 "obligations": [{"criterion_id": "P-001", "required_types": ["unit"]}],
                 "runners": [{"id": "fixture-runner", "adapter": "unittest",

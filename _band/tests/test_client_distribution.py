@@ -30,7 +30,7 @@ class ClientTests(unittest.TestCase):
         pins_path = ROOT / "_band/skills/dependency-pins.json"
         self.assertTrue(pins_path.is_file(), "reviewed dependency pin record is missing")
         pins = json.loads(pins_path.read_text(encoding="utf-8"))
-        self.assertEqual(pins["schema"], "ask-dependency-pins/v1")
+        self.assertEqual(pins["schema"], "band-dependency-pins/v1")
 
         manifest = ROOT / "_band/skills/manifest.yaml"
         entries: dict[str, dict[str, str]] = {}

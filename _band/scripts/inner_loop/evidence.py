@@ -4,6 +4,7 @@ Repository write access is not an authentication boundary. Workers submit histor
 only coordinator operations record review decisions and execute integration checks.
 """
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 from dataclasses import dataclass
 import hashlib
@@ -116,8 +117,8 @@ def read_candidate(root: Path, work_id: str, task_id: str, doc: dict) -> Candida
         result = json.loads(raw)
     except (OSError, ValueError) as exc:
         raise NotIntegrable(f'missing or invalid TaskResult {path}: {exc}') from exc
-    if not isinstance(result, dict) or result.get('schema') != 'ask-task-result/v2':
-        raise NotIntegrable('integration requires TaskResult ask-task-result/v2')
+    if not isinstance(result, dict) or not schema_matches(result.get('schema'), 'band-task-result/v2'):
+        raise NotIntegrable('integration requires TaskResult band-task-result/v2')
     if result.get('work_id') != work_id:
         raise NotIntegrable('TaskResult work_id mismatch')
     if result.get('task_id') != task_id:
@@ -154,7 +155,7 @@ def _check_user_process_waiver(result: dict, exemption: dict, *, root: Path,
     if exemption.get('authorization_sha256') != digest(raw):
         raise NotIntegrable('process waiver authorization artifact digest mismatch')
     if (not isinstance(authorization, dict)
-            or authorization.get('schema') != 'ask-task-process-waiver/v1'
+            or not schema_matches(authorization.get('schema'), 'band-task-process-waiver/v1')
             or authorization.get('work_id') != work_id
             or authorization.get('task_id') != task_id
             or authorization.get('candidate_sha') != candidate_sha
@@ -240,7 +241,7 @@ def _validate_adopted_early_red_result(result: dict, root: Path | None,
         red = result['tdd']['red']
         reference = red.get('continuity_receipt')
         expected_reference = {
-            'schema': 'ask-early-red-continuity-reference/v1',
+            'schema': 'band-early-red-continuity-reference/v1',
             'run_id': continuity['run_id'],
             'candidate_sha': continuity['candidate_sha'],
             'report_digest': continuity['report_digest'],
@@ -323,7 +324,7 @@ def _execution_row(root: Path, work_id: str, task_id: str, run_id: str,
         report = json.loads(report_raw)
     except (OSError, ValueError) as exc:
         raise NotIntegrable(f'complete traceability report is unavailable: {exc}') from exc
-    if (not isinstance(report, dict) or report.get('schema') != 'ask-test-results/v1'
+    if (not isinstance(report, dict) or not schema_matches(report.get('schema'), 'band-test-results/v1')
             or report.get('run_id') != run_id or report.get('scope') != 'task'
             or report.get('task_id') != task_id):
         raise NotIntegrable('migration_required/incomplete: traceability report identity/schema does not match the selected task/run')
@@ -404,7 +405,7 @@ def _execution_row(root: Path, work_id: str, task_id: str, run_id: str,
         {runners[test['runner_id']]['adapter'] for test in expected}, pinned_runner_hash)
     runner_identity = report.get('runner_identity')
     if (not isinstance(runner_identity, dict)
-            or runner_identity.get('capability') != 'ask-traceability/v1'
+            or not schema_matches(runner_identity.get('capability'), 'band-traceability/v1')
             or runner_identity.get('adapter_digest') != expected_adapter_digest):
         raise NotIntegrable('traceability runner differs from the task-base pinned runner')
 
@@ -556,7 +557,7 @@ def validate_task_verification_report(root: Path, work_id: str, task_id: str,
 
     reference = candidate.result.get('verification_report')
     if (not isinstance(reference, dict)
-            or reference.get('schema') != 'ask-task-verification-report/v1'
+            or not schema_matches(reference.get('schema'), 'band-task-verification-report/v1')
             or reference.get('candidate_sha') != candidate.identity['candidate_sha']):
         raise NotIntegrable('TaskResult verification_report identity/schema mismatch')
     run_id = reference.get('run_id')
@@ -581,7 +582,7 @@ def validate_task_verification_report(root: Path, work_id: str, task_id: str,
             or report.get('candidate_sha') != candidate.identity['candidate_sha']):
         raise NotIntegrable('TaskResult verification_report is not a final Green for this candidate')
     return report, row, {
-        'schema': 'ask-task-verification-report/v1',
+        'schema': 'band-task-verification-report/v1',
         'candidate_sha': candidate.identity['candidate_sha'],
         'run_id': run_id,
         'report_path': expected_path,
@@ -609,7 +610,7 @@ def verification_report_receipt(root: Path, work_id: str, task_id: str,
             'evidence': execution['output_artifact'],
             'output_digest': execution['output_digest'],
         })
-    evidence = dict(candidate.identity, schema='ask-integration-evidence/v1',
+    evidence = dict(candidate.identity, schema='band-integration-evidence/v1',
                     result='pass', result_digest=candidate.result_digest,
                     checks=checks, tree_sha=git(root, 'rev-parse',
                                                 f"{candidate.identity['candidate_sha']}^{{tree}}"),
@@ -744,7 +745,7 @@ def preflight_run(root: Path, work_id: str, task_id: str, run_id: str) -> dict:
     if not isinstance(rows, list) or rows.count(row) != 1:
         raise NotIntegrable('preflight run is missing or conflicting in the execution ledger')
     return {
-        'schema': 'ask-inner-loop-preflight/v1', 'status': 'valid', 'read_only': True,
+        'schema': 'band-inner-loop-preflight/v1', 'status': 'valid', 'read_only': True,
         'work_id': work_id, 'task_id': task_id, 'run_id': run_id,
         'phase': row['phase'], 'candidate_sha': row['candidate_sha'],
         'spec_digest': row['spec_digest'], 'plan_digest': row['plan_digest'],
@@ -857,7 +858,7 @@ def snapshot_runner(root: Path, base_sha: str, destination: Path) -> tuple[Path,
 
 def _pinned_cr3_verifier_sources(root: Path, work_id: str) -> dict:
     """Read the accepted verifier pin from Git before importing verifier code."""
-    authority_ref = f'refs/ask/accepted-tests/{work_id}'
+    authority_ref = f'refs/band/accepted-tests/{work_id}'
     try:
         authority_commit = git(root, 'rev-parse', '--verify', authority_ref)
         pin = json.loads(git(root, 'show', f'{authority_commit}:accepted.json'))
@@ -866,7 +867,7 @@ def _pinned_cr3_verifier_sources(root: Path, work_id: str) -> dict:
     review = pin.get('plan_review') if isinstance(pin, dict) else None
     migration = review.get('coordinator_migration') if isinstance(review, dict) else None
     if (not isinstance(pin, dict)
-            or pin.get('schema') != 'ask-accepted-tests/v1'
+            or not schema_matches(pin.get('schema'), 'band-accepted-tests/v1')
             or pin.get('work_id') != work_id
             or pin.get('plan_review_digest') != canonical_digest(review)
             or not isinstance(migration, dict)):
@@ -934,7 +935,7 @@ def _authorized_cr3_migration(root: Path, candidate: Candidate) -> dict:
         or migration.get('original_base_sha')!=identity['base_sha']
         or migration.get('p1_spec_digest')!=pin.get('spec_digest')
         or migration.get('p1_plan_digest')!=pin.get('plan_digest')
-        or migration.get('integration_output_schema')!='ask-integration-evidence/v1'):
+        or not schema_matches(migration.get('integration_output_schema'), 'band-integration-evidence/v1')):
         raise NotIntegrable('accepted P1 coordinator migration binding is incomplete or stale')
     head=git(root,'rev-parse','HEAD')
     coordinator_tree=git(root,'rev-parse',f"{migration['coordinator_sha']}^{{tree}}")
@@ -1044,7 +1045,7 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
     directory = root / 'work' / identity['work_id'] / 'inner-loop' / 'evidence'
     directory.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='verify-', dir=directory))
-    report = dict(identity, schema='ask-integration-evidence/v1', result='fail',
+    report = dict(identity, schema='band-integration-evidence/v1', result='fail',
                   result_digest=candidate.result_digest, checks=[], traceability_run_ids=[],
                   evidence_path=str((out / 'verification.json').relative_to(root)),
                   log_path=str((out / 'output.log').relative_to(root)))
@@ -1084,7 +1085,7 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
                             capability=ast.literal_eval(statement.value)
                 except (SyntaxError,ValueError):
                     capability=None
-            if capability!='ask-traceability/v1':
+            if not schema_matches(capability, 'band-traceability/v1'):
                 raise NotIntegrable('migration_required: pinned runner has no supported traceability capability')
             checkout = Path(tmp) / 'checkout'
             git(root, 'worktree', 'add', '--detach', str(checkout), identity['candidate_sha'])
@@ -1113,7 +1114,7 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
                     raise NotIntegrable('malformed candidate check results')
                 report['checks'] = checks
                 identities = lambda cs: [(c.get('id', c.get('command')), c.get('tier', 'mandatory'), c.get('command')) for c in cs]
-                if (proc.returncode != 0 or executed.get('schema') != 'ask-verify-result/v1'
+                if (proc.returncode != 0 or not schema_matches(executed.get('schema'), 'band-verify-result/v1')
                         or executed.get('commit_sha') != identity['candidate_sha']
                         or executed.get('result') != 'pass' or identities(checks) != identities(expected)
                         or any(type(c.get('exit_code')) is not int or c['exit_code'] != 0
@@ -1158,7 +1159,7 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
                         run = json.loads(run_path.read_bytes())
                     except (OSError, ValueError) as exc:
                         raise NotIntegrable('completion receipt names an unavailable run report') from exc
-                    if (not isinstance(run, dict) or run.get('schema') != 'ask-test-results/v1'
+                    if (not isinstance(run, dict) or not schema_matches(run.get('schema'), 'band-test-results/v1')
                             or run.get('run_id') != parts[4]):
                         raise NotIntegrable('completion receipt names an invalid run report')
                     # Completion retains historical proof from other tasks as

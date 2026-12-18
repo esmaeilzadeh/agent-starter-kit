@@ -153,7 +153,7 @@ class EntrypointTests(unittest.TestCase):
         self.require_fail(c.command('check-workstream','w','--acceptance'))
         self.require_pass(c.command('inner-loop','run','w'))
         state=json.loads((c.root/'work/w/inner-loop/state.json').read_text())
-        c.write('work/w/inner-loop/results/a.json',{'schema':'ask-task-result/v2','work_id':'w','task_id':'a','base_sha':state['tasks']['a']['base_sha'],'candidate_sha':c.sha,'tdd':{'seam':'public render','red':{'command':'test','exit_code':1,'output':'AssertionError'},'green':{'command':'test','exit_code':0,'output':'OK'}},'exemption':None})
+        c.write('work/w/inner-loop/results/a.json',{'schema':'band-task-result/v2','work_id':'w','task_id':'a','base_sha':state['tasks']['a']['base_sha'],'candidate_sha':c.sha,'tdd':{'seam':'public render','red':{'command':'test','exit_code':1,'output':'AssertionError'},'green':{'command':'test','exit_code':0,'output':'OK'}},'exemption':None})
         c.write('work/w/inner-loop/evidence/review.md','Fixture reviewer approves task boundary.\n')
         self.require_pass(c.command('inner-loop','record-review','w','a','--reviewer','fixture-reviewer','--evidence','work/w/inner-loop/evidence/review.md'))
         self.require_fail(c.command('inner-loop','run','w'))
@@ -192,7 +192,7 @@ class EntrypointTests(unittest.TestCase):
         for phase,report in [('red',c.red),('green',c.green)]:
             execution=report['executions'][0]
             history[phase]={'command':'python3 -m unittest test_app','exit_code':execution['exit_code'],'output':(c.root/execution['output_artifact']).read_text()}
-        c.write('work/w/inner-loop/results/a.json',{'schema':'ask-task-result/v2','work_id':'w','task_id':'a','base_sha':state['tasks']['a']['base_sha'],'candidate_sha':c.sha,'tdd':dict(history,seam='public render and separate CLI process'),'exemption':None})
+        c.write('work/w/inner-loop/results/a.json',{'schema':'band-task-result/v2','work_id':'w','task_id':'a','base_sha':state['tasks']['a']['base_sha'],'candidate_sha':c.sha,'tdd':dict(history,seam='public render and separate CLI process'),'exemption':None})
         c.write('work/w/inner-loop/evidence/review.md','Independent fixture reviewer approves exact task boundary.\n')
         self.require_pass(c.command('inner-loop','record-review','w','a','--reviewer','fixture-reviewer','--evidence','work/w/inner-loop/evidence/review.md'))
         self.require_pass(c.command('inner-loop','run','w'))

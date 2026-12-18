@@ -5,7 +5,7 @@ Task lifecycle and finding classification are defined in
 that support that lifecycle.
 
 This is the operating contract for future inner-loop results. Historical
-`ask-task-result/v1` files remain review records; the runner refuses them for
+`band-task-result/v1` files remain review records; the runner refuses them for
 new integrations. Implementation: `_band/scripts/inner_loop/`.
 
 ## Worker submission
@@ -16,7 +16,7 @@ The worker commits its source changes, then writes
 
 ```json
 {
-  "schema": "ask-task-result/v2",
+  "schema": "band-task-result/v2",
   "work_id": "example",
   "task_id": "docs",
   "base_sha": "<full recorded task base commit>",
@@ -39,7 +39,7 @@ runner:
 
 ```json
 "verification_report": {
-  "schema": "ask-task-verification-report/v1",
+  "schema": "band-task-verification-report/v1",
   "candidate_sha": "<same full task candidate commit>",
   "run_id": "<pinned runner run ID>",
   "report_path": "work/example/traceability/runs/<run-id>/results.json",
@@ -94,7 +94,7 @@ verification; a public summary cannot substitute for it.
 ## Moving work to another machine
 
 A normal clone or branch push transfers source and committed progress summaries.
-It does not transfer `refs/ask/inner-loop/<work-id>`, accepted-test authority,
+It does not transfer `refs/band/inner-loop/<work-id>`, accepted-test authority,
 authority history, or the workflow reference catalog. Copying `work/` alone
 does not restore those refs. Keep the source commit and checkpoint identity in
 the committed handoff so the receiving machine can check both.
@@ -108,7 +108,7 @@ git bundle list-heads /private/karband-transfer/work.bundle
 ```
 
 The bundle includes the checkpoint's progress/evidence and source object closure,
-the workflow catalog when present, `refs/ask/accepted-tests/<work-id>` and its
+the workflow catalog when present, `refs/band/accepted-tests/<work-id>` and its
 history. Export publishes a mode-0600 file atomically. Transfer that file through
 a private channel, then on the receiving machine check out the handoff's source
 commit and run:
@@ -234,7 +234,7 @@ files on disk.
 
 Normal integration also validates the task subset of the accepted JSON spec/test
 plan through `_band/docs/spec-test-traceability.md`. The pinned coordinator runner
-must support `ask-traceability/v1`; otherwise integration reports `migration_required`.
+must support `band-traceability/v1`; otherwise integration reports `migration_required`.
 Candidate-bound traceability records live under `work/<work-id>/traceability/`
 and are preserved with other runtime paths on recovery. Task success cannot
 substitute for final workstream completion. Existing R1/R2 history stays archived.

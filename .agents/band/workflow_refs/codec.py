@@ -1,5 +1,6 @@
 """Lossless compact workflow envelope encoding."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import json
 import math
@@ -74,7 +75,7 @@ def encode_envelope(payload, payload_schema, context, references=None):
             raise EnvelopeError("reference names must be non-empty strings")
         encoded_refs[name] = _reference_form(reference, context)
     return {
-        "schema": "ask-workflow-envelope/v1",
+        "schema": "band-workflow-envelope/v1",
         "payload_schema": payload_schema,
         "context": context,
         "payload": payload,
@@ -97,7 +98,7 @@ def decode_envelope(encoded):
         if isinstance(exc, EnvelopeError):
             raise
         raise EnvelopeError(f"invalid envelope JSON: {exc}") from exc
-    if not isinstance(envelope, dict) or envelope.get("schema") != "ask-workflow-envelope/v1":
+    if not isinstance(envelope, dict) or not schema_matches(envelope.get("schema"), 'band-workflow-envelope/v1'):
         raise EnvelopeError("unsupported envelope schema")
     if (not isinstance(envelope.get("payload_schema"), str) or not envelope["payload_schema"].strip()
             or "payload" not in envelope

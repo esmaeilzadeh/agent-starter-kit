@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from pathlib import Path
+from .schema_ids import schema_matches
 from .contracts import TYPES, POLICY, Violation, digest, indexed, safe_path, scenario, slug, string_list, text
 
 
@@ -39,8 +40,8 @@ def _validate_plan(spec: dict, plan: dict, accepted_task_graph: dict | None = No
     errors=[]
     if not isinstance(spec,dict) or not isinstance(plan,dict):
         return [Violation('invalid_contract',field='spec/plan')]
-    for doc,name,version in [(spec,'spec','ask-spec/v1'),(plan,'plan','ask-test-plan/v1')]:
-        if doc.get('schema')!=version: errors.append(Violation('unsupported_schema',field=name))
+    for doc,name,version in [(spec,'spec','band-spec/v1'),(plan,'plan','band-test-plan/v1')]:
+        if not schema_matches(doc.get('schema'), version): errors.append(Violation('unsupported_schema',field=name))
         if not slug(doc.get('work_id')): errors.append(Violation('invalid_work_id',field=name))
     if spec.get('work_id')!=plan.get('work_id'): errors.append(Violation('work_id_mismatch'))
     if type(spec.get('revision')) is not int or spec['revision']<1: errors.append(Violation('invalid_revision'))

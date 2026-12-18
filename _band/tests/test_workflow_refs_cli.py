@@ -139,7 +139,7 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()),
                          {"items": [{"id": "task-two", "value": 7}]})
 
-        raw_yaml = (b"# comment\nschema: ask-inner-loop-tasks/v1\nwork_id: demo\n"
+        raw_yaml = (b"# comment\nschema: band-inner-loop-tasks/v1\nwork_id: demo\n"
                     b"annotations:\n  - id: note\n    detail: retained\n"
                     b"tasks:\n  - id: one\n    depends_on: []\n  - id: two\n"
                     b"    depends_on: []\nnotes: omit from task projection\n")
@@ -150,7 +150,7 @@ class ReferenceTests(unittest.TestCase):
                          "--payload-only"], root=self.root)
         self.assertEqual(code, 0)
         self.assertEqual(output.getvalue(),
-                         "# comment\nschema: ask-inner-loop-tasks/v1\nwork_id: demo\n"
+                         "# comment\nschema: band-inner-loop-tasks/v1\nwork_id: demo\n"
                          "annotations:\n  - id: note\n    detail: retained\n"
                          "tasks:\n  - id: two\n    depends_on: []\n")
         self.assertEqual([task["id"] for task in parse_yaml(output.getvalue())["tasks"]], ["two"])
@@ -267,7 +267,7 @@ class ReferenceTests(unittest.TestCase):
         path = self.root / artifact_path
         path.parent.mkdir(parents=True)
         authorization = {
-            "schema": "ask-task-process-waiver/v1",
+            "schema": "band-task-process-waiver/v1",
             "work_id": "demo",
             "task_id": "8",
             "candidate_sha": candidate,
@@ -400,4 +400,4 @@ class ReferenceTests(unittest.TestCase):
                                               text=True).strip())
         if not common.is_absolute():
             common = repo / common
-        self.assertTrue((common / "ask-locks/references.lock").is_file())
+        self.assertTrue((common / "band-locks/references.lock").is_file())

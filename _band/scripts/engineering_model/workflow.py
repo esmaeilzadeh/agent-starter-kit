@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from .schema_ids import schema_matches
 
 from .actions import Refused
 from . import admission as publications
@@ -84,12 +85,12 @@ def require_plan_links(snapshot):
         raise Refused('EM016_PLAN_MODEL', 'TaskGraph tasks must be valid task records', path)
     missing = []
     for task in tasks:
-        if snapshot.document.get('schema') == SCHEMA_V2:
+        if schema_matches(snapshot.document.get('schema'), SCHEMA_V2):
             matches = [node for node in nodes if node.get('type') == 'task'
                        and node.get('execution') == {'work_id': work_id, 'task_id': task['id']}]
         else:
             matches = [node for node in nodes if node.get('type') == 'task' and node.get('id') == task['id']]
-        if matches and snapshot.document.get('schema') == SCHEMA_V2 and required_task_passages(snapshot, matches[0]['id']):
+        if matches and schema_matches(snapshot.document.get('schema'), SCHEMA_V2) and required_task_passages(snapshot, matches[0]['id']):
             missing.append('spec/plan context for task ' + task['id'])
     plan_path = f'work/{work_id}/test-plan.json'
     plan = snapshot.documents.get(plan_path, {})
@@ -109,7 +110,7 @@ def require_plan_links(snapshot):
 def _require_task_context(snapshot, selected_task_id=None, selected_execution=None, delivery_task_id=None):
     # Nested guards use the snapshot returned by their own freshness check.
     # Preserve v1 compatibility without consulting a separate generation.
-    if snapshot.document.get('schema') != SCHEMA_V2:
+    if not schema_matches(snapshot.document.get('schema'), SCHEMA_V2):
         selected_execution = None
     if delivery_task_id is not None:
         require_plan_links(snapshot)
@@ -282,7 +283,7 @@ def validate_candidate(root, work_id, revision, *, selected_task_id=None, select
         if adopted(root, work_id):
             current, diagnostics = validate_current(root, work_id)
             _refuse(diagnostics)
-            if current.document.get('schema') == SCHEMA_V2:
+            if schema_matches(current.document.get('schema'), SCHEMA_V2):
                 raise Refused('EM015_TASK_ID', 'adopted v2 Task candidate validation requires explicit selected identity')
         return _validate_candidate(root, work_id, revision)
     with workflow_admission(root, work_id, selected_task_id=selected_task_id,

@@ -76,7 +76,7 @@ def run_tests(root, contracts, candidate_sha, scope='workstream', task_id=None, 
     selected=scoped_tests(plan,scope,task_id)
     run_id=uuid.uuid4().hex
     directory=private_directory(root/'work'/spec['work_id']/'traceability'/'runs'/run_id, root)
-    report={'schema':'ask-test-results/v1','run_id':run_id,'scope':scope,'task_id':task_id,
+    report={'schema':'band-test-results/v1','run_id':run_id,'scope':scope,'task_id':task_id,
             'candidate_sha':sha,'spec_digest':digest(spec),'plan_digest':digest(plan),
             'executions':[],'cases':[]}
     with tempfile.TemporaryDirectory(prefix='ask-cases-') as tmp:

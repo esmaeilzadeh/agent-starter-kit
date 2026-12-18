@@ -1,4 +1,5 @@
 """Validate captured canonical definitions, reusing the traceability contract API."""
+from .schema_ids import schema_matches
 from pathlib import Path
 import sys
 
@@ -42,7 +43,7 @@ def diagnostics(snapshot):
     for path, value in sorted(snapshot.documents.items()):
         if not path.endswith(".json"):
             continue
-        if isinstance(value, dict) and value.get("schema") == "ask-spec/v1":
+        if isinstance(value, dict) and schema_matches(value.get("schema"), 'band-spec/v1'):
             feature = value.get("feature_specification")
             if isinstance(feature, str):
                 feature_paths.add(feature)
@@ -51,7 +52,7 @@ def diagnostics(snapshot):
         required = {"schema", "id", "status", "authority", "extends", "objective",
                     "non_goals", "requirements", "limits"}
         allowed_statuses = {"PROPOSED", "CURRENT", "SUPERSEDED", "RETIRED", "BLOCKED"}
-        if (set(value) != required or value.get("schema") != "ask-feature-spec/v1"
+        if (set(value) != required or not schema_matches(value.get("schema"), 'band-feature-spec/v1')
                 or not isinstance(value.get("id"), str) or not SLUG.fullmatch(value["id"])
                 or value.get("status") not in allowed_statuses
                 or not isinstance(value.get("authority"), dict)
@@ -94,17 +95,17 @@ def diagnostics(snapshot):
             error(path, "canonical definition must be an available JSON object")
             continue
         documents[path] = value
-        if path in feature_paths or value.get("schema") == "ask-feature-spec/v1":
+        if path in feature_paths or schema_matches(value.get("schema"), 'band-feature-spec/v1'):
             validate_feature(path, value)
             continue
-        if is_spec and path not in required_specs and value.get("schema") == "ask-feature-spec/v1":
+        if is_spec and path not in required_specs and schema_matches(value.get("schema"), 'band-feature-spec/v1'):
             linked = value.get("extends")
             if isinstance(linked, str):
                 require(path, linked)
             continue
-        expected_schema = "ask-spec/v1" if is_spec else "ask-test-plan/v1"
+        expected_schema = "band-spec/v1" if is_spec else "band-test-plan/v1"
         expected_id = parts[-1][:-5] if is_spec else parts[1]
-        if value.get("schema") != expected_schema or value.get("work_id") != expected_id:
+        if not schema_matches(value.get("schema"), expected_schema) or value.get("work_id") != expected_id:
             error(path, f"expected {expected_schema} for workstream {expected_id}")
         if is_spec:
             if type(value.get("revision")) is not int or value["revision"] < 1:
@@ -122,7 +123,7 @@ def diagnostics(snapshot):
                     require(path, feature)
 
     for path, plan in sorted(documents.items()):
-        if plan.get("schema") != "ask-test-plan/v1":
+        if not schema_matches(plan.get("schema"), 'band-test-plan/v1'):
             continue
         spec_path = f"specs/current/{plan.get('work_id')}.json"
         spec = documents.get(spec_path)

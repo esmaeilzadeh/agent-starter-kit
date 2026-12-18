@@ -6,8 +6,9 @@ import json
 
 from .actions import Refused, run_action
 from .validation import SCHEMA, SCHEMA_V2
+from .schema_ids import schema_matches
 
-REVIEW_SCHEMA = "ask-engineering-migration-review/v1"
+REVIEW_SCHEMA = "band-engineering-migration-review/v1"
 
 
 def _digest(value):
@@ -42,17 +43,17 @@ def preservation_diff(source, target):
 
 def review_migration(source, target, review, *, work_id):
     """Validate an explicit review bound to the exact source, target and diff."""
-    if not isinstance(source, dict) or source.get("schema") != SCHEMA:
-        raise ValueError("migration source must be an ask-engineering-model/v1 document")
-    if not isinstance(target, dict) or target.get("schema") != SCHEMA_V2:
-        raise ValueError("migration target must be an ask-engineering-model/v2 document")
+    if not isinstance(source, dict) or not schema_matches(source.get("schema"), SCHEMA):
+        raise ValueError("migration source must be a band-engineering-model/v1 document")
+    if not isinstance(target, dict) or not schema_matches(target.get("schema"), SCHEMA_V2):
+        raise ValueError("migration target must be a band-engineering-model/v2 document")
     if source.get("work_id") != work_id or target.get("work_id") != work_id:
         raise ValueError("migration work_id must match the selected workstream")
     if (not isinstance(source.get("revision"), int) or isinstance(source.get("revision"), bool)
             or not isinstance(target.get("revision"), int) or isinstance(target.get("revision"), bool)
             or target["revision"] <= source["revision"]):
         raise ValueError("migration target revision must advance the historical model revision")
-    if not isinstance(review, dict) or review.get("schema") != REVIEW_SCHEMA:
+    if not isinstance(review, dict) or not schema_matches(review.get("schema"), REVIEW_SCHEMA):
         raise ValueError("migration review schema is missing or invalid")
     if review.get("decision") != "APPROVED":
         raise ValueError("migration requires an explicit APPROVED review")
@@ -78,7 +79,7 @@ def review_migration(source, target, review, *, work_id):
 def migrate(root, work_id, expected, target, review, *, selected_task_id=None):
     """Apply a reviewed target using pre/action/post/publication admission."""
     def precondition(snapshot):
-        if snapshot.document.get("schema") != SCHEMA:
+        if not schema_matches(snapshot.document.get("schema"), SCHEMA):
             raise Refused("EM020_MIGRATION_SOURCE", "only an admitted v1 model can be explicitly migrated")
         review_migration(snapshot.document, target, review, work_id=work_id)
 

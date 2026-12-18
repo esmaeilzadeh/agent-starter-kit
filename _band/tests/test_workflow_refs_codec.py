@@ -19,7 +19,7 @@ class ReferenceTests(unittest.TestCase):
             "unicode": "café 🧭",
             "array": [{"id": 2}, {"id": 10}],
         }
-        envelope = encode_envelope(payload, "ask-test-plan/v1", {
+        envelope = encode_envelope(payload, "band-test-plan/v1", {
             "owner": "alpha", "type": "task", "spec": 2, "plan": 1,
         }, {"task": "alpha/spec/2/plan/1/task/3@2"})
         self.assertTrue(envelope, "persisted workflow records need an explicit versioned envelope")
@@ -33,19 +33,21 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(normalized["payload"]["empty"], [])
         self.assertEqual(normalized["references"]["task"], "alpha/spec/2/plan/1/task/3@2")
         self.assertEqual(envelope["references"]["task"], {"id": 3, "revision": 2})
+        legacy = dict(envelope, schema="ask-workflow-envelope/v1")
+        self.assertEqual(decode_envelope(legacy)["payload"], payload)
         with self.assertRaises(EnvelopeError):
-            decode_envelope('{"schema":"ask-workflow-envelope/v9"}')
+            decode_envelope('{"schema":"band-workflow-envelope/v9"}')
         with self.assertRaises(EnvelopeError):
-            decode_envelope('{"schema":"ask-workflow-envelope/v1","schema":"ask-workflow-envelope/v1"}')
+            decode_envelope('{"schema":"band-workflow-envelope/v1","schema":"band-workflow-envelope/v1"}')
         for raw in (
-            '{"schema":"ask-workflow-envelope/v1","payload_schema":"x","context":{"owner":"alpha","type":"spec"},"payload":{"value":NaN},"references":{}}',
-            '{"schema":"ask-workflow-envelope/v1","payload_schema":"x","context":{"owner":"alpha","type":"spec"},"payload":{"value":Infinity},"references":{}}',
-            '{"schema":"ask-workflow-envelope/v1","payload_schema":"x","context":{"owner":"alpha","type":"spec"},"payload":{"value":1e999},"references":{}}',
-            '{"schema":"ask-workflow-envelope/v1","payload_schema":" ","context":{"owner":"alpha","type":"spec"},"payload":null,"references":{}}',
+            '{"schema":"band-workflow-envelope/v1","payload_schema":"x","context":{"owner":"alpha","type":"spec"},"payload":{"value":NaN},"references":{}}',
+            '{"schema":"band-workflow-envelope/v1","payload_schema":"x","context":{"owner":"alpha","type":"spec"},"payload":{"value":Infinity},"references":{}}',
+            '{"schema":"band-workflow-envelope/v1","payload_schema":"x","context":{"owner":"alpha","type":"spec"},"payload":{"value":1e999},"references":{}}',
+            '{"schema":"band-workflow-envelope/v1","payload_schema":" ","context":{"owner":"alpha","type":"spec"},"payload":null,"references":{}}',
         ):
             with self.assertRaises(EnvelopeError):
                 decode_envelope(raw)
-        cross_owner = encode_envelope(payload, "ask-test-plan/v1", {
+        cross_owner = encode_envelope(payload, "band-test-plan/v1", {
             "owner": "alpha", "type": "task", "spec": 2, "plan": 1,
         }, {"task": "beta/spec/1/plan/1/task/3@2"})
         self.assertEqual(cross_owner["references"]["task"], "beta/spec/1/plan/1/task/3@2")

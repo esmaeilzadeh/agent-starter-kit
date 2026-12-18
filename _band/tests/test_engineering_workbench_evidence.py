@@ -85,10 +85,10 @@ class WorkbenchTests(unittest.TestCase):
                 "source_digests": {"test_sample.py": self._blob_digest(source_sha, "test_sample.py")},
                 "outcome": outcome, "failure_kind": None, "output_artifact": artifact,
                 "output_digest": output_digest}
-        report = {"schema": "ask-test-results/v1", "run_id": run_id,
+        report = {"schema": "band-test-results/v1", "run_id": run_id,
                   "candidate_sha": candidate_sha, "spec_digest": "spec-1",
                   "scope": "task", "task_id": "WB-003",
-                  "plan_digest": contract, "runner_identity": {"capability": "ask-traceability/v1"},
+                  "plan_digest": contract, "runner_identity": {"capability": "band-traceability/v1"},
                   "executions": [execution], "cases": [case]}
         run_dir = self.runtime / "runs" / run_id
         run_dir.mkdir(parents=True, exist_ok=True)

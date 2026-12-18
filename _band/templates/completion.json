@@ -1,5 +1,5 @@
 {
-  "schema": "ask-completion/v1",
+  "schema": "band-completion/v1",
   "status": "fail",
   "scope": "workstream",
   "candidate_sha": "EXAMPLE_SHA",

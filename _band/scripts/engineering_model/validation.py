@@ -1,4 +1,4 @@
-"""Pure validation for ask-engineering-model/v1 documents.
+"""Pure validation for band-engineering-model/v1 documents.
 
 This module deliberately has no UI, persistence, or mutation responsibilities.
 The returned diagnostics are stable data so CLI and later consumers can share
@@ -10,11 +10,12 @@ import re
 from datetime import datetime, timezone
 from collections import defaultdict
 from pathlib import Path, PureWindowsPath
+from .schema_ids import schema_matches
 
 
-SCHEMA = "ask-engineering-model/v1"
-SCHEMA_V2 = "ask-engineering-model/v2"
-RULES_VERSION = "ask-engineering-validator-rules/v6"
+SCHEMA = "band-engineering-model/v1"
+SCHEMA_V2 = "band-engineering-model/v2"
+RULES_VERSION = "band-engineering-validator-rules/v6"
 NODE_TYPES = {
     "intent", "requirement", "feature", "story", "scenario", "decision",
     "assumption", "task", "implementation", "test", "test_run", "risk",
@@ -96,7 +97,7 @@ def _acyclic(edges: list[tuple[str, str]], ids: set[str]) -> list[list[str]]:
 def validate(document: object, root: str | Path, work_id: str, *, reference_bytes=None) -> list[dict]:
     """Dispatch the exact model version while retaining the original v1 rules."""
     reference_indexes = {}
-    if isinstance(document, dict) and document.get("schema") == SCHEMA_V2:
+    if isinstance(document, dict) and schema_matches(document.get("schema"), SCHEMA_V2):
         return _validate_v2(document, root, work_id, reference_bytes=reference_bytes,
                             reference_indexes=reference_indexes)
     return _validate_v1(document, root, work_id, reference_bytes=reference_bytes,
@@ -113,7 +114,7 @@ def _validate_v1(document: object, root: str | Path, work_id: str, *, reference_
     allowed_top = {"schema", "work_id", "revision", "nodes", "edges"}
     for key in sorted(set(document) - allowed_top):
         errors.append(_diagnostic("EM001_FIELD", f"$.{key}", "unexpected model field"))
-    if document.get("schema") != SCHEMA:
+    if not schema_matches(document.get("schema"), SCHEMA):
         errors.append(_diagnostic("EM001_SCHEMA", "$.schema", f"expected {SCHEMA}"))
     if document.get("work_id") != work_id:
         errors.append(_diagnostic("EM001_WORK_ID", "$.work_id", "work_id does not match selected workstream"))

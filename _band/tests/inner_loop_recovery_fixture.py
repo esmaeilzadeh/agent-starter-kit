@@ -33,7 +33,7 @@ def write_legacy_fixture(root: Path) -> dict[str, bytes]:
         "work/shorter-hashes/inner-loop/results/1.json": _decode(_RESULT, LEGACY_RESULT_SHA256),
         "work/shorter-hashes/inner-loop/evidence/task-2-blocker.json": _decode(_BLOCKER, LEGACY_BLOCKER_SHA256),
         "work/shorter-hashes/traceability-accepted.json": (
-            '{"schema":"ask-accepted-tests/v1","work_id":"shorter-hashes",'
+            '{"schema":"band-accepted-tests/v1","work_id":"shorter-hashes",'
             '"fixture_authority_sha":"' + LEGACY_AUTHORITY_SHA + '"}\n'
         ).encode(),
     }
@@ -45,7 +45,7 @@ def write_legacy_fixture(root: Path) -> dict[str, bytes]:
 
 
 def legacy_provenance_files(candidate_sha: str, *, active_task: str | None = None,
-                            capability: str = "ask-traceability/v1",
+                            capability: str = "band-traceability/v1",
                             missing_review_tasks: set[str] | None = None) -> dict[str, bytes]:
     """Small immutable-shape fixture for legacy audit and proposal checks."""
     work_id = "shorter-hashes"
@@ -75,7 +75,7 @@ def legacy_provenance_files(candidate_sha: str, *, active_task: str | None = Non
         red_id = f"legacy-red-run-{number:02d}"
         green_id = f"legacy-green-run-{number:02d}"
         result = {
-            "schema": "ask-task-result/v2", "work_id": work_id, "task_id": task_id,
+            "schema": "band-task-result/v2", "work_id": work_id, "task_id": task_id,
             "base_sha": candidate_sha, "candidate_sha": candidate_sha,
             "tdd": {
                 "red": {"run_id": red_id, "candidate_sha": candidate_sha},
@@ -88,7 +88,7 @@ def legacy_provenance_files(candidate_sha: str, *, active_task: str | None = Non
             ("red", red_id, "failed"), ("final_green", green_id, "passed"),
         ):
             report = {
-                "schema": "ask-test-results/v1", "run_id": run_id,
+                "schema": "band-test-results/v1", "run_id": run_id,
                 "scope": "task", "task_id": task_id,
                 "candidate_sha": candidate_sha,
                 "cases": [{"outcome": outcome,
@@ -127,12 +127,12 @@ def legacy_provenance_files(candidate_sha: str, *, active_task: str | None = Non
                 "evidence_digest": hashlib.sha256(review_raw).hexdigest(),
             }
     state = {
-        "schema": "ask-inner-loop-state/v1", "work_id": work_id,
+        "schema": "band-inner-loop-state/v1", "work_id": work_id,
         "revision": 11, "coordinator_sha": candidate_sha,
         "coordinator_branch": "agent/shorter-hashes", "tasks": tasks,
     }
     pin = {
-        "schema": "ask-accepted-tests/v1", "capability": capability,
+        "schema": "band-accepted-tests/v1", "capability": capability,
         "work_id": work_id, "contract_sha": candidate_sha,
         "spec_digest": "a" * 64, "plan_digest": "b" * 64,
         "graph_digest": "c" * 64,

@@ -34,12 +34,14 @@ class PreparationTests(unittest.TestCase):
                      self.root / "_band/skills/dependency-pins.json")
         shutil.copy2(ROOT / "_band/scripts/distribution.py",
                      self.root / "_band/scripts/distribution.py")
+        shutil.copy2(ROOT / "_band/scripts/schema_ids.py",
+                     self.root / "_band/scripts/schema_ids.py")
         shutil.copy2(ROOT / "_band/skills/manifest.yaml",
                      self.root / "_band/skills/manifest.yaml")
         shutil.copy2(ROOT / "_band/skills/tdd-override.md",
                      self.root / "_band/skills/tdd-override.md")
-        shutil.copy2(ROOT / "_band/scripts/ask-complete.sh",
-                     self.root / "_band/scripts/ask-complete.sh")
+        shutil.copy2(ROOT / "_band/scripts/band-complete.sh",
+                     self.root / "_band/scripts/band-complete.sh")
         self.overlay = self.root / ".agents/band.local/skills/manifest.yaml"
         self.overlay.parent.mkdir(parents=True)
         self.overlay.write_text(textwrap.dedent("""\

@@ -16,7 +16,7 @@ class WorkbenchTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         model = {
-            "schema": "ask-engineering-model/v1", "work_id": "pilot", "revision": 1,
+            "schema": "band-engineering-model/v1", "work_id": "pilot", "revision": 1,
             "nodes": [
                 {"id": "epic", "type": "feature", "title": "Workbench", "lifecycle": "active"},
                 {"id": "story", "type": "story", "title": "Delivery story", "lifecycle": "active"},
@@ -56,7 +56,7 @@ class WorkbenchTests(unittest.TestCase):
         }
         self.write("work/pilot/engineering-model.json", model)
         self.write("specs/current/pilot.json", {
-            "schema": "ask-spec/v1", "work_id": "pilot", "revision": 1,
+            "schema": "band-spec/v1", "work_id": "pilot", "revision": 1,
             "criteria": [
                 {"id": "C1", "given": "A", "when": "B", "then": ["C"], "verification_mode": "tests"},
                 {"id": "C2", "given": "D", "when": "E", "then": ["F"], "verification_mode": "tests"},
@@ -64,7 +64,7 @@ class WorkbenchTests(unittest.TestCase):
             ],
         })
         self.write("work/pilot/test-plan.json", {
-            "schema": "ask-test-plan/v1", "work_id": "pilot",
+            "schema": "band-test-plan/v1", "work_id": "pilot",
             "task_scopes": [
                 {"task_id": "task-a", "test_ids": ["CASE-1"]},
                 {"task_id": "task-b", "test_ids": ["CASE-2"]},
@@ -76,7 +76,7 @@ class WorkbenchTests(unittest.TestCase):
                  "scenario": {"given": "D", "when": "E", "then": ["F"]}},
             ],
         })
-        self.write("work/pilot/inner-loop/tasks.yaml", """schema: ask-inner-loop-tasks/v1
+        self.write("work/pilot/inner-loop/tasks.yaml", """schema: band-inner-loop-tasks/v1
 work_id: pilot
 tasks:
   - id: task-a
@@ -91,7 +91,7 @@ tasks:
     owned_paths: [src/b.py]
 """)
         self.write("work/other/test-plan.json", {
-            "schema": "ask-test-plan/v1", "work_id": "other",
+            "schema": "band-test-plan/v1", "work_id": "other",
             "task_scopes": [{"task_id": "foreign-task", "test_ids": ["CASE-1"]}],
             "tests": [{"id": "CASE-1", "criterion_ids": ["C1"], "type": "unit"}],
         })

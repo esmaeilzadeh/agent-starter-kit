@@ -1,7 +1,7 @@
 {
-  "schema": "ask-test-plan/v1",
+  "schema": "band-test-plan/v1",
   "work_id": "example",
-  "spec_digest": "38dd6be7c525126f0da79559bc804ab32470b5a1f6a7649ade32a6134a1f2d09",
+  "spec_digest": "464307ed7221cff4e1a7e1d8ba8f71bad63fb5f68df282087366598218bcfc4b",
   "obligations": [
     {
       "criterion_id": "INV-001",

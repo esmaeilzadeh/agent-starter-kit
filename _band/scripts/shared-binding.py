@@ -149,7 +149,7 @@ def apply(root: Path, action: str, prepare: bool) -> None:
 if ! command -v karband >/dev/null 2>&1; then
   printf '%s\n' \
     'This repository requires Karband, but karband is not available on PATH.' \
-    'Install Karband: https://github.com/esmaeilzadeh/agent-starter-kit#install-askit' \
+    'Install Karband: https://github.com/esmaeilzadeh/agent-starter-kit#install-karband' \
     'Then rerun ./band.' >&2
   exit 127
 fi

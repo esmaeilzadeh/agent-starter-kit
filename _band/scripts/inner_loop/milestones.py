@@ -1,5 +1,6 @@
 """Deterministic public task summaries; raw evidence stays in local checkpoints."""
 from __future__ import annotations
+from .schema_ids import schema_in, schema_matches
 
 import copy
 import hashlib
@@ -107,7 +108,7 @@ def records(root: Path, work_id: str, checkpoint: tuple) -> dict[str, bytes]:
                 references.append({'path': name, 'sha256': fingerprint})
                 if name.endswith('.json'):
                     doc = json.loads(content)
-                    if doc.get('schema') in {'ask-task-result/v1', 'ask-task-result/v2'}:
+                    if schema_in(doc.get('schema'), {'band-task-result/v1', 'band-task-result/v2'}):
                         tdd = doc.get('tdd') or {}
                         submissions.append({**_pick(doc, 'candidate_sha base_sha'),
                             'sha256': fingerprint,
@@ -118,7 +119,7 @@ def records(root: Path, work_id: str, checkpoint: tuple) -> dict[str, bytes]:
                             'notes_sha256': hashlib.sha256(str(doc.get('notes', '')).encode()).hexdigest()})
         verification = evidence.get('verification') or {}
         document = {
-            'schema': 'ask-task-milestone/v1', 'work_id': work_id, 'task_id': task_id,
+            'schema': 'band-task-milestone/v1', 'work_id': work_id, 'task_id': task_id,
             'status': task.get('status'), 'attempt_id': task.get('attempt_id'),
             'recovery': [_pick(r, 'source_head source_tree proposal_sha256 review_sha256 previous_checkpoint')
                          for r in state.get('recovery_adoptions', [])],
@@ -203,7 +204,7 @@ def publish_milestones(root: Path, work_id: str) -> str:
         if lock.is_file() and not lock.is_symlink():
             try:
                 owner = json.loads(lock.read_bytes())
-                stale = (owner.get('schema') == 'ask-milestone-index-lock/v1'
+                stale = (schema_matches(owner.get('schema'), 'band-milestone-index-lock/v1')
                          and owner.get('work_id') == work_id
                          and owner.get('checkpoint_sha') == checkpoint[0]
                          and isinstance(owner.get('pid'), int) and owner['pid'] > 0)
@@ -224,7 +225,7 @@ def publish_milestones(root: Path, work_id: str) -> str:
         except FileExistsError as exc:
             raise NotIntegrable('Git index is locked by another writer') from exc
         with os.fdopen(descriptor, 'w') as stream:
-            json.dump({'schema': 'ask-milestone-index-lock/v1', 'pid': os.getpid(),
+            json.dump({'schema': 'band-milestone-index-lock/v1', 'pid': os.getpid(),
                        'work_id': work_id, 'checkpoint_sha': checkpoint[0]}, stream)
             stream.flush()
             os.fsync(stream.fileno())

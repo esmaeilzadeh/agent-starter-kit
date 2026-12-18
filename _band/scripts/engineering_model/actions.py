@@ -4,6 +4,7 @@ The generation pointer is the authority, not independent working-file renames.
 A durable journal permits forward recovery without executing an action twice.
 Conflicting external writes are preserved and block admission.
 """
+from .schema_ids import schema_matches
 import base64
 import ctypes
 import hashlib
@@ -155,7 +156,7 @@ def recover_locked(root, work_id, state, *, validated=None):
         return
     try:
         journal = json.loads(path.read_bytes())
-        if journal.get("schema") != "ask-document-transaction/v1" or journal.get("work_id") != work_id:
+        if not schema_matches(journal.get("schema"), 'band-document-transaction/v1') or journal.get("work_id") != work_id:
             raise ValueError("invalid document transaction journal")
         published = load_published(root, work_id)
         pointer = published.identity["digest"] if published is not None else None
@@ -282,7 +283,7 @@ def run_action(root, work_id, expected, action, *, selected_task_id=None, select
             if not is_current(base, root) or not _observations_current(root, observations):
                 raise Refused("EM007_INPUT_CHANGED", "inputs changed while the action was staged")
             journal = {
-                "schema": "ask-document-transaction/v1", "work_id": work_id,
+                "schema": "band-document-transaction/v1", "work_id": work_id,
                 "base_generation": generation, "base_digest": base.identity["digest"],
                 "result_digest": candidate.identity["digest"], "observations": observations,
                 "changes": {path: {"before": _encoded(originals[path]), "after": _encoded(raw)}
@@ -302,7 +303,7 @@ def run_action(root, work_id, expected, action, *, selected_task_id=None, select
 
 
 def _result(base, candidate, diagnostics, steps):
-    return {"schema": "ask-engineering-action/v1", "valid": not diagnostics,
+    return {"schema": "band-engineering-action/v1", "valid": not diagnostics,
             "diagnostics": diagnostics, "steps": steps,
             "validation_counts": {"pre": steps.count("pre"), "post": steps.count("post")},
             "input_snapshot": base.identity if base is not None else None,
@@ -361,7 +362,7 @@ def associate_subject(root, work_id, expected, *, subject, contribution, exclusi
 
     def precondition(snapshot):
         nonlocal subject_snapshot
-        if snapshot.document.get("schema") != "ask-engineering-model/v2":
+        if not schema_matches(snapshot.document.get("schema"), 'band-engineering-model/v2'):
             raise Refused("EM018_ASSOCIATION_SCHEMA", "subject associations require a v2 Engineering Model")
         if (not isinstance(subject, dict) or set(subject) != {"work_id", "node_id"}
                 or not isinstance(subject.get("work_id"), str) or not subject["work_id"]

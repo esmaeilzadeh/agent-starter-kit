@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ask — Karband. Thin dispatcher; logic lives under _band/.
+# band — Karband. Thin dispatcher; logic lives under _band/.
 set -euo pipefail
 
 BAND_RUNTIME="$(cd "$(dirname "$0")" && pwd -P)"
@@ -9,11 +9,11 @@ export BAND_ROOT="$ROOT" BAND_RUNTIME PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$BAND_RUNTIME/_band/scripts:$BAND_RUNTIME/.agents/band${PYTHONPATH:+:$PYTHONPATH}"
 SCRIPTS="$BAND_RUNTIME/_band/scripts"
 SKILLS="$BAND_RUNTIME/_band/skills"
-COMPLETION="$SCRIPTS/ask-complete.sh"
+COMPLETION="$SCRIPTS/band-complete.sh"
 
 usage() {
   cat <<'EOF'
-ask — Karband (not a generic scripts/ folder)
+band — Karband (not a generic scripts/ folder)
 
 Usage: karband <command> [args]
        ./band <command> [args]
@@ -154,13 +154,13 @@ _band_kit_candidates() {
     out="$(command karband --complete "$cword" "$@" 2>/dev/null)" || out=""
   fi
   if [[ -z "$out" ]]; then
-    local ask="$1"
-    if [[ -x "$ask" ]]; then
-      out="$("$ask" --complete "$cword" "$@" 2>/dev/null)" || out=""
+    local band_path="$1"
+    if [[ -x "$band_path" ]]; then
+      out="$("$band_path" --complete "$cword" "$@" 2>/dev/null)" || out=""
     fi
   fi
-  if [[ -z "$out" ]] && declare -F ask_print_completions >/dev/null; then
-    out="$(ask_print_completions "$cword" "$@" 2>/dev/null)" || out=""
+  if [[ -z "$out" ]] && declare -F band_print_completions >/dev/null; then
+    out="$(band_print_completions "$cword" "$@" 2>/dev/null)" || out=""
   fi
   printf '%s' "$out"
 }
@@ -192,7 +192,6 @@ _band_kit_complete() {
     compopt -o filenames 2>/dev/null || true
   fi
 }
-complete -o nosort -F _band_kit_complete ask
 complete -o nosort -F _band_kit_complete ./band
 complete -o nosort -F _band_kit_complete karband
 EOF
@@ -200,9 +199,9 @@ EOF
     zsh)
       printf '%s\n' "$lib"
       cat <<'EOF'
-#compdef ask karband ./band
+#compdef karband ./band
 _band_kit_complete() {
-  local ask="${words[1]}"
+  local band_path="${words[1]}"
   local out line word desc
   local -a pairs
   local want_path=0
@@ -210,11 +209,11 @@ _band_kit_complete() {
   if (( $+commands[karband] )); then
     out="$(karband --complete $((CURRENT - 1)) ${words[@]} 2>/dev/null)" || out=""
   fi
-  if [[ -z "$out" && -x "$ask" ]]; then
-    out="$("$ask" --complete $((CURRENT - 1)) ${words[@]} 2>/dev/null)" || out=""
+  if [[ -z "$out" && -x "$band_path" ]]; then
+    out="$("$band_path" --complete $((CURRENT - 1)) ${words[@]} 2>/dev/null)" || out=""
   fi
-  if [[ -z "$out" ]] && typeset -f ask_print_completions >/dev/null; then
-    out="$(ask_print_completions $((CURRENT - 1)) ${words[@]} 2>/dev/null)" || out=""
+  if [[ -z "$out" ]] && typeset -f band_print_completions >/dev/null; then
+    out="$(band_print_completions $((CURRENT - 1)) ${words[@]} 2>/dev/null)" || out=""
   fi
   while IFS= read -r line; do
     [[ -z "$line" ]] && continue
@@ -238,7 +237,7 @@ _band_kit_complete() {
     _files
   fi
 }
-compdef _band_kit_complete ask karband ./band
+compdef _band_kit_complete karband ./band
 EOF
       ;;
     *)
@@ -259,12 +258,12 @@ if [[ -z "$cmd" || "$cmd" == "-h" || "$cmd" == "--help" || "$cmd" == "help" ]]; 
   exit 0
 fi
 if [[ "$cmd" == "--complete" || "$cmd" == "completion" ]]; then
-  [[ -f "$COMPLETION" && -r "$COMPLETION" ]] || missing_runtime "_band/scripts/ask-complete.sh"
+  [[ -f "$COMPLETION" && -r "$COMPLETION" ]] || missing_runtime "_band/scripts/band-complete.sh"
   if [[ "$cmd" == "--complete" ]]; then
     shift
-    # shellcheck source=_band/scripts/ask-complete.sh
+    # shellcheck source=_band/scripts/band-complete.sh
     source "$COMPLETION"
-    ask_print_completions "$@"
+    band_print_completions "$@"
   else
     print_completion_snippet "${2:-}"
   fi
@@ -272,6 +271,16 @@ if [[ "$cmd" == "--complete" || "$cmd" == "completion" ]]; then
 fi
 [[ -d "$SCRIPTS" ]] || missing_runtime "_band/scripts/"
 shift
+
+# Move legacy local authority refs before any command reads or writes them.
+case "${1:-}" in
+  -h|--help|help) ;;
+  *) case "$cmd" in
+    session|stage|start-work|start|check-workstream|check|model|orchestrator-handoff|agent-checkpoint|confirm-intent|status|refs|references|verify|record-result|record|record-run|inner-loop|traceability)
+    python3 "$SCRIPTS/ref_namespace.py" migrate --root "$ROOT"
+    ;;
+  esac ;;
+esac
 
 case "$cmd" in
   session)

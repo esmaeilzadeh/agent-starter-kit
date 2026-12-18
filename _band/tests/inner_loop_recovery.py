@@ -34,7 +34,7 @@ from inner_loop.recovery import (
 )
 from inner_loop.state import load_state
 
-TASKS = """schema: ask-inner-loop-tasks/v1
+TASKS = """schema: band-inner-loop-tasks/v1
 work_id: w
 tasks:
   - id: a
@@ -47,7 +47,7 @@ tasks:
       - src/a.py
 """
 
-REPAIR_TASKS = """schema: ask-inner-loop-tasks/v1
+REPAIR_TASKS = """schema: band-inner-loop-tasks/v1
 work_id: continuation-recovery
 tasks:
   - id: CR-1
@@ -94,7 +94,7 @@ class RecoveryTests(unittest.TestCase):
         )
         self.write("work/w/inner-loop/tasks.yaml", TASKS)
         self.spec = {
-            "schema": "ask-spec/v1",
+            "schema": "band-spec/v1",
             "work_id": "w", "revision": 1,
             "criteria": [{"id": "C1", "given": "state", "when": "checked", "then": ["safe"], "verification_mode": "tests"}],
         }
@@ -111,7 +111,7 @@ class RecoveryTests(unittest.TestCase):
             "runner_id": "fixture", "source_paths": ["src/a.py"], "type": "integration", "change_kind": "new",
         }
         self.old_plan = {
-            "schema": "ask-test-plan/v1", "work_id": "w", "spec_digest": self.json_digest(self.spec),
+            "schema": "band-test-plan/v1", "work_id": "w", "spec_digest": self.json_digest(self.spec),
             "obligations": [{"criterion_id": "C1", "required_types": ["integration"]}],
             "runners": [{"id": "fixture", "argv": ["python", "-m", "unittest", "fixture"],
                          "adapter": "unittest"}],
@@ -122,7 +122,7 @@ class RecoveryTests(unittest.TestCase):
         self.write("specs/current/w.json", json.dumps(self.spec, sort_keys=True))
         self.write("specs/current/w.md", "# Disposable recovery specification\n")
         self.write(".agents/band/verification/traceability/__init__.py",
-                   "CAPABILITY = 'ask-traceability/v1'\n")
+                   "CAPABILITY = 'band-traceability/v1'\n")
         self.write(".agents/band/verification/traceability/unittest_runner.py",
                    "# fixture runner identity\n")
         self.write("work/w/test-plan.json", json.dumps(self.old_plan, sort_keys=True))
@@ -135,13 +135,13 @@ class RecoveryTests(unittest.TestCase):
         self.old_graph_digest = self.json_digest(load_graph(self.root, "w"))
         self.write(
             "work/w/traceability-accepted.json",
-            json.dumps({"schema": "ask-accepted-tests/v1", "work_id": "w", "contract_sha": self.base,
+            json.dumps({"schema": "band-accepted-tests/v1", "work_id": "w", "contract_sha": self.base,
                         "spec_digest": self.old_spec_digest, "plan_digest": self.old_plan_digest,
                         "graph_digest": self.old_graph_digest}) + "\n",
         )
         self.commit("accepted test anchor")
         self.anchor_commit = self.git("rev-parse", "HEAD")
-        self.git("update-ref", "refs/ask/accepted-tests/w", self.anchor_commit)
+        self.git("update-ref", "refs/band/accepted-tests/w", self.anchor_commit)
 
     @staticmethod
     def json_digest(value):
@@ -159,7 +159,7 @@ class RecoveryTests(unittest.TestCase):
 
     def recovery_review(self, proposal):
         return {
-            "schema": "ask-recovery-adoption-review/v1", "decision": "APPROVED",
+            "schema": "band-recovery-adoption-review/v1", "decision": "APPROVED",
             "reviewer": "gpt-6.1-sol (medium)", "reviewer_model": "gpt-6.1-sol",
             "reviewer_effort": "medium", "recorded_by": "coordinator",
             "proposal_sha256": hashlib.sha256(
@@ -201,7 +201,7 @@ class RecoveryTests(unittest.TestCase):
             text=True,
         )
 
-    def prepare_legacy_audit_fixture(self, *, active_task=None, capability="ask-traceability/v1",
+    def prepare_legacy_audit_fixture(self, *, active_task=None, capability="band-traceability/v1",
                                      missing_review_tasks=None):
         candidate = self.git("rev-parse", "HEAD")
         files = legacy_provenance_files(
@@ -214,7 +214,7 @@ class RecoveryTests(unittest.TestCase):
         self.commit("disposable legacy provenance fixture")
         product_commit = self.git("rev-parse", "HEAD")
         self.git("update-ref", "refs/heads/agent/shorter-hashes", product_commit)
-        self.git("update-ref", "refs/ask/accepted-tests/shorter-hashes", product_commit)
+        self.git("update-ref", "refs/band/accepted-tests/shorter-hashes", product_commit)
         return product_commit
 
     def approve_legacy_proposal(self, proposal):
@@ -240,7 +240,7 @@ class RecoveryTests(unittest.TestCase):
         self.result_path.write_text(
             json.dumps(
                 {
-                    "schema": "ask-task-result/v2",
+                    "schema": "band-task-result/v2",
                     "work_id": "w",
                     "task_id": "a",
                     "base_sha": self.anchor_commit,
@@ -302,7 +302,7 @@ class RecoveryTests(unittest.TestCase):
         shutil.copyfile(REPO / "_band/policies/delegation.md",
                         self.root / "_band/policies/delegation.md")
         self.spec = {
-            "schema": "ask-spec/v1", "work_id": "w", "revision": 1,
+            "schema": "band-spec/v1", "work_id": "w", "revision": 1,
             "criteria": [{"id": "C1", "given": "a task candidate", "when": "the assertion runs",
                           "then": ["the source value is green"], "verification_mode": "tests"}],
         }
@@ -315,7 +315,7 @@ class RecoveryTests(unittest.TestCase):
                         "adapter": "unittest"},
                    ])
         self.old_plan = {
-            "schema": "ask-test-plan/v1", "work_id": "w", "spec_digest": digest(self.spec),
+            "schema": "band-test-plan/v1", "work_id": "w", "spec_digest": digest(self.spec),
             "obligations": [{"criterion_id": "C1", "required_types": ["integration"]}],
             "runners": runners,
             "tests": [
@@ -521,7 +521,7 @@ class test_b(unittest.TestCase):
                 )
                 test_ids = [test["id"] for test in plan["tests"]]
                 review = {
-                    "schema": "ask-test-review/v2", "reviewer": "fixture-independent",
+                    "schema": "band-test-review/v2", "reviewer": "fixture-independent",
                     "candidate_sha": self.result["candidate_sha"],
                     "base_sha": contracts["pin"]["contract_sha"],
                     "spec_digest": digest(contracts["spec"]),
@@ -579,7 +579,7 @@ class test_b(unittest.TestCase):
                     self.root, "w", self.candidate, self.candidate
                 )
                 self.result = {
-                    "schema": "ask-task-result/v2", "work_id": "w", "task_id": "a",
+                    "schema": "band-task-result/v2", "work_id": "w", "task_id": "a",
                     "base_sha": self.base, "candidate_sha": self.candidate,
                     "contract_sha": accepted["pin"]["contract_sha"],
                     "tdd": {"seam": "src/a.py",
@@ -773,7 +773,7 @@ class test_b(unittest.TestCase):
         review_path = "work/w/traceability/plan-review.json"
         self._real_traceability_pair(run_reports=False)
         accepted_before = load(self.root / "work/w/traceability-accepted.json")
-        previous_ref = self.git("rev-parse", "refs/ask/accepted-tests/w")
+        previous_ref = self.git("rev-parse", "refs/band/accepted-tests/w")
 
         interrupted = self.run_cli(
             "interrupt", "w", "a", "--reason", "reviewed source-only verifier rebind",
@@ -786,7 +786,7 @@ class test_b(unittest.TestCase):
         )
         write_json(self.root / "work/w/traceability-accepted.json", unchanged)
         self.commit("reaccept unchanged source binding")
-        unchanged_ref = self.git("rev-parse", "refs/ask/accepted-tests/w")
+        unchanged_ref = self.git("rev-parse", "refs/band/accepted-tests/w")
         self.assertNotEqual(previous_ref, unchanged_ref)
         self.assertEqual(accepted_before["plan_digest"], unchanged["plan_digest"])
         self.assertEqual(accepted_before["plan_review_digest"], unchanged["plan_review_digest"])
@@ -805,7 +805,7 @@ class test_b(unittest.TestCase):
         )
         write_json(self.root / "work/w/traceability-accepted.json", accepted_after)
         self.commit("accept source-only verifier rebind")
-        next_ref = self.git("rev-parse", "refs/ask/accepted-tests/w")
+        next_ref = self.git("rev-parse", "refs/band/accepted-tests/w")
 
         self.assertNotEqual(unchanged_ref, next_ref)
         self.assertEqual(accepted_before["plan_digest"], accepted_after["plan_digest"])
@@ -837,13 +837,13 @@ class test_b(unittest.TestCase):
         def seed_real_plan(root, work_id):
             original_seed(root, work_id)
             spec = {
-                "schema": "ask-spec/v1", "work_id": work_id, "revision": 1,
+                "schema": "band-spec/v1", "work_id": work_id, "revision": 1,
                 "criteria": [{"id": "C1", "given": "a coordinator candidate",
                               "when": "the real test runs", "then": ["candidate source passes"],
                               "verification_mode": "tests"}],
             }
             plan = {
-                "schema": "ask-test-plan/v1", "work_id": work_id, "spec_digest": digest(spec),
+                "schema": "band-test-plan/v1", "work_id": work_id, "spec_digest": digest(spec),
                 "obligations": [{"criterion_id": "C1", "required_types": ["integration"]}],
                 "runners": [{"id": "fixture", "argv": ["python3", "-m", "unittest", "test_case"],
                              "adapter": "unittest"}],
@@ -886,7 +886,7 @@ class test_b(unittest.TestCase):
             plan = contracts["plan"]
             actual = inventory(root, contracts["pin"]["contract_sha"], candidate, plan)
             review = {
-                "schema": "ask-test-review/v2", "reviewer": "fixture-independent",
+                "schema": "band-test-review/v2", "reviewer": "fixture-independent",
                 "candidate_sha": candidate, "base_sha": contracts["pin"]["contract_sha"],
                 "spec_digest": digest(contracts["spec"]), "plan_digest": digest(plan),
                 "scope": "task", "task_id": "a", "test_ids": ["T-A"],
@@ -1186,7 +1186,7 @@ class test_b(unittest.TestCase):
     def test_old_pinned_runner_handoff(self):
         from inner_loop.evidence import snapshot_runner
         self.write(".agents/verification.yaml",
-                   "schema: ask-checkplan/v1\nno_production_datastore: true\n"
+                   "schema: band-checkplan/v1\nno_production_datastore: true\n"
                    "checks:\n  - id: fixture\n    tier: mandatory\n    command: 'true'\n")
         self.write("_band/policies/delegation.md",
                    "Coordinator delegates review to an identified review agent.\n")
@@ -1201,7 +1201,7 @@ class test_b(unittest.TestCase):
         plan = contracts["plan"]
         actual = inventory(self.root, contracts["pin"]["contract_sha"], green["candidate_sha"], plan)
         review = {
-            "schema": "ask-test-review/v2", "reviewer": "fixture-independent",
+            "schema": "band-test-review/v2", "reviewer": "fixture-independent",
             "candidate_sha": green["candidate_sha"], "base_sha": contracts["pin"]["contract_sha"],
             "spec_digest": digest(contracts["spec"]), "plan_digest": digest(plan),
             "scope": "task", "task_id": "a", "test_ids": ["T-A", "T-B"],
@@ -1257,7 +1257,7 @@ class test_b(unittest.TestCase):
             result_path = self.root / "work/w/traceability/runs" / run_id / "results.json"
             valid = result_path.read_bytes()
             malformed = json.loads(valid)
-            malformed["schema"] = "ask-test-results/v999"
+            malformed["schema"] = "band-test-results/v999"
             ledger = self.root / "work/w/traceability/executions.json"
             ledger_valid = ledger.read_bytes()
             result_path.write_text(json.dumps(malformed) + "\n")
@@ -1292,7 +1292,7 @@ class test_b(unittest.TestCase):
             # runs the historical verifier, consumes only that completion
             # receipt, validates each report, then integrates the candidate.
             task_result = {
-                "schema": "ask-task-result/v2", "work_id": "w", "task_id": "a",
+                "schema": "band-task-result/v2", "work_id": "w", "task_id": "a",
                 "base_sha": old_sha, "candidate_sha": green["candidate_sha"],
                 "tdd": {"seam": "src/a.py",
                         "red": {"command": "fixture", "output": "assertion failed", "exit_code": 1},
@@ -1331,7 +1331,7 @@ class test_b(unittest.TestCase):
             evidence.checkpoint_run(self.root, "w", "a", report["run_id"])
         state_path = self.root / "work/w/inner-loop/state.json"
         before = json.loads(state_path.read_text(encoding="utf-8"))
-        old_plan_ref = self.git("rev-parse", "refs/ask/accepted-tests/w")
+        old_plan_ref = self.git("rev-parse", "refs/band/accepted-tests/w")
         accepted_before = json.loads(
             (self.root / "work/w/traceability-accepted.json").read_text(encoding="utf-8")
         )
@@ -1404,13 +1404,13 @@ class test_b(unittest.TestCase):
         )
         write_json(self.root / "work/w/traceability-accepted.json", accepted_after)
         self.commit("accept reviewed amended test obligations")
-        new_plan_ref = self.git("rev-parse", "refs/ask/accepted-tests/w")
+        new_plan_ref = self.git("rev-parse", "refs/band/accepted-tests/w")
         checkpoint = read_checkpoint(self.root, "w")
         self.assertIsNotNone(checkpoint)
         reconciliation_head = self.git("rev-parse", "HEAD")
         source_bytes = (self.root / "src/a.py").read_bytes()
         reconciliation = {
-            "schema": "ask-inner-loop-reconciliation/v1",
+            "schema": "band-inner-loop-reconciliation/v1",
             "work_id": "w",
             "task_id": "a",
             "previous_checkpoint_sha": checkpoint[0],
@@ -1485,7 +1485,7 @@ class test_b(unittest.TestCase):
         historical_contract = self.git("rev-parse", "HEAD")
         historical_plan_digest = self.json_digest(historical_plan)
         historical_pin = {
-            "schema": "ask-accepted-tests/v1", "work_id": "w",
+            "schema": "band-accepted-tests/v1", "work_id": "w",
             "contract_sha": historical_contract, "spec_digest": self.old_spec_digest,
             "plan_digest": historical_plan_digest, "graph_digest": self.old_graph_digest,
         }
@@ -1505,7 +1505,7 @@ class test_b(unittest.TestCase):
         task.update(status="integrated", result_path="work/w/inner-loop/results/a.json")
         state["coordinator_sha"] = self.candidate
         state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-        self.git("update-ref", "-d", "refs/ask/inner-loop/w")
+        self.git("update-ref", "-d", "refs/band/inner-loop/w")
 
         amended = copy.deepcopy(historical_plan)
         moved = next(test for test in amended["tests"] if test["id"] == "T-B")
@@ -1523,7 +1523,7 @@ class test_b(unittest.TestCase):
             "spec_digest": self.old_spec_digest, "plan_digest": current_plan_digest,
         }
         current_pin = {
-            "schema": "ask-accepted-tests/v1", "work_id": "w",
+            "schema": "band-accepted-tests/v1", "work_id": "w",
             # Normal accept-plan pins the reviewed source commit as
             # contract_sha; plan_review need not duplicate it as a separate
             # contract_source_sha field.
@@ -1544,10 +1544,10 @@ class test_b(unittest.TestCase):
         self.write(log_path, log_bytes)
         source_digest = hashlib.sha256((self.root / "src/a.py").read_bytes()).hexdigest()
         report = {
-            "schema": "ask-test-results/v1", "run_id": "green-a",
+            "schema": "band-test-results/v1", "run_id": "green-a",
             "candidate_sha": self.candidate, "spec_digest": self.old_spec_digest,
             "plan_digest": historical_plan_digest, "scope": "task", "task_id": "a",
-            "runner_identity": {"capability": "ask-traceability/v1",
+            "runner_identity": {"capability": "band-traceability/v1",
                                 "adapter_digest": hashlib.sha256(runner_source.read_bytes()).hexdigest()},
             "executions": [{"id": "exec-a", "phase": "final_green", "runner_id": "fixture",
                             "exit_code": 0, "collection_status": "ok",
@@ -1595,7 +1595,7 @@ class test_b(unittest.TestCase):
         # Normal CR-2 execution may append new traceability evidence between
         # coordinator checkpoints; unchanged historical evidence still carries.
         active_report = {
-            "schema": "ask-test-results/v1", "run_id": "green-b",
+            "schema": "band-test-results/v1", "run_id": "green-b",
             "candidate_sha": self.candidate, "spec_digest": self.old_spec_digest,
             "plan_digest": current_plan_digest, "scope": "task", "task_id": "b",
             "runner_identity": report["runner_identity"],
@@ -1700,7 +1700,7 @@ class test_b(unittest.TestCase):
         changed_contract = self.git("rev-parse", "HEAD")
         self.write(
             "work/w/traceability-accepted.json",
-            json.dumps({"schema": "ask-accepted-tests/v1", "work_id": "w",
+            json.dumps({"schema": "band-accepted-tests/v1", "work_id": "w",
                         "contract_sha": changed_contract, "spec_digest": self.old_spec_digest,
                         "plan_digest": self.json_digest(changed), "graph_digest": self.old_graph_digest}) + "\n",
         )
@@ -1718,7 +1718,7 @@ class test_b(unittest.TestCase):
         changed_contract = self.git("rev-parse", "HEAD")
         self.write(
             "work/w/traceability-accepted.json",
-            json.dumps({"schema": "ask-accepted-tests/v1", "work_id": "w",
+            json.dumps({"schema": "band-accepted-tests/v1", "work_id": "w",
                         "contract_sha": changed_contract,
                         "spec_digest": self.json_digest(changed_spec),
                         "plan_digest": self.json_digest(changed),
@@ -1740,7 +1740,7 @@ class test_b(unittest.TestCase):
         result_raw = self.result_path.read_bytes()
         result = json.loads(result_raw)
         verification = {
-            "schema": "ask-integration-evidence/v1", "result": "pass",
+            "schema": "band-integration-evidence/v1", "result": "pass",
             "work_id": "w", "task_id": "a", "base_sha": result["base_sha"],
             "candidate_sha": candidate,
             "result_digest": hashlib.sha256(result_raw).hexdigest(),
@@ -1752,7 +1752,7 @@ class test_b(unittest.TestCase):
         self.write("work/w/traceability/completion.json", json.dumps(completion) + "\n")
         self.write(f"work/w/traceability/static-{candidate}.json", json.dumps(static) + "\n")
         state = {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w", "revision": 1,
             "coordinator_sha": candidate,
             "tasks": {"a": {"evidence": {"verification": verification}}},
         }
@@ -1780,7 +1780,7 @@ class test_b(unittest.TestCase):
         self.assertTrue(_publish(state_dir, snapshot, self.root))
         self.write("work/w/traceability/executions.json", "[]\n")
         state = {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w", "revision": 1,
             "coordinator_sha": self.anchor_commit, "tasks": {},
         }
         publish(self.root, "w", state)
@@ -1847,7 +1847,7 @@ class test_b(unittest.TestCase):
 
         missing_ancestor = "a" * 64
         orphan_event = json.dumps({
-            "schema": "ask-engineering-publication/v1", "kind": "guarded-edit",
+            "schema": "band-engineering-publication/v1", "kind": "guarded-edit",
             "base_digest": snapshot.identity["digest"],
             "result_digest": updated.identity["digest"],
             "previous_publication": missing_ancestor,
@@ -2003,7 +2003,7 @@ class test_b(unittest.TestCase):
         from inner_loop.recovery import _valid_recovery_review
 
         review = {
-            "schema": "ask-recovery-adoption-review/v1", "decision": "APPROVED",
+            "schema": "band-recovery-adoption-review/v1", "decision": "APPROVED",
             "reviewer": "claude-opus (medium)", "reviewer_model": "claude-opus",
             "reviewer_effort": "medium", "recorded_by": "coordinator",
             "scope": "exact-recovery-adoption",
@@ -2025,13 +2025,13 @@ class test_b(unittest.TestCase):
         from inner_loop.recovery import _traceability_matches_checkpoint
 
         self.write("work/w/traceability/completion.json", json.dumps({
-            "schema": "ask-completion/v1", "status": "fail", "scope": "workstream",
+            "schema": "band-completion/v1", "status": "fail", "scope": "workstream",
             "task_id": None, "candidate_sha": self.anchor_commit,
             "input_digests": {}, "criterion_evidence": [], "missing_evidence": [],
             "errors": ["historical diagnostic"], "execution_artifacts": [],
         }) + "\n")
         state = {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w", "revision": 1,
             "coordinator_sha": self.anchor_commit, "tasks": {},
         }
         publish(self.root, "w", state)
@@ -2044,11 +2044,11 @@ class test_b(unittest.TestCase):
             "a changed completion projection needs canonical or explicit receipt binding",
         )
         for invalid in (
-            {"schema": "ask-completion/v1", "status": "fail", "scope": "invalid",
+            {"schema": "band-completion/v1", "status": "fail", "scope": "invalid",
              "candidate_sha": self.anchor_commit},
-            {"schema": "ask-completion/v1", "status": "fail", "scope": "workstream",
+            {"schema": "band-completion/v1", "status": "fail", "scope": "workstream",
              "candidate_sha": "f" * 40},
-            {"schema": "ask-completion/v1", "status": "fail", "scope": "workstream",
+            {"schema": "band-completion/v1", "status": "fail", "scope": "workstream",
              "candidate_sha": self.anchor_commit, "work_id": "other"},
         ):
             self.write("work/w/traceability/completion.json", json.dumps(invalid) + "\n")
@@ -2064,14 +2064,14 @@ class test_b(unittest.TestCase):
         candidate = self.anchor_commit
         path = "work/w/traceability/completion.json"
         retained = {
-            "schema": "ask-completion/v1", "status": "fail", "scope": "workstream",
+            "schema": "band-completion/v1", "status": "fail", "scope": "workstream",
             "task_id": None, "candidate_sha": candidate, "input_digests": {},
             "criterion_evidence": [], "missing_evidence": [],
             "errors": ["older diagnostic"], "execution_artifacts": [],
         }
         self.write(path, json.dumps(retained, sort_keys=True) + "\n")
         state = {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w", "revision": 1,
             "coordinator_sha": candidate, "tasks": {},
         }
         publish(self.root, "w", state)
@@ -2124,7 +2124,7 @@ class test_b(unittest.TestCase):
         static_path = f"work/w/traceability/static-{candidate}.json"
         self.write(static_path, json.dumps(static) + "\n")
         state = {
-            "schema": "ask-inner-loop-state/v1", "work_id": "w", "revision": 1,
+            "schema": "band-inner-loop-state/v1", "work_id": "w", "revision": 1,
             "coordinator_sha": candidate, "tasks": {},
         }
         publish(self.root, "w", state)
@@ -2132,7 +2132,7 @@ class test_b(unittest.TestCase):
         self.assertIsNotNone(checkpoint)
 
         replacement = json.dumps({
-            "schema": "ask-completion/v1", "status": "pass", "scope": "workstream",
+            "schema": "band-completion/v1", "status": "pass", "scope": "workstream",
             "task_id": None, "candidate_sha": candidate,
         }, sort_keys=True).encode()
         self.write("work/w/traceability/completion.json", replacement + b"\n")
@@ -2194,7 +2194,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(initialized.returncode, 0, initialized.stderr + initialized.stdout)
         state_path = self.root / "work/w/inner-loop/state.json"
         state_before = state_path.read_bytes()
-        checkpoint_before = self.git("rev-parse", "refs/ask/inner-loop/w")
+        checkpoint_before = self.git("rev-parse", "refs/band/inner-loop/w")
         self.write("src/a.py", "authorized pending-task source\n")
         self.commit("pending task source candidate")
         head_before = self.git("rev-parse", "HEAD")
@@ -2212,7 +2212,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(proposal["source_tree"], self.git("rev-parse", "HEAD^{tree}"))
         self.assertIn("commit_attribution", proposal)
         self.assertEqual(state_path.read_bytes(), state_before)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
         self.assertEqual(self.git("rev-parse", "HEAD"), head_before)
 
     def test_recovery_adoption_requires_review_and_is_exactly_retryable(self):
@@ -2220,7 +2220,7 @@ class test_b(unittest.TestCase):
         initialized = self.run_cli("cas-init", "w")
         self.assertEqual(initialized.returncode, 0, initialized.stderr + initialized.stdout)
         original = json.loads((self.root / "work/w/inner-loop/state.json").read_text())
-        checkpoint_before = self.git("rev-parse", "refs/ask/inner-loop/w")
+        checkpoint_before = self.git("rev-parse", "refs/band/inner-loop/w")
         self.write("src/a.py", "authorized pending-task source\n")
         self.commit("pending task source candidate")
         head = self.git("rev-parse", "HEAD")
@@ -2246,10 +2246,10 @@ class test_b(unittest.TestCase):
         unreviewed = self.run_cli("recovery-adopt", "w", "--proposal", str(proposal_path),
                                   "--review", str(review_path))
         self.assertNotEqual(unreviewed.returncode, 0)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
         generic_mutation = self.run_cli("cas-apply", "w", "--observed", "0")
         self.assertNotEqual(generic_mutation.returncode, 0)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
 
         review = self.recovery_review(proposal)
         forged_review = dict(review, candidate_sha=self.anchor_commit)
@@ -2257,7 +2257,7 @@ class test_b(unittest.TestCase):
         forged = self.run_cli("recovery-adopt", "w", "--proposal", str(proposal_path),
                               "--review", str(review_path))
         self.assertNotEqual(forged.returncode, 0)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
         unexpected_evidence = proposal_path.parent / "unreviewed.json"
         unexpected_evidence.write_text("{}\n")
         dirty = self.run_cli("recovery-adopt", "w", "--proposal", str(proposal_path),
@@ -2279,7 +2279,7 @@ class test_b(unittest.TestCase):
         invalid_completion = self.run_cli("recovery-adopt", "w", "--proposal", str(proposal_path),
                                           "--review", str(review_path))
         self.assertNotEqual(invalid_completion.returncode, 0)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
         completion_path.write_bytes(valid_completion)
 
         unlinked_model_state = self.root / "work/w/traceability/model-state/unlinked.json"
@@ -2295,7 +2295,7 @@ class test_b(unittest.TestCase):
         invalid_model = self.run_cli("recovery-adopt", "w", "--proposal", str(proposal_path),
                                      "--review", str(review_path))
         self.assertNotEqual(invalid_model.returncode, 0)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
         unlinked_model_state.unlink()
 
         proposal_path.unlink()
@@ -2315,7 +2315,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(state["coordinator_sha"], head)
         self.assertEqual(state["tasks"], original["tasks"])
         self.assertEqual(receipt["previous_checkpoint"], checkpoint_before)
-        self.assertEqual(receipt["checkpoint_commit"], self.git("rev-parse", "refs/ask/inner-loop/w"))
+        self.assertEqual(receipt["checkpoint_commit"], self.git("rev-parse", "refs/band/inner-loop/w"))
 
         retry = self.run_cli("recovery-adopt", "w", "--proposal", str(proposal_path),
                              "--review", str(review_path))
@@ -2328,7 +2328,7 @@ class test_b(unittest.TestCase):
         self.install_valid_fixture_contract()
         initialized = self.run_cli("cas-init", "w")
         self.assertEqual(initialized.returncode, 0, initialized.stderr + initialized.stdout)
-        checkpoint_before = self.git("rev-parse", "refs/ask/inner-loop/w")
+        checkpoint_before = self.git("rev-parse", "refs/band/inner-loop/w")
         state_before = (self.root / "work/w/inner-loop/state.json").read_bytes()
         self.write("src/a.py", "authorized pending-task source\n")
         self.commit("pending task source candidate")
@@ -2348,7 +2348,7 @@ class test_b(unittest.TestCase):
 
         self.assertNotEqual(refused.returncode, 0)
         self.assertEqual((self.root / "work/w/inner-loop/state.json").read_bytes(), state_before)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
 
     def test_recovery_adoption_atomically_checks_source_branch_at_checkpoint_publish(self):
         from unittest.mock import patch
@@ -2357,7 +2357,7 @@ class test_b(unittest.TestCase):
         self.install_valid_fixture_contract()
         initialized = self.run_cli("cas-init", "w")
         self.assertEqual(initialized.returncode, 0, initialized.stderr + initialized.stdout)
-        checkpoint_before = self.git("rev-parse", "refs/ask/inner-loop/w")
+        checkpoint_before = self.git("rev-parse", "refs/band/inner-loop/w")
         state_before = (self.root / "work/w/inner-loop/state.json").read_bytes()
         self.write("src/a.py", "authorized pending-task source\n")
         self.commit("pending task source candidate")
@@ -2381,7 +2381,7 @@ class test_b(unittest.TestCase):
                 recovery_adopt(self.root, "w", proposal_path, review_path)
 
         self.assertEqual((self.root / "work/w/inner-loop/state.json").read_bytes(), state_before)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint_before)
         self.assertEqual(self.git("rev-parse", "refs/heads/agent/w"), competing)
 
     def test_interrupted_candidate_paths_do_not_block_dependent_tasks(self):
@@ -2430,7 +2430,7 @@ class test_b(unittest.TestCase):
         review_bytes = self.review_path.read_bytes()
         candidate = self.git("rev-parse", "HEAD")
         state_path = self.root / "work/w/inner-loop/state.json"
-        self.git("update-ref", "-d", "refs/ask/inner-loop/w")
+        self.git("update-ref", "-d", "refs/band/inner-loop/w")
         state_path.unlink()
 
         for command in (("run", "w"), ("resume", "w")):
@@ -2606,7 +2606,7 @@ class test_b(unittest.TestCase):
 
     def _checkpoint_ref(self):
         result = subprocess.run(
-            ["git", "rev-parse", "--verify", "refs/ask/inner-loop/w"],
+            ["git", "rev-parse", "--verify", "refs/band/inner-loop/w"],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -2723,7 +2723,7 @@ class test_b(unittest.TestCase):
         review_before = self.review_path.read_bytes()
 
         invalid_blob = self.git("hash-object", "-w", self.write("invalid-checkpoint", "not a commit"))
-        self.git("update-ref", "refs/ask/inner-loop/w", invalid_blob)
+        self.git("update-ref", "refs/band/inner-loop/w", invalid_blob)
         refused = self.run_cli("resume", "w")
 
         self.assertNotEqual(refused.returncode, 0)
@@ -2731,7 +2731,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(state_path.read_bytes(), state_before)
         self.assertEqual(self.result_path.read_bytes(), result_before)
         self.assertEqual(self.review_path.read_bytes(), review_before)
-        self.git("update-ref", "refs/ask/inner-loop/w", checkpoint)
+        self.git("update-ref", "refs/band/inner-loop/w", checkpoint)
 
     def test_stale_and_newer_cache(self):
         self.start_candidate()
@@ -2768,9 +2768,9 @@ class test_b(unittest.TestCase):
         raw_path = "work/w/traceability/runs/portable/output.log"
         self.write(raw_path, "private transfer canary\n")
         self.start_candidate()
-        authority_ref = "refs/ask/accepted-tests/w"
+        authority_ref = "refs/band/accepted-tests/w"
         authority = self.git("rev-parse", authority_ref)
-        history_ref = f"refs/ask/accepted-tests-history/w/{self.base}"
+        history_ref = f"refs/band/accepted-tests-history/w/{self.base}"
         self.git("update-ref", history_ref, self.base)
         bundle = Path(self.temp.name) / "private.bundle"
         self.git("update-ref", "-d", authority_ref)
@@ -2793,7 +2793,7 @@ class test_b(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "missing coordinator accepted-tests ref"):
             load_accepted(clone, "w", self.candidate, self.candidate)
         incomplete = Path(self.temp.name) / "incomplete.bundle"
-        self.git("bundle", "create", str(incomplete), "refs/ask/inner-loop/w")
+        self.git("bundle", "create", str(incomplete), "refs/band/inner-loop/w")
         with self.assertRaisesRegex(CheckpointError, "bundle omits accepted-tests authority"):
             import_bundle(clone, "w", incomplete)
         checkpoint = import_bundle(clone, "w", bundle)
@@ -2812,19 +2812,19 @@ class test_b(unittest.TestCase):
         with self.assertRaisesRegex(CheckpointError, "accepted-tests authority"):
             import_bundle(clone, "w", bundle)
         self.assertEqual(self.git("-C", str(clone), "rev-parse", authority_ref), self.base)
-        self.assertEqual(self.git("-C", str(clone), "rev-parse", "refs/ask/inner-loop/w"), checkpoint)
+        self.assertEqual(self.git("-C", str(clone), "rev-parse", "refs/band/inner-loop/w"), checkpoint)
 
     def test_retain_objects_after_gc_and_bundle_transfer(self):
         self.start_candidate()
         checkpoint = self._checkpoint_ref()
         self.assertIsNotNone(checkpoint, "writer transitions must publish retained checkpoints")
         for ref in self.git("for-each-ref", "--format=%(refname)").splitlines():
-            if ref not in {"refs/ask/inner-loop/w", "refs/heads/agent/w"}:
+            if ref not in {"refs/band/inner-loop/w", "refs/heads/agent/w"}:
                 self.git("update-ref", "-d", ref)
         self.git("reflog", "expire", "--expire=now", "--all")
         self.git("gc", "--prune=now")
         self.assertEqual(self.git("cat-file", "-t", checkpoint), "commit")
-        self.git("update-ref", "refs/ask/accepted-tests/w", self.anchor_commit)
+        self.git("update-ref", "refs/band/accepted-tests/w", self.anchor_commit)
 
         bundle = self.root / "checkpoint.bundle"
         exported = self.run_cli("checkpoint-export", "w", "--out", str(bundle))
@@ -2833,7 +2833,7 @@ class test_b(unittest.TestCase):
 
         imported = Path(self.temp.name) / "imported"
         self.git("clone", "-q", "--no-local", str(self.root), str(imported))
-        subprocess.run(["git", "update-ref", "-d", "refs/ask/inner-loop/w"],
+        subprocess.run(["git", "update-ref", "-d", "refs/band/inner-loop/w"],
                        cwd=imported, check=False)
         imported_env = {**os.environ, "PYTHONPATH": os.pathsep.join(
             part for part in (str(SCRIPTS), os.environ.get("PYTHONPATH", "")) if part
@@ -2866,9 +2866,9 @@ class test_b(unittest.TestCase):
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.git("rev-parse", "refs/ask/inner-loop/w"), checkpoint)
+        self.assertEqual(self.git("rev-parse", "refs/band/inner-loop/w"), checkpoint)
         self.assertEqual(self.git("-C", str(imported), "rev-parse",
-                                  "refs/ask/inner-loop/w"), checkpoint)
+                                  "refs/band/inner-loop/w"), checkpoint)
         restored = subprocess.run(
             [sys.executable, "-m", "inner_loop", "--root", str(imported), "status", "w"],
             cwd=imported, env=imported_env, capture_output=True, text=True,
@@ -2922,14 +2922,14 @@ class test_b(unittest.TestCase):
         self.write(
             "work/continuation-recovery/traceability-accepted.json",
             json.dumps({
-                "schema": "ask-accepted-tests/v1",
+                "schema": "band-accepted-tests/v1",
                 "work_id": "continuation-recovery",
                 "contract_sha": contract_sha,
             }) + "\n",
         )
         self.commit("repair contract anchor")
-        self.git("update-ref", "refs/ask/accepted-tests/continuation-recovery", self.git("rev-parse", "HEAD"))
-        authority_ref = "refs/ask/accepted-tests/shorter-hashes"
+        self.git("update-ref", "refs/band/accepted-tests/continuation-recovery", self.git("rev-parse", "HEAD"))
+        authority_ref = "refs/band/accepted-tests/shorter-hashes"
         self.git("update-ref", authority_ref, self.git("rev-parse", "HEAD"))
 
         state_before = {name: (self.root / name).read_bytes() for name in legacy_files}
@@ -3032,7 +3032,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(json.loads(checked.stdout)["status"], "preconditions_validated")
         state_before = (self.root / "work/shorter-hashes/inner-loop/state.json").read_bytes()
         result_before = (self.root / "work/shorter-hashes/inner-loop/results/1.json").read_bytes()
-        authority_before = self.git("rev-parse", "refs/ask/accepted-tests/shorter-hashes")
+        authority_before = self.git("rev-parse", "refs/band/accepted-tests/shorter-hashes")
         validation = validate_legacy_adoption_proposal(self.root, report, proposal)
         self.assertEqual(validation["status"], "preconditions_validated", validation["errors"])
         self.assertFalse(validation["product_mutated"])
@@ -3040,7 +3040,7 @@ class test_b(unittest.TestCase):
         self.assertFalse(validation["tasks_scheduled"])
         self.assertEqual((self.root / "work/shorter-hashes/inner-loop/state.json").read_bytes(), state_before)
         self.assertEqual((self.root / "work/shorter-hashes/inner-loop/results/1.json").read_bytes(), result_before)
-        self.assertEqual(self.git("rev-parse", "refs/ask/accepted-tests/shorter-hashes"), authority_before)
+        self.assertEqual(self.git("rev-parse", "refs/band/accepted-tests/shorter-hashes"), authority_before)
 
     def test_legacy_audit_verifies_canonical_integration_receipt(self):
         from inner_loop.recovery import audit_legacy_workstream
@@ -3053,7 +3053,7 @@ class test_b(unittest.TestCase):
         result = json.loads(result_raw)
         receipt_path = "work/shorter-hashes/inner-loop/evidence/verify-legacy/integration.json"
         receipt = {
-            "schema": "ask-integration-evidence/v1",
+            "schema": "band-integration-evidence/v1",
             "work_id": "shorter-hashes",
             "task_id": "1",
             "base_sha": state["tasks"]["1"]["base_sha"],
@@ -3072,7 +3072,7 @@ class test_b(unittest.TestCase):
         self.git("commit", "-qm", "canonical integration receipt fixture")
         product_commit = self.git("rev-parse", "HEAD")
         self.git("update-ref", "refs/heads/agent/shorter-hashes", product_commit)
-        self.git("update-ref", "refs/ask/accepted-tests/shorter-hashes", product_commit)
+        self.git("update-ref", "refs/band/accepted-tests/shorter-hashes", product_commit)
 
         report = audit_legacy_workstream(
             self.root, "shorter-hashes", "refs/heads/agent/shorter-hashes",
@@ -3101,7 +3101,7 @@ class test_b(unittest.TestCase):
         self.git("commit", "-qm", "summary-only integration fixture")
         product_commit = self.git("rev-parse", "HEAD")
         self.git("update-ref", "refs/heads/agent/shorter-hashes", product_commit)
-        self.git("update-ref", "refs/ask/accepted-tests/shorter-hashes", product_commit)
+        self.git("update-ref", "refs/band/accepted-tests/shorter-hashes", product_commit)
 
         report = audit_legacy_workstream(
             self.root, "shorter-hashes", "refs/heads/agent/shorter-hashes",
@@ -3130,7 +3130,7 @@ class test_b(unittest.TestCase):
             for task_id in map(str, range(1, 6))
         }
         original_ref = self.git("rev-parse", "refs/heads/agent/shorter-hashes")
-        original_authority = self.git("rev-parse", "refs/ask/accepted-tests/shorter-hashes")
+        original_authority = self.git("rev-parse", "refs/band/accepted-tests/shorter-hashes")
         valid = validate_legacy_adoption_proposal(self.root, report, proposal)
         self.assertEqual(valid["status"], "preconditions_validated", valid["errors"])
         self.assertEqual(state_path.read_bytes(), state_before)
@@ -3166,7 +3166,7 @@ class test_b(unittest.TestCase):
         self.assertEqual(stale["status"], "refused")
         self.assertTrue(any("product ref moved" in error for error in stale["errors"]))
         self.assertEqual(state_path.read_bytes(), state_before)
-        self.assertEqual(self.git("rev-parse", "refs/ask/accepted-tests/shorter-hashes"), original_authority)
+        self.assertEqual(self.git("rev-parse", "refs/band/accepted-tests/shorter-hashes"), original_authority)
 
         # Active writers and unknown verifier capabilities are explicit refusal boundaries.
         self.prepare_legacy_audit_fixture(active_task="3")
@@ -3187,7 +3187,7 @@ class test_b(unittest.TestCase):
         unknown_proposal = self.approve_legacy_proposal(legacy_adoption_proposal(unknown_audit))
         unsupported_state = state_path.read_bytes()
         unsupported_ref = self.git("rev-parse", "refs/heads/agent/shorter-hashes")
-        unsupported_authority = self.git("rev-parse", "refs/ask/accepted-tests/shorter-hashes")
+        unsupported_authority = self.git("rev-parse", "refs/band/accepted-tests/shorter-hashes")
         unsupported_results = {
             task_id: (self.root / f"work/shorter-hashes/inner-loop/results/{task_id}.json").read_bytes()
             for task_id in map(str, range(1, 6))
@@ -3197,7 +3197,7 @@ class test_b(unittest.TestCase):
         self.assertTrue(any("unsupported verifier" in error for error in unknown["errors"]))
         self.assertEqual(state_path.read_bytes(), unsupported_state)
         self.assertEqual(self.git("rev-parse", "refs/heads/agent/shorter-hashes"), unsupported_ref)
-        self.assertEqual(self.git("rev-parse", "refs/ask/accepted-tests/shorter-hashes"), unsupported_authority)
+        self.assertEqual(self.git("rev-parse", "refs/band/accepted-tests/shorter-hashes"), unsupported_authority)
         self.assertEqual(
             {task_id: (self.root / f"work/shorter-hashes/inner-loop/results/{task_id}.json").read_bytes()
              for task_id in map(str, range(1, 6))}, unsupported_results,
@@ -3270,7 +3270,7 @@ class test_b(unittest.TestCase):
 
         p1_plan = copy.deepcopy(self.old_plan)
         original = load_historical_accepted(self.root, "w", red["candidate_sha"])
-        original_authority_commit = self.git("rev-parse", "refs/ask/accepted-tests/w")
+        original_authority_commit = self.git("rev-parse", "refs/band/accepted-tests/w")
         original_ledger = next(row for row in json.loads(
             (self.root / "work/w/traceability/executions.json").read_text())
             if row.get("run_id") == red["run_id"])
@@ -3309,7 +3309,7 @@ class test_b(unittest.TestCase):
             self.root, "w", "HEAD", "fixture-p1-reviewer", "fixture-coordinator", review_path,
         )
         self.assertEqual(self.git(
-            "rev-parse", f"refs/ask/accepted-tests-history/w/{original_authority_commit}"),
+            "rev-parse", f"refs/band/accepted-tests-history/w/{original_authority_commit}"),
             original_authority_commit,
         )
         self.write("work/w/traceability-accepted.json", json.dumps(accepted, sort_keys=True) + "\n")
@@ -3428,10 +3428,10 @@ class test_b(unittest.TestCase):
         original_base = "2c508ff4248f16a3e3121d33a0fae7297c9b378e"
         self.assertEqual(git("merge-base", "--is-ancestor", original_base, coordinator_sha), "")
         p0_authority = subprocess.check_output(
-            ["git", "rev-parse", "refs/ask/accepted-tests/continuation-recovery"],
+            ["git", "rev-parse", "refs/band/accepted-tests/continuation-recovery"],
             cwd=REPO, text=True,
         ).strip()
-        git("update-ref", "refs/ask/accepted-tests/continuation-recovery", p0_authority)
+        git("update-ref", "refs/band/accepted-tests/continuation-recovery", p0_authority)
         git("switch", "-qc", "task/CR-3", coordinator_sha)
 
         decision_path = "work/continuation-recovery/cr3-scoped-decision-record.md"
@@ -3482,7 +3482,7 @@ class test_b(unittest.TestCase):
             "p0_review_digest": pin0["plan_review_digest"],
             "scope_decision_artifact": decision_path,
             "scope_decision_digest": decision_digest,
-            "integration_output_schema": "ask-integration-evidence/v1",
+            "integration_output_schema": "band-integration-evidence/v1",
             "source_review_artifact": "work/continuation-recovery/cr3-cv-review.json",
         }
         source_review = {
@@ -3516,7 +3516,7 @@ class test_b(unittest.TestCase):
             "    def test_behavior(self): self.assertEqual(pathlib.Path('src/t21-value').read_text(), 'expected\\n')\n"
         )
         (root / ".agents/verification.yaml").write_text(
-            "schema: ask-checkplan/v1\nno_production_datastore: true\n"
+            "schema: band-checkplan/v1\nno_production_datastore: true\n"
             "checks:\n  - id: required\n    tier: mandatory\n    command: 'true'\n")
         (root / "specs/current/continuation-recovery.md").write_text('# Disposable continuation recovery specification\n')
         from traceability_support import seed_model
@@ -3584,15 +3584,15 @@ class test_b(unittest.TestCase):
             "status": "running", "base_sha": original_base, "task_branch": "task/CR-3",
             "attempt_number": 1, "attempt_id": "CR-3:attempt-1",
             "attempt_started_revision": 1,
-            "accepted_plan_ref": "refs/ask/accepted-tests/continuation-recovery",
+            "accepted_plan_ref": "refs/band/accepted-tests/continuation-recovery",
             "accepted_plan_digest": accepted["plan_digest"],
         })
-        state = {"schema": "ask-inner-loop-state/v1", "work_id": work_id, "revision": 1,
+        state = {"schema": "band-inner-loop-state/v1", "work_id": work_id, "revision": 1,
                  "coordinator_sha": contract_checkout_sha,
                  "coordinator_branch": "agent/continuation-recovery", "tasks": state_tasks}
         _publish_state(root, work_id, state)
         result = {
-            "schema": "ask-task-result/v2", "work_id": work_id, "task_id": task_id,
+            "schema": "band-task-result/v2", "work_id": work_id, "task_id": task_id,
             "base_sha": original_base, "candidate_sha": candidate_sha,
             "contract_sha": accepted["contract_sha"],
             "tdd": {"seam": "src/t21-value",
@@ -3611,7 +3611,7 @@ class test_b(unittest.TestCase):
             root, work_id, candidate_sha, candidate_sha)
         actual = inventory(root, accepted["contract_sha"], candidate_sha, plan)
         test_review = {
-            "schema": "ask-test-review/v2", "reviewer": "fixture-independent-test-reviewer",
+            "schema": "band-test-review/v2", "reviewer": "fixture-independent-test-reviewer",
             "candidate_sha": candidate_sha, "base_sha": accepted["contract_sha"],
             "spec_digest": digest(spec), "plan_digest": digest(plan),
             "scope": "task", "task_id": task_id, "test_ids": ["CR-T21"],
@@ -3743,12 +3743,12 @@ class test_b(unittest.TestCase):
         candidate = self.git("rev-parse", "HEAD")
         source_bytes = (self.root / "src/a.py").read_bytes()
         request = {
-            "schema": "ask-inner-loop-reconciliation/v1", "work_id": "w", "task_id": "a",
+            "schema": "band-inner-loop-reconciliation/v1", "work_id": "w", "task_id": "a",
             "previous_checkpoint_sha": checkpoint[0], "previous_revision": prior_state["revision"],
             "previous_attempt_id": prior["attempt_id"],
             "interrupted_candidate_sha": prior["interrupted_candidate_sha"],
             "new_attempt_id": "a:attempt-3",
-            "accepted_plan_ref": self.git("rev-parse", "refs/ask/accepted-tests/w"),
+            "accepted_plan_ref": self.git("rev-parse", "refs/band/accepted-tests/w"),
             "accepted_plan_digest": accepted["plan_digest"],
             "new_attempt_base_sha": prior_state["coordinator_sha"], "candidate_sha": candidate,
             "recorded_by": "fixture-coordinator",
@@ -3849,7 +3849,7 @@ class test_b(unittest.TestCase):
                        green["run_id"] / "results.json")
         report_raw = report_path.read_bytes()
         reference = {
-            "schema": "ask-task-verification-report/v1",
+            "schema": "band-task-verification-report/v1",
             "candidate_sha": green["candidate_sha"],
             "run_id": green["run_id"],
             "report_path": str(report_path.relative_to(self.root)),
@@ -3857,7 +3857,7 @@ class test_b(unittest.TestCase):
         }
         accepted = json.loads((self.root / "work/w/traceability-accepted.json").read_text())
         result = {
-            "schema": "ask-task-result/v2", "work_id": "w", "task_id": "a",
+            "schema": "band-task-result/v2", "work_id": "w", "task_id": "a",
             "base_sha": self.anchor_commit, "candidate_sha": green["candidate_sha"],
             "contract_sha": accepted["contract_sha"],
             "tdd": {"seam": "pinned test report",

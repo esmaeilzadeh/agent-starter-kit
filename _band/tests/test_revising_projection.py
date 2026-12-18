@@ -71,7 +71,7 @@ def _projection_repo(root):
     graph_path = root / "work/product/inner-loop/tasks.yaml"
     graph_path.parent.mkdir(parents=True, exist_ok=True)
     graph_path.write_text(
-        "schema: ask-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
+        "schema: band-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
         "  - id: WB-003\n    title: Publish safely\n    outcome: Publish the selected case\n"
         "    depends_on: []\n    owned_paths: [src/publish.py]\n"
         "  - id: WB-004\n    title: Refuse stale input\n    outcome: Reject stale routes\n"
@@ -137,7 +137,7 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual(tasks["WB-003"].get("status_source"), "no-runtime-record")
             self.assertIsNone(tasks["WB-003"].get("verification_status"))
             self.assertEqual(tasks["WB-003"].get("verification_source"), "no-verification-record")
-            runtime = {"schema": "ask-inner-loop-state/v1", "work_id": "product",
+            runtime = {"schema": "band-inner-loop-state/v1", "work_id": "product",
                        "tasks": {"WB-003": {"status": "integrated"}}}
             _put(root, "work/product/inner-loop/state.json", runtime)
             refreshed = project(capture(root, "product"), root, include_evidence=False)
@@ -161,14 +161,14 @@ class ProjectionTests(unittest.TestCase):
                         node["case"]["plan_digest"] = collision_digest
                 _put(collision_root, "work/product/engineering-model.json", collision_model)
                 _put(collision_root, "work/delivery/engineering-model.json", {
-                    "schema": "ask-engineering-model/v2", "work_id": "delivery", "revision": 1,
+                    "schema": "band-engineering-model/v2", "work_id": "delivery", "revision": 1,
                     "nodes": [{"id": "shared-task", "type": "task", "title": "Shared delivery",
                                "lifecycle": "active",
                                "execution": {"work_id": "delivery", "task_id": "shared-17"}}],
                     "edges": [],
                 })
                 _put(collision_root, "work/delivery/inner-loop/state.json", {
-                    "schema": "ask-inner-loop-state/v1", "work_id": "delivery",
+                    "schema": "band-inner-loop-state/v1", "work_id": "delivery",
                     "tasks": {"shared-17": {"status": "integrated",
                                               "result_path": "work/delivery/inner-loop/results/shared-17.json"}},
                 })
@@ -192,7 +192,7 @@ class ProjectionTests(unittest.TestCase):
                 self.assertIsNone(product_row.get("verification_status"),
                                   "a foreign integrated result does not imply verified completion")
                 _put(collision_root, "work/delivery/inner-loop/state.json", {
-                    "schema": "ask-inner-loop-state/v1", "work_id": "delivery", "tasks": {},
+                    "schema": "band-inner-loop-state/v1", "work_id": "delivery", "tasks": {},
                 })
                 without_record = project(capture(collision_root, "product"), collision_root,
                                          include_evidence=False)
@@ -202,11 +202,11 @@ class ProjectionTests(unittest.TestCase):
                 self.assertEqual(missing_runtime_row.get("status_source"), "no-task-record",
                                  "a readable owner state without this task must be distinguished from no state")
                 _put(collision_root, "work/delivery/inner-loop/state.json", {
-                    "schema": "ask-inner-loop-state/v1", "work_id": "delivery",
+                    "schema": "band-inner-loop-state/v1", "work_id": "delivery",
                     "tasks": {"shared-17": {"status": ["integrated"]}},
                 })
                 _put(collision_root, "work/product/inner-loop/state.json", {
-                    "schema": "ask-inner-loop-state/v1", "work_id": "product",
+                    "schema": "band-inner-loop-state/v1", "work_id": "product",
                     "tasks": {"standalone": {"status": ["integrated"]}},
                 })
                 try:

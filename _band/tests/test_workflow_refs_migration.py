@@ -34,7 +34,7 @@ class ReferenceTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_legacy_migration_and_bundle_retention(self):
-        declaration = {"schema": "ask-reference-migration/v1", "owner": "demo", "mappings": [{
+        declaration = {"schema": "band-reference-migration/v1", "owner": "demo", "mappings": [{
             "legacy_reference": "old-plan:abc123", "logical_id": "demo/spec/1/plan/1/item/1",
             "snapshot": {"commit": self.commit, "path": "work/demo/source.json"},
             "item_id": "plan-item", "profile": "structured-item/1",
@@ -55,7 +55,7 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(imported["entries_verified"], 1)
 
     def test_missing_import_and_atomic_retry(self):
-        declaration = {"schema": "ask-reference-migration/v1", "owner": "demo", "mappings": [{
+        declaration = {"schema": "band-reference-migration/v1", "owner": "demo", "mappings": [{
             "legacy_reference": "old-plan:abc123", "logical_id": "demo/spec/1/plan/1/item/1",
             "snapshot": {"commit": self.commit, "path": "work/demo/source.json"},
             "item_id": "plan-item", "profile": "structured-item/1",

@@ -40,17 +40,17 @@ def _structural_workload(task_count: int) -> dict:
     import yaml
 
     work_id = f"scale-{task_count}"
-    spec = {"schema": "ask-spec/v1", "work_id": work_id, "revision": 1,
+    spec = {"schema": "band-spec/v1", "work_id": work_id, "revision": 1,
             "criteria": [{"id": "C1", "given": "Input", "when": "Rendered", "then": ["Output"],
                           "verification_mode": "tests"}]}
-    plan = {"schema": "ask-test-plan/v1", "work_id": work_id,
+    plan = {"schema": "band-test-plan/v1", "work_id": work_id,
             "spec_digest": hashlib.sha256(json.dumps(spec, sort_keys=True,
                 separators=(",", ":")).encode()).hexdigest(),
             "obligations": [{"criterion_id": "C1", "required_types": ["unit"]}],
             "runners": [{"id": "scale", "adapter": "unittest", "argv": ["python", "-m", "unittest"]}],
             "task_scopes": [], "tests": []}
-    graph = {"schema": "ask-inner-loop-tasks/v1", "work_id": work_id, "tasks": []}
-    model = {"schema": "ask-engineering-model/v1", "work_id": work_id, "revision": 1,
+    graph = {"schema": "band-inner-loop-tasks/v1", "work_id": work_id, "tasks": []}
+    model = {"schema": "band-engineering-model/v1", "work_id": work_id, "revision": 1,
              "nodes": [{"id": "purpose", "type": "intent", "title": "Scale fixture", "lifecycle": "active"},
                        {"id": "scenario", "type": "scenario", "title": "Shared behavior", "lifecycle": "active",
                         "reference": {"path": f"specs/current/{work_id}.json", "id": "C1"}}],
@@ -248,7 +248,7 @@ render_test(%r, %r, detail=%r)
         self.assertEqual(green_run["output_status"], "valid")
         log_before = log_path.read_bytes()
         review_before = review_path.read_bytes()
-        ref = "refs/ask/accepted-tests/w"
+        ref = "refs/band/accepted-tests/w"
         accepted_before = consumer.git("rev-parse", ref)
         try:
             log_path.write_bytes(log_before + b"tampered")

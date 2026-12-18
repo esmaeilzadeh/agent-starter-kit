@@ -4,6 +4,7 @@ Only the pointer replacement publishes. Generation payloads are complete before
 that replacement; interrupted unpublished generations are harmless. Readers
 never reread mutable source files to construct the published document.
 """
+from .schema_ids import schema_matches
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -63,7 +64,7 @@ def _publication(state, identity):
     if hashlib.sha256(raw).hexdigest() != identity:
         raise ValueError("published provenance bytes have changed")
     event = json.loads(raw)
-    if (event.get("schema") != "ask-engineering-publication/v1"
+    if (not schema_matches(event.get("schema"), 'band-engineering-publication/v1')
             or event.get("kind") not in {"admission", "guarded-edit"}
             or not _is_digest(event.get("result_digest"))
             or (event.get("base_digest") is not None and not _is_digest(event["base_digest"]))
@@ -142,7 +143,7 @@ def _publish(state, snapshot, root, *, guarded_base=None, guarded_observations=N
         for raw in snapshot.files.values():
             if raw is not None:
                 _durable_write(blobs / hashlib.sha256(raw).hexdigest(), raw)
-        manifest = {"schema": "ask-engineering-generation/v1", "work_id": snapshot.work_id,
+        manifest = {"schema": "band-engineering-generation/v1", "work_id": snapshot.work_id,
                     "snapshot": identity, "passages": dict(snapshot.passages)}
         _durable_write(staged / "manifest.json", json.dumps(manifest, sort_keys=True).encode())
         _sync_directory(blobs)
@@ -156,7 +157,7 @@ def _publish(state, snapshot, root, *, guarded_base=None, guarded_observations=N
     if previous is not None and previous["generation"] == digest and "publication" in previous:
         return True
     prior_digest = previous["generation"] if previous else None
-    event = {"schema": "ask-engineering-publication/v1",
+    event = {"schema": "band-engineering-publication/v1",
              "kind": "guarded-edit" if guarded_base is not None and guarded_base == prior_digest else "admission",
              "base_digest": prior_digest, "result_digest": digest,
              "previous_publication": previous.get("publication") if previous else None}
@@ -197,10 +198,10 @@ def load_published(root, work_id):
 def _load_generation(state, work_id, digest):
     generation = state / "generations" / digest
     manifest = json.loads((generation / "manifest.json").read_bytes())
-    if manifest.get("schema") != "ask-engineering-generation/v1" or manifest.get("work_id") != work_id:
+    if not schema_matches(manifest.get("schema"), 'band-engineering-generation/v1') or manifest.get("work_id") != work_id:
         raise ValueError("invalid generation manifest")
     identity = manifest["snapshot"]
-    if identity["rules_version"] != RULES_VERSION:
+    if not schema_matches(identity["rules_version"], RULES_VERSION):
         raise ValueError("published generation uses an older validator rule version")
     model_path = f"work/{work_id}/engineering-model.json"
     records = [{**identity["model"], "status": "present"}, *identity["inputs"]]
@@ -261,7 +262,7 @@ def _selected_diagnostics(snapshot, selected_task_id=None, selected_execution=No
     # Execution aliases belong to v2 documents. Decide from this exact
     # validated snapshot so a generation change cannot switch schemas between
     # a compatibility preflight and publication.
-    if snapshot.document.get("schema") != SCHEMA_V2:
+    if not schema_matches(snapshot.document.get("schema"), SCHEMA_V2):
         selected_execution = None
     try:
         if delivery_task_id is not None:

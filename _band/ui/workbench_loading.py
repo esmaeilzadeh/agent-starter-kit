@@ -288,8 +288,8 @@ def detail_identity(root: Path, snapshot, test: dict, *, source_context: dict,
                 source_items[str(relative)] = _sha(path.read_bytes())
             except OSError:
                 source_items[str(relative)] = "unreadable"
-    authority = _git(root, "rev-parse", "--verify", f"refs/ask/accepted-tests/{work_id}")
-    refs = _git(root, "for-each-ref", "--format=%(refname)%00%(objectname)", "refs/ask/accepted-tests")
+    authority = _git(root, "rev-parse", "--verify", f"refs/band/accepted-tests/{work_id}")
+    refs = _git(root, "for-each-ref", "--format=%(refname)%00%(objectname)", "refs/band/accepted-tests")
     return _json_digest({
         "work_id": work_id,
         "snapshot": snapshot.identity,
@@ -493,7 +493,7 @@ def load_selected_detail(root: Path, snapshot, test: dict, *, node_id: str,
             candidate = json.loads(raw.decode("utf-8")) if raw else {}
         except (UnicodeError, ValueError, TypeError):
             continue
-        if (isinstance(candidate, dict) and candidate.get("schema") == "ask-spec/v1"
+        if (isinstance(candidate, dict) and candidate.get("schema") == "band-spec/v1"
                 and (not expected_spec_digest or _json_digest(candidate) == expected_spec_digest)):
             spec_doc = candidate
             break

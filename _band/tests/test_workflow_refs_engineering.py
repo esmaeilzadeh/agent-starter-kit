@@ -33,7 +33,7 @@ class ReferenceTests(unittest.TestCase):
             workbench_model(root)
             plan_path = root / "work/pilot/test-plan.json"
             plan = json.loads(plan_path.read_text(encoding="utf-8"))
-            envelope = encode_envelope(plan, "ask-test-plan/v1", {
+            envelope = encode_envelope(plan, "band-test-plan/v1", {
                 "owner": "pilot", "type": "plan", "spec": 1,
             }, {
                 "task": "pilot/spec/1/plan/1/task/1@1",
@@ -157,7 +157,7 @@ class ReferenceTests(unittest.TestCase):
             self.assertEqual(legacy_errors, [], "legacy admission remains the reference behavior")
             legacy_projection = project(legacy, root, node_id="build", include_evidence=False)
 
-            compact_plan = encode_envelope(legacy_plan, "ask-test-plan/v1", {
+            compact_plan = encode_envelope(legacy_plan, "band-test-plan/v1", {
                 "owner": "pilot", "type": "plan", "spec": 1,
             }, {
                 "task": "pilot/spec/1/plan/1/task/1@1",
@@ -192,7 +192,7 @@ class ReferenceTests(unittest.TestCase):
             # A selected Task resolves its own canonical case from captured bytes;
             # another Task in the same snapshot remains independently selectable.
             case_plan = {
-                "schema": "ask-test-plan/v1", "work_id": "pilot",
+                "schema": "band-test-plan/v1", "work_id": "pilot",
                 "tests": [
                     {"id": "HIST-1", "scenario": {"given": "Historical input"}},
                     {"id": "CURR-1", "scenario": {"given": "Current input"}},
@@ -205,7 +205,7 @@ class ReferenceTests(unittest.TestCase):
             case_plan_digest = hashlib.sha256(json.dumps(
                 case_plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
             selected_model = {
-                "schema": "ask-engineering-model/v2", "work_id": "pilot", "revision": 1,
+                "schema": "band-engineering-model/v2", "work_id": "pilot", "revision": 1,
                 "nodes": [
                     {"id": "historical-task", "type": "task", "title": "Historical task",
                      "lifecycle": "planned", "execution": {"work_id": "pilot", "task_id": "old"}},
@@ -352,7 +352,7 @@ class ReferenceTests(unittest.TestCase):
                          "profile": "structured-item/1", "digest_algorithm": "sha256",
                          "digests": payload_digests(raw),
                          "digest_semantics": sorted(payload_digests(raw)), "generation": 1}
-                value = {"schema": "ask-reference-catalog/v1", "owner": owner,
+                value = {"schema": "band-reference-catalog/v1", "owner": owner,
                          "generation": 1, "entries": [entry], "snapshots": {
                              owner + "-snapshot": {"commit": source_commit, "path": source_path}}}
                 target = root / "work" / owner / "references/integrity.json"
@@ -370,7 +370,7 @@ class ReferenceTests(unittest.TestCase):
             subprocess.run(["git", "update-ref", "refs/heads/agent/live", catalog_commit],
                            cwd=root, check=True)
             for owner in ("live", "shared"):
-                subprocess.run(["git", "update-ref", f"refs/ask/references/{owner}", catalog_commit],
+                subprocess.run(["git", "update-ref", f"refs/band/references/{owner}", catalog_commit],
                                cwd=root, check=True)
 
             from workflow_refs.project import capture_project

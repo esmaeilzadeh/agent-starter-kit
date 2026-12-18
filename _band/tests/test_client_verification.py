@@ -193,7 +193,7 @@ class ClientTests(unittest.TestCase):
         c = Consumer()
         self.addCleanup(c.close)
         c.git('checkout', '-b', 'main')
-        c.write('.agents/verification.yaml', "schema: ask-checkplan/v1\nno_production_datastore: true\nchecks:\n  - id: environment\n    tier: mandatory\n    command: python3 -c \"import os; assert os.environ.get('SAFE_EXTRA') == 'visible'; assert 'JIRA_PERSONAL_TOKEN' not in os.environ; assert 'BASH_ENV' not in os.environ\"\n    env_allow: [SAFE_EXTRA]\n")
+        c.write('.agents/verification.yaml', "schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n  - id: environment\n    tier: mandatory\n    command: python3 -c \"import os; assert os.environ.get('SAFE_EXTRA') == 'visible'; assert 'JIRA_PERSONAL_TOKEN' not in os.environ; assert 'BASH_ENV' not in os.environ\"\n    env_allow: [SAFE_EXTRA]\n")
         c.commit('configure safe verifier extras')
         env = {k:v for k,v in os.environ.items() if k not in {'BAND_ROOT','BAND_WORK_ID','SAFE_EXTRA','JIRA_PERSONAL_TOKEN','BASH_ENV','PYTHONPATH'}}
         env.update(SAFE_EXTRA='visible', JIRA_PERSONAL_TOKEN='dummy-token', BASH_ENV='/tmp/no-such-startup-file', PYTHONPATH='/tmp/poison')

@@ -42,7 +42,7 @@ class ReferenceTests(unittest.TestCase):
                      "profile": "structured-item/1", "digest_algorithm": "sha256",
                      "digests": payload_digests(raw), "digest_semantics": sorted(payload_digests(raw)),
                      "generation": 1}
-            value = {"schema": "ask-reference-catalog/v1", "owner": owner, "generation": 1,
+            value = {"schema": "band-reference-catalog/v1", "owner": owner, "generation": 1,
                      "entries": [entry], "snapshots": {owner + "-snapshot": {"commit": self.sha, "path": path}}}
             target = self.root / "work" / owner / "references" / "integrity.json"
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -55,9 +55,9 @@ class ReferenceTests(unittest.TestCase):
         self.catalog_commit = git(self.root, "rev-parse", "HEAD")
         git(self.root, "update-ref", "refs/heads/agent/live", self.sha)
         git(self.root, "update-ref", "refs/heads/agent/orphan/task/4", self.sha)
-        git(self.root, "update-ref", "refs/ask/references/shared", self.catalog_commit)
-        git(self.root, "update-ref", "refs/ask/references/live", self.catalog_commit)
-        git(self.root, "update-ref", "refs/ask/references/archived", self.catalog_commit)
+        git(self.root, "update-ref", "refs/band/references/shared", self.catalog_commit)
+        git(self.root, "update-ref", "refs/band/references/live", self.catalog_commit)
+        git(self.root, "update-ref", "refs/band/references/archived", self.catalog_commit)
         (self.root / "work" / "archived" / "unrelated.txt").write_text("new commit\n")
         git(self.root, "add", ".")
         git(self.root, "commit", "-qm", "second")
@@ -94,10 +94,10 @@ class ReferenceTests(unittest.TestCase):
         capture = capture_project(self.root, shared_owners={"shared"})
         self.assertEqual(capture["status"], "complete")
         self.assertEqual(capture["owners"]["live"]["kind"], "live")
-        self.assertIn("refs/ask/references/live", capture["owners"]["live"]["refs"])
+        self.assertIn("refs/band/references/live", capture["owners"]["live"]["refs"])
         self.assertEqual(capture["owners"]["shared"]["kind"], "shared")
         self.assertEqual(capture["owners"]["archived"]["kind"], "archive")
-        self.assertIn("refs/ask/references/archived", capture["owners"]["archived"]["refs"])
+        self.assertIn("refs/band/references/archived", capture["owners"]["archived"]["refs"])
         self.assertNotIn("refs/heads/agent/orphan/task/4", capture["refs"])
         node_a = "live/spec/1@1"
         node_b = "other/spec/1@1"
@@ -148,7 +148,7 @@ class ReferenceTests(unittest.TestCase):
         authority_path.write_text(json.dumps(authority, separators=(",", ":")) + "\n")
         git(self.root, "add", "work/live/references/integrity.json")
         git(self.root, "commit", "-qm", "authority names unavailable source")
-        git(self.root, "update-ref", "refs/ask/references/live", git(self.root, "rev-parse", "HEAD"))
+        git(self.root, "update-ref", "refs/band/references/live", git(self.root, "rev-parse", "HEAD"))
         try:
             unavailable = load_project_graph(self.root, capture_project(self.root, shared_owners={"shared"}))
         except Exception as exc:
@@ -163,7 +163,7 @@ class ReferenceTests(unittest.TestCase):
         shared_path.write_text(json.dumps(shared_catalog, separators=(",", ":")) + "\n")
         git(self.root, "add", "work/shared/references/integrity.json")
         git(self.root, "commit", "-qm", "authority contains a malformed catalog entry")
-        git(self.root, "update-ref", "refs/ask/references/shared", git(self.root, "rev-parse", "HEAD"))
+        git(self.root, "update-ref", "refs/band/references/shared", git(self.root, "rev-parse", "HEAD"))
         malformed = load_project_graph(self.root, capture_project(self.root, shared_owners={"shared"}))
         self.assertEqual(malformed["status"], "incomplete")
         self.assertTrue(any(entry["owner"] == "shared" and entry["reason"] == "catalog_entry_invalid"
@@ -172,8 +172,8 @@ class ReferenceTests(unittest.TestCase):
     def test_coherent_capture_new_owner_and_aba(self):
         calls = []
         def shared_owner_aba(attempt, before):
-            git(self.root, "update-ref", "refs/ask/references/transient", self.sha)
-            git(self.root, "update-ref", "-d", "refs/ask/references/transient")
+            git(self.root, "update-ref", "refs/band/references/transient", self.sha)
+            git(self.root, "update-ref", "-d", "refs/band/references/transient")
         transient = capture_project(self.root, retries=1, during_scan=shared_owner_aba,
                                     shared_owners={"shared"})
         self.assertEqual(transient["status"], "incomplete")
@@ -204,8 +204,8 @@ class ReferenceTests(unittest.TestCase):
         git(self.root, "update-ref", "refs/heads/agent/live", self.sha)
         self.assertEqual(validate_capture(self.root, capture)["reason"], "stale_inventory")
         capture = capture_project(self.root, shared_owners={"shared"})
-        git(self.root, "update-ref", "refs/ask/references/transient", self.sha)
-        git(self.root, "update-ref", "-d", "refs/ask/references/transient")
+        git(self.root, "update-ref", "refs/band/references/transient", self.sha)
+        git(self.root, "update-ref", "-d", "refs/band/references/transient")
         self.assertEqual(validate_capture(self.root, capture)["reason"], "stale_inventory")
         capture = capture_project(self.root, shared_owners={"shared"})
         git(self.root, "update-ref", "refs/heads/agent/new-owner", self.sha)

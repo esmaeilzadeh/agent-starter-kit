@@ -210,7 +210,7 @@ karband_self_install() {
   fi
   if [[ ! "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
     echo "karband: a full expected commit is required (--expected-commit or a full-SHA --ref)" >&2
-    echo "karband: use the pinned download or checkout instructions at https://github.com/esmaeilzadeh/agent-starter-kit#install-askit" >&2
+    echo "karband: use the pinned download or checkout instructions at https://github.com/esmaeilzadeh/agent-starter-kit#install-karband" >&2
     return 2
   fi
 
@@ -470,29 +470,29 @@ karband_add_kit() {
   KARBAND_DIR="$KARBAND_DIR" "$KARBAND_DIR/_band/scripts/karband-bootstrap.sh"
 }
 
-COMPLETE_LIB="$KARBAND_DIR/_band/scripts/ask-complete.sh"
+COMPLETE_LIB="$KARBAND_DIR/_band/scripts/band-complete.sh"
 if [[ -f "$COMPLETE_LIB" ]]; then
-  # shellcheck source=scripts/ask-complete.sh
+  # shellcheck source=scripts/band-complete.sh
   source "$COMPLETE_LIB"
 fi
 
 cmd="${1:-}"
 
 git_root="$(karband_git_root || true)"
-ask_repo=0
+band_repo=0
 if karband_is_band_repo "$git_root"; then
-  ask_repo=1
+  band_repo=1
 fi
 
 if [[ "$cmd" == "--complete" ]]; then
   shift
-  if [[ "$ask_repo" -eq 1 ]]; then
-    if declare -F ask_print_completions >/dev/null; then
-      ask_print_completions "$@"
+  if [[ "$band_repo" -eq 1 ]]; then
+    if declare -F band_print_completions >/dev/null; then
+      band_print_completions "$@"
     fi
   else
-    if declare -F ask_complete_emit >/dev/null; then
-      ask_complete_emit self-install "install karband from a reviewed full-commit checkout"
+    if declare -F band_complete_emit >/dev/null; then
+      band_complete_emit self-install "install karband from a reviewed full-commit checkout"
     fi
   fi
   exit 0
@@ -519,19 +519,19 @@ fi
 # Use the launcher-owned upgrade helper even when the project has a legacy dispatcher.
 if [[ "$cmd" == "upgrade" || "$cmd" == "upgrade-project" ]]; then
   shift
-  if [[ "$ask_repo" -eq 0 && "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
+  if [[ "$band_repo" -eq 0 && "${1:-}" != "--help" && "${1:-}" != "-h" ]]; then
     echo 'karband: run upgrade in an Ask-based Git checkout. Run karband first to add the kit.' >&2
     exit 1
   fi
   exec "$KARBAND_DIR/_band/scripts/upgrade-band.sh" "$@"
 fi
 
-if [[ "$ask_repo" -eq 1 && -f "$KARBAND_DIR/_band/scripts/write-transaction.py" ]]; then
+if [[ "$band_repo" -eq 1 && -f "$KARBAND_DIR/_band/scripts/write-transaction.py" ]]; then
   python3 "$KARBAND_DIR/_band/scripts/write-transaction.py" recover --root "$git_root" || exit $?
 fi
 
 if [[ "$cmd" == "trust" ]]; then
-  [[ "$ask_repo" -eq 1 ]] || { echo "karband: run trust from an Ask-based Git checkout" >&2; exit 1; }
+  [[ "$band_repo" -eq 1 ]] || { echo "karband: run trust from an Ask-based Git checkout" >&2; exit 1; }
   karband_project_trust trust
   exit $?
 fi
@@ -567,7 +567,7 @@ if [[ -z "$git_root" ]]; then
   exit 1
 fi
 
-if [[ "$ask_repo" -eq 1 ]]; then
+if [[ "$band_repo" -eq 1 ]]; then
   if [[ -f "$git_root/.band/binding.json" ]]; then
     if [[ "$cmd" != session && "$cmd" != stage ]]; then
       python3 -c 'import sys; from pathlib import Path; from shared_runtime import binding; binding(Path(sys.argv[1]))' "$git_root"

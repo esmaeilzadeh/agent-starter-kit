@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-BAND_KIT_YAML = """schema: ask-checkplan/v1
+BAND_KIT_YAML = """schema: band-checkplan/v1
 e2e: not_applicable
 no_production_datastore: true
 adapters: []
@@ -106,7 +106,7 @@ def preview_plan(root: Path, preset: str) -> str:
     lines = [BAND_KIT_YAML.rstrip() if preset == "band-kit" else f"presets:\n  - {preset}"]
     if preset != "band-kit":
         lines = [
-            "schema: ask-checkplan/v1",
+            "schema: band-checkplan/v1",
             "e2e: not_applicable",
             f"presets:",
             f"  - {preset}",

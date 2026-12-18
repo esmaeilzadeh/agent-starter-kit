@@ -1,4 +1,4 @@
-schema: ask-inner-loop-tasks/v1
+schema: band-inner-loop-tasks/v1
 work_id: <work-id>
 tasks:
   - id: <task-id>

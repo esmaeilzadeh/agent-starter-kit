@@ -13,7 +13,7 @@ from .identity import ReferenceError, parse_reference
 from .impact import ImpactError, assess_impact, record_decision
 from .project import _context_refs, capture_project, load_project_graph
 from .projection import project_status, show_reference
-from .store import (CatalogError, _lock, _publish_catalog, _recover_pending,
+from .store import (CatalogError, _lock, _unlock, _publish_catalog, _recover_pending,
                     _repo_info, _review_references, _trusted_catalog)
 from .migration import export_bundle, import_bundle, migrate
 
@@ -66,8 +66,7 @@ def _persist_decision(repository_root, result):
         _publish_catalog(catalog_path, owner, root, common, relative, catalog, old_ref)
         return reference
     finally:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
-        lock.close()
+        _unlock(lock)
 
 
 def build_parser():
@@ -152,7 +151,7 @@ def main(argv=None, *, root=None):
                     fields = ref.split("/")
                     if len(fields) >= 4 and fields[:2] == ["refs", "heads"] and fields[2] == "agent":
                         changed_owners.add(fields[3])
-                    elif ref.startswith("refs/ask/references/"):
+                    elif ref.startswith("refs/band/references/"):
                         changed_owners.add(ref.rsplit("/", 1)[-1])
                     elif ref in {capture.get("integration_ref"), capture.get("archive_ref")}:
                         changed_owners.update(capture.get("owners", {}))

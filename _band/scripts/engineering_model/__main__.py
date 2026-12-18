@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             captured = None
             diagnostics.append({"code": "EM007_GENERATION", "path": "model-state/current.json", "message": str(exc)})
     result = {
-        "schema": "ask-engineering-validation/v1",
+        "schema": "band-engineering-validation/v1",
         "work_id": args.work_id,
         "valid": not diagnostics,
         "diagnostics": diagnostics,

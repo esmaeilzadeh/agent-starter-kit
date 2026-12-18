@@ -23,10 +23,10 @@ def _put(root, relative, value):
 
 
 def _canonical():
-    spec = {"schema": "ask-spec/v1", "work_id": "product", "revision": 1,
+    spec = {"schema": "band-spec/v1", "work_id": "product", "revision": 1,
             "criteria": [{"id": "EM-007", "given": "A valid model", "when": "Admitted",
                           "then": ["Only captured sources are used"], "verification_mode": "tests"}]}
-    plan = {"schema": "ask-test-plan/v1", "work_id": "product", "spec_digest": digest(spec),
+    plan = {"schema": "band-test-plan/v1", "work_id": "product", "spec_digest": digest(spec),
             "obligations": [{"criterion_id": "EM-007", "required_types": ["unit"]}],
             "task_scopes": [{"task_id": "WB-003", "test_ids": ["WB-publish"]}],
             "runners": [{"id": "fixture", "adapter": "unittest",
@@ -70,7 +70,7 @@ def _repo(root, *, context=True, source_context=True, spec_text="# Scope\nCurren
     _put(root, "work/product/test-plan.json", plan)
     _put(root, "work/product/engineering-model.json", _document(context=context, source_context=source_context))
     _put(root, "work/product/inner-loop/tasks.yaml",
-         b"schema: ask-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
+         b"schema: band-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
          b"  - id: WB-003\n    depends_on: []\n    owned_paths: [task-result.md]\n")
     _put(root, "specs/current/product.md", b"# Product requirements\nCanonical specification companion.\n")
     _put(root, "test_fixture.py", b"from pathlib import Path\nimport unittest\nclass Cases(unittest.TestCase):\n"
@@ -323,7 +323,7 @@ class PassageAdmissionTests(unittest.TestCase):
             plan["task_scopes"].append({"task_id": "RWB-108", "test_ids": []})
             _put(root, "work/product/test-plan.json", plan)
             _put(root, "work/product/inner-loop/tasks.yaml",
-                 b"schema: ask-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
+                 b"schema: band-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
                  b"  - id: WB-003\n    depends_on: []\n    owned_paths: [task-result.md]\n"
                  b"  - id: RWB-108\n    depends_on: []\n    owned_paths: [pilot-result.md]\n")
             model_path = root / "work/product/engineering-model.json"
@@ -610,7 +610,7 @@ class PassageAdmissionTests(unittest.TestCase):
             review_model["nodes"][2]["case"]["plan_digest"] = digest(review_plan)
             _put(review_root, "work/product/engineering-model.json", review_model)
             _put(review_root, "work/product/inner-loop/tasks.yaml",
-                 b"schema: ask-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
+                 b"schema: band-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
                  b"  - id: WB-003\n    depends_on: []\n    owned_paths: [task-result.md]\n"
                  b"  - id: WB-004\n    depends_on: []\n    owned_paths: [other-task-result.md]\n")
             shutil.copytree(project / "_band/scripts", review_root / "_band/scripts",
@@ -620,7 +620,7 @@ class PassageAdmissionTests(unittest.TestCase):
                  b"work/product/inner-loop/results/\nwork/product/inner-loop/evidence/\n"
                  b"**/__pycache__/\n*.pyc\n")
             _put(review_root, ".agents/verification.yaml",
-                 b"schema: ask-checkplan/v1\nno_production_datastore: true\n"
+                 b"schema: band-checkplan/v1\nno_production_datastore: true\n"
                  b"checks:\n  - id: fixture\n    tier: mandatory\n    command: 'true'\n")
             _put(review_root, "_band/policies/delegation.md", b"Independent coordinator review policy.\n")
             _put(review_root, "work/product/review.md", b"Reviewed candidate and its task boundary.\n")
@@ -644,7 +644,7 @@ class PassageAdmissionTests(unittest.TestCase):
             self.assertIsNone(load_review_publication(review_root, "product"),
                               "scope-mismatch fixture starts without a publication")
             _put(review_root, "work/product/traceability/review-input-mismatch.json",
-                 {"schema": "ask-test-review/v2", "scope": "task", "task_id": "WB-003"})
+                 {"schema": "band-test-review/v2", "scope": "task", "task_id": "WB-003"})
             mismatch_cli = subprocess.run(
                 [sys.executable, "-c",
                  "from verification.traceability.cli import main; raise SystemExit(main(" + repr([
@@ -678,7 +678,7 @@ class PassageAdmissionTests(unittest.TestCase):
             selected_tests = ["WB-publish"]
             inv = inventory(review_root, contracts["pin"]["contract_sha"], candidate_sha, contracts["plan"])
             review_input = {
-                "schema": "ask-test-review/v2", "reviewer": "fixture-reviewer",
+                "schema": "band-test-review/v2", "reviewer": "fixture-reviewer",
                 "candidate_sha": candidate_sha, "base_sha": contracts["pin"]["contract_sha"],
                 "spec_digest": contract_digest(contracts["spec"]),
                 "plan_digest": contract_digest(contracts["plan"]), "scope": "task",
@@ -877,7 +877,7 @@ class PassageAdmissionTests(unittest.TestCase):
                 cas_apply(review_root, "product", 0, lambda state: state["tasks"]["WB-003"].update(
                     status="running", base_sha=review_sha, task_branch="task/selected"))
                 _put(review_root, "work/product/inner-loop/results/WB-003.json", {
-                    "schema": "ask-task-result/v2", "work_id": "product", "task_id": "WB-003",
+                    "schema": "band-task-result/v2", "work_id": "product", "task_id": "WB-003",
                     "base_sha": review_sha, "candidate_sha": candidate_sha,
                     "tdd": {"seam": "task", "red": {"command": "red", "output": "FAIL", "exit_code": 1},
                             "green": {"command": "green", "output": "PASS", "exit_code": 0}},
@@ -910,7 +910,7 @@ class PassageAdmissionTests(unittest.TestCase):
                 unadopted_root = root / "unadopted-integrate-ready"
                 unadopted_root.mkdir()
                 _put(unadopted_root, "work/product/inner-loop/tasks.yaml",
-                     b"schema: ask-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
+                     b"schema: band-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
                      b"  - id: WB-003\n    depends_on: []\n    owned_paths: [task-result.md]\n")
                 subprocess.run(["git", "init", "-q", "-b", "agent/product"], cwd=unadopted_root, check=True)
                 subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=unadopted_root, check=True)
@@ -1010,7 +1010,7 @@ class PassageAdmissionTests(unittest.TestCase):
                         self.fail("integration must require a TaskResult after legacy context admission")
                     with legacy_workflow_context(legacy_routes, "pilot", selected_execution={
                             "work_id": "pilot", "task_id": "build"}) as legacy_snapshot:
-                        self.assertEqual(legacy_snapshot.document["schema"], "ask-engineering-model/v1",
+                        self.assertEqual(legacy_snapshot.document["schema"], "band-engineering-model/v1",
                                          "verification bridge preserves selected task calls for v1")
                     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=legacy_routes, check=True,
                                           capture_output=True, text=True).stdout.strip()
@@ -1019,7 +1019,7 @@ class PassageAdmissionTests(unittest.TestCase):
                         base_sha=head, task_branch="agent/pilot"))
                     result_path(legacy_routes, "pilot", "build").parent.mkdir(parents=True, exist_ok=True)
                     _put(legacy_routes, "work/pilot/inner-loop/results/build.json", {
-                        "schema": "ask-task-result/v2", "work_id": "pilot", "task_id": "build",
+                        "schema": "band-task-result/v2", "work_id": "pilot", "task_id": "build",
                         "base_sha": head, "candidate_sha": head,
                         "tdd": {"seam": "legacy route", "red": {"command": "red", "output": "FAIL", "exit_code": 1},
                                 "green": {"command": "green", "output": "PASS", "exit_code": 0}},

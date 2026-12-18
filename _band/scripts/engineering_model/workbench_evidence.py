@@ -1,5 +1,6 @@
 """Read-only test source and retained execution projections for the workbench."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 
 import ast
 import hashlib
@@ -185,7 +186,7 @@ def execution_history(root, work_id, test, *, spec_digest, plan_digest, candidat
             if not isinstance(report, dict):
                 raise ValueError("retained run report is malformed")
             if (entry.get("digest") != _canonical_digest(report)
-                    or report.get("schema") != "ask-test-results/v1"
+                    or not schema_matches(report.get("schema"), 'band-test-results/v1')
                     or report.get("run_id") != run_id
                     or report.get("candidate_sha") != entry.get("candidate_sha")
                     or report.get("spec_digest") != spec_digest

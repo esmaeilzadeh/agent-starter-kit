@@ -2,6 +2,7 @@
 """Validate pinned skill sources and prepare them only after user approval."""
 
 from __future__ import annotations
+from schema_ids import schema_matches
 
 import argparse
 import base64
@@ -18,7 +19,7 @@ import tempfile
 import urllib.parse
 import urllib.request
 
-PINS_SHA256 = "8b08246a80fd26530481faf3f919fe0bcfa4eb7b1839de162277bf2eff9b3ba7"
+PINS_SHA256 = "80364674ace65cfc5c4927b533c952e4864ab22c5deced456a6ea8d8dd887e42"
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 SKILL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
@@ -86,7 +87,7 @@ def read_pins(path: Path) -> dict:
         raise DistributionError(f"cannot read dependency pins: {exc}") from exc
     if hashlib.sha256(raw).hexdigest() != PINS_SHA256:
         raise DistributionError("dependency pin record does not match this installed release")
-    if not isinstance(pins, dict) or pins.get("schema") != "ask-dependency-pins/v1":
+    if not isinstance(pins, dict) or not schema_matches(pins.get("schema"), "band-dependency-pins/v1"):
         raise DistributionError("unsupported dependency pin schema")
     packages = pins.get("packages")
     if not isinstance(packages, dict):

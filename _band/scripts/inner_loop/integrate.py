@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from .schema_ids import schema_matches
 from engineering_model.workflow import _refuse, adopted, branch_work_id, validate_candidate, workflow_admission
 from engineering_model.admission import validate_current
 from engineering_model.actions import Refused
@@ -27,7 +28,7 @@ def integrate(root: Path, task_ref: str, method: str = "ff-only", *, work_id=Non
             and selected_execution is None and delivery_task_id is None):
         _snapshot, diagnostics = validate_current(root, selected_work)
         _refuse(diagnostics)
-        if _snapshot.document.get('schema') == SCHEMA_V2:
+        if schema_matches(_snapshot.document.get('schema'), SCHEMA_V2):
             raise Refused('EM015_TASK_ID', 'adopted v2 Task integration requires an explicit selected Task identity')
     with workflow_admission(root, selected_work, selected_task_id=selected_task_id,
                             selected_execution=selected_execution, delivery_task_id=delivery_task_id):

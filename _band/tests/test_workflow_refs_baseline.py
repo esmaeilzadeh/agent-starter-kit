@@ -39,7 +39,7 @@ class ReferenceTests(unittest.TestCase):
         second = capture_baseline(ROOT)
 
         self.assertEqual(first, second, "the frozen measurement must be reproducible")
-        self.assertEqual(first.get("schema"), "ask-reference-benchmark/v1")
+        self.assertEqual(first.get("schema"), "band-reference-benchmark/v1")
         self.assertEqual(first.get("baseline_source"), BASELINE_SOURCE)
         self.assertEqual(first.get("tokenizer"), {
             "package": "tiktoken",

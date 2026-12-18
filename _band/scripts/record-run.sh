@@ -64,7 +64,7 @@ def git(*args, input_bytes=None, env=None):
 sys_path = str(root / ".agents/band")
 import sys
 sys.path.insert(0, sys_path)
-from workflow_refs.store import (CatalogError, _lock, _publish_catalog, _recover_pending,
+from workflow_refs.store import (CatalogError, _lock, _unlock, _publish_catalog, _recover_pending,
                                  _repo_info, _trusted_catalog, initialize_catalog,
                                  register_revision)
 
@@ -90,7 +90,7 @@ blob = git("hash-object", "-w", "--stdin", input_bytes=payload).decode().strip()
 common_text = git("rev-parse", "--git-common-dir").decode().strip()
 common = Path(common_text)
 if not common.is_absolute(): common = (root / common).resolve()
-index = common / "ask-locks" / f"record-run-index-{os.getpid()}"
+index = common / "band-locks" / f"record-run-index-{os.getpid()}"
 index.parent.mkdir(parents=True, exist_ok=True)
 env = os.environ.copy()
 env["GIT_INDEX_FILE"] = str(index)
@@ -124,8 +124,7 @@ try:
     current["generation"] += 1
     _publish_catalog(catalog_path, "repository-runs", root, common, relative, current, old_ref)
 finally:
-    fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-    stream.close()
+    _unlock(stream)
 
 now = datetime.now(timezone.utc).isoformat()
 manifest = {"schema": "eval-run-meta/v2", "started_at": now, "finished_at": now,

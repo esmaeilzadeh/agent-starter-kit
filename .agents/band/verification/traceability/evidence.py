@@ -1,5 +1,6 @@
 """Immutable contract and coordinator review bindings for cooperative local writers."""
 from __future__ import annotations
+from .schema_ids import schema_matches
 import ast
 import hashlib
 import json
@@ -72,16 +73,16 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
     if (decision.get('decision')!='APPROVED' or decision.get('reviewer')!=reviewer
         or decision.get('spec_digest')!=digest(contracts['spec']) or decision.get('plan_digest')!=digest(contracts['plan'])):
         raise Invalid('plan review must approve the exact spec/plan digests')
-    doc={'schema':'ask-accepted-tests/v1','capability':CAPABILITY,'contract_sha':sha,'work_id':work_id,
+    doc={'schema':'band-accepted-tests/v1','capability':CAPABILITY,'contract_sha':sha,'work_id':work_id,
          'reviewer':reviewer,'recorded_by':recorded_by,'policy':POLICY,'policy_digest':policy_digest(root),
          'plan_review':decision,'plan_review_digest':digest(decision),
          **{k+'_digest':digest(v) for k,v in contracts.items()}}
     # Store coordinator authority outside the candidate tree. A source commit
     # cannot advance this ref; only an explicit reviewed accept-plan operation can.
-    ref=f'refs/ask/accepted-tests/{work_id}'
+    ref=f'refs/band/accepted-tests/{work_id}'
     previous=subprocess.run(['git','rev-parse','--verify',ref],cwd=root,capture_output=True,text=True).stdout.strip()
     if previous:
-        history_ref=f'refs/ask/accepted-tests-history/{work_id}/{previous}'
+        history_ref=f'refs/band/accepted-tests-history/{work_id}/{previous}'
         existing=subprocess.run(['git','rev-parse','--verify',history_ref],cwd=root,
                                 capture_output=True,text=True)
         if existing.returncode:
@@ -102,12 +103,12 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
 
 def load_accepted(root,work_id,anchor_sha,candidate_sha=None):
     if not slug(work_id):raise Invalid('invalid work_id')
-    authority=subprocess.run(['git','rev-parse','--verify',f'refs/ask/accepted-tests/{work_id}'],cwd=root,capture_output=True,text=True)
+    authority=subprocess.run(['git','rev-parse','--verify',f'refs/band/accepted-tests/{work_id}'],cwd=root,capture_output=True,text=True)
     if authority.returncode:raise Invalid('migration_required: missing coordinator accepted-tests ref')
     pin=json_at(root,authority.stdout.strip(),'accepted.json')
     candidate_pin=json_at(root,anchor_sha,f'work/{work_id}/traceability-accepted.json')
     if candidate_pin!=pin:raise Invalid('candidate acceptance document differs from coordinator authority')
-    if (pin.get('schema')!='ask-accepted-tests/v1' or pin.get('capability')!=CAPABILITY
+    if (not schema_matches(pin.get('schema'), 'band-accepted-tests/v1') or pin.get('capability')!=CAPABILITY
         or pin.get('work_id')!=work_id or not text(pin.get('reviewer')) or not text(pin.get('recorded_by'))
         or pin['reviewer']==pin['recorded_by'] or pin.get('policy')!=POLICY):raise Invalid('migration_required: invalid accepted test contract')
     contracts=contracts_at(root,work_id,pin['contract_sha'])
@@ -158,7 +159,7 @@ def _validate_historical_red_exception(root, work_id, pin, contracts):
 def load_historical_accepted(root, work_id, candidate_sha):
     """Load the immutable acceptance embedded in an original run candidate."""
     pin=json_at(root,candidate_sha,f'work/{work_id}/traceability-accepted.json')
-    if (pin.get('schema')!='ask-accepted-tests/v1' or pin.get('capability')!=CAPABILITY
+    if (not schema_matches(pin.get('schema'), 'band-accepted-tests/v1') or pin.get('capability')!=CAPABILITY
         or pin.get('work_id')!=work_id or not text(pin.get('reviewer'))
         or not text(pin.get('recorded_by')) or pin['reviewer']==pin['recorded_by']
         or pin.get('policy')!=POLICY):
@@ -209,7 +210,7 @@ def validate_historical_continuity(root, work_id, original, current, report,
     run_id=report.get('run_id')
     original_candidate=report.get('candidate_sha')
     original_plan_digest=digest(original['plan'])
-    if (report.get('schema')!='ask-test-results/v1' or report.get('work_id',work_id)!=work_id
+    if (not schema_matches(report.get('schema'), 'band-test-results/v1') or report.get('work_id',work_id)!=work_id
         or report.get('task_id') is None or report.get('scope')!='task'
         or report.get('plan_digest')!=original_plan_digest
         or report.get('spec_digest')!=digest(original['spec'])):
@@ -268,7 +269,7 @@ def validate_historical_continuity(root, work_id, original, current, report,
                 or baseline.get('cases') != ['CSH-T38', 'CSH-T39']
                 or baseline.get('task_state') != 'CSH-10 remains pending; early Red does not advance it'):
             raise Invalid('accepted plan review does not authorize this early Red')
-        if (authorization_review.get('schema') != 'ask-plan-review/v1'
+        if (not schema_matches(authorization_review.get('schema'), 'band-plan-review/v1')
                 or authorization_review.get('work_id') != work_id
                 or authorization_review.get('spec_digest') != original['pin'].get('spec_digest')
                 or authorization_review.get('plan_digest') != original['pin'].get('plan_digest')
@@ -374,7 +375,7 @@ def validate_historical_continuity(root, work_id, original, current, report,
             or not text(decision.get('behavioral_continuity'))):
             raise Invalid(f'{test_id}: historical continuity provenance or reviewer binding is stale')
         authority_commit=decision['original_authority_object']
-        history_ref=f'refs/ask/accepted-tests-history/{work_id}/{authority_commit}'
+        history_ref=f'refs/band/accepted-tests-history/{work_id}/{authority_commit}'
         retained=subprocess.run(['git','rev-parse','--verify',history_ref],cwd=root,
                                 capture_output=True,text=True)
         authority_pin=json_at(root,authority_commit,'accepted.json')
@@ -441,7 +442,7 @@ def _validate_early_red_semantic_map(root, work_id, original, current,
                                      current_candidate_sha, continuity, decisions):
     from .coverage import scoped_tests
 
-    if (continuity.get('schema') != 'ask-early-red-continuity/v1'
+    if (not schema_matches(continuity.get('schema'), 'band-early-red-continuity/v1')
             or continuity.get('work_id') != work_id
             or continuity.get('task_id') != 'CSH-10'
             or continuity.get('run_id') != '01ba1187a3584c9184579b9af66fdc07'
@@ -571,7 +572,7 @@ def _record_test_review(root,work_id,candidate_sha,anchor_sha,review_path,record
     if not text(recorded_by) or recorded_by==review.get('reviewer'):raise Invalid('independent reviewer and coordinator required')
     errors=review_errors(root,contracts,review,candidate_sha)
     if errors:raise Invalid('; '.join(errors))
-    record={'schema':'ask-recorded-test-review/v1','recorded_by':recorded_by,'policy':POLICY,
+    record={'schema':'band-recorded-test-review/v1','recorded_by':recorded_by,'policy':POLICY,
             'policy_digest':contracts['pin']['policy_digest'],'contract_digest':digest(contracts['pin']),
             'review_digest':digest(review),'review':review,'candidate_sha':candidate_sha,
             'scope':review.get('scope','workstream'),'task_id':review.get('task_id')}
@@ -629,7 +630,7 @@ def review_errors(root,contracts,review,sha):
     selected_criteria=(sorted(c['id'] for c in spec['criteria']) if scope=='workstream'
                        else sorted({cid for test in selected_tests for cid in test['criterion_ids']}))
     source_ids=None if scope=='workstream' else selected_ids
-    expected={'schema':'ask-test-review/v2','candidate_sha':sha,'spec_digest':digest(spec),'plan_digest':digest(plan),
+    expected={'schema':'band-test-review/v2','candidate_sha':sha,'spec_digest':digest(spec),'plan_digest':digest(plan),
               'scope':scope,'task_id':task_id,'test_ids':selected_ids,'criterion_ids':selected_criteria,
               'source_digests':source_digests(root,sha,plan,source_ids)}
     if any(review.get(k)!=v for k,v in expected.items()):errors.append('stale review candidate/spec/plan/source binding')

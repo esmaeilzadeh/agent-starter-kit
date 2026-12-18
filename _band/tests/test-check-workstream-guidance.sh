@@ -18,7 +18,7 @@ cp -r "$ROOT/_band/scripts/engineering_model" _band/scripts/
 cp -r "$ROOT/_band/scripts/inner_loop" _band/scripts/
 mkdir -p .agents
 cp -r "$ROOT/.agents/band" .agents/
-printf 'schema: ask-inner-loop-tasks/v1\nwork_id: demo\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [README.md]\n' > work/demo/inner-loop/tasks.yaml
+printf 'schema: band-inner-loop-tasks/v1\nwork_id: demo\ntasks:\n  - id: a\n    depends_on: []\n    owned_paths: [README.md]\n' > work/demo/inner-loop/tasks.yaml
 python3 "$ROOT/_band/tests/traceability_support.py" seed-model "$TMP" demo
 chmod +x _band/scripts/*.sh
 printf 'work/demo/traceability/\nwork/demo/inner-loop/state.*\n__pycache__/\n' > .gitignore

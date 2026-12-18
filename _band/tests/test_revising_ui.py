@@ -75,7 +75,7 @@ def _init_repository(root: Path) -> None:
             node["case"]["plan_digest"] = plan_digest
     _put(root, "work/product/engineering-model.json", doc)
     _put(root, "work/product/inner-loop/tasks.yaml",
-         b"schema: ask-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
+         b"schema: band-inner-loop-tasks/v1\nwork_id: product\ntasks:\n"
          b"  - id: WB-003\n    title: Publish the selected result\n"
          b"    outcome: Publish a result only after its contract is satisfied.\n"
          b"    depends_on: [WB-001]\n    owned_paths: [src/publish.py]\n"
@@ -86,7 +86,7 @@ def _init_repository(root: Path) -> None:
          b"# Work breakdown\n\n| Task ID | Outcome |\n| --- | --- |\n"
          b"| WB-003 | Publish the selected result |\n| WB-001 | Prepare the contract |\n")
     _put(root, "work/archive/engineering-model.json", {
-        "schema": "ask-engineering-model/v1", "work_id": "archive", "revision": 1,
+        "schema": "band-engineering-model/v1", "work_id": "archive", "revision": 1,
         "nodes": [{"id": "archive-purpose", "type": "intent", "title": "Archived purpose",
                    "lifecycle": "active"}],
         "edges": [],
@@ -290,7 +290,7 @@ class WorkbenchAppTests(unittest.TestCase):
         from workbench_tasks import task_rows
 
         projection = {
-            "model": {"schema": "ask-engineering-model/v2", "nodes": [
+            "model": {"schema": "band-engineering-model/v2", "nodes": [
                 {"id": "standalone", "type": "task", "title": "Product Task",
                  "description": "Product purpose", "lifecycle": "planned"},
             ]},

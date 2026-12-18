@@ -18,19 +18,19 @@ def digest(value):
 
 class MigrationTests(unittest.TestCase):
     def setUp(self):
-        self.source = {"schema": "ask-engineering-model/v1", "work_id": "pilot", "revision": 1,
+        self.source = {"schema": "band-engineering-model/v1", "work_id": "pilot", "revision": 1,
                        "nodes": [{"id": "intent", "type": "intent", "title": "Intent", "lifecycle": "active"},
                                  {"id": "case", "type": "scenario", "title": "Case", "lifecycle": "active",
                                   "reference": {"path": "specs/current/pilot.json", "id": "C-1"}}],
                        "edges": [{"type": "contains", "source": "intent", "target": "case"}]}
         self.target = copy.deepcopy(self.source)
-        self.target.update(schema="ask-engineering-model/v2", revision=2)
+        self.target.update(schema="band-engineering-model/v2", revision=2)
 
     def test_reviewed_adoption_preserves_v1_identity_references_and_evidence(self):
         from engineering_model.migration import preservation_diff, review_migration
 
         diff = preservation_diff(self.source, self.target)
-        approved = {"schema": "ask-engineering-migration-review/v1", "decision": "APPROVED",
+        approved = {"schema": "band-engineering-migration-review/v1", "decision": "APPROVED",
                     "reviewer": "independent reviewer", "rationale": "Preserve recorded identity",
                     "source_digest": digest(self.source), "target_digest": digest(self.target),
                     "diff_digest": digest(diff)}
@@ -54,8 +54,8 @@ class MigrationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         historical = json.loads((root / "work/structured-agentic-environment/engineering-model.json").read_text())
         proposal = copy.deepcopy(historical)
-        proposal.update(schema="ask-engineering-model/v2", revision=historical["revision"] + 1)
-        documented = {"schema": "ask-engineering-migration-review/v1", "decision": "APPROVED",
+        proposal.update(schema="band-engineering-model/v2", revision=historical["revision"] + 1)
+        documented = {"schema": "band-engineering-migration-review/v1", "decision": "APPROVED",
                       "reviewer": "Codex implementation review",
                       "rationale": "The schema/revision-only proposal preserves all historical node fields, IDs, references, and edges; the source remains unchanged.",
                       "source_digest": "7a6f3b223df36df5202e5890d870f7db23cc5a552bce7564b383d277b619a341",
@@ -74,7 +74,7 @@ class MigrationTests(unittest.TestCase):
                   "diff_digest": digest(preservation_diff(self.source, self.target))}
         with self.assertRaisesRegex(ValueError, "schema"):
             review_migration(self.source, self.target, review, work_id="pilot")
-        review["schema"] = "ask-engineering-migration-review/v1"
+        review["schema"] = "band-engineering-migration-review/v1"
         changed = copy.deepcopy(self.target)
         changed["revision"] = 3
         with self.assertRaisesRegex(ValueError, "digest"):
@@ -105,7 +105,7 @@ class ReadabilityTests(unittest.TestCase):
                                                   "contract_digest": "7" * 64, "review_digest": "8" * 64}}}
         prompts = ["purpose", "spec_context", "plan_context", "concrete_flow", "setup",
                    "action", "expected_observation", "assertion", "actual_outcome", "applicability"]
-        record = {"schema": "ask-workbench-comprehension/v1", **expected,
+        record = {"schema": "band-workbench-comprehension/v1", **expected,
                   "chat_assistance": False, "participant": "returning human", "assessor": "independent assessor",
                   "timestamp": "2026-10-17T12:00:00Z",
                   "answers": [{"prompt": prompt, "answer": "Human answer", "assessment": "pass",
@@ -143,7 +143,7 @@ class PilotIntegrationTests(unittest.TestCase):
             (work / "plan.md").write_text(
                 "# Plan: Pilot\n## Work breakdown\n\n| Task ID | Outcome |\n| --- | --- |\n| T-1 | Inspect context |\n",
                 encoding="utf-8")
-            source = {"schema": "ask-engineering-model/v1", "work_id": "pilot", "revision": 1,
+            source = {"schema": "band-engineering-model/v1", "work_id": "pilot", "revision": 1,
                       "nodes": [{"id": "intent", "type": "intent", "title": "Pilot", "lifecycle": "active"},
                                 {"id": "task", "type": "task", "title": "Inspect", "lifecycle": "planned"}],
                       "edges": [{"type": "contains", "source": "intent", "target": "task"}]}
@@ -152,7 +152,7 @@ class PilotIntegrationTests(unittest.TestCase):
             baseline, errors = admit(root, "pilot")
             self.assertFalse(errors, errors)
             target = copy.deepcopy(source)
-            target.update(schema="ask-engineering-model/v2", revision=2)
+            target.update(schema="band-engineering-model/v2", revision=2)
             target["nodes"][1].update(
                 execution={"work_id": "pilot", "task_id": "T-1"},
                 context=[
@@ -162,7 +162,7 @@ class PilotIntegrationTests(unittest.TestCase):
                      "selector": {"kind": "plan-task", "heading_path": ["Plan: Pilot", "Work breakdown"],
                                   "task_id": "T-1"}},
                 ])
-            review = {"schema": "ask-engineering-migration-review/v1", "decision": "APPROVED",
+            review = {"schema": "band-engineering-migration-review/v1", "decision": "APPROVED",
                       "reviewer": "independent reviewer", "rationale": "Preserve historical identities",
                       "source_digest": _digest(source), "target_digest": _digest(target),
                       "diff_digest": _digest(preservation_diff(source, target))}
@@ -179,7 +179,7 @@ class PilotIntegrationTests(unittest.TestCase):
                                selected_task_id="task")
             self.assertTrue(accepted["valid"], accepted)
             self.assertEqual(accepted["steps"], ["pre", "action", "post", "publication"])
-            self.assertEqual(json.loads(model_path.read_text())["schema"], "ask-engineering-model/v2")
+            self.assertEqual(json.loads(model_path.read_text())["schema"], "band-engineering-model/v2")
 
     def test_new_work_requires_its_own_spec_graph_review_and_accepted_contract(self):
         root = Path(__file__).resolve().parents[2]

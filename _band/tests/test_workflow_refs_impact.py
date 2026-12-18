@@ -116,7 +116,7 @@ class ReferenceTests(unittest.TestCase):
                     "item_id": item_id, "profile": "structured-item/1", "digest_algorithm": "sha256",
                     "digests": payload_digests(raw), "digest_semantics": sorted(payload_digests(raw)),
                     "generation": index + 1})
-            catalog = {"schema": "ask-reference-catalog/v1", "owner": owner, "generation": 1,
+            catalog = {"schema": "band-reference-catalog/v1", "owner": owner, "generation": 1,
                        "entries": entries, "snapshots": snapshots}
             catalog_path = self.root / "work" / owner / "references" / "integrity.json"
             catalog_path.parent.mkdir(parents=True, exist_ok=True)
@@ -127,7 +127,7 @@ class ReferenceTests(unittest.TestCase):
         for owner in owner_items:
             live_sha = self.candidate_sha if owner == "a" else self.candidate_b_sha if owner == "b" else self.source_sha
             git(self.root, "update-ref", f"refs/heads/agent/{owner}", live_sha)
-            git(self.root, "update-ref", f"refs/ask/references/{owner}", self.catalog_sha)
+            git(self.root, "update-ref", f"refs/band/references/{owner}", self.catalog_sha)
         self.capture = capture_project(self.root)
         self.loaded_graph = load_project_graph(self.root, self.capture)
         self.assertEqual(self.loaded_graph["status"], "complete", self.loaded_graph)
@@ -278,7 +278,7 @@ class ReferenceTests(unittest.TestCase):
         catalog_path.write_text(json.dumps(catalog, separators=(",", ":")) + "\n")
         git(self.root, "add", "work/b/references/integrity.json")
         git(self.root, "commit", "-qm", "authority names unavailable source object")
-        git(self.root, "update-ref", "refs/ask/references/b", git(self.root, "rev-parse", "HEAD"))
+        git(self.root, "update-ref", "refs/band/references/b", git(self.root, "rev-parse", "HEAD"))
         try:
             unavailable_object = load_project_graph(self.root, capture_project(self.root))
         except Exception as exc:

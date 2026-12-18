@@ -157,7 +157,7 @@ def inspect_completion(root,work_id,sha=None,anchor_sha=None,scope='workstream',
     callers retain current-source and detached-candidate completion semantics.
     """
     root=Path(root).resolve();runtime_root=Path(runtime_root or root).resolve();sha=sha or git(root,'rev-parse','HEAD');anchor_sha=anchor_sha or sha
-    report={'schema':'ask-completion/v1','status':'fail','scope':scope,'task_id':task_id,'candidate_sha':sha,'input_digests':{},'criterion_evidence':[],'missing_evidence':[],'errors':[],'execution_artifacts':[]}
+    report={'schema':'band-completion/v1','status':'fail','scope':scope,'task_id':task_id,'candidate_sha':sha,'input_digests':{},'criterion_evidence':[],'missing_evidence':[],'errors':[],'execution_artifacts':[]}
     contracts=None
     try:
         contracts=load_accepted(root,work_id,anchor_sha,sha)
