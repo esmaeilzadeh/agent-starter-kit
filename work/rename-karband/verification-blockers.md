@@ -17,17 +17,25 @@ the authorized develop restart. This is not a release candidate yet.
 
 ## Still blocked
 
-- The last full `./band verify` run failed the three inner-loop checks because
-  the active Codex session must be switched with `/model gpt-6-luna` and
-  verified with `/status`. The current session cannot perform that UI model
-  handoff. That run also failed the old `test-ask.sh` check; it was renamed to
-  `test-band.sh`, which passed afterward. The full plan was not rerun after
-  that final filename change.
-- The required independent 07 Review could not start: the requested saved
-  review model `gpt-6.1-sol` is unsupported by this ChatGPT Codex account.
+- Final full `./band verify` ran on `611ab1813025d2c043af250586c566a38b1f2e0e`
+  and exited 1. Its only failing CheckPlan entries were
+  `test-inner-loop-recovery.sh` (32/48 failures),
+  `test-inner-loop-reliability.sh` (24/30 errors), and `test-inner-loop.sh`.
+  Each failure requests a live Codex handoff to `/model gpt-6-luna` followed by
+  `/status`; this session cannot perform that UI handoff. All remaining plan
+  entries passed, including traceability (37 tests) and packaged client
+  integration (14 tests, 154 command assertions, 0 failures).
+- The requested independent review used `gpt-6-luna` xhigh. It found and
+  resolved two migration/launcher findings, then found no issue in the Debian
+  test guidance update. The `gpt-6.1-sol` reviewer was unavailable in this
+  account.
 - Verification warns that historical `work/**` traceability logs are tracked.
   They remain untouched under the explicit preservation boundary.
+- The candidate tree was clean after verification. `askit check-clean` cannot
+  operate on this temporary off-path clone because it is not AskIt-bound; the
+  primary checkout's session and access checks passed.
 
 The user authorized merge to `develop`/`main`, pushes, and package publication
-only if every required check passes. None of those external actions have been
-performed.
+only if every required check passes. Since the final plan failed, no merge,
+push, or package publication was performed. Full log:
+`/tmp/karband-restart.zI3ebGhF/final-checkplan-611ab181.log`.
