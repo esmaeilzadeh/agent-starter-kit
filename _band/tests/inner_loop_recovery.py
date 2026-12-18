@@ -3206,6 +3206,7 @@ class test_b(unittest.TestCase):
     def test_t21_exception_requires_exact_p1_decision(self):
         from inner_loop.graph import load_graph
         from verification.traceability.coverage import validate_plan
+        from verification.traceability.contracts import digest
         from verification.traceability.evidence import load_accepted, _validate_historical_red_exception
 
         self._real_traceability_pair(run_reports=False)
@@ -3224,6 +3225,7 @@ class test_b(unittest.TestCase):
         # when the accepted independent decision binds the approved artifact.
         approved = json.loads((REPO / "work/continuation-recovery/test-plan.json").read_text())
         spec = json.loads((REPO / "specs/current/continuation-recovery.json").read_text())
+        approved["spec_digest"] = digest(spec)
         decision_digest = "409f38a1120f45f48d6693176e21d0cab93e0107e412614945f09b9c23e44fe8"
         declaration = {
             "work_id": "continuation-recovery", "task_id": "CR-3", "test_id": "CR-T21",
@@ -3462,6 +3464,7 @@ class test_b(unittest.TestCase):
         t21.update({"case_id": "t21_fixture.T21.test_behavior", "runner_id": "fixture",
                     "source_paths": ["src/t21-value"]})
         plan["historical_red_exceptions"] = [declaration]
+        plan["spec_digest"] = digest(spec)
         pin0 = json.loads(subprocess.check_output(
             ["git", "show", f"{p0_authority}:accepted.json"], cwd=root, text=True))
         def source_inventory(prefix):

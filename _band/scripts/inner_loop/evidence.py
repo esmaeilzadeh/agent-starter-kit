@@ -1059,6 +1059,11 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
                 ['git','show',f"{identity['base_sha']}:.agents/band/verification/traceability/unittest_runner.py"],
                 cwd=root,capture_output=True)
             if historical_runner.returncode:
+                # The original task base predates the product path rename.
+                historical_runner=subprocess.run(
+                    ['git','show',f"{identity['base_sha']}:.agents/ask/verification/traceability/unittest_runner.py"],
+                    cwd=root,capture_output=True)
+            if historical_runner.returncode:
                 raise NotIntegrable('original task base has no historical runner identity')
             report.update({
                 'original_task_base_sha':identity['base_sha'],
@@ -1095,6 +1100,7 @@ def verify_candidate(root: Path, candidate: Candidate) -> dict:
                 report['tree_sha'] = git(checkout, 'rev-parse', 'HEAD^{tree}')
                 report['checkplan_digest'], expected = plan_identity(checkout, runner)
                 env = dict(os.environ, BAND_ROOT=str(checkout), VERIFY_JSON=str(out / 'verification.json'),
+                           BAND_RUNTIME=str(Path(os.environ.get('BAND_RUNTIME') or root).resolve()),
                            VERIFY_OUT_DIR=str(out), BAND_WORK_ID=identity['work_id'],
                            # Keep verifier code pinned to base, but load accepted
                            # obligations from the candidate. A reviewed amendment

@@ -39,9 +39,16 @@ def runtime_digest_at(root, sha, name, installed):
 def policy_digest_at(root, sha):
     bound = subprocess.run(['git', 'cat-file', '-e', f'{sha}:.band/binding.json'], cwd=root,
                            capture_output=True).returncode == 0
+    default_path = POLICY
+    if not bound and subprocess.run(['git', 'cat-file', '-e', f'{sha}:{default_path}'],
+                                    cwd=root, capture_output=True).returncode:
+        default_path = POLICY.replace('_band/', '_ask/', 1)
     default = (file_digest(policy_path(root)) if bound else
-               runtime_digest_at(root, sha, POLICY, policy_path(root)))
+               runtime_digest_at(root, sha, default_path, policy_path(root)))
     custom = '.agents/band.local/policies/delegation.md'
+    if subprocess.run(['git', 'cat-file', '-e', f'{sha}:{custom}'], cwd=root,
+                      capture_output=True).returncode:
+        custom = custom.replace('.agents/band.local/', '.agents/ask.local/', 1)
     if subprocess.run(['git', 'cat-file', '-e', f'{sha}:{custom}'], cwd=root,
                       capture_output=True).returncode == 0:
         return digest({'default': default, 'additions': file_digest_bytes(read_at(root, sha, custom))})
@@ -108,9 +115,12 @@ def load_accepted(root,work_id,anchor_sha,candidate_sha=None):
     pin=json_at(root,authority.stdout.strip(),'accepted.json')
     candidate_pin=json_at(root,anchor_sha,f'work/{work_id}/traceability-accepted.json')
     if candidate_pin!=pin:raise Invalid('candidate acceptance document differs from coordinator authority')
-    if (not schema_matches(pin.get('schema'), 'band-accepted-tests/v1') or pin.get('capability')!=CAPABILITY
+    legacy_policy = (POLICY.replace('_band/', '_ask/', 1)
+                     if pin.get('schema') == 'ask-accepted-tests/v1' else POLICY)
+    if (not schema_matches(pin.get('schema'), 'band-accepted-tests/v1')
+        or not schema_matches(pin.get('capability'), CAPABILITY)
         or pin.get('work_id')!=work_id or not text(pin.get('reviewer')) or not text(pin.get('recorded_by'))
-        or pin['reviewer']==pin['recorded_by'] or pin.get('policy')!=POLICY):raise Invalid('migration_required: invalid accepted test contract')
+        or pin['reviewer']==pin['recorded_by'] or pin.get('policy')!=legacy_policy):raise Invalid('migration_required: invalid accepted test contract')
     contracts=contracts_at(root,work_id,pin['contract_sha'])
     for key,value in contracts.items():
         if pin.get(key+'_digest')!=digest(value):raise Invalid('stale accepted '+key)
@@ -159,10 +169,13 @@ def _validate_historical_red_exception(root, work_id, pin, contracts):
 def load_historical_accepted(root, work_id, candidate_sha):
     """Load the immutable acceptance embedded in an original run candidate."""
     pin=json_at(root,candidate_sha,f'work/{work_id}/traceability-accepted.json')
-    if (not schema_matches(pin.get('schema'), 'band-accepted-tests/v1') or pin.get('capability')!=CAPABILITY
+    legacy_policy = (POLICY.replace('_band/', '_ask/', 1)
+                     if pin.get('schema') == 'ask-accepted-tests/v1' else POLICY)
+    if (not schema_matches(pin.get('schema'), 'band-accepted-tests/v1')
+        or not schema_matches(pin.get('capability'), CAPABILITY)
         or pin.get('work_id')!=work_id or not text(pin.get('reviewer'))
         or not text(pin.get('recorded_by')) or pin['reviewer']==pin['recorded_by']
-        or pin.get('policy')!=POLICY):
+        or pin.get('policy')!=legacy_policy):
         raise Invalid('historical run has no valid original accepted authority')
     if (pin.get('plan_review_digest')!=digest(pin.get('plan_review'))
         or pin['plan_review'].get('decision')!='APPROVED'
