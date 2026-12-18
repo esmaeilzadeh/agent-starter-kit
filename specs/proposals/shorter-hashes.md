@@ -381,7 +381,7 @@ unavailable dependencies and refuses any claim of verified completeness.
 
 ## Interfaces
 
-- Existing `./ask` workflow entry points retain their purpose and safety checks.
+- Existing `./band` workflow entry points retain their purpose and safety checks.
 - The Plan specifies schema versions, configuration keys, reference resolution,
   selective output, and migration/export interfaces before implementation.
 - New readers normalize legacy and new records to the same validation semantics.

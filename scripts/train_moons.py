@@ -14,7 +14,7 @@ try:
     from sklearn.model_selection import train_test_split
     from sklearn.neural_network import MLPClassifier
 except ImportError:
-    sys.stderr.write("train_moons: pip install scikit-learn numpy pyyaml\n")
+    sys.stderr.write("train_moons: pip install sciband-learn numpy pyyaml\n")
     sys.exit(2)
 
 

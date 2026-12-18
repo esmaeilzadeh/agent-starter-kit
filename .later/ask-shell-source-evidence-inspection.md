@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery` (2026-10-24)
-- **Start later:** new session, `./ask start-work ask-shell-source-evidence-inspection`
+- **Start later:** new session, `./band start-work ask-shell-source-evidence-inspection`
 - **First stage:** 01 Grill (the repeated session probes and desired output are already clear)
 - **Tags:** shell, agent-efficiency, evidence
 - **Attribution:** user request in the `continuation-recovery` session
@@ -16,7 +16,7 @@ inspect branch/workstream state, source files, task evidence, logs, and review
 artifacts. The repeated `sed`, `rg`, `cat`, and status calls create noisy
 transcripts and consume context tokens, including when the agent is only
 creating a later-inbox card. These routine probes should be implemented as
-dedicated helper scripts for agent workflows. Exposing them as public `./ask`
+dedicated helper scripts for agent workflows. Exposing them as public `./band`
 commands would add human-facing commands for operations that are not meaningful
 to human users.
 
@@ -26,7 +26,7 @@ to human users.
   source exploration, verification, and evidence review.
 - Add dedicated internal helper scripts that gather those facts and return
   compact, purpose-built summaries with paths and identities needed for the next
-  action. Keep them out of the public `./ask` command list.
+  action. Keep them out of the public `./band` command list.
 - Keep shell composition and file parsing inside these helpers; agents should
   invoke one relevant helper instead of issuing a series of raw probing commands
   for routine kit workflows.

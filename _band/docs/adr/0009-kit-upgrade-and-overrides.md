@@ -1,0 +1,3 @@
+# Kit dogfood, upgrade-kit, and consumer overrides
+
+The kit repo dogfoods its own `_band/` + `.agents/band/` + Cursor Binding. Consuming repos use overlay install plus `./band upgrade` (`upgrade-kit.sh`) that refreshes **band-owned** files from an explicit kit version/tag and never clobbers **consumer-owned** overrides: skill manifest, policies (or local), AGENTS local sections, `.cursor/rules/local/`, `.agents/band.local/`, and `_band/agents/*.local.md` (legacy). Community Skills track independently via manifest pins. `.agents/band/`, stock templates/guide/spec/scripts/`band` remain band-owned so upgrades stay deliberate and mergeable.

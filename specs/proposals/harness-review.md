@@ -35,7 +35,7 @@ Integration holds the state lock through validation, candidate verification, Git
 5. Two real processes applying the same revision cannot both succeed. Concurrent starts cannot leave two running writers.
 6. Concurrent initialization preserves existing state. Readers observe complete JSON throughout updates; interruption before replacement preserves old readable state.
 7. Resume/cancellation preserve revisions and single-writer invariants, including retry after FF-before-fold interruption.
-8. Existing shell checks and full ./ask verify pass. Do not infer security or comparative performance from these tests.
+8. Existing shell checks and full ./band verify pass. Do not infer security or comparative performance from these tests.
 
 ## E2E
 

@@ -15,7 +15,7 @@ branch-base rules.
 
 ## Behavior
 
-- `./ask access-check` makes and removes temporary write probes in the Git
+- `./band access-check` makes and removes temporary write probes in the Git
   worktree metadata directory, shared Git metadata directory, and nearest
   existing workspace directory.
 - A failed probe exits non-zero, identifies the blocked location, and gives a
@@ -28,7 +28,7 @@ branch-base rules.
 
 ## Interfaces
 
-CLI: `./ask access-check`, no arguments. Output goes to stderr on failure.
+CLI: `./band access-check`, no arguments. Output goes to stderr on failure.
 
 ## Constraints
 

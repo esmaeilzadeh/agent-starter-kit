@@ -3,7 +3,7 @@
 - **Status:** parked (not live; no new workstream started)
 - **Found during:** `revising-workbench`, 2026-10-16
 - **Tracker:** https://github.com/esmaeilzadeh/agent-starter-kit/issues/50
-- **Start later:** new session, `./ask start-work fresh-work-on-intent-change`
+- **Start later:** new session, `./band start-work fresh-work-on-intent-change`
 - **First stage:** 01 Grill; the outcome is clear, command interface and transition semantics need specification
 
 ## Why
@@ -23,7 +23,7 @@ than relying on the agent to reconstruct it from chat.
 
 ## Proposed What (unapproved)
 
-Add an Ask command, provisionally `./ask revise-work <new-work-id>`, that owns the
+Add an Ask command, provisionally `./band revise-work <new-work-id>`, that owns the
 full transition to fresh work. Final naming and arguments belong to its Spec.
 The agent workflow must invoke it whenever the user's intent changes, after
 asking the user and receiving explicit confirmation for that transition. This

@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `continuation-recovery`, 2026-10-25
-- **Start later:** new session, `./ask start-work mid-work-intake-routing`
+- **Start later:** new session, `./band start-work mid-work-intake-routing`
 - **First stage:** 01 Grill (the failure is clear; enforcement details need review)
 - **Tags:** workflow, continuation, intake
 - **Attribution:** user-reported workflow failure in this session

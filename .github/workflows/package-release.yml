@@ -1,4 +1,4 @@
-name: Package AskIt release
+name: Package Karband release
 
 on:
   push:
@@ -25,10 +25,10 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          package="$(bash .github/scripts/build-deb.sh "$RELEASE_TAG" "$RUNNER_TEMP/askit-release")"
+          package="$(bash .github/scripts/build-deb.sh "$RELEASE_TAG" "$RUNNER_TEMP/karband-release")"
           apt-get --simulate --no-remove install "$package"
           bash .github/scripts/test-deb.sh "$package"
-          echo "ASKIT_DEB=$package" >> "$GITHUB_ENV"
+          echo "KARBAND_DEB=$package" >> "$GITHUB_ENV"
       - name: Publish the package
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,9 +36,9 @@ jobs:
         run: |
           set -euo pipefail
           if assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"; then
-            if ! grep -Fxq "$(basename "$ASKIT_DEB")" <<< "$assets"; then
-              gh release upload "$RELEASE_TAG" "$ASKIT_DEB"
+            if ! grep -Fxq "$(basename "$KARBAND_DEB")" <<< "$assets"; then
+              gh release upload "$RELEASE_TAG" "$KARBAND_DEB"
             fi
           else
-            gh release create "$RELEASE_TAG" "$ASKIT_DEB" --verify-tag --generate-notes
+            gh release create "$RELEASE_TAG" "$KARBAND_DEB" --verify-tag --generate-notes
           fi

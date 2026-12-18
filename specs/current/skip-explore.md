@@ -10,8 +10,8 @@ Promoted into the Build Spec. Kit contract lives there; this file is the workstr
 
 ## Canonical contract
 
-- Fog test and routing: `_ask/spec/01-layout-and-concepts.md` §5.1
-- AGENTS checklist: `_ask/spec/05-examples-and-binding.md` §34
+- Fog test and routing: `_band/spec/01-layout-and-concepts.md` §5.1
+- AGENTS checklist: `_band/spec/05-examples-and-binding.md` §34
 
 ## Source intent
 

@@ -1,4 +1,4 @@
 numpy
-scikit-learn
+sciband-learn
 pyyaml
 streamlit>=1.57

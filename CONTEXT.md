@@ -5,15 +5,15 @@ Portable repository protocol for delegating engineering labor to AI agents while
 ## Language
 
 **Starter Kit**:
-The portable repository protocol (agent instructions, policies, templates, scripts, modular docs/specs) that a developer copies into a software repo. It is not a multi-agent runtime product. The entire kit package lives under the branded root `_ask/` (including kit scripts, kit tests, and kit-author docs). Root adapter is `ask` + `AGENTS.md` + `.cursor/`. `ask` is the Agent Starter Kit dispatcher — the only root command; it is not a generic `scripts/` folder.
+The portable repository protocol (agent instructions, policies, templates, scripts, modular docs/specs) that a developer copies into a software repo. It is not a multi-agent runtime product. The entire kit package lives under the branded root `_band/` (including kit scripts, kit tests, and band-author docs). Root adapter is `band` + `AGENTS.md` + `.cursor/`. `band` is the Karband dispatcher — the only root command; it is not a generic `scripts/` folder.
 _Avoid_: agent platform, orchestration framework, agent OS, generic `engineering/` as the kit root
 
 **Guide**:
-The conceptual documentation of Division of Engineering Labor and engineering-system ownership. Shipped as multiple modular files under `_ask/guide/`, not one monolith and not under a consumer’s generic `docs/`.
+The conceptual documentation of Division of Engineering Labor and engineering-system ownership. Shipped as multiple modular files under `_band/guide/`, not one monolith and not under a consumer’s generic `docs/`.
 _Avoid_: article (when referring to the shipped docs set), single guide file, root `docs/guide` as the shipped location
 
 **Build Spec**:
-The implementation contract for the Starter Kit. Shipped as multiple modular files under `_ask/spec/` that stay name-stable with the Guide.
+The implementation contract for the Starter Kit. Shipped as multiple modular files under `_band/spec/` that stay name-stable with the Guide.
 _Avoid_: single spec file, implementation plan (that is a workstream Plan artifact), root `docs/spec` as the shipped location
 
 **Engineering Agent**:
@@ -67,53 +67,53 @@ dependency pin in a specified project context, with every relevant input resolve
 _Avoid_: automatic rebinding, blanket evidence reuse
 
 **Cursor Binding**:
-How the Starter Kit is expressed inside Cursor. Includes root `ask`, short `AGENTS.md`, pointing bootstrap rules, mandatory `.cursor/hooks` wrapping kit scripts, prepared Community Skills, and **generated** `.cursor/` projections of stage contracts via `./ask sync` — so Cursor can honor stages without hand-maintained subagent SoT. Stage/binding SoT is `.agents/ask/`; `_ask/` remains the dispatcher/scripts/docs package. Anything Cursor must honor also exists under `.cursor/`.
+How the Starter Kit is expressed inside Cursor. Includes root `band`, short `AGENTS.md`, pointing bootstrap rules, mandatory `.cursor/hooks` wrapping kit scripts, prepared Community Skills, and **generated** `.cursor/` projections of stage contracts via `./band sync` — so Cursor can honor stages without hand-maintained subagent SoT. Stage/binding SoT is `.agents/band/`; `_band/` remains the dispatcher/scripts/docs package. Anything Cursor must honor also exists under `.cursor/`.
 _Avoid_: Cursor plugin (unless we later decide that is the distribution form), protocol-only “hope the model opens the file”, hand-maintained eleven Cursor agents as source of truth
 
 **Bindings**:
-`.agents/ask/bindings/` — portable stage roles and Review pools (`models.defaults.yaml`) plus per-runtime slug tables (`runtimes/cursor.yaml`, `claude.yaml`, `codex.yaml`). `_ask/bindings/` are pointers. `./ask sync` writes `.cursor/agents`, `.claude/agents`, `.codex/agents`, and `.opencode/agents`. No vendor slug is canonical across runtimes.
+`.agents/band/bindings/` — portable stage roles and Review pools (`models.defaults.yaml`) plus per-runtime slug tables (`runtimes/cursor.yaml`, `claude.yaml`, `codex.yaml`). `_band/bindings/` are pointers. `./band sync` writes `.cursor/agents`, `.claude/agents`, `.codex/agents`, and `.opencode/agents`. No vendor slug is canonical across runtimes.
 _Avoid_: one global default model id; slugs in stage contracts; a new `.agent/` root next to `.agents/skills/`
 
 **Skill Manifest**:
-`_ask/skills/manifest.yaml` — pinned, reviewable references to external engineering methods. Entries name source (community/main skill repo or package), revision, and role. The consuming repo does not copy skill bodies in by default.
+`_band/skills/manifest.yaml` — pinned, reviewable references to external engineering methods. Entries name source (community/main skill repo or package), revision, and role. The consuming repo does not copy skill bodies in by default.
 _Avoid_: latest, vendored skill tree, implicit skill pack
 
 **Community Skill**:
 A reusable engineering method published in a shared skill repository (npm-like: versioned, referenced, updatable), not authored per product repo. Discovery starts at the open directory [skills.sh](https://www.skills.sh/); install/prepare is done by agent-executable instruction (e.g. skills CLI), not by hand-copying skill bodies into the kit.
-_Avoid_: copied skill, inlined prompt pack, latest from main, kit-vendored skill tree
+_Avoid_: copied skill, inlined prompt pack, latest from main, band-vendored skill tree
 
 **Skill Preparation**:
 The agent-driven (or script-driven) act of installing Community Skills declared in the Skill Manifest into the runtime’s skill locations, at the pinned revision, so labor can proceed. The Starter Kit must instruct how to prepare; it must not require humans to manually vendor skill files.
 _Avoid_: “just clone skills into the repo”, silent unpinned install
 
 **Kit Protocol File**:
-Portable kit-owned instruction or policy that defines this Starter Kit’s workflow (e.g. `.agents/ask/stages/01-grill.md`, policies, templates). Distinct from a Community Skill: the kit ships these; skills are dependencies. `_ask/agents/*.md` are pointers to those stages.
+Portable band-owned instruction or policy that defines this Starter Kit’s workflow (e.g. `.agents/band/stages/01-grill.md`, policies, templates). Distinct from a Community Skill: the kit ships these; skills are dependencies. `_band/agents/*.md` are pointers to those stages.
 _Avoid_: calling protocol files “skills” when they are kit contracts
 
 **Machine-first document**:
-A Markdown file an agent executes or treats as a contract (`specs/`, `_ask/spec/`, `.agents/ask/`, policies, templates, `AGENTS.md`, `CONTEXT.md`, `work/` artifacts, ADRs, and the default for any `.md` outside the human-facing set). Written with `writing-for-agents`. Does not go through `humanizer`.
+A Markdown file an agent executes or treats as a contract (`specs/`, `_band/spec/`, `.agents/band/`, policies, templates, `AGENTS.md`, `CONTEXT.md`, `work/` artifacts, ADRs, and the default for any `.md` outside the human-facing set). Written with `writing-for-agents`. Does not go through `humanizer`.
 _Avoid_: running humanizer on a spec or stage contract
 
 **Human-facing document**:
-Root `README.md`, `_ask/guide/`, and `_ask/docs/demo/` only. Written with `humanizer`.
+Root `README.md`, `_band/guide/`, and `_band/docs/demo/` only. Written with `humanizer`.
 _Avoid_: treating all `.md` as human-facing
 
 **Kit-owned path**:
-Files the Starter Kit may refresh on upgrade (`.agents/ask/`, templates, guide/spec modules, stock scripts, root `ask`, generated `.cursor` projections). Consumers should not edit these if they want clean upgrades.
-_Avoid_: editing stock `.agents/ask/stages/` in place for local policy
+Files the Starter Kit may refresh on upgrade (`.agents/band/`, templates, guide/spec modules, stock scripts, root `band`, generated `.cursor` projections). Consumers should not edit these if they want clean upgrades.
+_Avoid_: editing stock `.agents/band/stages/` in place for local policy
 
 **Consumer-owned path**:
-Files upgrade must not overwrite by default: skill manifest, policies (or local policy tree), AGENTS local sections, `.cursor/rules/local/`, `.agents/ask.local/`, `_ask/agents/*.local.md` (legacy overlay), and optional `_ask/bindings/models.yaml`.
+Files upgrade must not overwrite by default: skill manifest, policies (or local policy tree), AGENTS local sections, `.cursor/rules/local/`, `.agents/band.local/`, `_band/agents/*.local.md` (legacy overlay), and optional `_band/bindings/models.yaml`.
 _Avoid_: “customize by forking the whole tree”
 
 **Workflow guidance**:
-Every session starts on-path. Artifacts are required to move forward; “skip” means skip extra approvals (one defaults-OK, then Accept). `/off-path` is **this chat only** — warn once and follow; do not persist. Policy: `_ask/policies/workflow.md`.
+Every session starts on-path. Artifacts are required to move forward; “skip” means skip extra approvals (one defaults-OK, then Accept). `/off-path` is **this chat only** — warn once and follow; do not persist. Policy: `_band/policies/workflow.md`.
 _Avoid_: locking Implement; a durable off-path git flag; re-asking bless on every stage
 
 **Git-flow**:
-`develop` is the integration branch. `./ask start-work` creates `agent/<work-id>` from `develop` or fails closed. Protected `main` is releasable (human merge, tag, push). Policy: `_ask/policies/git-flow.md`. Optional in-workstream task branches: `_ask/policies/worktree.md`.
+`develop` is the integration branch. `./band start-work` creates `agent/<work-id>` from `develop` or fails closed. Protected `main` is releasable (human merge, tag, push). Policy: `_band/policies/git-flow.md`. Optional in-workstream task branches: `_band/policies/worktree.md`.
 _Avoid_: branching workstreams from `main`/`master`; agent merge/tag/push of `main`
 
 **Kit upgrade**:
-Deliberate bump to a kit version/tag via `./ask upgrade --version <tag>`, refreshing kit-owned paths only, then prepare + sync. Distinct from Community Skill pin bumps in the manifest.
+Deliberate bump to a kit version/tag via `./band upgrade --version <tag>`, refreshing band-owned paths only, then prepare + sync. Distinct from Community Skill pin bumps in the manifest.
 _Avoid_: blind pull of kit `main`, `skills update` as kit upgrade

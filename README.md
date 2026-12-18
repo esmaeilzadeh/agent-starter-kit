@@ -2,15 +2,15 @@
   <img src="docs/KARBAND-logo.png" alt="KARBAND agent starter kit logo" width="420">
 </p>
 
-# KARBAND Agent Starter Kit
+# KARBAND Karband
 
 KARBAND helps you delegate software work to AI agents while keeping control of what gets built and when it is accepted. It adds a shared workflow to your repository: clarify the request, agree on expected behavior, implement small tasks, review the changes, and collect evidence that they work.
 
 You own the product decisions. Agents handle engineering work within the scope you approve. Decisions, specifications, and results live in versioned files so another session can pick up where the previous one stopped.
 
-The kit keeps instructions, policies, templates, skills, and command-line tools in one independent Git checkout under your home directory. Projects opt in through small repository bindings. Cursor is the first-class runtime binding; [Codex stage skills](_ask/docs/codex-integration.md) are also available. The installer and existing commands use the names **AskIt**, `askit`, and `./ask`.
+The kit keeps instructions, policies, templates, skills, and command-line tools in one independent Git checkout under your home directory. Projects opt in through small repository bindings. Cursor is the first-class runtime binding; [Codex stage skills](_band/docs/codex-integration.md) are also available. The installer and existing commands use the names **Karband**, `karband`, and `./band`.
 
-[Get started](#install-askit) · [Stages](#how-work-moves-through-the-stages) · [Implementation loop](#inside-the-implementation-loop) · [Escalation](#when-an-agent-continues-consults-or-stops) · [Documentation](#documentation-index)
+[Get started](#install-karband) · [Stages](#how-work-moves-through-the-stages) · [Implementation loop](#inside-the-implementation-loop) · [Escalation](#when-an-agent-continues-consults-or-stops) · [Documentation](#documentation-index)
 
 ## How this helps build more reliable software
 
@@ -40,7 +40,7 @@ The agent first identifies the kind of request:
 | **Investigation or review** | Answer the agreed question or report findings within the requested scope. |
 | **Maintenance** | Improve structure while preserving behavior, using applicable checks. No new feature specification or invented failing test is needed. |
 
-Mixed feature and bug requests use separate workstreams with explicit dependencies. Investigation or review findings that require code changes enter the appropriate route before implementation. See the [workflow policy](_ask/policies/workflow.md).
+Mixed feature and bug requests use separate workstreams with explicit dependencies. Investigation or review findings that require code changes enter the appropriate route before implementation. See the [workflow policy](_band/policies/workflow.md).
 
 A *workstream* is one bounded piece of work with its own branch, scope record, applicable specification links, and files under `work/<work-id>/`.
 
@@ -103,7 +103,7 @@ High-risk actions may also need your approval. Any explicit instruction to stop 
 | **09 Verify** | Run checks on the combined result and record the exact commit verified. |
 | **10 Accept** | Record the acceptance decision and evidence under project policy. |
 
-With a task graph, Review and Refactor happen **inside each task**; they are not unconditional extra passes after all tasks integrate. Verify checks the combined result, followed by Accept. Spec Change is an interruption when needed. The [stage contracts](.agents/ask/stages/) define each role.
+With a task graph, Review and Refactor happen **inside each task**; they are not unconditional extra passes after all tasks integrate. Verify checks the combined result, followed by Accept. Spec Change is an interruption when needed. The [stage contracts](.agents/band/stages/) define each role.
 
 ## Inside the implementation loop
 
@@ -152,7 +152,7 @@ Stage **08 Refactor** resolves findings according to their cause:
 | Contract change or unsafe ambiguity | Stop dependent work and escalate; contract changes require Spec Change. |
 | Broader structural refactor | Record it for later coordinator handling. |
 
-Every changed candidate needs fresh checks and independent review. The coordinator integrates only the current approved candidate with passing checks; a worker's claim that tests passed is insufficient. Unresolved findings, failed checks, and exhausted retries block or escalate the task. See the [canonical task loop](.agents/ask/task-loop.md) and [evidence format](_ask/docs/inner-loop-evidence.md).
+Every changed candidate needs fresh checks and independent review. The coordinator integrates only the current approved candidate with passing checks; a worker's claim that tests passed is insufficient. Unresolved findings, failed checks, and exhausted retries block or escalate the task. See the [canonical task loop](.agents/band/task-loop.md) and [evidence format](_band/docs/inner-loop-evidence.md).
 
 ## When an agent continues, consults, or stops
 
@@ -198,17 +198,17 @@ The default risk policy determines how much authority the agent has:
 
 Risk depends on reversibility, blast radius, external impact, data loss, security, and business consequences. Projects should adapt these defaults to their domain. A short database command can carry more risk than a large documentation change.
 
-Scope changes, destructive data operations, production-impacting actions, contradictory evidence, and repeated fixes that do not converge are escalation triggers. See [delegation](_ask/policies/delegation.md), [risk](_ask/policies/risk.md), and [model-confidence escalation](_ask/policies/workflow.md#model-confidence-escalation) for the full rules.
+Scope changes, destructive data operations, production-impacting actions, contradictory evidence, and repeated fixes that do not converge are escalation triggers. See [delegation](_band/policies/delegation.md), [risk](_band/policies/risk.md), and [model-confidence escalation](_band/policies/workflow.md#model-confidence-escalation) for the full rules.
 
-## Install AskIt
+## Install Karband
 
 ### Debian and Ubuntu
 
-Download `askit_<version>_amd64.deb` for x86-64 systems from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one AskIt package, run:
+Download `karband_<version>_amd64.deb` for x86-64 systems from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one Karband package, run:
 
 ```bash
-sudo apt install ./askit_*_amd64.deb
-askit --version
+sudo apt install ./karband_*_amd64.deb
+karband --version
 ```
 
 Each release tag builds and tests this package in CI. It includes only the
@@ -216,12 +216,12 @@ runtime scripts, skills, defaults, and a private Python 3.12 interpreter, with a
 tests, product specs, and source development history are excluded. Installation
 seeds the shared checkout from the package without downloading the source tree.
 To rerun the package checks locally, run
-`bash .github/scripts/test-deb.sh /path/to/askit_<version>_amd64.deb`.
+`bash .github/scripts/test-deb.sh /path/to/karband_<version>_amd64.deb`.
 The suite extracts the package into a temporary home and calls its commands from
 disposable Git clients, including project defaults and workstream model overrides.
 The package does not depend on the system Python version and does not replace
-`/usr/bin/python3`. Its interpreter lives in `/usr/lib/askit/python/`; the shared
-checkout points to it from the sibling `python` symlink. AskIt commands and their
+`/usr/bin/python3`. Its interpreter lives in `/usr/lib/karband/python/`; the shared
+checkout points to it from the sibling `python` symlink. Karband commands and their
 child processes put this interpreter first on `PATH`. Configure client checks
 with an explicit project interpreter (for example `.venv/bin/python`) when needed.
 `release-source-commit` in that checkout records the original tagged source SHA;
@@ -231,25 +231,25 @@ Run the following in each clone or worktree of your app.
 
 ```bash
 cd /path/to/your/app
-askit
+karband
 # Confirm the install, then establish trust in your terminal:
-askit trust
+karband trust
 ```
 
-`askit` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/askit/kit/`; defaults and scripts stay there. Installing AskIt on the system does not activate it in other repositories. Commit the binding (`.ask/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_ask/docs/client-security.md#remove-previously-tracked-kit-files)
+`karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/kit/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_band/docs/client-security.md#remove-previously-tracked-band-files)
 
-Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/askit.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_ask/docs/client-security.md#session-hooks).
+Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/karband.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_band/docs/client-security.md#session-hooks).
 
 ### Upgrade a project
 
 If v2.1.1 was left unconfigured by its Python dependency, install the corrected
-package with `sudo apt install --fix-broken ./askit_<version>_amd64.deb`.
+package with `sudo apt install --fix-broken ./karband_<version>_amd64.deb`.
 
-Install the newer `.deb` with APT, then run `/usr/bin/askit update` once to update the shared checkout from its bundled Git release, without network access. Future sessions in all bound projects use that installation. Restart existing sessions after an update. Updates refuse a modified or in-use shared checkout.
+Install the newer `.deb` with APT, then run `/usr/bin/karband update` once to update the shared checkout from its bundled Git release, without network access. Future sessions in all bound projects use that installation. Restart existing sessions after an update. Updates refuse a modified or in-use shared checkout.
 
-Run `askit upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `askit upgrade --dry-run` previews the scope; `askit upgrade --prepare` also prepares pinned Community Skills. `askit unbind` removes managed bindings while retaining customizations and work records.
+Run `karband upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `karband upgrade --dry-run` previews the scope; `karband upgrade --prepare` also prepares pinned Community Skills. `karband unbind` removes managed bindings while retaining customizations and work records.
 
-For a project installed with the older Git-based upgrader, run `/usr/bin/askit upgrade` once from the project root. This uses the packaged launcher even if an older `askit` is earlier on your `PATH`. Run `askit trust` again if the launcher reports a changed project identity.
+For a project installed with the older Git-based upgrader, run `/usr/bin/karband upgrade` once from the project root. This uses the packaged launcher even if an older `karband` is earlier on your `PATH`. Run `karband trust` again if the launcher reports a changed project identity.
 
 <details>
 <summary>Install on other platforms from a reviewed Git release</summary>
@@ -269,50 +269,50 @@ Use a terminal with Bash, Git, Python 3.10+, and rsync:
 )
 ```
 
-The installer creates the reviewed shared Git checkout under your home directory. Run `askit` and confirm in each project. To use a specific reviewed revision, install from a separate checkout:
+The installer creates the reviewed shared Git checkout under your home directory. Run `karband` and confirm in each project. To use a specific reviewed revision, install from a separate checkout:
 
 ```bash
 # Review the source at the full commit SHA you trust before running it.
-git clone https://github.com/esmaeilzadeh/agent-starter-kit.git /tmp/askit-source
-git -C /tmp/askit-source checkout --detach <reviewed-full-commit>
-git -C /tmp/askit-source rev-parse HEAD
-/tmp/askit-source/askit self-install \
+git clone https://github.com/esmaeilzadeh/agent-starter-kit.git /tmp/karband-source
+git -C /tmp/karband-source checkout --detach <reviewed-full-commit>
+git -C /tmp/karband-source rev-parse HEAD
+/tmp/karband-source/karband self-install \
   --source https://github.com/esmaeilzadeh/agent-starter-kit.git \
   --ref <reviewed-full-commit> --expected-commit <reviewed-full-commit>
 ```
 
-Compare the printed revision with the one you reviewed through a trusted channel before running `askit`. The first launch relies on your trust in that reviewed launcher. For Git installations, update with `askit update --source <git-url> --ref <reviewed-full-commit> --expected-commit <reviewed-full-commit>`. Roll back by installing an earlier reviewed commit the same way. You can explicitly bind a project with `askit install --skip-prepare /path/to/your/app`.
+Compare the printed revision with the one you reviewed through a trusted channel before running `karband`. The first launch relies on your trust in that reviewed launcher. For Git installations, update with `karband update --source <git-url> --ref <reviewed-full-commit> --expected-commit <reviewed-full-commit>`. Roll back by installing an earlier reviewed commit the same way. You can explicitly bind a project with `karband install --skip-prepare /path/to/your/app`.
 
-See [client acquisition and security](_ask/docs/client-security.md) for recovery and upgrades.
+See [client acquisition and security](_band/docs/client-security.md) for recovery and upgrades.
 
 </details>
 
 ## Start here
 
-For development of AskIt itself, start with [AGENTS.md](AGENTS.md). First install and bind this source repository with the installed launcher using `askit install --skip-prepare "$PWD"`; then use `askit session` and load stages with `askit stage <name>`. The [historical source workflow checklist](_ask/docs/source-workflow.md) records the former frozen-kit process. Use the [end-to-end demo](_ask/docs/demo/end-to-end-plan.md) to walk through a client workstream.
+For development of Karband itself, start with [AGENTS.md](AGENTS.md). First install and bind this source repository with the installed launcher using `karband install --skip-prepare "$PWD"`; then use `karband session` and load stages with `karband stage <name>`. The [historical source workflow checklist](_band/docs/source-workflow.md) records the former frozen-kit process. Use the [end-to-end demo](_band/docs/demo/end-to-end-plan.md) to walk through a client workstream.
 
 In a bound repository:
 
 ```bash
-askit session
-askit check-clean
-askit prepare
-askit sync
+karband session
+karband check-clean
+karband prepare
+karband sync
 ```
 
-`askit prepare` prepares the pinned Community Skills selected by that project.
-`askit sync` refreshes small native adapters, including role/model metadata.
+`karband prepare` prepares the pinned Community Skills selected by that project.
+`karband sync` refreshes small native adapters, including role/model metadata.
 Shared workflow bodies are loaded on demand; refresh adapters after changing
-project model mappings or shared native model defaults. Existing `./ask` callers
-use a small forwarding script that prints installation instructions if AskIt
+project model mappings or shared native model defaults. Existing `./band` callers
+use a small forwarding script that prints installation instructions if Karband
 is unavailable on `PATH`.
 
-Each project can customize the shared defaults in `.agents/ask.local/`:
+Each project can customize the shared defaults in `.agents/band.local/`:
 
 | File | Project customization |
 | --- | --- |
 | `session.md` | Additional session/flow instructions; shared requirements remain in force. |
-| `stages/<stage>.md` | Stage/skill overlay appended when `askit stage <stage>` loads. |
+| `stages/<stage>.md` | Stage/skill overlay appended when `karband stage <stage>` loads. |
 | `policies/<name>.md` | Additional project policy instructions alongside the shared policy. |
 | `skills/<name>/SKILL.md` | Project skill; matching kit names append to the shared skill body. |
 | `bindings/models.yaml` | Role/stage model settings and reasoning effort, using the existing overlay format. |
@@ -329,12 +329,12 @@ codex:
 ```
 
 Project settings and `work/<id>/models.yaml` retain their existing precedence.
-Shared updates preserve these files. For feature work, `askit start-work <id>`
-creates a scaffold from the integration branch. See [request routes](_ask/policies/workflow.md#request-route-gate).
+Shared updates preserve these files. For feature work, `karband start-work <id>`
+creates a scaffold from the integration branch. See [request routes](_band/policies/workflow.md#request-route-gate).
 
-In Cursor, `/00-explore` investigates knowledge gaps; `/01-grill` clarifies or challenges goals, assumptions, and tradeoffs. Use either or both as needed. In Codex, use `$kit-00-explore` or `$kit-01-grill`; see [Codex integration](_ask/docs/codex-integration.md). Report a bug with its reproduction steps and expected behavior so it enters the repair path. For investigation, review, or maintenance, state the question or deliverable and the boundaries to preserve.
+In Cursor, `/00-explore` investigates knowledge gaps; `/01-grill` clarifies or challenges goals, assumptions, and tradeoffs. Use either or both as needed. In Codex, use `$band-00-explore` or `$band-01-grill`; see [Codex integration](_band/docs/codex-integration.md). Report a bug with its reproduction steps and expected behavior so it enters the repair path. For investigation, review, or maintenance, state the question or deliverable and the boundaries to preserve.
 
-The optional `./ask setup` tracker and MCP wizard is **human-only** and requires a terminal. Agents must not run it. Cursor's `/off-path` changes the workflow for the current chat only; request classification and bug reproduction still apply.
+The optional `./band setup` tracker and MCP wizard is **human-only** and requires a terminal. Agents must not run it. Cursor's `/off-path` changes the workflow for the current chat only; request classification and bug reproduction still apply.
 
 ## Repository map
 
@@ -343,21 +343,21 @@ The optional `./ask setup` tracker and MCP wizard is **human-only** and requires
 | `README.md` | Human introduction and starting points. |
 | `AGENTS.md` | Source-repository instructions and workflow pointers. |
 | `CONTEXT.md` | The kit's vocabulary. |
-| `ask` | Repository command dispatcher. |
-| `.agents/ask/` | Canonical stages, bindings, and verification protocol. |
-| `.agents/ask.local/` | Project overlays, including the pinned skills manifest. |
-| `_ask/` | Guide, Build Spec, policies, templates, scripts, and kit documentation. |
+| `band` | Repository command dispatcher. |
+| `.agents/band/` | Canonical stages, bindings, and verification protocol. |
+| `.agents/band.local/` | Project overlays, including the pinned skills manifest. |
+| `_band/` | Guide, Build Spec, policies, templates, scripts, and kit documentation. |
 | `specs/` | Product and workstream specifications. |
 | `work/<work-id>/` | Intent, plan, decisions, and evidence for one workstream. |
 | `.cursor/` | Cursor projections generated from the protocol. |
 
-Your product code and documentation stay in their usual locations. See [kit layout](_ask/README.md) and [owned paths](_ask/OWNED-PATHS.md) before customizing files that upgrades may refresh.
+Your product code and documentation stay in their usual locations. See [kit layout](_band/README.md) and [owned paths](_band/OWNED-PATHS.md) before customizing files that upgrades may refresh.
 
-When developing the kit itself, use the [AskIt source development instructions in AGENTS.md](AGENTS.md#askit-source-development).
+When developing the kit itself, use the [Karband source development instructions in AGENTS.md](AGENTS.md#karband-source-development).
 
 ## Releasing the kit
 
-Every source update published to `main` includes a new annotated `vMAJOR.MINOR.PATCH` tag. **Package AskIt release** builds and tests a `.deb` from the exact tagged commit and attaches it to the GitHub Release. **Pin release in README** updates the Git fallback pin on `main` and `develop`. Its automatic README-only commits do not need another release tag.
+Every source update published to `main` includes a new annotated `vMAJOR.MINOR.PATCH` tag. **Package Karband release** builds and tests a `.deb` from the exact tagged commit and attaches it to the GitHub Release. **Pin release in README** updates the Git fallback pin on `main` and `develop`. Its automatic README-only commits do not need another release tag.
 
 1. Verify and merge the release changes into `develop` and `main`, then annotate the `main` commit with the next unused version: `git tag -a "$tag" -m "Release $tag"`.
 2. Push both branches and the tag together with `git push --atomic origin main develop "refs/tags/$tag"`.
@@ -365,36 +365,36 @@ Every source update published to `main` includes a new annotated `vMAJOR.MINOR.P
 
 ## Quick commands
 
-Run `./ask --help` for commands and flags. `askit` is the PATH launcher; `./ask` is the dispatcher inside an installed repository.
+Run `./band --help` for commands and flags. `karband` is the PATH launcher; `./band` is the dispatcher inside an installed repository.
 
 | Command | Purpose |
 | --- | --- |
-| `./ask access-check` | Check required workspace write access. |
-| `./ask check-clean` | Check for uncommitted work before starting. |
-| `./ask start-work <work-id>` | Create `agent/<work-id>` from `develop` and seed its work files. |
-| `./ask check-workstream <work-id>` | Check workstream preconditions. |
-| `./ask status` | Show live and archived workstreams, plus committed later-work cards. |
-| `./ask verify` | Execute the verification plan and report the commit SHA. |
-| `./ask record-result …` | Record workstream provenance; requires `--commit-sha`. |
-| `./ask record-run …` | Record experiment provenance; the SHA must be `HEAD`. |
-| `./ask refs` | Look up numeric workflow references and migrate history explicitly. |
-| `./ask prepare` | Install pinned Community Skills. |
-| `./ask sync` | Regenerate runtime projections. |
-| `askit install <repo>` | Explicitly bind a repository to the shared installation. |
-| `askit upgrade [--prepare]` | Refresh or migrate repository bindings; preserve project overrides. |
-| `./ask setup` | Run the human-only tracker and MCP wizard. |
+| `./band access-check` | Check required workspace write access. |
+| `./band check-clean` | Check for uncommitted work before starting. |
+| `./band start-work <work-id>` | Create `agent/<work-id>` from `develop` and seed its work files. |
+| `./band check-workstream <work-id>` | Check workstream preconditions. |
+| `./band status` | Show live and archived workstreams, plus committed later-work cards. |
+| `./band verify` | Execute the verification plan and report the commit SHA. |
+| `./band record-result …` | Record workstream provenance; requires `--commit-sha`. |
+| `./band record-run …` | Record experiment provenance; the SHA must be `HEAD`. |
+| `./band refs` | Look up numeric workflow references and migrate history explicitly. |
+| `./band prepare` | Install pinned Community Skills. |
+| `./band sync` | Regenerate runtime projections. |
+| `karband install <repo>` | Explicitly bind a repository to the shared installation. |
+| `karband upgrade [--prepare]` | Refresh or migrate repository bindings; preserve project overrides. |
+| `./band setup` | Run the human-only tracker and MCP wizard. |
 
-Optional shell completion: `askit completion-install`. Use `./ask completion bash` or `./ask completion zsh` to print the snippet for inspection. `sta<Tab>` matches both `start-work` and `status`; `start<Tab>` selects `start-work`.
+Optional shell completion: `karband completion-install`. Use `./band completion bash` or `./band completion zsh` to print the snippet for inspection. `sta<Tab>` matches both `start-work` and `status`; `start<Tab>` selects `start-work`.
 
 ## Documentation index
 
-- [End-to-end demo](_ask/docs/demo/end-to-end-plan.md): a guided workstream.
-- [Guide](_ask/guide/README.md): ownership, workflow, evidence, and governance.
-- [Build Spec](_ask/spec/README.md): the kit's implementation contract; this repository ships phases 1 and 2.
-- [Guide to Spec map](_ask/MAPPING.md): how the conceptual and implementation documents correspond.
+- [End-to-end demo](_band/docs/demo/end-to-end-plan.md): a guided workstream.
+- [Guide](_band/guide/README.md): ownership, workflow, evidence, and governance.
+- [Build Spec](_band/spec/README.md): the kit's implementation contract; this repository ships phases 1 and 2.
+- [Guide to Spec map](_band/MAPPING.md): how the conceptual and implementation documents correspond.
 - [Domain vocabulary](CONTEXT.md): definitions used throughout the kit.
-- [Workflow references](_ask/docs/workflow-references.md): numeric lookup and explicit history migration.
-- [Owned paths and upgrades](_ask/OWNED-PATHS.md): what belongs to the kit and what belongs to your project.
-- [Client security](_ask/docs/client-security.md): acquisition, credentials, recovery, and verification privacy.
-- [Architecture decisions](_ask/docs/adr/): why the kit works this way.
-- [Issue tracker setup](_ask/docs/agents/issue-tracker.md): the tracker used by this kit repository.
+- [Workflow references](_band/docs/workflow-references.md): numeric lookup and explicit history migration.
+- [Owned paths and upgrades](_band/OWNED-PATHS.md): what belongs to the kit and what belongs to your project.
+- [Client security](_band/docs/client-security.md): acquisition, credentials, recovery, and verification privacy.
+- [Architecture decisions](_band/docs/adr/): why the kit works this way.
+- [Issue tracker setup](_band/docs/agents/issue-tracker.md): the tracker used by this kit repository.

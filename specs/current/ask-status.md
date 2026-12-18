@@ -1,4 +1,4 @@
-# Specification: workstream status and kit-path guidance
+# Specification: workstream status and band-path guidance
 
 ## Status
 
@@ -10,10 +10,10 @@ Promoted into the Build Spec. Kit contract lives there; this file is the workstr
 
 ## Canonical contract
 
-- `./ask status`: `_ask/spec/04-scripts-and-git.md` §23.4
-- Session-only `/off-path`: `_ask/spec/04-scripts-and-git.md` §23.5
-- Cursor command source: `_ask/spec/05-examples-and-binding.md` §34a
-- Mapping: `_ask/spec/06-phases-and-acceptance.md` §38
+- `./band status`: `_band/spec/04-scripts-and-git.md` §23.4
+- Session-only `/off-path`: `_band/spec/04-scripts-and-git.md` §23.5
+- Cursor command source: `_band/spec/05-examples-and-binding.md` §34a
+- Mapping: `_band/spec/06-phases-and-acceptance.md` §38
 
 ## Source intent
 

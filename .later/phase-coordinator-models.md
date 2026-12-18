@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `structured-agentic-environment` side conversation
-- **Start later:** new session, `./ask start-work phase-coordinator-models`
+- **Start later:** new session, `./band start-work phase-coordinator-models`
 - **First stage:** 01 Grill; destination is clear, runtime handoff details need confirmation
 
 ## Why

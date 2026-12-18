@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `structured-agentic-environment` side conversation (2026-10-09)
-- **Start later:** new session, `./ask start-work later-inbox-develop-routing`
+- **Start later:** new session, `./band start-work later-inbox-develop-routing`
 - **First stage:** 01 Grill; destination is clear, safe publication mechanics need confirmation
 
 ## Why
@@ -11,7 +11,7 @@ The human requested that parked tasks live on develop instead of the active work
 
 ## Proposed What (unapproved)
 
-- When the human asks to add something to the later inbox, agents must invoke the canonical Ask command (proposed `./ask later add`) instead of manually writing cards or assembling Git operations. That command owns card creation and publication on develop, including commit and push when authorized.
+- When the human asks to add something to the later inbox, agents must invoke the canonical Ask command (proposed `./band later add`) instead of manually writing cards or assembling Git operations. That command owns card creation and publication on develop, including commit and push when authorized.
 - Route every newly parked later card to develop, or the configured integration branch, regardless of the current workstream branch. Keep live engineering work on its dedicated agent/<work-id> branch.
 - Make the entry instruction and later-add/publication command resolve the same integration-branch policy. Refuse an accidental card commit on a work branch with an actionable explanation.
 - Read the durable inbox from the integration ref when listing later work, including while an agent branch is checked out. **Implemented:** committed cards are read from local `develop` or `origin/develop`. Still to decide/implement: how to show unpublished local cards separately.

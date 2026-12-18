@@ -19,34 +19,34 @@ Rewriting existing kit prose. Vendoring skill trees. `revision: latest`. Droppin
 - `humanizer`: source `blader/humanizer`, revision `v3.0.0`, skill `humanizer`, role `docs-voice`, `required: true`.
 - `writing-for-agents`: source `mattpocock/skills`, revision `v1.2.3`, skill `writing-for-agents`, role `agent-docs`, `required: true`.
 
-`./ask prepare` installs both and updates `skills-lock.json`.
+`./band prepare` installs both and updates `skills-lock.json`.
 
 ### Human-facing set (humanizer)
 
 Only these paths:
 
 - root `README.md`
-- `_ask/guide/**`
-- `_ask/docs/demo/**`
+- `_band/guide/**`
+- `_band/docs/demo/**`
 
-When writing or editing a file in this set, read `.agents/skills/humanizer/SKILL.md` and follow it in embedded mode (`./ask prepare` if missing).
+When writing or editing a file in this set, read `.agents/skills/humanizer/SKILL.md` and follow it in embedded mode (`./band prepare` if missing).
 
 ### Machine-first set (writing-for-agents)
 
 Default: every other `.md` the kit or a workstream treats as a contract, pointer, or agent-consumed artifact. This includes at least:
 
 - `specs/`
-- `_ask/spec/`
-- `_ask/agents/`
-- `_ask/policies/`
-- `_ask/templates/`
+- `_band/spec/`
+- `_band/agents/`
+- `_band/policies/`
+- `_band/templates/`
 - `AGENTS.md`
 - `CONTEXT.md`
 - `work/**/*.md`
-- `_ask/docs/adr/`
-- generated `.cursor/skills/` and `.cursor/commands/` (follow `_ask/agents/` source)
+- `_band/docs/adr/`
+- generated `.cursor/skills/` and `.cursor/commands/` (follow `_band/agents/` source)
 
-When writing or editing a file in this set, read `.agents/skills/writing-for-agents/SKILL.md` and follow it in embedded mode (`./ask prepare` if missing). Do not apply `humanizer` to that file.
+When writing or editing a file in this set, read `.agents/skills/writing-for-agents/SKILL.md` and follow it in embedded mode (`./band prepare` if missing). Do not apply `humanizer` to that file.
 
 A `.md` path that is in neither list is machine-first.
 
@@ -60,10 +60,10 @@ File-mode / embedded-mode limits from each skill stay in force: keep claims; do 
 
 ## Interfaces
 
-- `_ask/skills/manifest.yaml`
+- `_band/skills/manifest.yaml`
 - `skills-lock.json`
 - `.cursor/rules/` stock rules
-- `_ask/agents/02-spec.md`, `03-spec-challenge.md`, `04-spec-change.md`
+- `_band/agents/02-spec.md`, `03-spec-challenge.md`, `04-spec-change.md`
 - ADR 0017
 - `specs/current/pin-humanizer.md` (SUPERSEDED)
 
@@ -88,14 +88,14 @@ Never `revision: latest`. Do not vendor `.agents/skills/humanizer` or `.agents/s
 ## Acceptance criteria
 
 - Manifest and lock pin `humanizer` at `v3.0.0` and `writing-for-agents` at `v1.2.3`.
-- `./ask prepare` exits 0 and reports ok for both skills.
+- `./band prepare` exits 0 and reports ok for both skills.
 - Humanizer stock rule exists, is limited to the human-facing set, and does not target specifications.
 - Writing-for-agents stock rule exists and names the prepared skill + embedded mode for machine-first files.
 - `02` / `03` / `04` mention `writing-for-agents` and do not instruct the agent to apply humanizer.
 - Contract test covers both pins, both rules, and the Spec-stage contracts.
 - `pin-humanizer.md` is SUPERSEDED with a pointer to this file.
 - ADR 0017 records the split.
-- `./ask verify` passes.
+- `./band verify` passes.
 
 ## Open questions
 

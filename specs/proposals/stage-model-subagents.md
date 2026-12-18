@@ -6,11 +6,11 @@ CURRENT
 
 ## Goal
 
-Each kit stage has a resolved **role** (and Review a **pool**). `_ask/bindings/` is the portable map and agent templates. `./ask sync` writes Cursor, Claude Code, and Codex stage agents using **that runtime’s** slug table. Challenge and Review spawn a child, the human picks a model from that runtime’s list, and the artifact records the pick. Other stages may spawn a child when their model is not the parent’s; the child returns questions or drafts into the parent chat.
+Each kit stage has a resolved **role** (and Review a **pool**). `_band/bindings/` is the portable map and agent templates. `./band sync` writes Cursor, Claude Code, and Codex stage agents using **that runtime’s** slug table. Challenge and Review spawn a child, the human picks a model from that runtime’s list, and the artifact records the pick. Other stages may spawn a child when their model is not the parent’s; the child returns questions or drafts into the parent chat.
 
 ## Non-goals
 
-Switching the parent picker from `./ask`. Putting runtime slugs in `_ask/agents/*.md` or in the portable defaults file as if they were cross-runtime. Hand-editing generated `.cursor/agents`, `.claude/agents`, or `.codex/agents`. A hard spawn guarantee. A new `.agent/` root. Changing Verify from script-first. Treating one vendor’s cheap pool as a fact about the others.
+Switching the parent picker from `./band`. Putting runtime slugs in `_band/agents/*.md` or in the portable defaults file as if they were cross-runtime. Hand-editing generated `.cursor/agents`, `.claude/agents`, or `.codex/agents`. A hard spawn guarantee. A new `.agent/` root. Changing Verify from script-first. Treating one vendor’s cheap pool as a fact about the others.
 
 ## Behavior
 
@@ -18,15 +18,15 @@ Switching the parent picker from `./ask`. Putting runtime slugs in `_ask/agents/
 
 Canonical values are roles (`thinking`, `typing`, `adversarial`) and Review pools (`cheap`, `diverse`). LOW/MEDIUM Review → `cheap`. HIGH/CRITICAL → `diverse`. Unset risk means LOW.
 
-Slugs exist only under `_ask/bindings/runtimes/<runtime>.yaml` (kit-shipped defaults for that coding agent) and in consumer overlays / env / per-work files.
+Slugs exist only under `_band/bindings/runtimes/<runtime>.yaml` (band-shipped defaults for that coding agent) and in consumer overlays / env / per-work files.
 
 Precedence, first hit wins:
 
 1. `work/<work-id>/models.yaml` (role, pool, or a runtime-keyed slug)
 2. Process env / `.ask.env`: `ASK_MODEL_<STAGE>` (role or pool) or `ASK_MODEL_<STAGE>_<RUNTIME>` (slug for one runtime)
-3. Consumer overlay `_ask/bindings/models.yaml` if present
-4. Kit portable map `_ask/bindings/models.defaults.yaml` (roles and pools only)
-5. Runtime table `_ask/bindings/runtimes/<runtime>.yaml` (role→slug, pool→slug)
+3. Consumer overlay `_band/bindings/models.yaml` if present
+4. Kit portable map `_band/bindings/models.defaults.yaml` (roles and pools only)
+5. Runtime table `_band/bindings/runtimes/<runtime>.yaml` (role→slug, pool→slug)
 
 An unqualified slug in env or overlay applies only to the runtime being generated, not to all three. Kit upgrade refreshes shipped runtime tables; it must not clobber consumer `models.yaml`.
 
@@ -62,65 +62,65 @@ Each runtime file also has: picker list, family prefixes for that vendor, and a 
 
 ### Generation
 
-`./ask sync` reads `_ask/bindings/` and writes:
+`./band sync` reads `_band/bindings/` and writes:
 
-- `.cursor/agents/kit-<stage>.md` (frontmatter `model`, Review `readonly: true` when the runtime allows)
-- `.claude/agents/kit-<stage>.md`
-- `.codex/agents/kit-<stage>.toml`
+- `.cursor/agents/band-<stage>.md` (frontmatter `model`, Review `readonly: true` when the runtime allows)
+- `.claude/agents/band-<stage>.md`
+- `.codex/agents/band-<stage>.toml`
 
-Stage contracts under `_ask/agents/` stay protocol. They say when to spawn and to record the model. They do not name vendor slugs.
+Stage contracts under `_band/agents/` stay protocol. They say when to spawn and to record the model. They do not name vendor slugs.
 
-Generated files are kit-owned projections. Consumers override through the resolution stack, not by editing the projection.
+Generated files are band-owned projections. Consumers override through the resolution stack, not by editing the projection.
 
 ### Provenance
 
-`work/<id>/review.md` and `work/<id>/spec-challenge.md` record `model`, `runtime`, and `parent_model`. Missing record is a warning in `./ask check-workstream`, not a hard fail.
+`work/<id>/review.md` and `work/<id>/spec-challenge.md` record `model`, `runtime`, and `parent_model`. Missing record is a warning in `./band check-workstream`, not a hard fail.
 
 ## Interfaces
 
-- `_ask/bindings/models.defaults.yaml` (roles, Review pools)
-- `_ask/bindings/runtimes/{cursor,claude,codex}.yaml` (slugs, picker, families)
-- Optional consumer `_ask/bindings/models.yaml`
-- `./ask sync`
+- `_band/bindings/models.defaults.yaml` (roles, Review pools)
+- `_band/bindings/runtimes/{cursor,claude,codex}.yaml` (slugs, picker, families)
+- Optional consumer `_band/bindings/models.yaml`
+- `./band sync`
 - `.ask.env.example` documents `ASK_MODEL_*` and `ASK_MODEL_*_<RUNTIME>`
-- `_ask/agents/01-grill.md`, `03-spec-challenge.md`, `05-plan.md`, `07-review.md`
-- `_ask/OWNED-PATHS.md`, `CONTEXT.md`
-- `_ask/policies/risk.md` (which Review pool)
+- `_band/agents/01-grill.md`, `03-spec-challenge.md`, `05-plan.md`, `07-review.md`
+- `_band/OWNED-PATHS.md`, `CONTEXT.md`
+- `_band/policies/risk.md` (which Review pool)
 - Generated `.cursor/agents/`, `.claude/agents/`, `.codex/agents/`
 
 ## Constraints
 
-- `_ask/bindings/` is the binding SoT. `.agents/skills/` stays Community Skills.
+- `_band/bindings/` is the binding SoT. `.agents/skills/` stays Community Skills.
 - Upgrade must not clobber consumer `models.yaml` or `*.local` overlays. Shipped `runtimes/*.yaml` may refresh.
 - No live tokens in committed model files.
-- Portable defaults and `_ask/agents/*.md` contain no runtime model slugs.
+- Portable defaults and `_band/agents/*.md` contain no runtime model slugs.
 
 ## Invariants
 
-- Protocol text under `_ask/agents/` has no runtime model slugs.
-- After `./ask sync`, each generated agent’s `model` comes from that runtime’s resolution, not from a global slug table.
+- Protocol text under `_band/agents/` has no runtime model slugs.
+- After `./band sync`, each generated agent’s `model` comes from that runtime’s resolution, not from a global slug table.
 - Parent chat remains the HITL surface for Grill, Spec, and Accept.
 
 ## Failure cases
 
 - Parent writes `review.md` or `spec-challenge.md` without a spawn attempt or without recording a model.
 - Grill or Accept is closed inside a child with no parent HITL.
-- Sync writes slugs into `_ask/agents/*.md` or into `models.defaults.yaml`.
+- Sync writes slugs into `_band/agents/*.md` or into `models.defaults.yaml`.
 - LOW Review on a runtime resolves to that runtime’s `diverse` slug unless the human picked it.
-- Consumer edits a generated agent file and `./ask sync` / upgrade overwrites it without a documented overlay path.
+- Consumer edits a generated agent file and `./band sync` / upgrade overwrites it without a documented overlay path.
 - One slug is applied to all three runtimes as if it were portable.
 
 ## Acceptance criteria
 
-- `_ask/bindings/models.defaults.yaml` lists all `00`–`10` as roles and Review as pools; it has no vendor slugs.
+- `_band/bindings/models.defaults.yaml` lists all `00`–`10` as roles and Review as pools; it has no vendor slugs.
 - Each of `cursor`, `claude`, `codex` has a runtime file with role→slug, pool→slug, picker list, and family prefixes.
-- `./ask sync` writes the three runtime agent trees from that resolution (plus overlay/env/work if present).
+- `./band sync` writes the three runtime agent trees from that resolution (plus overlay/env/work if present).
 - Stage contracts for `03` and `07` require spawn + picker + same-family warn (family from the current runtime file).
 - Stage contracts for `01` and `05` allow a child that returns into the parent chat when the stage model differs or is explicitly overridden.
 - `.ask.env.example` lists `ASK_MODEL_*` and `ASK_MODEL_*_<RUNTIME>`.
-- `OWNED-PATHS.md` / `CONTEXT.md` name `_ask/bindings/` and the generated runtime dirs.
-- A kit test asserts Cursor Review output has a `model:` from `runtimes/cursor.yaml`, and that `_ask/agents/07-review.md` and `models.defaults.yaml` have no Cursor/Claude/Codex slugs.
-- `./ask verify` passes.
+- `OWNED-PATHS.md` / `CONTEXT.md` name `_band/bindings/` and the generated runtime dirs.
+- A kit test asserts Cursor Review output has a `model:` from `runtimes/cursor.yaml`, and that `_band/agents/07-review.md` and `models.defaults.yaml` have no Cursor/Claude/Codex slugs.
+- `./band verify` passes.
 
 ## Open questions
 

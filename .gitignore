@@ -1,6 +1,6 @@
-# Prepared Community Skills (regenerate via _ask/skills/prepare-skills.sh)
+# Prepared Community Skills (regenerate via _band/skills/prepare-skills.sh)
 .agents/skills/*
-!.agents/skills/kit-*/
+!.agents/skills/band-*/
 
 # OS / editor
 .DS_Store
@@ -13,11 +13,11 @@ verification-result.json
 __pycache__/
 *.py[cod]
 
-# Later-work inbox: cards commit on develop (Git-flow); README is kit-owned.
+# Later-work inbox: cards commit on develop (Git-flow); README is band-owned.
 
 # Setup wizard secrets and current-issue context
 .ask.env
-.ask/tracker-context.md
+.band/tracker-context.md
 
 # Raw candidate-bound traceability output; public summaries remain stageable.
 work/*/traceability/runs/*/*.log
@@ -26,7 +26,7 @@ work/*/traceability/runs/*/*.json
 work/*/traceability/static-runs/*/*.log
 work/*/traceability/static-runs/*/*.json
 work/*/inner-loop/state.lock
-_ask/.venv/
+_band/.venv/
 
 # Exact retained caches; check-clean validates ignored runtime bytes too.
 work/*/inner-loop/state.json

@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `inner-loop-hardening` (off-path chat, 2026-09-20)
-- **Start later:** new session, `./ask start-work cli-outer-retry-resume`
+- **Start later:** new session, `./band start-work cli-outer-retry-resume`
 - **First stage:** 01 Grill (dest is ownable: headless wrapper around `agent -p` + `--resume`). Skip 00 unless Grill opens “also wrap the interactive TUI / ACP / SDK.”
 
 ## Why
@@ -13,7 +13,7 @@ Headless print mode is the wrap surface: non-zero exit on failure, NDJSON `resul
 
 ## Proposed What (unapproved)
 
-Ship a kit script (candidate: `./ask agent-run` or `_ask/scripts/agent-until-done.sh`) that:
+Ship a kit script (candidate: `./band agent-run` or `_band/scripts/agent-until-done.sh`) that:
 
 1. Creates a chat id with `agent create-chat` and pins `--resume "$CHAT_ID"` on every attempt (do not use `--continue`; another chat can steal “latest”).
 2. Runs **headless only**: `agent -p --trust --force --approve-mcps --workspace … --output-format stream-json`.
@@ -27,4 +27,4 @@ Out of scope unless Grill expands it: wrapping the interactive TUI (`expect`/tmu
 
 ## Note
 
-Local inbox card (gitignored). Constraints from the 2026-09-20 investigation: `network.useHttp1ForAgent` is transport, not retry policy; `agent persist` survives terminal/SSH disconnect, not API drops; stream-json may omit `tool_call:completed` after reconnect (consumers should treat `connection:reconnecting` as cancelling in-flight tools). This machine’s CLI at discovery: `2026.09.10-fd3934a` (`agent about` reported `2026.09.18-9a7762b` available). Grill must lock dispatcher name, timeout/attempt defaults, and whether this is kit-owned or a documented recipe only.
+Local inbox card (gitignored). Constraints from the 2026-09-20 investigation: `network.useHttp1ForAgent` is transport, not retry policy; `agent persist` survives terminal/SSH disconnect, not API drops; stream-json may omit `tool_call:completed` after reconnect (consumers should treat `connection:reconnecting` as cancelling in-flight tools). This machine’s CLI at discovery: `2026.09.10-fd3934a` (`agent about` reported `2026.09.18-9a7762b` available). Grill must lock dispatcher name, timeout/attempt defaults, and whether this is band-owned or a documented recipe only.

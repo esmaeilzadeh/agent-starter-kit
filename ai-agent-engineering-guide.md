@@ -1,14 +1,14 @@
 # Engineering with AI Agents (Guide)
 
-This document was split into modular files under `_ask/guide/`.
+This document was split into modular files under `_band/guide/`.
 
-**Start here:** [_ask/guide/README.md](_ask/guide/README.md)
+**Start here:** [_band/guide/README.md](_band/guide/README.md)
 
 ## Module index
 
-- [Ownership and Division of Labor](_ask/guide/01-ownership-and-labor.md) — sections 0, 2–4
-- [Explore and Engineering Pipeline Workflow](_ask/guide/02-workflow.md) — sections 5–17
-- [Methods, Skills, Rules, and Governance](_ask/guide/03-methods-governance.md) — sections 18–30
-- [Evolution and the Starter Kit](_ask/guide/04-evolution-and-kit.md) — sections 31–37
+- [Ownership and Division of Labor](_band/guide/01-ownership-and-labor.md) — sections 0, 2–4
+- [Explore and Engineering Pipeline Workflow](_band/guide/02-workflow.md) — sections 5–17
+- [Methods, Skills, Rules, and Governance](_band/guide/03-methods-governance.md) — sections 18–30
+- [Evolution and the Starter Kit](_band/guide/04-evolution-and-kit.md) — sections 31–37
 
 Do not expand this stub into a second full copy of the content.

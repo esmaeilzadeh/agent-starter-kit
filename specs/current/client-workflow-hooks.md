@@ -6,7 +6,7 @@ CURRENT
 
 ## Goal
 
-Require the AskIt workflow when an agent starts or resumes repository work, including when editor hooks are unavailable. Preserve the client's ownership of repository instructions.
+Require the Karband workflow when an agent starts or resumes repository work, including when editor hooks are unavailable. Preserve the client's ownership of repository instructions.
 
 ## Acceptance criteria
 
@@ -16,7 +16,7 @@ Require the AskIt workflow when an agent starts or resumes repository work, incl
 
 ## Constraints
 
-Keep the workflow in kit-owned files and commit the startup pointers in client repositories. Codex uses its runtime hook trust. The AskIt source checkout keeps its self-development instructions. Git and CI admission are project-specific.
+Keep the workflow in band-owned files and commit the startup pointers in client repositories. Codex uses its runtime hook trust. The Karband source checkout keeps its self-development instructions. Git and CI admission are project-specific.
 
 ## E2E
 

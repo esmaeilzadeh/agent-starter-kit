@@ -3,7 +3,7 @@
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `openspec-governance-integration`
 - **Tracker:** https://github.com/esmaeilzadeh/agent-starter-kit/issues/48
-- **Start later:** new session, `./ask start-work openspec-pilot-evaluation`
+- **Start later:** new session, `./band start-work openspec-pilot-evaluation`
 - **First stage:** 01 Grill if dest stays ownable; 00 only if the representative changes are still unnamed
 
 ## Why

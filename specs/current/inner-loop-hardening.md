@@ -4,7 +4,7 @@
 
 Future TaskResult and state-concurrency clauses are superseded by
 `specs/current/harness-review.md`. Archived v1 results remain historical;
-operating instructions are `_ask/docs/inner-loop-evidence.md`.
+operating instructions are `_band/docs/inner-loop-evidence.md`.
 
 ## Status
 
@@ -20,7 +20,7 @@ Plan → Verify → Accept) while adding:
    boundaries, bounded retry.
 2. Language-neutral verification that materializes committed TypeScript and
    Python checks.
-3. Canonical protocol under `.agents/ask/` with generated Cursor, Codex, and
+3. Canonical protocol under `.agents/band/` with generated Cursor, Codex, and
    OpenCode projections.
 4. Human-controlled Git-flow (`develop` integration, protected `main` release).
 5. Durable later-work cards on `develop` plus the issue tracker.
@@ -41,8 +41,8 @@ Source intent: `work/inner-loop-hardening/intent.md`. Spec Change:
 - A custom model runtime, centralized state database, transcript database, or
   unbounded autonomous debugger.
 - Languages other than TypeScript and Python.
-- Per-task checks substituting for outer `./ask verify`.
-- Compatibility shims for `_ask/agents/`, `_ask/bindings/`, or
+- Per-task checks substituting for outer `./band verify`.
+- Compatibility shims for `_band/agents/`, `_band/bindings/`, or
   `.starter-kit/verify.conf`.
 - Upgrade paths that overwrite consumer-owned verification or later cards.
 - Agent-authorized merge, tag, push, or deploy to protected `main`.
@@ -55,38 +55,38 @@ Source intent: `work/inner-loop-hardening/intent.md`. Spec Change:
 Kit-owned protocol lives at:
 
 ```text
-.agents/ask/stages/          # 00–10 contracts (moved from _ask/agents/)
-.agents/ask/bindings/        # roles, pools, runtime slug tables, templates
-.agents/ask/verification/    # language-neutral core + TS/Python presets
+.agents/band/stages/          # 00–10 contracts (moved from _band/agents/)
+.agents/band/bindings/        # roles, pools, runtime slug tables, templates
+.agents/band/verification/    # language-neutral core + TS/Python presets
 ```
 
 Prepared Community Skills remain at `.agents/skills/` (generated, gitignored),
-except reserved `kit-*` children: generated, committed ASK stage skills.
+except reserved `band-*` children: generated, committed ASK stage skills.
 The approved change `work/inner-loop-hardening/spec-change-codex-parity-2026-10-07.md`
 defines ownership, collision handling, migration and additional acceptance
 criteria, and is incorporated into this specification.
 
-`./ask sync` is the single generator. It reads `.agents/ask/` and writes:
+`./band sync` is the single generator. It reads `.agents/band/` and writes:
 
 | Runtime | Projection |
 | --- | --- |
 | Cursor | `.cursor/skills`, `.cursor/commands`, `.cursor/agents` |
 | Claude | `.claude/agents` |
-| Codex | `.agents/skills/kit-*`, `.codex/agents` (TOML; spawn may stay best-effort) |
+| Codex | `.agents/skills/band-*`, `.codex/agents` (TOML; spawn may stay best-effort) |
 | OpenCode | `.opencode/agents` |
 
 Stage contracts call the inner-loop module; they do not inline a DAG.
 
-Consumer overlays live at `.agents/ask.local/{stages,bindings}/` (same relative
-paths as kit-owned files). `./ask sync` merges overlay after kit source.
-Upgrade replaces `.agents/ask/` as one kit-owned unit. It leaves
-`.agents/ask.local/`, `.agents/verification.yaml`, `.later/*.md` except
-README, product manifests, and Community Skill bodies outside reserved `kit-*`
+Consumer overlays live at `.agents/band.local/{stages,bindings}/` (same relative
+paths as band-owned files). `./band sync` merges overlay after kit source.
+Upgrade replaces `.agents/band/` as one band-owned unit. It leaves
+`.agents/band.local/`, `.agents/verification.yaml`, `.later/*.md` except
+README, product manifests, and Community Skill bodies outside reserved `band-*`
 projections untouched.
 
-`_ask/` remains the dispatcher/scripts/tests/docs package. After this change,
-stage-contract and binding SoT is `.agents/ask/`, not `_ask/agents` or
-`_ask/bindings`.
+`_band/` remains the dispatcher/scripts/tests/docs package. After this change,
+stage-contract and binding SoT is `.agents/band/`, not `_band/agents` or
+`_band/bindings`.
 
 ### Inner-loop runner (stages 06–08)
 
@@ -113,7 +113,7 @@ Each writing task:
 
 1. Declares seam/module `owned_paths` globs (not a file list) and `depends_on`.
 2. Starts from a recorded coordinator SHA on a clean coordinator tree
-   (`./ask check-clean`). Optional task worktree spawn is runner-owned (empty
+   (`./band check-clean`). Optional task worktree spawn is runner-owned (empty
    of uncommitted files); that is not a human dirty-tree grill.
 3. Runs implement → task-local review (see retry). Records TDD evidence or a
    typed exemption.
@@ -140,7 +140,7 @@ Each writing task:
 **09 Verify** and **10 Accept** stay outer-loop. Node checks are per-task
 evidence only.
 
-Amending `_ask/policies/worktree.md` for this in-workstream runner (optional
+Amending `_band/policies/worktree.md` for this in-workstream runner (optional
 task worktrees; still one writer; still no cross-workstream overlap) is in
 scope.
 
@@ -210,7 +210,7 @@ tooling and isolation. Implement builds them. Verify runs them.
 `e2e: not_applicable` plus a reason is valid. Missing E2E section with no
 reason refuses Plan/Implement.
 
-**This kit repo:** `not_applicable`. Reason: journeys are `_ask/tests/test-*.sh`
+**This kit repo:** `not_applicable`. Reason: journeys are `_band/tests/test-*.sh`
 under the `ask-kit` test preset, not a product E2E category. Isolation:
 `no_production_datastore: true` and an empty production-engine adapter list in
 `.agents/verification.yaml`. Consumer TypeScript/Python product repos still
@@ -242,7 +242,7 @@ commands, mandatory/optional tier, and isolation declarations.
 (including TDD-capable unit/integration), and E2E unless `not_applicable`.
 
 **Interactive provisioning** is a **human-only wizard** (TTY; same class as
-`./ask setup`). Agent Verify and agent Implement do not run it. Missing yaml or
+`./band setup`). Agent Verify and agent Implement do not run it. Missing yaml or
 missing mandatory tool → Verify **fails** with a message that names the wizard.
 Tests may use non-interactive `--preset <id>`; product agent labor may not.
 Wizard apply: preview, confirm, rollback of mutated product files on failure.
@@ -273,13 +273,13 @@ out of this spec.
 | Branch | Role | Who advances |
 | --- | --- | --- |
 | `develop` | Integration and durable later-work | Agents prepare PRs; human or agreed merge to `develop` |
-| `agent/<work-id>` | Workstream / inner-loop writer | `./ask start-work` from `develop` |
+| `agent/<work-id>` | Workstream / inner-loop writer | `./band start-work` from `develop` |
 | `agent/<work-id>/task/<id>` | Optional isolated writer | Runner; FF only onto coordinator |
 | `release/<version>` | Release prep | Agent prepares; human authorizes |
 | `main` | Releasable | Human merge, tag, push |
 | `hotfix/*` | Production fix | Starts from `main`; after human release, merge to `main` and `develop` |
 
-`./ask start-work` creates `agent/<work-id>` from `develop` when that branch
+`./band start-work` creates `agent/<work-id>` from `develop` when that branch
 exists; otherwise it fails closed with a message to create `develop`.
 
 Later cards: commit `.later/<slug>.md` to `develop` and create/update a tracker
@@ -407,8 +407,8 @@ Tests hit these operations, not stage-contract prose.
 
 ## Invariants
 
-- One portable protocol source: `.agents/ask/`.
-- One generator: `./ask sync`.
+- One portable protocol source: `.agents/band/`.
+- One generator: `./band sync`.
 - At most one task is `running` as a writer.
 - A commit on the coordinator for a task is a subset of that task’s expanded
   `owned_paths`.
@@ -416,7 +416,7 @@ Tests hit these operations, not stage-contract prose.
   successful integrate.
 - `state.json` revision CAS: write fails if observed revision ≠ stored
   revision.
-- Outer `./ask verify` fail-closed on empty or missing mandatory checks.
+- Outer `./band verify` fail-closed on empty or missing mandatory checks.
 - Tests never target identifiers declared as development or production.
 - Protected `main` changes require recorded human authorization.
 - `glob_too_narrow` never consumes a remediation round.
@@ -445,10 +445,10 @@ Tests hit these operations, not stage-contract prose.
 
 ## Acceptance criteria
 
-1. Canonical stage contracts and bindings exist under `.agents/ask/` and are
-   the inputs to `./ask sync`. `_ask/agents` and `_ask/bindings` are no longer
+1. Canonical stage contracts and bindings exist under `.agents/band/` and are
+   the inputs to `./band sync`. `_band/agents` and `_band/bindings` are no longer
    the protocol SoT (removed or reduced to pointers). Kit tests and docs match.
-2. `./ask sync` emits Cursor, Claude, Codex, and OpenCode projections from that
+2. `./band sync` emits Cursor, Claude, Codex, and OpenCode projections from that
    source. OpenCode files match the frontmatter keys in OpenCode’s public
    agent-file docs; Plan records that doc URL and version/date. File-shape
    tests are mandatory. Live OpenCode/Codex spawn is optional and documented.
@@ -465,12 +465,12 @@ Tests hit these operations, not stage-contract prose.
 6. Spec/intent templates and 01/02/05/06/09 contracts require E2E
    applicability, journeys or `not_applicable`+reason, and Verify execution
    of confirmed E2E checks.
-7. `./ask verify` reads `.agents/verification.yaml` when present. Empty plan
+7. `./band verify` reads `.agents/verification.yaml` when present. Empty plan
    or missing mandatory tool fails. Language-specific CLIs live only in
    presets, not in dispatcher core.
 8. Scaffold creates `.agents/verification.yaml` only if missing. Re-scaffold
    writes a candidate and waits for human confirmation. Upgrade leaves
-   `.agents/verification.yaml` and `.agents/ask.local/` in place. Mixed-stack
+   `.agents/verification.yaml` and `.agents/band.local/` in place. Mixed-stack
    workspaces each have a named section; workspace-local config wins, or
    scaffold stops on disagreement.
 9. Missing typecheck/lint/test/E2E for a detected language: agent Verify
@@ -480,14 +480,14 @@ Tests hit these operations, not stage-contract prose.
     Product repos: named test-only adapters; runner rejects listed dev/prod
     identifiers; unit tests do not require a real DB; integration/E2E target
     ephemeral production-engine resources; leaks are recorded.
-11. `./ask start-work` branches from `develop`. Later cards are committed on
+11. `./band start-work` branches from `develop`. Later cards are committed on
     `develop` and linked to tracker issues. Agents prepare `release/*`
     artifacts; they do not merge/tag/push `main`. Hotfix policy is documented:
     from `main`, after human release, back-merge to `main` and `develop`.
 12. Plan includes a context-engineering audit task. Accept is refused if
     `work/<id>/context-audit.md` is missing or any checklist ID is `open`.
     Independent spawn did not Implement those files.
-13. Kit `./ask verify` on this repo uses the `ask-kit` preset plus any
+13. Kit `./band verify` on this repo uses the `ask-kit` preset plus any
     committed product yaml and fails if those tests fail.
 
 ## Open questions
@@ -498,7 +498,7 @@ interfaces above:
 - Whether a given task uses the coordinator checkout or an optional FF-only
   task worktree.
 - OpenCode frontmatter field names from the Plan-recorded doc version.
-- Exact CLI verbs (`./ask inner-loop …` vs Implement-stage-only invocation).
+- Exact CLI verbs (`./band inner-loop …` vs Implement-stage-only invocation).
 - Changelog path when the product already has one (default `CHANGELOG.md`).
 - Cross-runtime live-spawn matrix (file-shape is mandatory).
 

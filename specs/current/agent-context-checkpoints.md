@@ -27,7 +27,7 @@ Native live messaging may use this same contract. Do not copy coordinator chat.
 
 Use `work/<work-id>/checkpoints/coordinator.md` and
 `work/<work-id>/checkpoints/<assignment-id>.md`, one owner per file. Supply one
-small shared CLI/file utility through the existing AskIt dispatcher for atomic
+small shared CLI/file utility through the existing Karband dispatcher for atomic
 save, read and cooperative due checks; it is not a scheduler or new runtime.
 The interval is `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS`, positive integer,
 default 60. Save immediately on workflow/communication transitions and completion;
@@ -62,7 +62,7 @@ Reuse the existing model resolver and project configuration. A human can submit
 and store a project-scoped plan once; later new workstreams inherit it without a
 new model question. Keep plans separate by active runtime and preserve existing
 workstream decisions, overrides and legacy exact choices. Existing repositories
-with no submitted project record remain unconfirmed. Merely installing AskIt or
+with no submitted project record remain unconfirmed. Merely installing Karband or
 having stage defaults is not consent. Submission errors do not silently approve
 or replace another repository/runtime's plan. Capability gaps or a requested
 model change reopen only the missing decision.
@@ -79,7 +79,7 @@ in the challenge artifact. That exception does not replace the saved default.
 
 ## Interfaces
 
-Use the existing `askit` dispatcher and `./ask` for candidate-source tests.
+Use the existing `karband` dispatcher and `./band` for candidate-source tests.
 A small agent-checkpoint operation saves supplied Markdown summaries, reads them,
 and answers whether the cooperative interval is due. Document the concrete CLI
 in help and shared policy. Extend the existing model-decision save/show/resolve
@@ -129,7 +129,7 @@ Given a client has explicitly submitted a project model decision, when a new wor
 
 ### AGC-06
 
-Given a new codex client has no submitted model plan, when askit presents its proposed stage plan and records a submitted choice:
+Given a new codex client has no submitted model plan, when karband presents its proposed stage plan and records a submitted choice:
 
 - The proposal uses Sol high for 01, 02, 03, 05, 07 and 10 and Luna high for 00, 04, 06, 08 and 09.
 - The implementation policy is exact for this submitted plan.

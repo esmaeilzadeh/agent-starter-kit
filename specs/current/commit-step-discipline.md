@@ -21,11 +21,11 @@ Changing `start-work` branching defaults. Auto-committing via hooks. Changing ho
 
 ## Interfaces
 
-- `_ask/policies/worktree.md`
-- `_ask/policies/delegation.md` (never silently wait to be asked)
+- `_band/policies/worktree.md`
+- `_band/policies/delegation.md` (never silently wait to be asked)
 - `AGENTS.md` checklist item 7
 - `.cursor/rules/commit-step-discipline.mdc`
-- `_ask/agents/05-plan.md` and `06-implement.md`
+- `_band/agents/05-plan.md` and `06-implement.md`
 - ADR-0010
 
 ## Acceptance criteria
@@ -34,7 +34,7 @@ Changing `start-work` branching defaults. Auto-committing via hooks. Changing ho
 - `AGENTS.md` and Implement/Plan contracts tell agents not to wait to be asked.
 - A Cursor rule points at that policy.
 - No git hook auto-commits.
-- `./ask verify` passes.
+- `./band verify` passes.
 
 ## Source intent
 

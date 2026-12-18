@@ -2,7 +2,7 @@
 
 - **Status:** parked (not live; no `agent/*`)
 - **Found during:** `shorter-hashes` continuation (2026-10-20)
-- **Start later:** new session, `./ask start-work continue-current-branch-priority`
+- **Start later:** new session, `./band start-work continue-current-branch-priority`
 - **First stage:** 01 Grill (destination is clear)
 - **Tags:** workflow, continuation
 - **Attribution:** user-reported workflow bug during continuation recovery
