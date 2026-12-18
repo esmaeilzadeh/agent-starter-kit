@@ -68,7 +68,7 @@ class EntrypointTests(unittest.TestCase):
                 require_clean()
 
                 for script in ('test-bindings-consumer-overlay.sh',
-                               'test-sync-canonical-ask.sh',
+                               'test-sync-canonical-band.sh',
                                'test-sync-off-path-command.sh'):
                     checked=subprocess.run(['bash',f'_band/tests/{script}'],cwd=candidate,
                                             env=env,text=True,capture_output=True)
