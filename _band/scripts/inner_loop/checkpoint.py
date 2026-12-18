@@ -436,7 +436,7 @@ def _numeric(value: str) -> bool:
     return bool(re.fullmatch(r"[1-9][0-9]*", value))
 
 
-def _run_rows(tkarband: dict) -> list[dict]:
+def _run_rows(task: dict) -> list[dict]:
     rows = []
     current = (task.get("evidence") or {}).get("traceability_runs") or []
     for run in current:
@@ -461,7 +461,7 @@ def _state_items(state: dict) -> tuple[list[dict], dict[str, str]]:
         task_num = int(task_id)
         task_item = f"task-{task_id}"
         items.append({"id": task_item, "value": task})
-        key = f"tkarband:{task_id}"
+        key = f"task:{task_id}"
         logical_ids[key] = f"{work_id}/spec/1/plan/1/task/{task_num}"
         by_test: dict[str, list[dict]] = {}
         for row in _run_rows(task):
@@ -512,7 +512,7 @@ def _catalog_state_refs(root: Path, work_id: str, state: dict) -> tuple[dict[str
         for item in items:
             # Item IDs are mapped by stable logical identity, not by searching prose.
             key = next((name for name, logical in logical_ids.items()
-                        if ((name.startswith("tkarband:") and item["id"] == "task-" + name[5:])
+                        if ((name.startswith("task:") and item["id"] == "task-" + name[5:])
                             or (name.startswith("test:") and item["id"] == "test-" + name[5:].replace("/", "-")))), None)
             if key is None:
                 raise CheckpointError("inner-loop catalog item has no numeric reference")
@@ -537,7 +537,7 @@ def _compact_state(root: Path, work_id: str, state: dict) -> tuple[bytes, str | 
     refs, authority, generation = _catalog_state_refs(root, work_id, state)
     payload = json.loads(json.dumps(state, ensure_ascii=False, allow_nan=False))
     payload["tasks"] = {task_id: task for task_id, task in (state.get("tasks") or {}).items()
-                         if f"tkarband:{task_id}" not in refs}
+                         if f"task:{task_id}" not in refs}
     codec, identity, _store = _workflow_refs(root)
     references = dict(refs)
     context = {"owner": work_id, "type": "task", "spec": 1, "plan": 1}
@@ -597,7 +597,7 @@ def _resolve_state(root: Path, work_id: str, raw: bytes, checkpoint_sha: str,
             if not any(isinstance(entry, dict) and entry.get("reference") == reference
                        for entry in pinned["entries"]):
                 raise CheckpointError("checkpoint reference was not present in its pinned catalog generation")
-            if name.startswith("tkarband:"):
+            if name.startswith("task:"):
                 task_id = str(parsed["ids"][2]) if parsed["kind"] == "task" and len(parsed["ids"]) == 3 else ""
                 if task_id != name[5:] or task_id in resolved_tasks:
                     raise CheckpointError("compact task reference key does not match its identity")

@@ -34,7 +34,7 @@ execution, approval, runner, or verification authority.
 
 Save `running`, `waiting`, `interrupted`, or `complete` immediately at workflow
 transitions and completion. At available execution boundaries during active work,
-save when due. `ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS` sets the positive
+save when due. `BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS` sets the positive
 integer interval; its default is 60 seconds. A missing note is due. Due checks
 never gate a transition save, and long native calls may delay a cooperative
 update.

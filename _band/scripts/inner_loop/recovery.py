@@ -1065,7 +1065,7 @@ def _changed_paths(root: Path, base: str, head: str) -> list[str]:
     return sorted(name for name in names if name)
 
 
-def _owned_changes(root: Path, tkarband: dict, base: str, head: str) -> list[str]:
+def _owned_changes(root: Path, task: dict, base: str, head: str) -> list[str]:
     patterns = [str(path) for path in (task.get("owned_paths") or [])]
     return [
         name for name in _changed_paths(root, base, head)
@@ -1363,7 +1363,7 @@ def inspect(root: Path, work_id: str, graph: dict, state: dict | None = None,
             if status not in {"pending", "ready"}:
                 continue
             task = tasks.get(task_id)
-            if not tkarband:
+            if not task:
                 continue
             base = state.get("coordinator_sha") or ""
             head_proc = _git(root, "rev-parse", "--verify", "HEAD^{commit}")

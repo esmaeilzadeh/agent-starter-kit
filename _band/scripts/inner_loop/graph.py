@@ -77,14 +77,14 @@ def _task_map(graph: dict) -> dict[str, dict]:
     return out
 
 
-def _depends(tkarband: dict) -> list[str]:
+def _depends(task: dict) -> list[str]:
     deps = task.get("depends_on") or []
     if deps is None:
         return []
     return [str(d) for d in deps]
 
 
-def _paths(tkarband: dict) -> list[str]:
+def _paths(task: dict) -> list[str]:
     return [str(p) for p in (task.get("owned_paths") or [])]
 
 

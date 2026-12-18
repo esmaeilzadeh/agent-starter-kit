@@ -149,7 +149,7 @@ ask(root, checkpoint[0], 'save', *checkpoint[1:], '--status', 'complete', input=
 saved = ask(root, checkpoint[0], 'read', *checkpoint[1:], contains=summary.strip())
 expect('status: complete' in saved, 'packaged checkpoint read lost its status')
 expect(ask(root, checkpoint[0], 'due', *checkpoint[1:],
-           ASK_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS='3600') == 'false',
+           BAND_SUBAGENT_CHECKPOINT_INTERVAL_SECONDS='3600') == 'false',
        'packaged checkpoint was unexpectedly due under the interval override')
 commit(root, 'Confirm fixture intent')
 ask(root, 'check-workstream', work, contains='check-workstream: ok')
@@ -223,7 +223,7 @@ ask(root, 'prepare', SKIP_INSTALL='1', contains='package-test')
 ask(root, 'setup', '--help', contains='human-only')
 ask(root, 'ui', status=127, contains='Streamlit is unavailable')
 
-put(root, '.band.env', 'ASK_TRACKER=github\nASK_TRACKER_URL=https://github.com/example/project\n'
+put(root, '.band.env', 'BAND_TRACKER=github\nBAND_TRACKER_URL=https://github.com/example/project\n'
     'TRACKER_TOKEN=fixture-value\n').chmod(0o600)
 ask(root, 'credentials', 'migrate', contains='credentials migrated to private storage')
 expect('fixture-value' not in (root / '.band.env').read_text(), 'legacy dummy credential was retained')
