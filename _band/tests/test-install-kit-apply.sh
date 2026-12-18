@@ -15,12 +15,12 @@ SKIP_INSTALL=1 "$ROOT/_band/scripts/install-band.sh" --skip-prepare "$TMP"
 test ! -e _band
 test ! -e .agents/band
 test -f .band/binding.json
-test -x ask
+test -x band
 cmp "$ROOT/_band/skills/manifest.yaml" .agents/band.local/skills/manifest.yaml
 grep -qx consumer docs/README.md
 grep -qx 'client instructions' AGENTS.md
 grep -qx 'consumer-cache/' .gitignore
-for path in ask .band/binding.json AGENTS.md .agents/skills/band-00-explore/SKILL.md \
+for path in band .band/binding.json AGENTS.md .agents/skills/band-00-explore/SKILL.md \
     .cursor/hooks.json .codex/hooks.json .cursor/commands/20-deploy.md \
     .cursor/rules/local/client.mdc .codex/agents/client.toml .agents/verification.yaml \
     .agents/band.local/stages/00-explore.md work/demo/plan.md; do
