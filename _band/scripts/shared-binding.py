@@ -92,7 +92,7 @@ def sync(root: Path) -> None:
     for skill in (root / '.agents/band.local/skills').glob('*/SKILL.md'):
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', skill.parent.name):
             raise ValueError('invalid repository skill name')
-        if skill.parent.name.startswith('band-') and (RUNTIME / '.agents/band/stages' / (skill.parent.name[4:] + '.md')).is_file():
+        if skill.parent.name.startswith('band-') and (RUNTIME / '.agents/band/stages' / (skill.parent.name[5:] + '.md')).is_file():
             continue  # The stage loader appends these additions to the shared body.
         for directory in ('.agents/skills', '.cursor/skills'):
             dest = root / directory / skill.parent.name / 'SKILL.md'
