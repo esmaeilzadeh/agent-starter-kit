@@ -22,7 +22,7 @@ set -e
 [[ "$code" -ne 0 ]]
 printf '%s\n' "$out" | grep -qi 'non-git'
 ! printf '%s\n' "$out" | grep -q start-work
-[[ ! -e "$NONE/ask" ]]
+[[ ! -e "$NONE/band" ]]
 [[ ! -d "$NONE/_band" ]]
 
 # Git repo without the kit: no silent overlay, no command catalog.
@@ -42,7 +42,7 @@ set -e
 [[ "$code" -ne 0 ]]
 printf '%s\n' "$out" | grep -q 'not Karband-based'
 ! printf '%s\n' "$out" | grep -q start-work
-[[ ! -e "$TMP/ask" ]]
+[[ ! -e "$TMP/band" ]]
 [[ ! -d "$TMP/_band" ]]
 
 help="$("$KARBAND" --help 2>&1 || true)"
@@ -57,10 +57,10 @@ code=$?
 set -e
 [[ "$code" -ne 0 ]]
 printf '%s\n' "$out" | grep -q 'run karband trust'
-[[ -x "$TMP/ask" ]]
+[[ -x "$TMP/band" ]]
 [[ ! -d "$TMP/_band" ]]
 [[ -f "$TMP/.band/binding.json" ]]
-! git check-ignore -q ask
+! git check-ignore -q band
 if git check-ignore -q .codex/hooks.json; then
   echo 'FAIL: shared Codex hooks must stay trackable' >&2
   exit 1
@@ -69,7 +69,7 @@ fi
 git add . && git commit -qm 'Keep project configuration only'
 git clone -q . "$NONE/fresh"
 cd "$NONE/fresh"
-[[ -x ask && ! -d _band && -e AGENTS.md && -e .band/binding.json ]]
+[[ -x band && ! -d _band && -e AGENTS.md && -e .band/binding.json ]]
 [[ -n "$(git ls-files -- .codex/hooks.json .cursor .claude .opencode .agents/skills)" ]]
 "$KARBAND" session > "$NONE/session"
 grep -q 'Karband session instructions' "$NONE/session"

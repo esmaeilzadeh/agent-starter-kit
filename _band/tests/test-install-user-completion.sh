@@ -11,7 +11,7 @@ unset BASH_COMPLETION_USER_DIR
 KARBAND_DIR="$ROOT" "$ROOT/_band/scripts/install-user-completion.sh"
 
 [[ -f "$HOME/.local/share/karband/complete.bash" ]]
-[[ -f "$HOME/.local/share/bash-completion/completions/ask" ]]
+[[ -f "$HOME/.local/share/bash-completion/completions/band" ]]
 [[ -f "$HOME/.local/share/bash-completion/completions/karband" ]]
 grep -q karband-completion "$HOME/.bashrc"
 grep -q karband-completion "$HOME/.zshrc"

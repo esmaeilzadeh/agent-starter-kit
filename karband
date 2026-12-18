@@ -389,11 +389,11 @@ if [[ -f "$KARBAND_DIR/runtime.bundle" ]]; then
     karband_self_install --source "$KARBAND_DIR/runtime.bundle" --ref "$package_ref" --expected-commit "$package_commit"
   fi
   # Keep this outside Git; package upgrades replace the interpreter in place.
-  if [[ -e "${shared%/kit}/python" && ! -L "${shared%/kit}/python" ]]; then
+  if [[ -e "${shared%/band}/python" && ! -L "${shared%/band}/python" ]]; then
     echo 'karband: bundled Python pointer must be a symlink' >&2
     exit 1
   fi
-  ln -sfn "$(cd "$KARBAND_DIR/python" && pwd -P)" "${shared%/kit}/python"
+  ln -sfn "$(cd "$KARBAND_DIR/python" && pwd -P)" "${shared%/band}/python"
   [[ "${1:-}" != "update" ]] || exit 0
   exec "$shared/karband" "$@"
 fi

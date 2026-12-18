@@ -12,7 +12,7 @@ import tomllib
 
 base = Path(sys.argv[1])
 env = {key: value for key, value in os.environ.items()
-       if not key.startswith(('ASK_', 'KARBAND_')) or key == 'KARBAND_PREFIX'}
+       if not key.startswith(('ASK_', 'BAND_', 'KARBAND_')) or key == 'KARBAND_PREFIX'}
 failures = []
 checks = 0
 families = set()
@@ -64,7 +64,7 @@ def client(name):
     git(root, 'config', 'user.email', 'package-e2e@example.invalid')
     put(root, 'README.md', 'Package E2E client\n')
     run(root, 'karband', 'install', '--dry-run', '--skip-prepare', str(root))
-    expect(not (root / '.ask').exists(), 'install --dry-run created a binding')
+    expect(not (root / '.band').exists(), 'install --dry-run created a binding')
     run(root, 'karband', 'install', '--skip-prepare', str(root))
     if not (root / 'band').is_file():
         raise SystemExit('\n'.join(failures))

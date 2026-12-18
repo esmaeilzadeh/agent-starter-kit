@@ -63,7 +63,7 @@ m._store(path/'trust.json',{'schema':'karband-project-trust/v1','root':str(root)
     def test_explicit_opt_in_and_minimal_portable_layout(self):
         root = self.client('spaces in client')
         self.run_karband(root, 'session', success=False)
-        self.assertFalse((root / '.ask').exists())
+        self.assertFalse((root / '.band').exists())
         self.install(root)
         self.assertFalse((root / '_band').exists())
         self.assertFalse((root / '.agents/band').exists())

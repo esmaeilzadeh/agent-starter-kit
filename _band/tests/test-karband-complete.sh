@@ -31,14 +31,14 @@ printf '%s\n' "$out" | grep -q self-install
 ! printf '%s\n' "$out" | grep -q setup
 ! printf '%s\n' "$out" | grep -q start-work
 
-# Ask-based repo with a broken ./band: --complete still uses the bundled catalog.
+# Karband-based repo with a broken ./band: --complete still uses the bundled catalog.
 mkdir -p "$TMP/_band"
-cat > "$TMP/ask" <<'OLD'
+cat > "$TMP/band" <<'OLD'
 #!/bin/sh
 echo "old ask" >&2
 exit 2
 OLD
-chmod +x "$TMP/ask"
+chmod +x "$TMP/band"
 out="$("$KARBAND" --complete 1 ./band sta)"
 printf '%s\n' "$out" | grep -q start-work
 printf '%s\n' "$out" | grep -q status

@@ -21,7 +21,7 @@ mkdir -p .agents
 cp -r "$ROOT/.agents/band" .agents/
 python3 "$ROOT/_band/tests/traceability_support.py" seed-model "$TMP" demo
 cp "$ROOT/band" ./band
-chmod +x ask _band/scripts/*.sh
+chmod +x band _band/scripts/*.sh
 printf '# Spec\n' > specs/current/demo.md
 printf '# Intent\n\n## What\nA demo.\n\n## Known assumptions\n- Local use.\n' > work/demo/intent.md
 printf '# Plan\n' > work/demo/plan.md

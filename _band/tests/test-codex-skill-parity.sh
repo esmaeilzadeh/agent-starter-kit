@@ -63,7 +63,7 @@ if bash "$TMP/_band/scripts/sync-cursor-binding.sh" > "$TMP/collision.log" 2>&1;
 fi
 grep -q outside-canary "$TMP/outside/SKILL.md"
 rm "$TMP/.agents/skills/band-consumer"
-echo 'PASS: stale ASK skills cleaned; unrelated, unmarked and symlink skills protected'
+echo 'PASS: stale Karband skills cleaned; unrelated, unmarked and symlink skills protected'
 
 # Preparation validates the entire manifest before invoking the installer.
 cp "$TMP/_band/skills/manifest.yaml" "$TMP/manifest.saved"
