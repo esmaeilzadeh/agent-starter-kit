@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/KARBAND-logo.png" alt="KARBAND harness logo" width="420">
+  <img src="docs/KARBAND-logo.png" alt="KARBAND AI Harness logo" width="420">
 </p>
 
-# Karband Workflow Harness
+# Karband AI Harness
 
 KARBAND helps you delegate software work to AI agents while keeping control of what gets built and when it is accepted. It adds a shared workflow to your repository: clarify the request, agree on expected behavior, implement small tasks, review the changes, and collect evidence that they work.
 
