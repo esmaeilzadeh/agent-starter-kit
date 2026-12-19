@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/KARBAND-logo.png" alt="KARBAND agent starter kit logo" width="420">
+  <img src="docs/KARBAND-logo.png" alt="KARBAND harness logo" width="420">
 </p>
 
-# KARBAND Karband
+# Karband Workflow Harness
 
 KARBAND helps you delegate software work to AI agents while keeping control of what gets built and when it is accepted. It adds a shared workflow to your repository: clarify the request, agree on expected behavior, implement small tasks, review the changes, and collect evidence that they work.
 
 You own the product decisions. Agents handle engineering work within the scope you approve. Decisions, specifications, and results live in versioned files so another session can pick up where the previous one stopped.
 
-The kit keeps instructions, policies, templates, skills, and command-line tools in one independent Git checkout under your home directory. Projects opt in through small repository bindings. Cursor is the first-class runtime binding; [Codex stage skills](_band/docs/codex-integration.md) are also available. The installer and existing commands use the names **Karband**, `karband`, and `./band`.
+The BAND keeps instructions, policies, templates, skills, and command-line tools in one independent Git checkout under your home directory. Projects opt in through small repository bindings. Cursor is the first-class runtime binding; [Codex stage skills](_band/docs/codex-integration.md) are also available. The installer and existing commands use the names **Karband**, `karband`, and `./band`.
 
 [Get started](#install-karband) · [Stages](#how-work-moves-through-the-stages) · [Implementation loop](#inside-the-implementation-loop) · [Escalation](#when-an-agent-continues-consults-or-stops) · [Documentation](#documentation-index)
 
@@ -16,7 +16,7 @@ The kit keeps instructions, policies, templates, skills, and command-line tools 
 
 An agent can write working code for the wrong requirement. It can also miss a defect in its own work, lose an earlier decision between sessions, or quietly change a requirement to make a test pass. KARBAND puts a check at each of those points.
 
-| What can go wrong | How the kit addresses it |
+| What can go wrong | How the BAND addresses it |
 | --- | --- |
 | A vague request becomes the wrong feature. | Grill makes the goal and assumptions explicit; you approve the complete intent before feature implementation. |
 | The specification overlooks an important case. | An independent Spec Challenge looks for contradictions, counterexamples, and gaps in acceptance criteria. |
@@ -236,7 +236,7 @@ karband
 karband trust
 ```
 
-`karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/band/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_band/docs/client-security.md#remove-previously-tracked-band-files)
+`karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/band/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked BAND files](_band/docs/client-security.md#remove-previously-tracked-band-files)
 
 Fresh installs and upgrades add a required workflow pointer to `AGENTS.md`, an existing `AGENTS.override.md`, and `.claude/rules/karband.md`. These repository instructions start the workflow in Codex, OpenCode, Cursor, and Claude Code. Cursor and Codex startup hooks also load the shared workflow and check write access. See [session startup](_band/docs/client-security.md#session-hooks).
 
@@ -289,7 +289,7 @@ See [client acquisition and security](_band/docs/client-security.md) for recover
 
 ## Start here
 
-For development of Karband itself, start with [AGENTS.md](AGENTS.md). First install and bind this source repository with the installed launcher using `karband install --skip-prepare "$PWD"`; then use `karband session` and load stages with `karband stage <name>`. The [historical source workflow checklist](_band/docs/source-workflow.md) records the former frozen-kit process. Use the [end-to-end demo](_band/docs/demo/end-to-end-plan.md) to walk through a client workstream.
+For development of Karband itself, start with [AGENTS.md](AGENTS.md). First install and bind this source repository with the installed launcher using `karband install --skip-prepare "$PWD"`; then use `karband session` and load stages with `karband stage <name>`. The [historical source workflow checklist](_band/docs/source-workflow.md) records the former frozen-BAND process. Use the [end-to-end demo](_band/docs/demo/end-to-end-plan.md) to walk through a client workstream.
 
 In a bound repository:
 
@@ -314,7 +314,7 @@ Each project can customize the shared defaults in `.agents/band.local/`:
 | `session.md` | Additional session/flow instructions; shared requirements remain in force. |
 | `stages/<stage>.md` | Stage/skill overlay appended when `karband stage <stage>` loads. |
 | `policies/<name>.md` | Additional project policy instructions alongside the shared policy. |
-| `skills/<name>/SKILL.md` | Project skill; matching kit names append to the shared skill body. |
+| `skills/<name>/SKILL.md` | Project skill; matching BAND names append to the shared skill body. |
 | `bindings/models.yaml` | Role/stage model settings and reasoning effort, using the existing overlay format. |
 | `skills/manifest.yaml` | Pinned Community Skills selected for this project. |
 | `verification/presets/<name>.yaml` | Project verification preset override. |
@@ -342,20 +342,20 @@ The optional `./band setup` tracker and MCP wizard is **human-only** and require
 | --- | --- |
 | `README.md` | Human introduction and starting points. |
 | `AGENTS.md` | Source-repository instructions and workflow pointers. |
-| `CONTEXT.md` | The kit's vocabulary. |
+| `CONTEXT.md` | The BAND's vocabulary. |
 | `band` | Repository command dispatcher. |
 | `.agents/band/` | Canonical stages, bindings, and verification protocol. |
 | `.agents/band.local/` | Project overlays, including the pinned skills manifest. |
-| `_band/` | Guide, Build Spec, policies, templates, scripts, and kit documentation. |
+| `_band/` | Guide, Build Spec, policies, templates, scripts, and BAND documentation. |
 | `specs/` | Product and workstream specifications. |
 | `work/<work-id>/` | Intent, plan, decisions, and evidence for one workstream. |
 | `.cursor/` | Cursor projections generated from the protocol. |
 
-Your product code and documentation stay in their usual locations. See [kit layout](_band/README.md) and [owned paths](_band/OWNED-PATHS.md) before customizing files that upgrades may refresh.
+Your product code and documentation stay in their usual locations. See [BAND layout](_band/README.md) and [owned paths](_band/OWNED-PATHS.md) before customizing files that upgrades may refresh.
 
-When developing the kit itself, use the [Karband source development instructions in AGENTS.md](AGENTS.md#karband-source-development).
+When developing the BAND itself, use the [Karband source development instructions in AGENTS.md](AGENTS.md#karband-source-development).
 
-## Releasing the kit
+## Releasing the BAND
 
 Every source update published to `main` includes a new annotated `vMAJOR.MINOR.PATCH` tag. **Package Karband release** builds and tests a `.deb` from the exact tagged commit and attaches it to the GitHub Release. **Pin release in README** updates the Git fallback pin on `main` and `develop`. Its automatic README-only commits do not need another release tag.
 
@@ -390,11 +390,11 @@ Optional shell completion: `karband completion-install`. Use `./band completion 
 
 - [End-to-end demo](_band/docs/demo/end-to-end-plan.md): a guided workstream.
 - [Guide](_band/guide/README.md): ownership, workflow, evidence, and governance.
-- [Build Spec](_band/spec/README.md): the kit's implementation contract; this repository ships phases 1 and 2.
+- [Build Spec](_band/spec/README.md): the BAND's implementation contract; this repository ships phases 1 and 2.
 - [Guide to Spec map](_band/MAPPING.md): how the conceptual and implementation documents correspond.
-- [Domain vocabulary](CONTEXT.md): definitions used throughout the kit.
+- [Domain vocabulary](CONTEXT.md): definitions used throughout the BAND.
 - [Workflow references](_band/docs/workflow-references.md): numeric lookup and explicit history migration.
-- [Owned paths and upgrades](_band/OWNED-PATHS.md): what belongs to the kit and what belongs to your project.
+- [Owned paths and upgrades](_band/OWNED-PATHS.md): what belongs to the BAND and what belongs to your project.
 - [Client security](_band/docs/client-security.md): acquisition, credentials, recovery, and verification privacy.
-- [Architecture decisions](_band/docs/adr/): why the kit works this way.
-- [Issue tracker setup](_band/docs/agents/issue-tracker.md): the tracker used by this kit repository.
+- [Architecture decisions](_band/docs/adr/): why the BAND works this way.
+- [Issue tracker setup](_band/docs/agents/issue-tracker.md): the tracker used by this BAND repository.
