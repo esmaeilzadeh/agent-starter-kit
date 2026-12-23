@@ -1,0 +1,21 @@
+{
+  "edges": [],
+  "nodes": [
+    {
+      "description": "Use reviewed offline skill bundles, verify every managed file before use, and keep unreviewed imports outside discovery. Complete intent approval is pending.",
+      "id": "purpose",
+      "lifecycle": "draft",
+      "title": "Secure Karband's skill supply chain",
+      "type": "intent"
+    },
+    {
+      "id": "client-discovery-boundary",
+      "lifecycle": "unverified",
+      "title": "Native clients control their independent global skill discovery and tool permissions",
+      "type": "assumption"
+    }
+  ],
+  "revision": 2,
+  "schema": "band-engineering-model/v2",
+  "work_id": "skill-supply-chain-hardening"
+}
