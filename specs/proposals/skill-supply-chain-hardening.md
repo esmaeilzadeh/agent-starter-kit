@@ -1,7 +1,7 @@
 # Karband skill supply chain hardening
 
-Status: PROPOSED  
-Intent: `work/skill-supply-chain-hardening/intent.md`  
+Status: PROPOSED
+Intent: `work/skill-supply-chain-hardening/intent.md`
 Criterion registry: `skill-supply-chain-hardening.json`
 
 ## Distribution and use
