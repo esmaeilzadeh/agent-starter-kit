@@ -1,0 +1,431 @@
+{
+  "schema": "band-test-plan/v1",
+  "work_id": "skill-supply-chain-hardening",
+  "spec_digest": "b59c056c730eeef2d303afd5db65843699071a883112ec08236d0bad0cec669f",
+  "obligations": [
+    {
+      "criterion_id": "ACS-001",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "ACS-002",
+      "required_types": [
+        "integration"
+      ]
+    },
+    {
+      "criterion_id": "ACS-003",
+      "required_types": [
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "ACS-004",
+      "required_types": [
+        "e2e",
+        "integration"
+      ]
+    },
+    {
+      "criterion_id": "ACS-005",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    }
+  ],
+  "runners": [
+    {
+      "id": "advisory-distribution",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_band/tests",
+        "-p",
+        "test_advisory_distribution.py"
+      ]
+    },
+    {
+      "id": "advisory-stages",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_band/tests",
+        "-p",
+        "test_advisory_stages.py"
+      ]
+    },
+    {
+      "id": "advisory-guidance",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_band/tests",
+        "-p",
+        "test_advisory_guidance.py"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "ACS-T01",
+      "criterion_ids": [
+        "ACS-001"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A temporary client with a required, optional or malformed community manifest and acquisition spies",
+        "when": "Run prepare, prepare-skills, install, upgrade, upgrade --prepare, sync, session, and retained flags",
+        "then": [
+          "No attempted skill fetch, npm skills execution or helper invocation is recorded",
+          "Legacy preparation reports independent installation guidance without rewriting settings"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-001",
+          "checks": [
+            "No attempted skill fetch, npm skills execution or helper invocation is recorded",
+            "Legacy preparation reports independent installation guidance without rewriting settings"
+          ]
+        }
+      ],
+      "runner_id": "advisory-distribution",
+      "case_id": "test_advisory_distribution.AdvisoryTests.test_no_acquisition_entry_points",
+      "source_paths": [
+        "_band/tests/test_advisory_distribution.py"
+      ]
+    },
+    {
+      "id": "ACS-T02",
+      "criterion_ids": [
+        "ACS-001"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Fresh and previously bound disposable clients use a candidate public launcher with instrumented acquisition",
+        "when": "Install, upgrade, sync and invoke compatibility entry points",
+        "then": [
+          "The workflows succeed without a community registry or skills npm package",
+          "No acquisition attempt is made, including when a required manifest entry exists"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-001",
+          "checks": [
+            "The workflows succeed without a community registry or skills npm package",
+            "No acquisition attempt is made, including when a required manifest entry exists"
+          ]
+        }
+      ],
+      "runner_id": "advisory-distribution",
+      "case_id": "test_advisory_distribution.AdvisoryTests.test_fresh_and_upgrade_without_acquisition",
+      "source_paths": [
+        "_band/tests/test_advisory_distribution.py"
+      ]
+    },
+    {
+      "id": "ACS-T03",
+      "criterion_ids": [
+        "ACS-004"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "An upgraded client contains a harmless manually installed skill, custom project settings and discovery configuration",
+        "when": "Upgrade, sync, prepare and prepare-skills run",
+        "then": [
+          "Existing user skill bytes, permissions, project settings and external discovery settings are preserved",
+          "Only managed binding and built-in adapter outputs change"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-004",
+          "checks": [
+            "Existing user skill bytes, permissions, project settings and external discovery settings are preserved",
+            "Only managed binding and built-in adapter outputs change"
+          ]
+        }
+      ],
+      "runner_id": "advisory-distribution",
+      "case_id": "test_advisory_distribution.AdvisoryTests.test_preserve_user_skill_files",
+      "source_paths": [
+        "_band/tests/test_advisory_distribution.py"
+      ]
+    },
+    {
+      "id": "ACS-T04",
+      "criterion_ids": [
+        "ACS-005"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable Jira client has synthetic private credentials and a safe external fake uvx launcher",
+        "when": "Run tracker-mcp.py after removing or disabling community preparation",
+        "then": [
+          "The pinned mcp-atlassian wheel URL and SHA-256 are retained in the exec arguments",
+          "Only the documented allowlisted environment and synthetic Jira values reach uvx",
+          "No real service is contacted and no skills installer runs",
+          "A corrupted retained tracker pin fails before exec"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-005",
+          "checks": [
+            "The pinned mcp-atlassian wheel URL and SHA-256 are retained in the exec arguments",
+            "Only the documented allowlisted environment and synthetic Jira values reach uvx",
+            "No real service is contacted and no skills installer runs",
+            "A corrupted retained tracker pin fails before exec"
+          ]
+        }
+      ],
+      "runner_id": "advisory-distribution",
+      "case_id": "test_advisory_distribution.AdvisoryTests.test_jira_launch_preserves_pins",
+      "source_paths": [
+        "_band/tests/test_advisory_distribution.py"
+      ]
+    },
+    {
+      "id": "ACS-T05",
+      "criterion_ids": [
+        "ACS-005"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client uses a verified candidate runtime, synthetic tracker setup and a fake uvx launcher",
+        "when": "Exercise verified release checks, install, tracker setup and Jira MCP invocation",
+        "then": [
+          "A valid release remains usable and a modified release fails verification",
+          "Tracker configuration preserves private permissions and invokes the exact reviewed wheel",
+          "No live credentials or tracker service are required"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-005",
+          "checks": [
+            "A valid release remains usable and a modified release fails verification",
+            "Tracker configuration preserves private permissions and invokes the exact reviewed wheel",
+            "No live credentials or tracker service are required"
+          ]
+        }
+      ],
+      "runner_id": "advisory-distribution",
+      "case_id": "test_advisory_distribution.AdvisoryTests.test_release_verification_and_tracker_setup",
+      "source_paths": [
+        "_band/tests/test_advisory_distribution.py"
+      ]
+    },
+    {
+      "id": "ACS-T06",
+      "criterion_ids": [
+        "ACS-002"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Resolved stages 00 and 01 and generated client adapters use local source metadata",
+        "when": "Inspect known and unknown revision guidance and simulate acknowledgment using a settings and skill inventory",
+        "then": [
+          "Recommendations require a concrete benefit, canonical source and a known exact revision or unknown label",
+          "Guidance cautions that official sources and passing scans can contain harmful instructions",
+          "The user is responsible for review and manual installation",
+          "Acknowledgment changes no project settings or skill files and launches no installer"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-002",
+          "checks": [
+            "Recommendations require a concrete benefit, canonical source and a known exact revision or unknown label",
+            "Guidance cautions that official sources and passing scans can contain harmful instructions",
+            "The user is responsible for review and manual installation",
+            "Acknowledgment changes no project settings or skill files and launches no installer"
+          ]
+        }
+      ],
+      "runner_id": "advisory-stages",
+      "case_id": "test_advisory_stages.AdvisoryTests.test_recommendations_are_advisory",
+      "source_paths": [
+        "_band/tests/test_advisory_stages.py"
+      ]
+    },
+    {
+      "id": "ACS-T07",
+      "criterion_ids": [
+        "ACS-001"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Normal stages and all stock rule and native projection surfaces are present",
+        "when": "Load stages and inspect their effective guidance with registry and fetch spies enabled",
+        "then": [
+          "No automatic registry query or skill-content fetch occurs",
+          "Stock rules and generated pointers do not restore prepare or external editorial skill requirements"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-001",
+          "checks": [
+            "No automatic registry query or skill-content fetch occurs",
+            "Stock rules and generated pointers do not restore prepare or external editorial skill requirements"
+          ]
+        }
+      ],
+      "runner_id": "advisory-stages",
+      "case_id": "test_advisory_stages.AdvisoryTests.test_no_registry_discovery",
+      "source_paths": [
+        "_band/tests/test_advisory_stages.py"
+      ]
+    },
+    {
+      "id": "ACS-T08",
+      "criterion_ids": [
+        "ACS-003"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A fresh client profile has no community skills or OpenSpec executable and a harmless project-authored adapter",
+        "when": "Load stages 00 through 10 and synchronize the supported native adapters",
+        "then": [
+          "Normal workflow guidance uses local stage contracts without missing-community-skill failure",
+          "Built-in and project-authored adapters remain usable",
+          "Specification stages 02, 03 and 04 require no external editorial skill or OpenSpec"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-003",
+          "checks": [
+            "Normal workflow guidance uses local stage contracts without missing-community-skill failure",
+            "Built-in and project-authored adapters remain usable",
+            "Specification stages 02, 03 and 04 require no external editorial skill or OpenSpec"
+          ]
+        }
+      ],
+      "runner_id": "advisory-stages",
+      "case_id": "test_advisory_stages.AdvisoryTests.test_stages_without_external_skills",
+      "source_paths": [
+        "_band/tests/test_advisory_stages.py"
+      ]
+    },
+    {
+      "id": "ACS-T09",
+      "criterion_ids": [
+        "ACS-004"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A client has built-in adapters, a project-authored adapter, a manually installed skill and a conflicting unowned adapter",
+        "when": "Sync native adapters through public entry points",
+        "then": [
+          "User skill and discovery settings survive",
+          "Unowned collisions preserve files and report a recovery diagnostic",
+          "Only Karband and project-authored adapters are projected"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-004",
+          "checks": [
+            "User skill and discovery settings survive",
+            "Unowned collisions preserve files and report a recovery diagnostic",
+            "Only Karband and project-authored adapters are projected"
+          ]
+        }
+      ],
+      "runner_id": "advisory-stages",
+      "case_id": "test_advisory_stages.AdvisoryTests.test_sync_preserves_custom_adapters",
+      "source_paths": [
+        "_band/tests/test_advisory_stages.py"
+      ]
+    },
+    {
+      "id": "ACS-T10",
+      "criterion_ids": [
+        "ACS-005"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "Current docs, completion and contracts are reconciled to advisory community skills",
+        "when": "Inspect entry-point guidance and current structured criteria",
+        "then": [
+          "README retains latest stable security guidance and exact-version reproducibility",
+          "Help and completion describe independent installation and no automatic acquisition",
+          "Current preparation, source-install and TDD-override requirements are reconciled",
+          "Release verification and tracker security obligations remain intact"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "ACS-005",
+          "checks": [
+            "README retains latest stable security guidance and exact-version reproducibility",
+            "Help and completion describe independent installation and no automatic acquisition",
+            "Current preparation, source-install and TDD-override requirements are reconciled",
+            "Release verification and tracker security obligations remain intact"
+          ]
+        }
+      ],
+      "runner_id": "advisory-guidance",
+      "case_id": "test_advisory_guidance.AdvisoryTests.test_documentation_and_compatibility",
+      "source_paths": [
+        "_band/tests/test_advisory_guidance.py"
+      ]
+    }
+  ],
+  "task_scopes": [
+    {
+      "task_id": "ACS-01",
+      "test_ids": [
+        "ACS-T01",
+        "ACS-T02",
+        "ACS-T03",
+        "ACS-T04",
+        "ACS-T05"
+      ]
+    },
+    {
+      "task_id": "ACS-02",
+      "test_ids": [
+        "ACS-T06",
+        "ACS-T07",
+        "ACS-T08",
+        "ACS-T09"
+      ]
+    },
+    {
+      "task_id": "ACS-03",
+      "test_ids": [
+        "ACS-T10"
+      ]
+    }
+  ]
+}
