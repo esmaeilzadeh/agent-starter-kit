@@ -1,21 +1,97 @@
 {
-  "edges": [],
+  "edges": [
+    {
+      "source": "purpose",
+      "target": "ssh-001",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "ssh-002",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "ssh-003",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "ssh-004",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "ssh-005",
+      "type": "contains"
+    }
+  ],
   "nodes": [
     {
-      "description": "Use reviewed offline skill bundles, verify every managed file before use, and keep unreviewed imports outside discovery. Complete intent approval is pending.",
+      "description": "Use reviewed offline skill bundles, verify managed files before use, and keep unreviewed inputs outside discovery.",
       "id": "purpose",
-      "lifecycle": "draft",
+      "lifecycle": "active",
       "title": "Secure Karband's skill supply chain",
       "type": "intent"
     },
     {
       "id": "client-discovery-boundary",
-      "lifecycle": "unverified",
+      "lifecycle": "confirmed",
       "title": "Native clients control their independent global skill discovery and tool permissions",
       "type": "assumption"
+    },
+    {
+      "id": "ssh-001",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-001",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Offline distribution",
+      "type": "requirement"
+    },
+    {
+      "id": "ssh-002",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-002",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Admission and integrity",
+      "type": "requirement"
+    },
+    {
+      "id": "ssh-003",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-003",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Explicit extras and revocation",
+      "type": "requirement"
+    },
+    {
+      "id": "ssh-004",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-004",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Managed helper isolation",
+      "type": "requirement"
+    },
+    {
+      "id": "ssh-005",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-005",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "OpenSpec boundary",
+      "type": "requirement"
     }
   ],
-  "revision": 2,
+  "revision": 3,
   "schema": "band-engineering-model/v2",
   "work_id": "skill-supply-chain-hardening"
 }

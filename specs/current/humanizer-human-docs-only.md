@@ -10,7 +10,7 @@ Agents apply `humanizer` only to an explicit human-facing Markdown set. Agents a
 
 ## Non-goals
 
-Rewriting existing kit prose. Vendoring skill trees. `revision: latest`. Dropping the `humanizer` pin. Changing code, commands, paths, YAML metadata, or link targets for voice.
+Rewriting existing kit prose. `revision: latest`. Dropping the `humanizer` pin. Changing code, commands, paths, YAML metadata, or link targets for voice.
 
 ## Behavior
 
@@ -19,7 +19,7 @@ Rewriting existing kit prose. Vendoring skill trees. `revision: latest`. Droppin
 - `humanizer`: source `blader/humanizer`, revision `v3.0.0`, skill `humanizer`, role `docs-voice`, `required: true`.
 - `writing-for-agents`: source `mattpocock/skills`, revision `v1.2.3`, skill `writing-for-agents`, role `agent-docs`, `required: true`.
 
-`./band prepare` installs both and updates `skills-lock.json`.
+`./band prepare` installs both from [reviewed release bundles](skill-supply-chain-hardening.md).
 
 ### Human-facing set (humanizer)
 
@@ -61,7 +61,7 @@ File-mode / embedded-mode limits from each skill stay in force: keep claims; do 
 ## Interfaces
 
 - `_band/skills/manifest.yaml`
-- `skills-lock.json`
+- The authenticated release skill inventory
 - `.cursor/rules/` stock rules
 - `_band/agents/02-spec.md`, `03-spec-challenge.md`, `04-spec-change.md`
 - ADR 0017
@@ -69,7 +69,7 @@ File-mode / embedded-mode limits from each skill stay in force: keep claims; do 
 
 ## Constraints
 
-Never `revision: latest`. Do not vendor `.agents/skills/humanizer` or `.agents/skills/writing-for-agents`.
+Use immutable source commits for the reviewed release bundles. The client views under `.agents/skills/` are generated.
 
 ## Invariants
 
@@ -87,7 +87,7 @@ Never `revision: latest`. Do not vendor `.agents/skills/humanizer` or `.agents/s
 
 ## Acceptance criteria
 
-- Manifest and lock pin `humanizer` at `v3.0.0` and `writing-for-agents` at `v1.2.3`.
+- The manifest and release inventory pin the reviewed production revisions of both skills.
 - `./band prepare` exits 0 and reports ok for both skills.
 - Humanizer stock rule exists, is limited to the human-facing set, and does not target specifications.
 - Writing-for-agents stock rule exists and names the prepared skill + embedded mode for machine-first files.

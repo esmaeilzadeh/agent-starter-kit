@@ -29,4 +29,4 @@ The separate checkout trust workstream retains its existing scope and decision. 
 
 ## Decision
 
-Pending. Choices are **Approve spec change** and **Keep current spec**. The approved intent and assumptions remain unchanged. The README addition was explicitly requested by the user.
+Approved by the user through the runtime choice control on 2026-12-23: **Approve spec change**. The choice was presented against proposal commit `ba978a5b`. It authorizes the limited contract amendment above. The user separately requested the README note. The approved intent and assumptions remain unchanged.

@@ -202,6 +202,8 @@ Scope changes, destructive data operations, production-impacting actions, contra
 
 ## Install Karband
 
+Use the [latest stable Karband release](https://github.com/esmaeilzadeh/agent-starter-kit/releases/latest) to receive security fixes. For a reproducible install, pin the exact release you reviewed.
+
 ### Debian and Ubuntu
 
 Download `karband_<version>_amd64.deb` for x86-64 systems from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one Karband package, run:
