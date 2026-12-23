@@ -24,7 +24,8 @@
         "Unrelated client files are preserved and valid restored content is usable",
         "Managed legacy raw skill views are retired where ownership is established and unowned collisions report how to recover",
         "A successful managed read or execution consumes the bytes it verified",
-        "A checkout-local change cannot create or replace the trusted approval for an extra skill"
+        "A checkout-local change cannot create or replace the trusted approval for an extra skill",
+        "Built-in stages and managed community skill client views call the verified loader and cannot select a stale copy on failure"
       ],
       "verification_mode": "tests"
     },
@@ -55,9 +56,9 @@
     {
       "id": "SSH-005",
       "given": "A disposable profile has no global OpenSpec installation",
-      "when": "Karband opens the specification stage",
+      "when": "Karband runs stages 02 Spec, 03 Spec Challenge and 04 Spec Change",
       "then": [
-        "Karband uses its local specification contract and reviewed Writing for Agents without invoking OpenSpec"
+        "Each stage uses its local specification contract and reads Writing for Agents through the verified entry point without invoking OpenSpec"
       ],
       "verification_mode": "tests"
     }
