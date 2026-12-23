@@ -1,0 +1,53 @@
+schema: band-inner-loop-tasks/v1
+work_id: skill-supply-chain-hardening
+tasks:
+  - id: SSC-01
+    depends_on: []
+    owned_paths:
+      - _band/skills/**
+      - _band/scripts/skill_bundles.py
+      - _band/scripts/client-runtime-paths.txt
+      - .github/scripts/build-deb.sh
+      - .github/scripts/test-deb-client.py
+      - _band/tests/test_skill_bundles.py
+  - id: SSC-02
+    depends_on: [SSC-01]
+    owned_paths:
+      - band
+      - karband
+      - _band/scripts/distribution.py
+      - _band/scripts/shared-binding.py
+      - _band/scripts/session-start.py
+      - _band/scripts/client_ignores.py
+      - _band/scripts/band-complete.sh
+      - _band/scripts/write-transaction.py
+      - .agents/band/stages/**
+      - .agents/band/task-loop.md
+      - .cursor/**
+      - .codex/**
+      - .claude/**
+      - .opencode/**
+      - .agents/skills/**
+      - _band/agents/**
+      - _band/codex/**
+      - _band/spec/03-policies-skills-context.md
+      - _band/docs/adr/0001-explore-phase-and-pinned-community-skills.md
+      - _band/docs/adr/0017-humanizer-docs-specs.md
+      - _band/docs/client-security.md
+      - _band/tests/test_skill_routing.py
+      - _band/tests/test_client_distribution.py
+      - _band/tests/test_client_ignores.py
+      - _band/tests/test_client_writes.py
+      - _band/tests/test_tdd_preparation_overlay.py
+      - _band/tests/test_refactor_bundle_parity.py
+      - _band/tests/test-prepare-skills-refuses-latest.sh
+      - _band/tests/test-humanizer-docs-specs.sh
+      - _band/tests/test-codex-skill-parity.sh
+      - _band/tests/fixtures/codex-parity/**
+  - id: SSC-03
+    depends_on: [SSC-02]
+    owned_paths:
+      - _band/scripts/skill_sources.py
+      - _band/scripts/skill_isolation.py
+      - _band/tests/test_skill_sources.py
+      - _band/docs/skill-review.md

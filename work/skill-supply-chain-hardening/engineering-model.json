@@ -24,6 +24,211 @@
       "source": "purpose",
       "target": "ssh-005",
       "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "ssc-01",
+      "type": "contains"
+    },
+    {
+      "source": "purpose",
+      "target": "ssc-02",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-02",
+      "target": "ssc-01",
+      "type": "depends_on"
+    },
+    {
+      "source": "purpose",
+      "target": "ssc-03",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-03",
+      "target": "ssc-02",
+      "type": "depends_on"
+    },
+    {
+      "source": "ssh-001",
+      "target": "ssc-t01-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-01",
+      "target": "ssc-t01-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t01",
+      "target": "ssc-t01-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-001",
+      "target": "ssc-t02-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-02",
+      "target": "ssc-t02-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t02",
+      "target": "ssc-t02-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-002",
+      "target": "ssc-t03-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-01",
+      "target": "ssc-t03-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t03",
+      "target": "ssc-t03-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-002",
+      "target": "ssc-t04-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-02",
+      "target": "ssc-t04-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t04",
+      "target": "ssc-t04-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-002",
+      "target": "ssc-t05-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-02",
+      "target": "ssc-t05-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t05",
+      "target": "ssc-t05-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-005",
+      "target": "ssc-t06-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-02",
+      "target": "ssc-t06-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t06",
+      "target": "ssc-t06-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-005",
+      "target": "ssc-t07-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-02",
+      "target": "ssc-t07-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t07",
+      "target": "ssc-t07-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-003",
+      "target": "ssc-t08-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-03",
+      "target": "ssc-t08-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t08",
+      "target": "ssc-t08-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-003",
+      "target": "ssc-t09-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-03",
+      "target": "ssc-t09-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t09",
+      "target": "ssc-t09-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-003",
+      "target": "ssc-t10-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-03",
+      "target": "ssc-t10-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t10",
+      "target": "ssc-t10-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-004",
+      "target": "ssc-t11-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-03",
+      "target": "ssc-t11-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t11",
+      "target": "ssc-t11-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "ssh-004",
+      "target": "ssc-t12-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "ssc-03",
+      "target": "ssc-t12-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "ssc-t12",
+      "target": "ssc-t12-scenario",
+      "type": "covers"
     }
   ],
   "nodes": [
@@ -89,9 +294,420 @@
       },
       "title": "OpenSpec boundary",
       "type": "requirement"
+    },
+    {
+      "context": [
+        {
+          "path": "specs/current/skill-supply-chain-hardening.md",
+          "revision": "snapshot",
+          "role": "spec",
+          "selector": {
+            "kind": "heading",
+            "path": [
+              "Karband skill supply chain hardening",
+              "Distribution and use"
+            ]
+          }
+        },
+        {
+          "path": "work/skill-supply-chain-hardening/plan.md",
+          "revision": "snapshot",
+          "role": "plan",
+          "selector": {
+            "heading_path": [
+              "Plan: Karband skill supply chain hardening",
+              "Work breakdown"
+            ],
+            "kind": "plan-task",
+            "task_id": "SSC-01"
+          }
+        }
+      ],
+      "execution": {
+        "task_id": "SSC-01",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-01",
+      "lifecycle": "planned",
+      "title": "Authenticate offline release bundles",
+      "type": "task"
+    },
+    {
+      "context": [
+        {
+          "path": "specs/current/skill-supply-chain-hardening.md",
+          "revision": "snapshot",
+          "role": "spec",
+          "selector": {
+            "kind": "heading",
+            "path": [
+              "Karband skill supply chain hardening",
+              "Distribution and use"
+            ]
+          }
+        },
+        {
+          "path": "work/skill-supply-chain-hardening/plan.md",
+          "revision": "snapshot",
+          "role": "plan",
+          "selector": {
+            "heading_path": [
+              "Plan: Karband skill supply chain hardening",
+              "Work breakdown"
+            ],
+            "kind": "plan-task",
+            "task_id": "SSC-02"
+          }
+        }
+      ],
+      "execution": {
+        "task_id": "SSC-02",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-02",
+      "lifecycle": "planned",
+      "title": "Publish verified client routes and retire legacy skill views",
+      "type": "task"
+    },
+    {
+      "context": [
+        {
+          "path": "specs/current/skill-supply-chain-hardening.md",
+          "revision": "snapshot",
+          "role": "spec",
+          "selector": {
+            "kind": "heading",
+            "path": [
+              "Karband skill supply chain hardening",
+              "Distribution and use"
+            ]
+          }
+        },
+        {
+          "path": "work/skill-supply-chain-hardening/plan.md",
+          "revision": "snapshot",
+          "role": "plan",
+          "selector": {
+            "heading_path": [
+              "Plan: Karband skill supply chain hardening",
+              "Work breakdown"
+            ],
+            "kind": "plan-task",
+            "task_id": "SSC-03"
+          }
+        }
+      ],
+      "execution": {
+        "task_id": "SSC-03",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-03",
+      "lifecycle": "planned",
+      "title": "Admit explicit extras and isolate managed helpers",
+      "type": "task"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T01",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t01-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-001",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Selected skills retain provenance, notices, exact TDD override, required/optional flags and validation-only behavior",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t01",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T01",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_bundles.SkillTests.test_prepare_inventory",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T02",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t02-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-001",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Fresh and upgraded clients prepare and use the release bundles with network denied and no npm or upstream Git",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t02",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T02",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_routing.SkillTests.test_offline_fresh_and_upgrade",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T03",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t03-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-002",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Validation rejects missing, changed, extra, linked and revoked content and admits verified byte reads",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t03",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T03",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_bundles.SkillTests.test_verify_inventory",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T04",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t04-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-002",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "After preparation each managed reader checks the inventory again and refuses stale fallback or checkout-controlled replacement authority",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t04",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T04",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_routing.SkillTests.test_admit_after_prepare",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T05",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t05-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-002",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Upgrade safely retires owned legacy content, preserves unowned files, and reports conflicts, tampering and successful restoration",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t05",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T05",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_routing.SkillTests.test_preserve_user_files",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T06",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t06-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-005",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Stages 02 through 04 route Writing for Agents through verified admission and do not resolve OpenSpec",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t06",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T06",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_routing.SkillTests.test_specification_stages",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T07",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t07-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-005",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "A clean profile without OpenSpec loads every specification stage through the installed launcher",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t07",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T07",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_routing.SkillTests.test_clean_profile_without_openspec",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T08",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t08-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-003",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Protected approval identities bind canonical source, immutable revision and inventory, with installed revocation taking precedence",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t08",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T08",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_sources.SkillTests.test_bind_approvals_and_revocation",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T09",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t09-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-003",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Approval before fetch and content review occur independently, ordinary stages do not discover new sources, and installed revocation scope is available offline",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t09",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T09",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_sources.SkillTests.test_stage_quarantined_import",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T10",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t10-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-003",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "An operator imports and approves an extra, rejects an unreviewed update and sees revocation from a verified release block prior approval",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t10",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T10",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_sources.SkillTests.test_activate_reviewed_extra",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T11",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t11-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-004",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Real isolation denies network, ambient secrets and unapproved filesystem paths while approved input and scratch remain accessible",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t11",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T11",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_sources.SkillTests.test_inspect_and_run_isolated",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "SSC-T12",
+        "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+        "work_id": "skill-supply-chain-hardening"
+      },
+      "id": "ssc-t12-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSH-004",
+        "path": "specs/current/skill-supply-chain-hardening.json"
+      },
+      "title": "Public helper command succeeds under supported isolation and refuses to start a helper with a clear error if isolation is unavailable",
+      "type": "scenario"
+    },
+    {
+      "id": "ssc-t12",
+      "lifecycle": "active",
+      "reference": {
+        "id": "SSC-T12",
+        "path": "work/skill-supply-chain-hardening/test-plan.json"
+      },
+      "title": "test_skill_sources.SkillTests.test_admit_helper_or_refuse",
+      "type": "test"
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "schema": "band-engineering-model/v2",
   "work_id": "skill-supply-chain-hardening"
 }
