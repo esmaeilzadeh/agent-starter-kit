@@ -9,7 +9,9 @@
       "when": "Karband install, upgrade, sync, session, stage, prepare or compatibility entry points run",
       "then": [
         "No community skill is downloaded, installed, updated or automatically invoked",
-        "Existing flags and recommendation acceptance cannot trigger acquisition"
+        "Existing flags and recommendation acceptance cannot trigger acquisition",
+        "Normal stages make no community registry queries or skill-content fetches",
+        "Legacy prepare commands guide users to independent installation"
       ],
       "verification_mode": "tests"
     },
@@ -18,9 +20,9 @@
       "given": "Stage 00 or 01 identifies a useful community skill",
       "when": "The stage presents the recommendation",
       "then": [
-        "The reason, canonical source and exact revision when known are shown",
+        "The reason and canonical source are shown, with the exact revision when known and an unknown label otherwise",
         "The user is cautioned that official sources and passing scans may contain harmful content and independently controls review and installation",
-        "Acknowledgment changes no manifest or skill files and launches no installer"
+        "Acknowledgment changes no project settings or skill files and launches no installer"
       ],
       "verification_mode": "tests"
     },
