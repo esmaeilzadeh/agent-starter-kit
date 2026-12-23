@@ -1,8 +1,8 @@
 {
-  "schema": "band-intent-confirmation/v2",
+  "schema": "band-intent-confirmation/v1",
   "work_id": "skill-supply-chain-hardening",
   "scope": "complete-intent-and-assumptions",
   "prompt": "Do you approve the complete intent and every listed assumption as written?",
-  "intent_sha256": "9789a8cf87b7984a35939e028be991617e3fadf9d6c9d847479b7e7096c5c7bc",
-  "human_choice": "approve"
+  "intent_sha256": "9e26ca25d77e8e611007d8ef91f433d0c6729bcfbba087621999deae732e96b9",
+  "human_response": "approved go till end!"
 }

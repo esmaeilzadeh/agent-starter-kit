@@ -37,4 +37,4 @@ Approval replaces the reviewed bundle and managed activation design and supersed
 
 ## Decision
 
-The user responded “continue implement it” on 2026-12-23 after the choice was presented at `a4a544b5`. The confirmation command rejected this as insufficient to record complete-intent approval. The formal decision remains pending.
+Approved on 2026-12-23. The user submitted “approved go till end!” in response to the choice presented against `a4a544b5`. The intent confirmation records the exact response and revised intent digest.
