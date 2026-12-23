@@ -1,0 +1,59 @@
+{
+  "schema": "band-spec/v1",
+  "work_id": "skill-supply-chain-hardening",
+  "revision": 1,
+  "criteria": [
+    {
+      "id": "SSH-001",
+      "given": "A verified release contains a selected set of reviewed skill bundles",
+      "when": "A fresh or upgraded client prepares the skills without network access",
+      "then": [
+        "Expected client views receive the selected verified files and notices",
+        "Preparation requires no upstream, registry or npm installer access",
+        "TDD contains the current verified Karband override and validation-only mode leaves installed files intact"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-002",
+      "given": "A managed skill has an authenticated inventory",
+      "when": "Karband publishes, reads or admits the skill after an inventory change or revocation",
+      "then": [
+        "Admission fails with the affected skill and a repair path",
+        "No instructions or helper are admitted from the rejected tree",
+        "Unrelated client files are preserved and valid restored content is usable"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-003",
+      "given": "A skill comes from deliberate discovery or an installed release revokes an earlier skill",
+      "when": "An operator imports, updates or attempts to use that skill",
+      "then": [
+        "Karband requires source-contact approval and approval of reviewed immutable content for extras",
+        "Unreviewed material remains outside active discovery",
+        "A verified revocation blocks use even with earlier local approval"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-004",
+      "given": "A reviewed skill contains a harmless helper that probes its execution environment",
+      "when": "Karband runs the helper through its managed execution path",
+      "then": [
+        "The helper cannot read synthetic credentials or unapproved paths or reach the network",
+        "If isolation is unavailable the helper is not started"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-005",
+      "given": "A disposable profile has no global OpenSpec installation",
+      "when": "Karband opens the specification stage",
+      "then": [
+        "Karband uses its local specification contract and reviewed Writing for Agents without invoking OpenSpec"
+      ],
+      "verification_mode": "tests"
+    }
+  ]
+}
