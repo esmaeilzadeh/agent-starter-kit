@@ -30,4 +30,4 @@ Use disposable fresh and upgraded clients with no community skill directories, p
 
 ## Human decisions
 
-The user submitted “continue implement it” in response to the complete revised intent and Spec Change choice at commit `a4a544b5`. Preserve the earlier intent approval in Git history. Explore skipped: evidence sufficient for intent.
+The user submitted “continue implement it” after the complete revised intent and Spec Change choice at commit `a4a544b5`. The confirmation command rejected that response, so formal approval remains pending. Preserve the earlier intent approval in Git history. Explore skipped: evidence sufficient for intent.

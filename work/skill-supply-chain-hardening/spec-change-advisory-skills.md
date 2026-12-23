@@ -37,4 +37,4 @@ Approval replaces the reviewed bundle and managed activation design and supersed
 
 ## Decision
 
-Approved by the user with the response “continue implement it” on 2026-12-23, following the complete revised intent and spec-change choice presented for commit `a4a544b5`.
+The user responded “continue implement it” on 2026-12-23 after the choice was presented at `a4a544b5`. The confirmation command rejected this as insufficient to record complete-intent approval. The formal decision remains pending.
