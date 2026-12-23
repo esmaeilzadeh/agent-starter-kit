@@ -1,43 +1,33 @@
-# Intent: Secure Karband's skill supply chain
+# Intent: recommend community skills without installing them
 
 ## What
 
-- Ship reviewed, license-compatible skill bundles with authenticated Karband releases. Freeze the audited revisions for Matt Pocock's core skills, including Wayfinder, Grilling, TDD and Writing for Agents. Retain reviewed optional bundles and verify the final TDD override along with upstream files. Normal preparation and stage execution must work without skills.sh, upstream Git or the npm skills installer.
-- Remove automatic community skill discovery from stages. Keep skills.sh available for deliberate discovery only. Require a trusted upstream source, immutable revision, review of the complete file set and explicit approval before activating an extra or updated skill. Keep content under review outside client discovery paths.
-- Verify every managed file and its provenance before publishing it for discovery and at Karband-controlled use. Reject modified, revoked and unexpected files and unsafe links, and report how to restore the approved bundle. Preserve unrelated user files. Distribute revocations through authenticated release updates that can be used offline once installed.
-- Restrict network, filesystem and credential access for skill review and any helper execution managed by Karband. Document how to use an isolated client profile and audit global duplicate skills where native clients control discovery.
-- Treat OpenSpec as a separate dependency boundary. Karband's specification stages use local contracts and reviewed Writing for Agents. Leave the installed global OpenSpec CLI outside those stages. If a future integration activates it, require independent version and artifact review before admitting it.
+- Make community skills advisory-only in Karband. Stages 00 and 01 may suggest a skill when it has a concrete benefit. Present its canonical upstream source, the exact revision when known, and its reason for use. Explain that even official sources and passing scans can carry harmful content, and that the user chooses, reviews, and installs any recommendation independently.
+- Disable community skill downloads, installs, updates, and automatic use across Karband's stages, agents, install, upgrade, and sync paths. A manifest entry, a missing skill, or a user accepting a recommendation never triggers acquisition. Remove the install behavior from the old `prepare` entry points and `upgrade --prepare`; guide people toward independent installation instead. Retain compatibility flags only where they safely preserve existing automation without acquiring skills.
+- Ensure normal Karband workflows run in a fresh client with no community skills. Explore, Grill, specification, implementation, and editorial guidance use Karband's own stage contracts. Keep shipped Karband stage adapters and repository-authored skill projections separate from community recommendations.
 
 ## Why
 
-The December 2026 LeaderboardCoup campaign used lookalike listings and upstream revisions that changed after scans. Karband's published pins protected the inspected upstream snapshots, while preparation still ran an npm CLI with a floating dependency and clients could read local files after those files drifted. The release should determine exactly which skill instructions and helpers Karband exposes.
+Leaderboard manipulation, compromised upstream releases, and malicious instructions make automatic acquisition a poor default. Removing Karband from the acquisition and activation path gives users an explicit decision and eliminates the installer and registry dependency from ordinary workflow. Keep this policy until the user approves a different approach based on a reliable source and review process.
 
 ## Non-goals
 
-Host forensics, automatic deletion of global skills, introduction of OpenSpec as a runtime dependency, production publication, and remediation of unrelated upstream projects. Checkout trust removal is governed separately by the already approved `remove-checkout-trust` workstream.
+Vendoring third-party bundles; a Karband quarantine, review service, revocation system, or helper sandbox; installing or integrating OpenSpec; cleaning up existing community skill directories on the user's behalf; changing the separately approved checkout-trust removal; publishing a release.
 
 ## Known assumptions
 
-- The previous audit and existing exact pins are the starting point. Import and review each complete tree and its license before distribution. Domain Modeling and global copies outside the manifest remain outside the trusted bundle. Restore TDD's reviewed override using the current Karband path.
-- Verify through established release and digest tooling. A human reviews any change to upstream origin, revision, license, instructions, or executable helpers before it enters a bundle. Listings, ranks, badges, and approval of a URL alone grant no execution authority.
-- Use existing client integration and preparation entry points. A failed check must leave the unexpected skill inactive through Karband and give the operator a repair path. Karband can enforce policy on its own skill views and managed command paths. Native agent runtimes control independent global discovery and tool permissions.
-- Offline clients have the revocation information in their last authenticated release. Repository configuration cannot approve arbitrary replacements for reviewed bundled content.
-- Use harmless fixture skills and disposable clients for verification. Follow the confirmed Codex model plan and proceed through Verify and human Accept.
-
-## Open questions
-
-No unresolved product preference is required for this approval. License and client capability checks are evidence to gather before marking the spec current. Bring any material deviation from the above behavior back as a decision.
-
-## Human decisions and evidence
-
-- The user directed Karband to use the previous security assessment as intent and follow the workflow through completion. The user separately authorized handling checkout trust and requested removal of that process.
-- Audit at source revision `5e5e886f` compared all files for nine installed manifest skills with their pinned upstream trees. The only difference was the known legacy path in the appended TDD override. A separate check matched the 389 published OpenSpec 1.13.0 package files, excluding independently resolved dependencies. The inspected locations showed no match against the campaign indicators checked.
-- Sources include the [Vercel bulletin](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh) and [JFrog investigation](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/). Popularity and scan results are insufficient approval evidence.
-
-Explore skipped: evidence sufficient for intent.
+- Use the existing exact source records as recommendation metadata where useful. A missing or unknown revision is labeled as such. Popularity and passing audits are not assurances. Normal stages do not query a community registry or fetch skill contents.
+- A user installs a chosen skill independently using their client or the upstream distribution instructions. Accepted suggestions do not change project settings or execute an install command. Existing user files and installs are preserved, and client-managed global discovery remains outside Karband's control.
+- Preserve the README guidance to use the latest stable Karband release for security fixes. Preserve release verification, tracker setup, and built-in workflow binding behavior.
+- Reuse the confirmed project model plan and follow Karband through implementation, verification, and final acceptance. The existing implementation handoff still applies.
 
 ## E2E
 
-Applicability: `applies`.
+Applicability: `applies`
 
-Use disposable fresh and upgraded client repositories, clean user profiles and harmless fixtures. With network denied, install the candidate bundle, prepare the skills and exercise the affected stages. Verify exact installed content and ownership, preservation of user files, and clear diagnostics for tampering, unexpected helper files, symlinks and revoked revisions. Exercise intentional addition of a reviewed extra skill, rejection of unreviewed changes, and restoration from a valid bundle. Verify restrictions on managed helpers with dummy credentials and disposable paths, and confirm specification stages run without a global OpenSpec installation. Reset by removing the fixtures.
+Use disposable fresh and upgraded clients with no community skill directories, plus a client with a harmless user-installed skill. Exercise install, upgrade, sync, legacy preparation commands and stages 00 and 01 with skill acquisition blocked. Check that a relevant recommendation shows its source and caution, a recommendation acceptance writes no manifest or skill files, the workflow proceeds without external skills, and existing user-managed files are unchanged. Verify that the only projected skills are the existing Karband or project-owned adapters. Remove the disposable clients afterward.
+
+
+## Human decisions
+
+The user submitted “continue implement it” in response to the complete revised intent and Spec Change choice at commit `a4a544b5`. Preserve the earlier intent approval in Git history. Explore skipped: evidence sufficient for intent.
