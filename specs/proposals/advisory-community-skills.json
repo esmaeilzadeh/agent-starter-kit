@@ -1,0 +1,59 @@
+{
+  "schema": "band-spec/v1",
+  "work_id": "skill-supply-chain-hardening",
+  "revision": 2,
+  "criteria": [
+    {
+      "id": "ACS-001",
+      "given": "A fresh or upgraded client has a community skill manifest",
+      "when": "Karband install, upgrade, sync, session, stage, prepare or compatibility entry points run",
+      "then": [
+        "No community skill is downloaded, installed, updated or automatically invoked",
+        "Existing flags and recommendation acceptance cannot trigger acquisition"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "ACS-002",
+      "given": "Stage 00 or 01 identifies a useful community skill",
+      "when": "The stage presents the recommendation",
+      "then": [
+        "The reason, canonical source and exact revision when known are shown",
+        "The user is cautioned that official sources and passing scans may contain harmful content and independently controls review and installation",
+        "Acknowledgment changes no manifest or skill files and launches no installer"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "ACS-003",
+      "given": "A fresh client has no community skills",
+      "when": "Karband stages run",
+      "then": [
+        "The stages do not require community skill preparation",
+        "Built-in stage adapters and project-owned adapters remain usable"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "ACS-004",
+      "given": "A client has user-managed skills and unrelated files",
+      "when": "Karband upgrades, synchronizes or runs legacy compatibility commands",
+      "then": [
+        "Existing user-managed files remain unchanged",
+        "No external client discovery setting is modified"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "ACS-005",
+      "given": "A client uses release verification and tracker setup",
+      "when": "Karband runs its normal workflows",
+      "then": [
+        "Release verification and tracker setup remain operational",
+        "The README advises the latest stable release",
+        "Specification stages do not require OpenSpec"
+      ],
+      "verification_mode": "tests"
+    }
+  ]
+}
