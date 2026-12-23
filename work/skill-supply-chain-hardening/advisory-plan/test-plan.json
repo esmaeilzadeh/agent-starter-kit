@@ -305,7 +305,8 @@
     {
       "id": "ACS-T08",
       "criterion_ids": [
-        "ACS-003"
+        "ACS-003",
+        "ACS-005"
       ],
       "type": "e2e",
       "change_kind": "new",
@@ -325,6 +326,12 @@
             "Normal workflow guidance uses local stage contracts without missing-community-skill failure",
             "Built-in and project-authored adapters remain usable",
             "Specification stages 02, 03 and 04 require no external editorial skill or OpenSpec"
+          ]
+        },
+        {
+          "criterion_id": "ACS-005",
+          "checks": [
+            "Specification stages 02, 03 and 04 require no OpenSpec executable or external editorial skill"
           ]
         }
       ],
