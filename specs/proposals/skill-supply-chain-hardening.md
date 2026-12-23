@@ -16,7 +16,9 @@ Criterion registry: `skill-supply-chain-hardening.json`
 
 The approved intent establishes the trust boundary, lifecycle and offline requirement. Inspected license files at the pinned commits are MIT for Matt Pocock and Humanizer, and Apache 2.0 for the Streamlit repository and Anthropic's Frontend Design directory. Carry the corresponding notices with imported files and verify full tree contents before admission. Keep an operator-visible record of the pinned source, license and imported paths.
 
-The README installation instructions direct security-conscious users to the latest stable Karband release and distinguish that guidance from pinning a reviewed version for reproducibility.
+Place this note under README’s Install Karband heading.
+
+> Use the latest stable Karband release to receive security fixes. For a reproducible install, pin the exact release you reviewed.
 
 The current no-vendoring clauses in `refactor-inner-loop.md` and `humanizer-human-docs-only.md` require explicit amendment before this specification can become current. CSH-005's immutable release, reviewed provenance, approval before fetch and mandatory failure requirements continue to apply.
 

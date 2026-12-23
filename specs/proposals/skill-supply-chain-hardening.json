@@ -22,7 +22,9 @@
         "Admission fails with the affected skill and a repair path",
         "No instructions or helper are admitted from the rejected tree",
         "Unrelated client files are preserved and valid restored content is usable",
-        "Managed legacy raw skill views are retired where ownership is established and unowned collisions report how to recover"
+        "Managed legacy raw skill views are retired where ownership is established and unowned collisions report how to recover",
+        "A successful managed read or execution consumes the bytes it verified",
+        "A checkout-local change cannot create or replace the trusted approval for an extra skill"
       ],
       "verification_mode": "tests"
     },
@@ -33,7 +35,9 @@
       "then": [
         "Karband requires prior source-contact approval and new activation approval when immutable content or provenance changes",
         "Unreviewed material remains outside active discovery",
-        "A verified revocation blocks use even with earlier local approval"
+        "A verified revocation blocks use even with earlier local approval",
+        "Normal stages perform no discovery of new community sources",
+        "The installed revocation scope is reported without contacting an external service"
       ],
       "verification_mode": "tests"
     },
