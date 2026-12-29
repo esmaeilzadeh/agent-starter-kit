@@ -39,6 +39,14 @@ class AdvisorySkillPolicyTests(unittest.TestCase):
         pins = distribution.read_pins(ROOT / "_band/skills/dependency-pins.json")
         self.assertEqual(pins["packages"]["mcp-atlassian"]["version"], "0.24.6")
 
+    def test_checkout_trust_compatibility_requires_no_input(self):
+        result = subprocess.run(
+            [str(ROOT / "karband"), "trust"], cwd=ROOT,
+            text=True, capture_output=True, stdin=subprocess.DEVNULL,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("no longer required", result.stdout)
+
     def test_orchestrator_uses_active_model(self):
         spec = importlib.util.spec_from_file_location("orchestrator_handoff", ROOT / "_band/scripts/orchestrator-handoff.py")
         module = importlib.util.module_from_spec(spec)
