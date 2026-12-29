@@ -213,13 +213,13 @@ agent.write_bytes(agent_bytes + b'\n')
 ask(root, 'status', status=1, contains='trust is missing or changed')
 agent.write_bytes(agent_bytes)
 ask(root, 'status', '--work-id', work, '--json', contains=work)
-ask(root, 'prepare', SKIP_INSTALL='1', contains='prepare-skills: validated')
+ask(root, 'prepare', SKIP_INSTALL='1', contains='Community skills are user-managed')
 put(root, '.agents/band.local/skills/manifest.yaml',
     'skills:\n  package-test:\n    source: example/package-test-skills\n'
     '    revision: v1.2.3\n'
     '    skill: package-test\n    role: package-test\n')
 trust(root)
-ask(root, 'prepare', SKIP_INSTALL='1', contains='package-test')
+ask(root, 'prepare', SKIP_INSTALL='1', contains='Community skills are user-managed')
 ask(root, 'setup', '--help', contains='human-only')
 ask(root, 'ui', status=127, contains='Streamlit is unavailable')
 

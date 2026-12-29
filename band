@@ -98,7 +98,6 @@ Commands:
 
   prepare
       Explain how to manage Community Skills independently.
-      Env: SKIP_INSTALL=1   validate pins only
 
   setup
       Human-only tracker + MCP wizard. Needs a TTY. Agents must not run this.
