@@ -25,7 +25,7 @@ class GuardedPlanTransitionTests(unittest.TestCase):
     checkpoint = 'refs/band/inner-loop/pilot'
     pointer = 'work/pilot/traceability/model-state/current.json'
 
-    def setUp(self):
+    def setUp(self, *, mapped_case=False):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
@@ -37,7 +37,18 @@ class GuardedPlanTransitionTests(unittest.TestCase):
         self.write('app.py', 'VALUE = 1\n')
         self.old_spec, self.old_plan, self.old_graph = self.contract('OLD', 'old', 1)
         self.new_spec, self.new_plan, self.new_graph = self.contract('NEW', 'new', 2)
+        if mapped_case:
+            alternate = deepcopy(self.old_plan['tests'][0])
+            alternate.update(id='ALTERNATE', case_id='fixture_cases.Cases.test_alternate')
+            self.old_plan['tests'].append(alternate)
+            self.old_plan['task_scopes'][0]['test_ids'].append('ALTERNATE')
+            mapping = {'scenario_case': {'scope': 'local', 'case_id': 'CASE'},
+                       'test_case': {'scope': 'local', 'case_id': 'ALTERNATE'}}
+            self.old_plan['flow_mappings'] = [{**mapping, 'review': {'body_digest': digest(mapping),
+                'decision': {'decision': 'APPROVED', 'reviewer': 'fixture-reviewer', 'independent': True}}}]
         self.old_nodes, self.old_edges = self.nodes('old', 'OLD', self.old_plan)
+        if mapped_case:
+            self.old_nodes[2]['reference']['id'] = 'ALTERNATE'
         self.write(self.spec_path, self.old_spec)
         self.write(self.spec_text, '# Old specification\n')
         self.write(self.plan_path, self.old_plan)
@@ -104,8 +115,6 @@ class GuardedPlanTransitionTests(unittest.TestCase):
              'case': {'work_id': 'pilot', 'plan_digest': digest(plan), 'case_id': 'CASE'}},
             {'id': test, 'type': 'test', 'title': 'Fixture test', 'lifecycle': 'active',
              'reference': {'path': self.plan_path, 'id': 'CASE'}},
-            {'id': f'{task}-task', 'type': 'task', 'title': 'Fixture task', 'lifecycle': 'planned',
-             'execution': {'work_id': 'pilot', 'task_id': task}},
         ], [{'type': 'contains', 'source': requirement, 'target': scenario},
             {'type': 'covers', 'source': test, 'target': scenario}]
 
@@ -145,6 +154,7 @@ class GuardedPlanTransitionTests(unittest.TestCase):
                 self.git('rev-parse', self.checkpoint))
 
     def test_stages_valid_replacement_and_resolves_history(self):
+        self.setUp(mapped_case=True)
         result = self.stage()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.run_ok('model', 'validate', '--work-id', 'pilot')
@@ -171,11 +181,14 @@ class GuardedPlanTransitionTests(unittest.TestCase):
             self.assertEqual(self.protected(), before)
 
     def test_accepts_reviewed_graph_and_preserves_checkpoint(self):
+        self.new_plan['task_scopes'][0]['task_id'] = 'old'
+        self.new_graph = self.new_graph.replace('id: new', 'id: old')
         result = self.stage()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.commit('replacement documents')
-        before = self.command('inner-loop', 'reconcile', 'pilot')
+        before = self.command('inner-loop', 'spawn-writer', 'pilot', 'old')
         self.assertNotEqual(before.returncode, 0, before.stdout)
+        self.assertEqual(self.git('rev-parse', self.checkpoint), self.old_checkpoint)
         interrupted = self.accept(self.new_spec, self.new_plan, self.new_graph, replace=True,
                                   crash='after_ref_publication')
         self.assertEqual(interrupted.returncode, 76, interrupted.stdout + interrupted.stderr)
@@ -188,7 +201,7 @@ class GuardedPlanTransitionTests(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', f'refs/band/accepted-tests-history/pilot/{self.old_authority}'), self.old_authority)
         self.git('merge-base', '--is-ancestor', self.old_checkpoint, self.checkpoint)
         state = json.loads((self.root / 'work/pilot/inner-loop/state.json').read_bytes())
-        self.assertEqual({key: row['status'] for key, row in state['tasks'].items()}, {'new': 'pending'})
+        self.assertEqual({key: row['status'] for key, row in state['tasks'].items()}, {'old': 'pending'})
 
     def test_refuses_unreviewed_or_started_graph(self):
         result = self.stage()
@@ -199,13 +212,40 @@ class GuardedPlanTransitionTests(unittest.TestCase):
         self.assertIn('graph digest', bad.stdout + bad.stderr)
         self.assertEqual(self.git('rev-parse', self.authority), self.old_authority)
         self.assertEqual(self.git('rev-parse', self.checkpoint), self.old_checkpoint)
-        state_path = self.root / 'work/pilot/inner-loop/state.json'
-        original = state_path.read_bytes()
         for status in ('pending', 'running'):
-            state = json.loads(original)
-            state['tasks']['old'].update(status=status, attempt_number=1)
-            self.write('work/pilot/inner-loop/state.json', state)
+            self.setUp()
+            staged = self.stage()
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            self.commit('attempted graph replacement fixture')
+            sys.path.insert(0, str(SOURCE / '_band/scripts'))
+            from inner_loop.state import _publish_state, state_lock
+
+            state = json.loads((self.root / 'work/pilot/inner-loop/state.json').read_bytes())
+            state['tasks']['old'].update(status=status, attempt_number=1, attempt_id='old:attempt-1')
+            state['revision'] += 1
+            with state_lock(self.root, 'pilot'):
+                _publish_state(self.root, 'pilot', state)
+            self.old_checkpoint = self.git('rev-parse', self.checkpoint)
             rejected = self.accept(self.new_spec, self.new_plan, self.new_graph, replace=True)
             self.assertNotEqual(rejected.returncode, 0)
+            self.assertEqual(self.git('rev-parse', self.authority), self.old_authority)
+            self.assertEqual(self.git('rev-parse', self.checkpoint), self.old_checkpoint)
+
+        for defect in ('cycle', 'missing-retired-definitions'):
+            self.setUp()
+            staged = self.stage()
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            graph = self.new_graph
+            if defect == 'cycle':
+                graph = graph.replace('depends_on: []', 'depends_on: [new]')
+                self.write(self.graph_path, graph)
+            else:
+                model = json.loads((self.root / self.model_path).read_bytes())
+                model['nodes'] = [node for node in model['nodes'] if node['lifecycle'] != 'retired']
+                model['edges'] = [edge for edge in model['edges'] if not edge['source'].startswith('old-')]
+                self.write(self.model_path, model)
+            self.commit('invalid replacement fixture')
+            result = self.accept(self.new_spec, self.new_plan, graph, replace=True)
+            self.assertNotEqual(result.returncode, 0, f'{defect}: {result.stdout}')
             self.assertEqual(self.git('rev-parse', self.authority), self.old_authority)
             self.assertEqual(self.git('rev-parse', self.checkpoint), self.old_checkpoint)
