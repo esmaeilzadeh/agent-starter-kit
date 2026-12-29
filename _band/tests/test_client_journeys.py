@@ -1,4 +1,4 @@
-"""Public-command journeys for client trust and model routing."""
+"""Public-command journeys for client verification and model routing."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ class ClientTests(unittest.TestCase):
         self.fx.close()
 
     def test_client_upgrade_journey(self) -> None:
-        """Public install, upgrade, recovery and verify preserve client trust."""
+        """Public install, upgrade, recovery and verify preserve client data."""
         failures: list[str] = []
         client = self.fx.git_project(self.fx.root / "client")
         settings = client / "_band/bindings/models.yaml"
@@ -58,10 +58,10 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(ignored.returncode, 0, "credential file is not ignored")
 
         launcher = self.fx.install_launcher()
-        trusted = self.fx.run_tty([str(launcher), "trust"], cwd=client, env=env, input="y\n")
-        if trusted.returncode:
-            failures.append("installed launcher did not establish client trust: "
-                            + (trusted.stderr or trusted.stdout).splitlines()[0])
+        trust = self.fx.run([str(launcher), "trust"], cwd=client, env=env)
+        if trust.returncode or "checkout trust is no longer required" not in trust.stdout:
+            failures.append("legacy trust command did not explain the current policy: "
+                            + trust.stderr + trust.stdout)
         migration = self.fx.run(
             [str(launcher), "credentials", "migrate"], cwd=client, env=env
         )
@@ -96,7 +96,7 @@ class ClientTests(unittest.TestCase):
         verify = self.fx.run([str(launcher), "verify"], cwd=client, env=env)
         if verify.returncode:
             details = (verify.stderr or verify.stdout).splitlines()
-            failures.append("trusted verifier did not complete: " + "; ".join(details[:2]))
+            failures.append("client verifier did not complete: " + "; ".join(details[:2]))
         self.assertNotIn("dummy-never-real", verify.stdout + verify.stderr)
 
         marker = self.fx.root / "untrusted-upgrade-ran"
@@ -156,8 +156,9 @@ class ClientTests(unittest.TestCase):
             failures.append("global launcher executed untrusted project code")
             dispatcher_marker.unlink()
         self.assertEqual(completion.returncode, 0, completion.stderr)
-        if daily.returncode == 0:
-            failures.append("global launcher accepted an untrusted project command")
+        if daily.returncode:
+            failures.append("installed launcher did not verify without a checkout trust grant: "
+                            + daily.stderr + daily.stdout)
 
         marker = self.fx.root / "untrusted-ran"
         untrusted = self.fx.make_untrusted_source(marker)
@@ -203,7 +204,7 @@ class ClientTests(unittest.TestCase):
         self.assertFalse(failures, "\n".join(failures))
 
     def test_model_flow_journey(self) -> None:
-        """One Grill submission is reused and gates public implementation dispatch."""
+        """Reuse Grill choices and dispatch implementation with the active model."""
         checkout = self.fx.root / "checkout"
         clone = self.fx.run(["git", "clone", "-q", "--shared", str(ROOT), str(checkout)])
         self.assertEqual(clone.returncode, 0, clone.stderr)
@@ -251,7 +252,7 @@ class ClientTests(unittest.TestCase):
         review = (checkout / ".agents/band/stages/07-review.md").read_text(encoding="utf-8")
         review_agent = (checkout / ".codex/agents/band-07-review.toml").read_text(encoding="utf-8")
         for stage, expected in (
-            ("03-spec-challenge", "gpt-6-astra"),
+            ("03-spec-challenge", "gpt-6.1-sol"),
             ("05-plan", "gpt-6.1-sol"),
             ("06-implement", "gpt-6-luna"),
             ("07-review", "gpt-6-astra"),
@@ -272,8 +273,8 @@ class ClientTests(unittest.TestCase):
             failures.append("Challenge or Review still asks for a routine model picker")
         if 'model = "gpt-6-astra"' not in review_agent:
             failures.append("the saved Review exception did not reach its generated agent")
-        if "implementation orchestrator" not in grill.lower():
-            failures.append("Grill omits the implementation orchestrator policy")
+        if "Implementation uses the model already active in the session" not in grill:
+            failures.append("Grill omits the active model policy for implementation")
         if (checkout / "work/model-flow/acceptance.md").exists():
             failures.append("model confirmation was mistaken for final workstream acceptance")
 
@@ -314,69 +315,27 @@ class ClientTests(unittest.TestCase):
         runtime = json.loads(adapter_config.read_text(encoding="utf-8"))
         runtime["models"] = ["gpt-6.1-sol", "gpt-6-astra"]
         adapter_config.write_text(json.dumps(runtime), encoding="utf-8")
-        unavailable = self.fx.run(
-            [str(loop_checkout / "band"), "inner-loop", "run", "model-flow"],
-            cwd=loop_checkout, env=handoff_env,
-        )
-        state_path = loop_checkout / "work/model-flow/inner-loop/state.json"
-        state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else None
-        task_status = (state or {}).get("tasks", {}).get("implementation", {}).get("status", "pending")
-        if task_status in {"running", "completed"}:
-            failures.append("unavailable implementor model did not escalate before task dispatch")
-        if not any(word in (unavailable.stdout + unavailable.stderr).lower()
-                   for word in ("unavailable", "accessible", "choose")):
-            failures.append("unavailable-model escalation did not name the missing choice")
-
-        runtime["models"] = ["gpt-6.1-sol", "gpt-6-luna", "gpt-6-astra"]
-        adapter_config.write_text(json.dumps(runtime), encoding="utf-8")
+        adapter_log.unlink(missing_ok=True)
         dispatch = self.fx.run(
             [str(loop_checkout / "band"), "inner-loop", "run", "model-flow"],
-            cwd=loop_checkout,
-            env=handoff_env,
+            cwd=loop_checkout, env=handoff_env,
         )
         state_path = loop_checkout / "work/model-flow/inner-loop/state.json"
-        state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else None
-        task_status = (state or {}).get("tasks", {}).get("implementation", {}).get("status", "pending")
-        runtime_calls = [json.loads(line) for line in adapter_log.read_text(encoding="utf-8").splitlines()] \
-            if adapter_log.exists() else []
-        if task_status in {"running", "completed"}:
-            failures.append("implementation task dispatched before the orchestrator handoff was verified: "
+        state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+        task_status = state.get("tasks", {}).get("implementation", {}).get("status", "pending")
+        if dispatch.returncode or task_status != "running":
+            failures.append("implementation did not dispatch with the active model: "
                             + dispatch.stdout + dispatch.stderr)
-        if "manual" not in (dispatch.stdout + dispatch.stderr).lower():
-            failures.append("unsupported orchestrator switch did not stop with a named manual handoff")
-        if not any(call.get("action") == "identity" for call in runtime_calls):
-            failures.append("the public coordinator did not inspect the fake parent orchestrator identity")
-        identity_observations = sum(call.get("action") == "identity" for call in runtime_calls)
-        blocked_resume = self.fx.run(
+        resume = self.fx.run(
             [str(loop_checkout / "band"), "inner-loop", "resume", "model-flow"],
             cwd=loop_checkout, env=handoff_env,
         )
-        blocked_state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else None
-        blocked_status = ((blocked_state or {}).get("tasks", {}).get("implementation", {})
-                          .get("status", "pending"))
-        if blocked_status in {"running", "completed"}:
-            failures.append("resume admitted a still-mismatched orchestrator")
-        blocked_calls = [json.loads(line) for line in adapter_log.read_text(encoding="utf-8").splitlines()] \
-            if adapter_log.exists() else []
-        blocked_observations = sum(call.get("action") == "identity" for call in blocked_calls)
-        if blocked_observations <= identity_observations:
-            failures.append("resume did not freshly inspect the mismatched parent identity")
-        runtime["identity"] = "gpt-6-luna"
-        adapter_config.write_text(json.dumps(runtime), encoding="utf-8")
-        resumed = self.fx.run(
-            [str(loop_checkout / "band"), "inner-loop", "resume", "model-flow"],
-            cwd=loop_checkout, env=handoff_env,
-        )
-        resumed_state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else None
-        resumed_status = ((resumed_state or {}).get("tasks", {}).get("implementation", {})
-                          .get("status", "pending"))
-        if resumed.returncode != 0 or resumed_status != "running":
-            failures.append("matching parent identity did not resume implementation: "
-                            + resumed.stdout + resumed.stderr)
-        resumed_calls = [json.loads(line) for line in adapter_log.read_text(encoding="utf-8").splitlines()] \
-            if adapter_log.exists() else []
-        if sum(call.get("action") == "identity" for call in resumed_calls) <= blocked_observations:
-            failures.append("successful resume did not freshly verify the updated parent identity")
+        resumed_state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+        resumed_status = resumed_state.get("tasks", {}).get("implementation", {}).get("status", "pending")
+        if resume.returncode or resumed_status != "running":
+            failures.append("resume rejected the active model: " + resume.stdout + resume.stderr)
+        if adapter_log.exists():
+            failures.append("implementation or resume consulted the model runtime adapter")
         if (loop_checkout / "work/model-flow/acceptance.md").exists():
             failures.append("model confirmation/resume created final acceptance without an acceptance action")
         self.assertFalse(failures, "\n".join(failures))
