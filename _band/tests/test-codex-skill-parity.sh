@@ -65,8 +65,7 @@ grep -q outside-canary "$TMP/outside/SKILL.md"
 rm "$TMP/.agents/skills/band-consumer"
 echo 'PASS: stale Karband skills cleaned; unrelated, unmarked and symlink skills protected'
 
-# Preparation validates the entire manifest before invoking the installer.
-cp "$TMP/_band/skills/manifest.yaml" "$TMP/manifest.saved"
+# Preparation leaves even reserved manifest entries and user skills untouched.
 cat >> "$TMP/_band/skills/manifest.yaml" <<'YAML'
   reserved-fixture:
     source: example/skills
@@ -81,13 +80,15 @@ cat > "$TMP/bin/npx" <<'SH'
 exit 1
 SH
 chmod +x "$TMP/bin/npx"
-if INSTALL_CALLED="$TMP/install-called" PATH="$TMP/bin:$PATH" bash "$TMP/_band/skills/prepare-skills.sh" > "$TMP/prepare.log" 2>&1; then
-  echo 'FAIL: preparation accepted reserved skill name' >&2; exit 1
-fi
+cp "$TMP/_band/skills/manifest.yaml" "$TMP/manifest.saved"
+cp "$TMP/.agents/skills/band-06-implement/SKILL.md" "$TMP/implement.saved"
+INSTALL_CALLED="$TMP/install-called" PATH="$TMP/bin:$PATH" \
+  bash "$TMP/_band/skills/prepare-skills.sh" > "$TMP/prepare.log"
+grep -q 'install skills independently' "$TMP/prepare.log"
 test ! -e "$TMP/install-called"
-grep -q 'reserved' "$TMP/prepare.log"
-mv "$TMP/manifest.saved" "$TMP/_band/skills/manifest.yaml"
-echo 'PASS: reserved preparation names rejected before any installer runs'
+cmp "$TMP/manifest.saved" "$TMP/_band/skills/manifest.yaml"
+cmp "$TMP/implement.saved" "$TMP/.agents/skills/band-06-implement/SKILL.md"
+grep -q consumer-skill-canary "$TMP/.agents/skills/community/SKILL.md"
 
 # Installed clients discover forwarding skills and load shared bodies on demand.
 CONSUMER="$TMP/consumer"
@@ -116,7 +117,6 @@ BAND_ROOT="$CONSUMER" "$ROOT/band" sync >/dev/null
 cmp "$CONSUMER/.gitignore" "$TMP/ignore.saved"
 (cd "$CONSUMER" && "$ROOT/karband" upgrade) > "$TMP/upgrade.log" 2>&1
 assert_consumer
-cp "$CONSUMER/.agents/band.local/skills/manifest.yaml" "$TMP/consumer-manifest.saved"
 cat >> "$CONSUMER/.agents/band.local/skills/manifest.yaml" <<'YAML'
   reserved-fixture:
     source: example/skills
@@ -124,10 +124,13 @@ cat >> "$CONSUMER/.agents/band.local/skills/manifest.yaml" <<'YAML'
     skill: band-06-implement
     required: true
 YAML
-if SKIP_INSTALL=1 BAND_ROOT="$CONSUMER" "$ROOT/band" prepare > "$TMP/upgraded-prepare.log" 2>&1; then
-  echo 'FAIL: preparation accepted a reserved stage skill name' >&2; exit 1
-fi
-mv "$TMP/consumer-manifest.saved" "$CONSUMER/.agents/band.local/skills/manifest.yaml"
+cp "$CONSUMER/.agents/band.local/skills/manifest.yaml" "$TMP/consumer-manifest.saved"
+INSTALL_CALLED="$TMP/install-called" PATH="$TMP/bin:$PATH" SKIP_INSTALL=1 BAND_ROOT="$CONSUMER" \
+  "$ROOT/band" prepare > "$TMP/upgraded-prepare.log"
+grep -q 'install skills independently' "$TMP/upgraded-prepare.log"
+test ! -e "$TMP/install-called"
+cmp "$TMP/consumer-manifest.saved" "$CONSUMER/.agents/band.local/skills/manifest.yaml"
+assert_consumer
 echo 'PASS: client bindings load shared defaults plus additions and preserve community skills'
 
 # An existing broader ignore rule is compatible with local installations.
