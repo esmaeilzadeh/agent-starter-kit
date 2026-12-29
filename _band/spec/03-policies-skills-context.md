@@ -22,8 +22,8 @@ requested report. Goals and tradeoffs are clarified through Grill, using either
 stage or both as needed.
 
 Use the native Explore contract. Community skills are optional suggestions. Before decision
-grilling, suggest only skills that would change the outcome, with a safety caution
-and pin them in the repo manifest. Keep investigation within its authorized scope.
+grilling, suggest only skills that would change the outcome, with a safety caution.
+The user reviews and installs skills independently. Keep investigation within its authorized scope.
 
 ---
 
@@ -547,86 +547,11 @@ The objective is **relevant context with explicit provenance**.
 
 # 21. Skills manifest
 
-File:
+Community skills are optional and user-managed. Karband stages do not query a community registry or fetch, install, update, or automatically invoke community skills. A useful suggestion identifies its purpose and canonical source, gives the exact revision when known or labels it unknown, and cautions that official sources and passing scans can contain harmful instructions. Users independently review and install skills. Acknowledgment never modifies project settings or skill files.
 
-```text
-.agents/band.local/skills/manifest.yaml
-```
+`./band prepare` is a compatibility command that explains independent installation. It does not validate pins or acquire skills. Existing user-managed skills and project settings remain unchanged.
 
-Purpose:
-
-```text
-explicitly declare Community Skills the project relies on as versioned dependencies
-(like a package lockfile — source + pin + role — not vendored skill trees)
-```
-
-Discovery starting point:
-
-```text
-https://www.skills.sh/
-```
-
-Grill/Explore may propose **extra** related skills (ask first). Accepted extras become manifest pins in this file so later sessions in the same repo prepare and use them. Never `revision: latest`.
-
-### Schema (v1)
-
-```yaml
-skills:
-  wayfinder:
-    source: mattpocock/skills          # owner/repo or full git URL
-    revision: "v1.2.3"               # tag, branch, or 40-char SHA — required; never latest
-    skill: wayfinder                 # CLI --skill; must exist at that revision
-    role: explore-map                # kit semantics (explore-map, intent-clarification, …)
-    required: true                   # optional; prepare fails closed when true
-```
-
-Pin maps to the skills CLI as `source#revision` (`#` is the revision fragment; do not use `@` for versions).
-
-Dual lock:
-
-```text
-.agents/band.local/skills/manifest.yaml  → authoritative human-reviewed pins
-skills-lock.json (repo root)      → CLI install record; commit it
-.agents/skills/                   → prepared bodies; gitignore by default; regenerate via prepare
-```
-
-**Cloud:** project agents must run `./band prepare` before roles that need Community Skills (do not rely on global installs). Optional documented escape: `--vendor` / `--copy` with committed `.agents/skills/` for environments that cannot prepare at session start — not the default.
-
-### Skill Preparation
-
-Provide:
-
-```text
-./band prepare
-```
-
-Implementation: `_band/skills/prepare-skills.sh`.
-
-Behavior:
-
-```text
-1. read manifest.yaml
-2. fail if revision missing or equals latest
-3. for each entry: npx skills add "${source}#${revision}" --skill "${skill}" --agent cursor --yes
-4. verify .agents/skills/<skill>/SKILL.md exists
-5. print summary; exit non-zero on required failures
-```
-
-Agents must be instructed (via `AGENTS.md` / stage contracts) to run preparation before roles that need Community Skills.
-
-Do not vendor Community Skill bodies into the product repo by default.
-
-Avoid:
-
-```text
-latest
-skills update
-```
-
-for critical engineering methods (bump pins deliberately in the manifest instead).
-
-Kit Protocol Files (`.agents/band/stages/*.md`, policies, templates, `_band/guide/`, `_band/spec/`) are **shipped by the kit**. `_band/agents/*.md` are pointers. Community Skills are optional and user-managed.
-
+Karband stage adapters and repository-authored skill projections remain part of the native workflow.
 
 ---
 
