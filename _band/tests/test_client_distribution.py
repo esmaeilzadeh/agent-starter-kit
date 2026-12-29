@@ -243,7 +243,7 @@ class ClientTests(unittest.TestCase):
              patch("distribution.install_skills_cli", side_effect=AssertionError("unexpected installer")):
             self.assertEqual(distribution.prepare(project, project / "missing", project / "missing"), 0)
 
-    def test_mandatory_failure_propagates(self) -> None:
+    def test_binding_never_runs_skill_preparation(self) -> None:
         kit = self.fx.root / "failing-kit"
         cloned = self.fx.run(["git", "clone", "--no-hardlinks", "--local", str(ROOT), str(kit)])
         self.assertEqual(cloned.returncode, 0, cloned.stderr)
@@ -275,9 +275,8 @@ class ClientTests(unittest.TestCase):
             [str(kit / "_band/scripts/upgrade-band.sh"), "--prepare"],
             cwd=upgrade_client,
         )
-        self.assertNotEqual(upgrade.returncode, 0, "upgrade reported success after prepare failed")
-        self.assertIn("fixture failure", upgrade.stderr)
-        self.assertNotIn("upgrade-band: refreshed", upgrade.stdout)
+        self.assertEqual(upgrade.returncode, 0, upgrade.stderr)
+        self.assertNotIn("fixture failure", upgrade.stderr)
 
     def test_tag_resolution_and_approval_follow_the_exact_commit(self) -> None:
         project = self.fx.git_project(self.fx.root / "tag-client")
