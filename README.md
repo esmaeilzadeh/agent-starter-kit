@@ -298,11 +298,10 @@ In a bound repository:
 ```bash
 karband session
 karband check-clean
-karband prepare
 karband sync
 ```
 
-`karband prepare` prepares the pinned Community Skills selected by that project.
+Community skills are optional and user-managed. Review their source and content before installing them independently. Official sources and passing scans can still contain harmful instructions.
 `karband sync` refreshes small native adapters, including role/model metadata.
 Shared workflow bodies are loaded on demand; refresh adapters after changing
 project model mappings or shared native model defaults. Existing `./band` callers
@@ -380,7 +379,7 @@ Run `./band --help` for commands and flags. `karband` is the PATH launcher; `./b
 | `./band record-result …` | Record workstream provenance; requires `--commit-sha`. |
 | `./band record-run …` | Record experiment provenance; the SHA must be `HEAD`. |
 | `./band refs` | Look up numeric workflow references and migrate history explicitly. |
-| `./band prepare` | Install pinned Community Skills. |
+| `./band prepare` | Show guidance for independently managing Community Skills. |
 | `./band sync` | Regenerate runtime projections. |
 | `karband install <repo>` | Explicitly bind a repository to the shared installation. |
 | `karband upgrade [--prepare]` | Refresh or migrate repository bindings; preserve project overrides. |

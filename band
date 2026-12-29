@@ -94,10 +94,10 @@ Commands:
 
   upgrade [--prepare]
       Refresh/migrate repository bindings from the shared installation.
-      --prepare   also prepare the project's pinned Community Skills
+      --prepare   compatibility flag; community skills are user-managed
 
   prepare
-      Install pinned Community Skills from .agents/band.local/skills/manifest.yaml. No flags.
+      Explain how to manage Community Skills independently.
       Env: SKIP_INSTALL=1   validate pins only
 
   setup
