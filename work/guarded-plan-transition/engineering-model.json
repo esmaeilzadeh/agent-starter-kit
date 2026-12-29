@@ -1,0 +1,14 @@
+{
+  "schema": "band-engineering-model/v2",
+  "work_id": "guarded-plan-transition",
+  "revision": 1,
+  "nodes": [
+    {
+      "id": "purpose",
+      "type": "intent",
+      "title": "guarded plan transition",
+      "lifecycle": "draft"
+    }
+  ],
+  "edges": []
+}
