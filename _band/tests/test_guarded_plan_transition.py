@@ -34,8 +34,8 @@ class GuardedPlanTransitionTests(unittest.TestCase):
         self.git('config', 'user.email', 'fixture@example.invalid')
         self.write('.gitignore', 'work/pilot/traceability/\nwork/pilot/inner-loop/state.*\n')
         self.write('_band/policies/delegation.md', (SOURCE / '_band/policies/delegation.md').read_text())
-        for binding in ('_band/bindings/runtimes/codex.yaml', '_band/bindings/models.defaults.yaml'):
-            self.write(binding, (SOURCE / binding).read_text())
+        for binding in ('runtimes/codex.yaml', 'models.defaults.yaml'):
+            self.write(f'_band/bindings/{binding}', (SOURCE / '.agents/band/bindings' / binding).read_text())
         self.write('app.py', 'VALUE = 1\n')
         self.old_spec, self.old_plan, self.old_graph = self.contract('OLD', 'old', 1)
         self.new_spec, self.new_plan, self.new_graph = self.contract('NEW', 'new', 2)
