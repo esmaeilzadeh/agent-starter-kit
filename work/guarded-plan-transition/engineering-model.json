@@ -19,6 +19,46 @@
       "source": "pt-004",
       "target": "pt-004-scenario",
       "type": "contains"
+    },
+    {
+      "source": "pt-e01-test",
+      "target": "pt-e01-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "pt-transition",
+      "target": "pt-e01-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "pt-e02-test",
+      "target": "pt-e02-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "pt-transition",
+      "target": "pt-e02-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "pt-e03-test",
+      "target": "pt-e03-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "pt-transition",
+      "target": "pt-e03-scenario",
+      "type": "contributes_to"
+    },
+    {
+      "source": "pt-e04-test",
+      "target": "pt-e04-scenario",
+      "type": "covers"
+    },
+    {
+      "source": "pt-transition",
+      "target": "pt-e04-scenario",
+      "type": "contributes_to"
     }
   ],
   "nodes": [
@@ -108,9 +148,146 @@
       },
       "title": "A stale or unreviewed replacement, or a prior graph with a live or previously attempted task",
       "type": "scenario"
+    },
+    {
+      "context": [
+        {
+          "path": "specs/current/guarded-plan-transition.md",
+          "revision": "snapshot",
+          "role": "spec",
+          "selector": {
+            "kind": "heading",
+            "path": [
+              "Guarded replacement of a Karband v2 plan",
+              "Acceptance criteria"
+            ]
+          }
+        },
+        {
+          "path": "work/guarded-plan-transition/plan.md",
+          "revision": "snapshot",
+          "role": "plan",
+          "selector": {
+            "heading_path": [
+              "Guarded plan transition implementation",
+              "Work breakdown"
+            ],
+            "kind": "plan-task",
+            "task_id": "PT-01"
+          }
+        }
+      ],
+      "execution": {
+        "task_id": "PT-01",
+        "work_id": "guarded-plan-transition"
+      },
+      "id": "pt-transition",
+      "lifecycle": "planned",
+      "title": "Deliver the guarded v2 plan transition",
+      "type": "task"
+    },
+    {
+      "case": {
+        "case_id": "PT-E01",
+        "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+        "work_id": "guarded-plan-transition"
+      },
+      "id": "pt-e01-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-001",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A valid v2 model and a superseding specification and test plan",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-e01-test",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-E01",
+        "path": "work/guarded-plan-transition/test-plan.json"
+      },
+      "title": "test stages valid replacement and resolves history",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "PT-E02",
+        "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+        "work_id": "guarded-plan-transition"
+      },
+      "id": "pt-e02-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-002",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A stale snapshot or replacement with invalid live bindings",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-e02-test",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-E02",
+        "path": "work/guarded-plan-transition/test-plan.json"
+      },
+      "title": "test refuses invalid or stale document replacement",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "PT-E03",
+        "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+        "work_id": "guarded-plan-transition"
+      },
+      "id": "pt-e03-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-003",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A reviewed replacement graph and an exact retained checkpoint of entirely unstarted tasks",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-e03-test",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-E03",
+        "path": "work/guarded-plan-transition/test-plan.json"
+      },
+      "title": "test accepts reviewed graph and preserves checkpoint",
+      "type": "test"
+    },
+    {
+      "case": {
+        "case_id": "PT-E04",
+        "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+        "work_id": "guarded-plan-transition"
+      },
+      "id": "pt-e04-scenario",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-004",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A stale or unreviewed replacement, or a prior graph with a live or previously attempted task",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-e04-test",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-E04",
+        "path": "work/guarded-plan-transition/test-plan.json"
+      },
+      "title": "test refuses unreviewed or started graph",
+      "type": "test"
     }
   ],
-  "revision": 2,
+  "revision": 3,
   "schema": "band-engineering-model/v2",
   "work_id": "guarded-plan-transition"
 }

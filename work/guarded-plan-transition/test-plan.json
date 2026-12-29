@@ -1,0 +1,180 @@
+{
+  "schema": "band-test-plan/v1",
+  "work_id": "guarded-plan-transition",
+  "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+  "obligations": [
+    {
+      "criterion_id": "PT-001",
+      "required_types": [
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "PT-002",
+      "required_types": [
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "PT-003",
+      "required_types": [
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "PT-004",
+      "required_types": [
+        "e2e"
+      ]
+    }
+  ],
+  "runners": [
+    {
+      "id": "transition-cli",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "_band.tests.test_guarded_plan_transition"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "PT-E01",
+      "criterion_ids": [
+        "PT-001"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A valid v2 model and a superseding specification and test plan",
+        "when": "The coordinator stages the guarded document transition",
+        "then": [
+          "Replacement active Scenarios and Tests resolve to the new canonical plan",
+          "Retired nodes retain their original identities and exact historical case and reference bindings",
+          "The earlier specification and plan remain inspectable by exact identity"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "PT-001",
+          "checks": [
+            "The guarded command stages the replacement documents and graph together",
+            "The exact old case remains selected even when the replacement reuses its case ID",
+            "The live case resolves against the replacement digest"
+          ]
+        }
+      ],
+      "runner_id": "transition-cli",
+      "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+      "source_paths": [
+        "_band/tests/test_guarded_plan_transition.py"
+      ]
+    },
+    {
+      "id": "PT-E02",
+      "criterion_ids": [
+        "PT-002"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A stale snapshot or replacement with invalid live bindings",
+        "when": "The coordinator attempts the guarded document transition",
+        "then": [
+          "The operation refuses the requested change",
+          "The working documents, admitted generation, and accepted-tests authority retain their prior values"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "PT-002",
+          "checks": [
+            "A stale or invalid proposal is refused",
+            "Source bytes, admitted generation and authority are unchanged"
+          ]
+        }
+      ],
+      "runner_id": "transition-cli",
+      "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+      "source_paths": [
+        "_band/tests/test_guarded_plan_transition.py"
+      ]
+    },
+    {
+      "id": "PT-E03",
+      "criterion_ids": [
+        "PT-003"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A reviewed replacement graph and an exact retained checkpoint of entirely unstarted tasks",
+        "when": "The coordinator admits the replacement execution plan",
+        "then": [
+          "The current accepted-tests authority and reconciled pending task state identify the replacement",
+          "The prior accepted contract and checkpoint remain reachable and unchanged",
+          "Replacement tasks are eligible only after the documents, acceptance, and checkpoint agree"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "PT-003",
+          "checks": [
+            "The reviewed new graph and pending checkpoint agree before a replacement task can run",
+            "Prior authority and checkpoint remain reachable",
+            "A publication interruption leaves a recoverable fail-closed state"
+          ]
+        }
+      ],
+      "runner_id": "transition-cli",
+      "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+      "source_paths": [
+        "_band/tests/test_guarded_plan_transition.py"
+      ]
+    },
+    {
+      "id": "PT-E04",
+      "criterion_ids": [
+        "PT-004"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A stale or unreviewed replacement, or a prior graph with a live or previously attempted task",
+        "when": "The coordinator attempts the execution plan transition",
+        "then": [
+          "The command refuses adoption before granting replacement authority",
+          "The retained prior authority and checkpoint are preserved"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "PT-004",
+          "checks": [
+            "Refuse a stale graph review or a running or previously attempted task",
+            "Preserve the previous accepted authority and checkpoint"
+          ]
+        }
+      ],
+      "runner_id": "transition-cli",
+      "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+      "source_paths": [
+        "_band/tests/test_guarded_plan_transition.py"
+      ]
+    }
+  ],
+  "task_scopes": [
+    {
+      "task_id": "PT-01",
+      "test_ids": [
+        "PT-E01",
+        "PT-E02",
+        "PT-E03",
+        "PT-E04"
+      ]
+    }
+  ]
+}

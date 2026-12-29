@@ -1,0 +1,13 @@
+schema: band-inner-loop-tasks/v1
+work_id: guarded-plan-transition
+tasks:
+  - id: PT-01
+    depends_on: []
+    owned_paths:
+      - _band/scripts/engineering_model/**
+      - _band/scripts/inner_loop/**
+      - .agents/band/verification/traceability/cli.py
+      - .agents/band/verification/traceability/evidence.py
+      - _band/docs/engineering-model.md
+      - _band/docs/spec-test-traceability.md
+      - _band/tests/test_guarded_plan_transition.py
