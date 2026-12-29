@@ -1,6 +1,6 @@
 ---
 description: Write clearly and preserve supported facts
-alwaysApply: false
+alwaysApply: true
 ---
 
 Use clear language and preserve facts, commands, paths, metadata and links. Community skills are optional and user-managed.

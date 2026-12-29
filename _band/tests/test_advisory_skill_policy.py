@@ -1,4 +1,5 @@
 import importlib.util
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,20 @@ class AdvisorySkillPolicyTests(unittest.TestCase):
                  patch.object(distribution, "install_skills_cli", side_effect=AssertionError("install")):
                 self.assertEqual(distribution.prepare(root, root / "missing", root / "missing"), 0)
             self.assertEqual(list(root.iterdir()), [])
+
+    def test_prepare_entry_point_does_not_fetch_or_modify(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            marker = root / "preserve"
+            marker.write_text("user data")
+            result = subprocess.run(
+                ["bash", str(ROOT / "_band/skills/prepare-skills.sh")],
+                env={"PATH": "/usr/bin:/bin", "BAND_ROOT": str(root), "BAND_RUNTIME": str(ROOT)},
+                text=True, capture_output=True, check=True,
+            )
+            self.assertIn("user-managed", result.stdout)
+            self.assertEqual(marker.read_text(), "user data")
+            self.assertEqual([p.name for p in root.iterdir()], ["preserve"])
 
     def test_tracker_pin_validation_remains_available(self):
         pins = distribution.read_pins(ROOT / "_band/skills/dependency-pins.json")
