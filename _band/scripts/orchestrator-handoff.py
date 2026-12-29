@@ -73,52 +73,8 @@ def preflight(work_id: str, entry: str = 'implementation') -> dict:
     if entry != 'implementation':
         raise ValueError(f'unsupported entry: {entry}')
 
-    shown = _DECISIONS.show(work_id)
-    runtime = shown['runtime']
-    if not shown['confirmed']:
-        return {'status': 'skipped', 'reason': 'legacy-configured model plan is unconfirmed'}
-    model = _DECISIONS.resolve_implementor(work_id, runtime)
-    config = _DECISIONS.runtime_config(_DECISIONS._MODELS.bindings_dir(ROOT), runtime)
-    try:
-        identity = _DECISIONS.runtime_request(runtime, 'identity')
-    except ValueError:
-        saved = load_observation(work_id)
-        if (saved.get('status') == 'manually-observed'
-                and saved.get('runtime') == runtime
-                and saved.get('target_model') == model
-                and saved.get('observed_model') == model
-                and isinstance(saved.get('provenance'), str) and saved['provenance'].strip()):
-            return {'status': 'ready', 'model': model, 'source': 'manual-observation',
-                    'provenance': saved['provenance']}
-        return manual_request(runtime, model, config)
-
-    current = identity.get('model')
-    if isinstance(current, str) and current == model:
-        return {'status': 'ready', 'model': model, 'source': 'current-session-identity'}
-    if isinstance(current, str) and current:
-        try:
-            result = _DECISIONS.runtime_request(runtime, 'switch', model=model)
-        except ValueError:
-            result = {}
-        if result.get('supported') is True:
-            try:
-                verified = _DECISIONS.runtime_request(runtime, 'identity')
-            except ValueError as exc:
-                return {'status': 'blocked', 'reason': str(exc), 'model': model}
-            if verified.get('model') == model:
-                return {'status': 'ready', 'model': model, 'source': 'verified-current-session-switch'}
-            return {'status': 'blocked', 'reason': 'current-session identity did not match after switch',
-                    'model': model}
-
-    saved = load_observation(work_id)
-    if (not current and saved.get('status') == 'manually-observed'
-            and saved.get('runtime') == runtime
-            and saved.get('target_model') == model
-            and saved.get('observed_model') == model
-            and isinstance(saved.get('provenance'), str) and saved['provenance'].strip()):
-        return {'status': 'ready', 'model': model, 'source': 'manual-observation',
-                'provenance': saved['provenance']}
-    return manual_request(runtime, model, config)
+    return {'status': 'ready', 'source': 'active-session',
+            'reason': 'Use the active orchestrator model for implementation.'}
 
 
 def record_observation(work_id: str, observed_model: str, provenance: str) -> dict:
