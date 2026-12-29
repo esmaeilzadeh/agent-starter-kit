@@ -165,51 +165,16 @@ class ClientTests(unittest.TestCase):
             failures.append('catalog listing without current access evidence selected a model')
         self.assertFalse(failures, '\n'.join(failures))
 
-    def test_automatic_switch_verified(self):
-        failures = []
+    def test_active_model_never_switches(self):
         saved = self.save_plan(policy='exact', overrides={'06-implement': 'gpt-6-luna'},
                                submission='change')
-        if saved.returncode:
-            failures.append('exact model decision could not be saved')
-        self.write_adapter({'identity': {'model': 'gpt-6-luna'}, 'switch_supported': True})
-        matching = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
-        if matching.returncode or 'ready' not in (matching.stdout + matching.stderr).lower():
-            failures.append('matching orchestrator prompted or failed preflight')
-        if any(event.get('action') == 'switch' for event in self.events()):
-            failures.append('matching orchestrator was switched unnecessarily')
-
-        self.write_adapter({'identity': {'model': 'gpt-6.1-sol'}, 'switch_supported': True,
-                            'switch_result': 'gpt-6-luna'})
-        switched_ok = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
-        successful_actions = [event.get('action') for event in self.events()]
-        if switched_ok.returncode or 'ready' not in switched_ok.stdout.lower() or 'switch' not in successful_actions or successful_actions.count('identity') < 2:
-            failures.append('supported switch was not verified by a fresh matching identity')
-
-        self.write_adapter({'identity': {'model': 'gpt-6.1-sol'}, 'switch_supported': True,
-                            'switch_result': 'gpt-6-astra'})
-        switched = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
-        actions = [event.get('action') for event in self.events()]
-        if switched.returncode == 0 or 'identity' not in actions or 'switch' not in actions:
-            failures.append('mismatched post-switch identity was not blocked and re-observed')
-        if any(event.get('action') == 'spawn' for event in self.events()):
-            failures.append('child spawn was treated as a parent identity switch')
-
-        self.write_adapter({'identity': {}, 'switch_supported': False})
-        self.seed_writer_workstream()
-        saved = self.save_plan(policy='exact', overrides={'06-implement': 'gpt-6-luna'},
-                               submission='change')
-        self.assertEqual(saved.returncode, 0, saved.stderr or saved.stdout)
-        self.fx.run(['git', '-C', str(self.root), 'add',
-                     'work/' + self.work_id + '/models.yaml'])
-        self.fx.run(['git', '-C', str(self.root), 'commit', '-qm', 'save confirmed model plan'])
-        initialized = self.run_band('inner-loop', 'cas-init', self.work_id)
-        self.assertEqual(initialized.returncode, 0, initialized.stderr or initialized.stdout)
-        admitted = self.run_band('inner-loop', 'spawn-writer', self.work_id, 'task')
-        state = json.loads((self.work / 'inner-loop/state.json').read_text(encoding='utf-8'))
-        if (admitted.returncode == 0 or state['tasks']['task']['status'] != 'pending'
-                or 'gpt-6-luna' not in (admitted.stdout + admitted.stderr)):
-            failures.append('public spawn-writer bypassed the confirmed parent handoff gate')
-        self.assertFalse(failures, '\n'.join(failures))
+        self.assertEqual(saved.returncode, 0, saved.stderr)
+        for identity in ({'model': 'gpt-6.1-sol'}, {}):
+            self.write_adapter({'identity': identity, 'switch_supported': True})
+            result = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['source'], 'active-session')
+            self.assertFalse(any(event.get('action') == 'switch' for event in self.events()))
 
     def seed_writer_workstream(self):
         inner = self.work / 'inner-loop'
@@ -229,46 +194,6 @@ class ClientTests(unittest.TestCase):
                                  'seed writer admission fixture'])
         self.assertEqual(committed.returncode, 0, committed.stderr)
         accept_traceability(self.root, self.work_id)
-
-    def test_manual_switch_resume(self):
-        failures = []
-        saved = self.save_plan(policy='exact', overrides={'06-implement': 'gpt-6-luna'})
-        if saved.returncode:
-            failures.append('exact model decision could not be saved')
-        self.write_adapter({'identity': {}, 'switch_supported': False})
-        first = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
-        request = first.stdout + first.stderr
-        if first.returncode == 0 or 'gpt-6-luna' not in request or 'Codex' not in request:
-            failures.append('unsupported switch did not stop with one named Codex request')
-        self.assertEqual(request.count('gpt-6-luna'), 1,
-                         'manual handoff repeated or omitted the model request')
-
-        observed = self.run_band('orchestrator-handoff', 'resume', '--work-id', self.work_id,
-                                '--observed-model', 'gpt-6-luna',
-                                '--provenance', 'observed in active Codex model picker')
-        if observed.returncode:
-            failures.append('verified manual observation was not recorded: '
-                            + (observed.stderr or observed.stdout))
-        resumed = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
-        if resumed.returncode or 'ready' not in (resumed.stdout + resumed.stderr).lower():
-            failures.append('recorded matching observation did not resume implementation')
-
-        self.write_adapter({'identity': {}, 'switch_supported': False})
-        failed = self.run_band('orchestrator-handoff', 'resume', '--work-id', self.work_id,
-                              '--observed-model', 'gpt-6-astra',
-                              '--provenance', 'unverified claim')
-        if failed.returncode == 0:
-            failures.append('mismatched manual observation was accepted')
-
-        switched_runtime = self.save_plan(runtime='cursor', policy='exact',
-                                          overrides={'06-implement': 'gpt-6-luna'},
-                                          submission='change')
-        self.write_adapter({'identity': {}, 'switch_supported': False})
-        stale = self.run_band('orchestrator-handoff', 'preflight', '--work-id', self.work_id)
-        if (switched_runtime.returncode or stale.returncode == 0
-                or 'manual_handoff' not in stale.stdout):
-            failures.append('manual observation from an earlier runtime authorized this session')
-        self.assertFalse(failures, '\n'.join(failures))
 
     def test_plan_only_endpoint(self):
         plan = self.work / 'plan.md'
