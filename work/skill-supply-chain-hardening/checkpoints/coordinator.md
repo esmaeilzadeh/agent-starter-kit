@@ -1,5 +1,5 @@
 # Agent checkpoint
-updated: 2026-12-29T19:10:11+00:00
+updated: 2026-12-29T19:14:27+00:00
 work-id: skill-supply-chain-hardening
 actor: coordinator
 status: running
@@ -20,3 +20,7 @@ The user requested full verification of the approved advisory-only Community Ski
 The named acceptance gate refuses `34d9fa8d` because there is no candidate-bound independent review. The active checkpoint and accepted-tests reference still bind the superseded SSC graph and plan. The approved replacement ACS plan is documented in `plan-advisory-skills.md` and `advisory-plan/`, but the guarded Engineering Model editor cannot rebind the existing Scenario cases, as recorded in `advisory-plan/review.md`. The ten replacement cases have no executable selectors at their planned source paths. The affected current specifications also require reconciliation. Preserve the accepted intent, existing authority references, and earlier evidence. Do not claim workstream acceptance from a detached CheckPlan pass.
 
 Continue monitoring the final CheckPlan through its result. If it completes, record its exact SHA and status. The branch push is for the workstream branch only.
+
+## Recovery fixture recheck
+
+The detached clone included release tags but initially lacked the local `refs/band/accepted-tests/continuation-recovery` reference required by one recovery fixture. The aggregate log records that setup error and the run is continuing through the remaining checks. Fetched the existing `refs/band/accepted-tests/*` and `refs/band/accepted-tests-history/*` refs from the source repository into the disposable clone only. The source workstream authority was untouched. Re-executing the affected case and the complete recovery shell check at the same candidate, with logs `recovery-fixture-recheck.log` and `recovery-suite-recheck.log` under `/tmp/karband-full-checkplan.HSRQQ0A4`. Read both outcomes and the aggregate receipt before choosing additional verification. Preserve the original setup failure in reporting.
