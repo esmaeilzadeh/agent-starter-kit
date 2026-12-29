@@ -1,5 +1,5 @@
 # Agent checkpoint
-updated: 2026-12-29T20:49:02+00:00
+updated: 2026-12-29T21:14:51+00:00
 work-id: skill-supply-chain-hardening
 actor: coordinator
 status: waiting
@@ -26,3 +26,7 @@ The documented migration applies to v1-to-v2, and this model is already v2. A se
 ## Transition and release direction
 
 On 2026-12-30 the user directed “do these and finish the work and release.” The guarded transition is the current path, with a successor available if the transition cannot safely preserve the existing workstream. The separate `agent/guarded-plan-transition` branch has the prepared transition intent and inherited project model plan at `0da8c273`. The intent confirmation for that feature is pending. Continue the advisory workstream through its named verification and acceptance after the transition, and publish through the README's annotated release procedure after the release is verified. Preserve the already approved advisory-skills intent and its confirmation.
+
+## Existing release security warnings
+
+On 2026-12-30 the user requested unsafe-download warnings on all previous releases. Updated and verified all 16 published GitHub releases through `v2.3.1`, preserving their release notes, tags and attached assets. The private snapshot and response ledger are under `/tmp/karband-release-warning.tE75mXPn/`. The user requested PC standby after the full task, including completion and release. Standby is pending those gates.
