@@ -58,7 +58,7 @@ Turn ambiguous human intent into an explicit Intent Artifact.
 Must:
 
 ```text
-before the first numbered question: offer related extra Community Skills that would change What/Why as selectable choices; prepare only selected skills and pin them in the repo manifest
+optionally suggest a relevant community skill with source, known revision and caution; users review and install independently
 ask only load-bearing questions (hard to reverse, What/Why/non-goal, recommendation might be wrong, or blocks other decisions)
 ask every load-bearing Grill question with selectable answer options and an optional free-text field that can accompany a selected option in the same response; selecting an option must not remove the chance to add context
 use the current runtime's structured choice control only when it is callable for this question and preserves both the selection and added text; otherwise present numbered options and explicitly invite a combined answer such as `2 — <additional context>`
@@ -96,7 +96,7 @@ work/<work-id>/intent.md
 
 ## Grilling Expansion
 
-**Skill-before-grill:** Before the first numbered question, search for related Community Skills (skills.sh / find-skills / `.agents/skills`). Propose at most three, and only if a skill would change What/Why. **Ask before preparing any extra skill.** Do not auto-download. For each accepted skill: add/update `.agents/band.local/skills/manifest.yaml` with an explicit `revision` (never `latest`), then `./band prepare`. That pin stays for later work in this repo. Skip the propose step when no extra domain skill would change What/Why. Already-pinned required manifest skills still prepare as today.
+**Community skill suggestions:** When useful, identify the skill, its purpose, canonical source and exact revision when known; otherwise label the revision unknown. Warn that official sources and passing scans can contain harmful instructions. The user independently reviews and installs it. Do not query registries, fetch skills, modify project settings or install a skill in response to acknowledgment.
 
 **Frontier filter:** Number a question only if it is hard to reverse, is What/Why/non-goal, the recommendation might be wrong, or it blocks other decisions. Do not ask trivia with an obvious repo default. Do not ask facts from files, ADRs, or `CONTEXT.md`. Cap depth at destination, constraints, non-goals.
 

@@ -449,7 +449,7 @@ karband — installed launcher for the Karband
 
 Usage:
   karband trust                 trust this checkout's executable identity
-  karband upgrade [--prepare]   refresh/migrate this repository's bindings
+  karband upgrade [--prepare]   refresh bindings; --prepare is a compatibility flag
   karband session               load shared workflow and project customizations
   karband stage <name>          load a shared stage and project customization
   karband install <repo>        explicitly bind a repository

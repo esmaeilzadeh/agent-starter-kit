@@ -7,7 +7,7 @@ args=(--skip-prepare)
 while (($#)); do
   case "$1" in
     --target) ROOT="$(cd "${2:?target required}" && pwd -P)"; shift 2 ;;
-    --prepare) args=(); shift ;;
+    --prepare) shift ;;
     --skip-prepare) args=(--skip-prepare); shift ;;
     --dry-run) args+=(--dry-run); shift ;;
     *) echo "karband upgrade: unknown argument $1. Usage: karband upgrade [--prepare] [--dry-run]" >&2; exit 2 ;;

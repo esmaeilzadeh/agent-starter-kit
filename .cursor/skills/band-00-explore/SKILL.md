@@ -9,7 +9,7 @@ description: Kit protocol stage 00-explore. Generated from .agents/band/stages/0
 
 Source contract extracted from the Build Spec agent-contracts section. Portable SoT for this stage.
 
-Feature artifact: `work/<work-id>/explore-map.md` (from `_band/templates/explore-map.md`); standalone investigation uses its requested report destination. Prepare Explore skills via `./band prepare`.
+Feature artifact: `work/<work-id>/explore-map.md` (from `_band/templates/explore-map.md`); standalone investigation uses its requested report destination.
 
 ## 15.0 00 Explore Agent
 
@@ -87,8 +87,8 @@ Must:
 treat Explore as evidence gathering, not implementation or product authority
 keep a durable evidence record (feature explore-map or standalone report)
 separate human decisions from research facts
-prepare Community Skills declared for Explore via Skill Preparation
-before Explore decision grilling: propose extra related skills that would change What/Why as selectable choices; prepare only selected skills and pin them in the repo manifest
+use Karband’s own Explore contract without requiring community skills
+suggest a relevant community skill only when useful, with source and known revision or unknown label; the user independently reviews and installs it
 expand only load-bearing Explore decisions (Grilling Expansion: two-block + assume-list)
 record sources, observations, remaining factual gaps, and unresolved human decisions
 hand off when evidence is sufficient for Grill; unresolved preferences go to Grill
@@ -98,17 +98,12 @@ Must not:
 
 ```text
 silently start Implement to "figure it out"
-vendor skill bodies instead of pinned prepare
+install or automatically invoke community skills
 claim missing evidence or unresolved decisions are settled
-reimplement a full community wayfinder stack when a pinned skill suffices
+fetch skill content or query community registries during normal stages
 ```
 
-Bind (via Skill Manifest), do not copy by default:
-
-```text
-wayfinder / research / prototype / grilling (and related)
-discovery: skills.sh as a starting index
-```
+Community skill suggestions are optional. Give the reason and canonical source, label an unknown revision, and warn that official sources and passing scans can contain harmful instructions. The user is responsible for review and independent installation. Acknowledgment changes no project settings or skill files.
 
 Output:
 
@@ -132,7 +127,7 @@ RESEARCH_DELIVERABLE_COMPLETE → report evidence and limitations; stop within s
 
 - Do **not** stuff R&D / destination discovery into `06 Implement`.
 - Non-empty `## Handoff to Intent` on the explore-map is required before `01 Grill`.
-- Run Skill Preparation for Explore-bound Community Skills before labor. Present extra related skills that would change What/Why as selectable choices; prepare only selected skills, then pin in `.agents/band.local/skills/manifest.yaml` (never `latest`).
+- Suggest community skills only when useful, with source, revision and the user-responsibility caution. Do not install them.
 - Explore decision grilling uses the same filter as `01 Grill` (load-bearing numbered Qs + “I’ll assume…”). See `_band/docs/adr/0016-grilling-load-bearing-and-skill-before.md`.
 - Never start Explore on a dirty worktree; if dirty, grill the human per `_band/policies/worktree.md`.
 - Kit path: `_band/policies/workflow.md#explore-and-grill-entry`. **If 00 runs for a feature**, create `work/<work-id>/explore-map.md` from the template; fill its handoff with evidence, remaining gaps, and human decisions before 01. **If evidence is already sufficient**, omit the map and record `Explore skipped: evidence sufficient for intent.` in the intent. Preserve earlier approved skip records. `/00-explore` requests investigation; it does not authorize feature implementation. Off-path does not bypass routing.

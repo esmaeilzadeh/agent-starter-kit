@@ -69,9 +69,7 @@ An already running Codex session can retain cached agent-role configuration. Ins
 Existing workstreams keep their previous configured implementor until an
 authorized Grill or explicit user change records a new policy. An old model
 record does not imply consent to the latest-accessible policy. If the current
-orchestrator cannot switch and verify its identity in-session, follow the
-manual UI handoff and wait before implementation; see [client acquisition and
-security](client-security.md).
+orchestrator uses the model already active in the session. No model switch or manual handoff is required.
 
 ## Selection basis
 
