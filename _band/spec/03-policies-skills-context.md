@@ -21,8 +21,8 @@ contain unresolved human decisions. Standalone investigation ends with its
 requested report. Goals and tradeoffs are clarified through Grill, using either
 stage or both as needed.
 
-Prepare pinned Explore Community Skills via Skill Preparation. Before decision
-grilling, offer extra skills as selectable choices; prepare only selected skills
+Use the native Explore contract. Community skills are optional suggestions. Before decision
+grilling, suggest only skills that would change the outcome, with a safety caution
 and pin them in the repo manifest. Keep investigation within its authorized scope.
 
 ---
@@ -38,7 +38,7 @@ Turn ambiguous human intent into an explicit Intent Artifact.
 Must:
 
 ```text
-before the first numbered question: offer related extra Community Skills that would change What/Why as selectable choices; prepare only selected skills and pin them in the repo manifest
+optionally suggest relevant community skills with source, known revision and caution; the user reviews and installs them independently
 ask only load-bearing questions
 expand each numbered question before resolution (alternatives, tradeoffs, failure modes — not bare A/B/C alone)
 state a short “I’ll assume…” list; “defaults OK” covers it
@@ -68,7 +68,7 @@ work/<work-id>/intent.md
 
 ### Grilling Expansion
 
-**Skill-before-grill:** Before the first numbered question, search for related Community Skills (skills.sh / find-skills / `.agents/skills`). Propose at most three, and only if a skill would change What/Why. **Ask before preparing any extra skill.** Do not auto-download. For each accepted skill: add/update `.agents/band.local/skills/manifest.yaml` with an explicit `revision` (never `latest`), then `./band prepare`. That pin stays for later work in this repo. Skip the propose step when no extra domain skill would change What/Why. Already-pinned required manifest skills still prepare as today.
+**Community skills:** Suggest only when useful. Give the purpose, canonical source and revision when known, or label it unknown. Warn that official sources and passing scans can contain harmful instructions. The user independently reviews and installs skills. Do not query a registry, fetch skills or change settings in response to a suggestion.
 
 **Frontier filter:** Number a question only if it is hard to reverse, is What/Why/non-goal, the recommendation might be wrong, or it blocks other decisions. Do not ask trivia with an obvious repo default. Do not ask facts from files, ADRs, or `CONTEXT.md`. Cap depth at destination, constraints, non-goals.
 
@@ -625,9 +625,8 @@ skills update
 
 for critical engineering methods (bump pins deliberately in the manifest instead).
 
-Kit Protocol Files (`.agents/band/stages/*.md`, policies, templates, `_band/guide/`, `_band/spec/`) are **shipped by the kit**. `_band/agents/*.md` are pointers. Community Skills are **prepared from pins**.
+Kit Protocol Files (`.agents/band/stages/*.md`, policies, templates, `_band/guide/`, `_band/spec/`) are **shipped by the kit**. `_band/agents/*.md` are pointers. Community Skills are optional and user-managed.
 
-Stock docs-voice pin: `humanizer` from `blader/humanizer` (explicit revision in the manifest; never `latest`). Apply it only to the human-facing set (root `README.md`, `_band/guide/`, `_band/docs/demo/`). Stock agent-docs pin: `writing-for-agents` from `mattpocock/skills`. Apply it to specs and other machine-first Markdown. Thin pointers: `.cursor/rules/humanizer-docs-specs.mdc`, `.cursor/rules/writing-for-agents-machine-docs.mdc`, Spec-stage contracts. ADR 0017.
 
 ---
 

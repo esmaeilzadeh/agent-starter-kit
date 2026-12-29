@@ -30,7 +30,7 @@ band_complete_commands() {
   band_complete_emit unbind "remove managed bindings; keep project settings"
   band_complete_emit update "update shared defaults from a reviewed revision"
   band_complete_emit upgrade "refresh band-owned files from the local Karband package"
-  band_complete_emit prepare "install pinned Community Skills"
+  band_complete_emit prepare "show independent Community Skill guidance"
   band_complete_emit setup "tracker/MCP wizard (repo must already be Karband-based)"
   band_complete_emit help "this help text"
   band_complete_emit completion "print bash|zsh tab-completion snippet"
@@ -129,7 +129,7 @@ band_complete_flags_for() {
       band_complete_emit --help "help"
       ;;
     upgrade)
-      band_complete_emit --prepare "also prepare the project's pinned Community Skills"
+      band_complete_emit --prepare "compatibility flag; skills are user-managed"
       band_complete_emit --help "help"
       ;;
     prepare)
