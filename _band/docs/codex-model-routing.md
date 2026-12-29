@@ -66,10 +66,7 @@ For trivial edits use a Luna/low workstream override. For complex architecture/i
 
 An already running Codex session can retain cached agent-role configuration. Inspect a spawned agent's effective model; if cached roles still use retired pins, use an explicit available model override or reload the client. Do not claim filesystem regeneration changes an already running agent.
 
-Existing workstreams keep their previous configured implementor until an
-authorized Grill or explicit user change records a new policy. An old model
-record does not imply consent to the latest-accessible policy. If the current
-orchestrator uses the model already active in the session. No model switch or manual handoff is required.
+The orchestrator uses the model already active in the session. No model switch or manual handoff is required. Configured stage models still guide delegated assignments.
 
 ## Selection basis
 

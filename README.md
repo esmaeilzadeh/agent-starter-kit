@@ -248,7 +248,7 @@ package with `sudo apt install --fix-broken ./karband_<version>_amd64.deb`.
 
 Install the newer `.deb` with APT, then run `/usr/bin/karband update` once to update the shared checkout from its bundled Git release, without network access. Future sessions in all bound projects use that installation. Restart existing sessions after an update. Updates refuse a modified or in-use shared checkout.
 
-Run `karband upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `karband upgrade --dry-run` previews the scope; `karband upgrade --prepare` also prepares pinned Community Skills. `karband unbind` removes managed bindings while retaining customizations and work records.
+Run `karband upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `karband upgrade --dry-run` previews the scope; `karband upgrade --prepare` is a compatibility flag and does not install Community Skills. `karband unbind` removes managed bindings while retaining customizations and work records.
 
 For a project installed with the older Git-based upgrader, run `/usr/bin/karband upgrade` once from the project root. This uses the packaged launcher even if an older `karband` is earlier on your `PATH`.
 
