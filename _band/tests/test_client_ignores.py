@@ -102,15 +102,15 @@ class ClientIgnoreTests(unittest.TestCase):
         self.assertEqual((self.target / '.gitignore').read_bytes(), before)
 
     def test_ignore_update_preserves_unprepared_client_manifest(self):
-        from distribution import DistributionError, prepare
+        from distribution import prepare
 
         manifest = self.target / '.agents/band.local/skills/manifest.yaml'
         manifest.parent.mkdir(parents=True)
         manifest.write_text('client manifest\n')
         update(self.target, ROOT)
         self.assertEqual(manifest.read_text(), 'client manifest\n')
-        with self.assertRaisesRegex(DistributionError, 'unsupported manifest syntax'):
-            prepare(self.target, manifest, ROOT / '_band/skills/dependency-pins.json')
+        self.assertEqual(prepare(self.target, manifest, ROOT / '_band/skills/dependency-pins.json'), 0)
+        self.assertEqual(manifest.read_text(), 'client manifest\n')
 
 
 if __name__ == '__main__':
