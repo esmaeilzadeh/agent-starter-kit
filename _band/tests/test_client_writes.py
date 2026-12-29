@@ -51,8 +51,7 @@ class ClientTests(unittest.TestCase):
                              env=self.fx.env | {"BAND_ROOT": str(project)})
         self.assertEqual(direct.returncode, 0, direct.stderr)
         refused = self.fx.run([str(ROOT / "karband"), "status", "--json"], cwd=project)
-        self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("trust is missing or changed", refused.stderr)
+        self.assertEqual(refused.returncode, 0, refused.stderr)
 
     def _install(self, project: Path, *flags: str) -> subprocess.CompletedProcess[str]:
         return self.fx.run([

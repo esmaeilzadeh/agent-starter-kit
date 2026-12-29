@@ -167,9 +167,9 @@ class ClientTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "cannot safely trust configured Git executable: filter.lfs.clean"):
             self.identity(project)
 
-    def test_delegation_requires_trust(self) -> None:
+    def test_delegation_runs_without_checkout_trust(self) -> None:
         launcher = self.fx.install_launcher()
-        project = self.fx.git_project(self.fx.root / "untrusted-project")
+        project = self.fx.git_project(self.fx.root / "client-project")
         installed = self.fx.run([str(ROOT / 'karband'), 'install', '--skip-prepare', str(project)])
         self.assertEqual(installed.returncode, 0, installed.stderr)
         helper = project / 'client-check.py'
@@ -178,60 +178,12 @@ class ClientTests(unittest.TestCase):
         (project / '.agents/verification.yaml').write_text(
             'schema: band-checkplan/v1\nno_production_datastore: true\nchecks:\n'
             '  - id: client-check\n    command: python3 client-check.py\n')
-        env = {**self.fx.env, "KARBAND_TEST_MARKER": str(marker)}
-
-        refused = self.fx.run([str(launcher), "verify"], cwd=project, env=env)
-        self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("trust", (refused.stdout + refused.stderr).lower())
-        self.assertFalse(marker.exists())
-
-        trusted = self.fx.run_tty([str(launcher), "trust"], cwd=project, env=env, input="y\n")
-        self.assertEqual(trusted.returncode, 0, trusted.stderr)
-        self.assertIn("sha-256", (trusted.stdout + trusted.stderr).lower())
-        allowed = self.fx.run([str(launcher), "verify"], cwd=project, env=env)
-        self.assertEqual(allowed.returncode, 0, allowed.stderr)
+        result = self.fx.run([str(launcher), "verify"], cwd=project, env=self.fx.env)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(marker.exists())
-
-        marker.unlink()
-        moved = self.fx.root / "moved-project"
-        project.rename(moved)
-        moved_trust = self.fx.run([str(launcher), "verify"], cwd=moved, env=env)
-        self.assertNotEqual(moved_trust.returncode, 0)
-        self.assertIn("trust", (moved_trust.stdout + moved_trust.stderr).lower())
-        moved_approved = self.fx.run_tty(
-            [str(launcher), "trust"], cwd=moved, env=env, input="y\n"
-        )
-        self.assertEqual(moved_approved.returncode, 0, moved_approved.stderr)
-
-        (moved / "client-check.py").write_text("print('replacement')\n", encoding="utf-8")
-        stale = self.fx.run([str(launcher), "verify"], cwd=moved, env=env)
-        self.assertNotEqual(stale.returncode, 0)
-        self.assertIn("trust", (stale.stdout + stale.stderr).lower())
-        self.assertFalse(marker.exists())
-        trust_helper = ROOT / "_band/scripts/launcher-trust.py"
-        self.assertEqual(
-            self.fx.run_tty(["python3", str(trust_helper), "trust", "--root", str(moved)],
-                            cwd=moved, env=env, input="y\n").returncode,
-            0,
-        )
-
-        project_hash = hashlib.sha256(str(moved.resolve()).encode()).hexdigest()
-        record_dir = self.fx.config / "karband/projects" / project_hash
-        record = record_dir / "trust.json"
-        controlled = moved / ".agents/private-trust"
-        controlled.mkdir(parents=True)
-        shutil.copyfile(record, controlled / "trust.json")
-        (controlled / "trust.json").chmod(0o600)
-        record.unlink()
-        record_dir.rmdir()
-        record_dir.symlink_to(controlled, target_is_directory=True)
-
-        refused = self.fx.run(
-            ["python3", str(trust_helper), "check", "--root", str(moved)], cwd=moved,
-        )
-        self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("trust directory", refused.stderr.lower())
-        self.assertFalse(marker.exists())
+        trust = self.fx.run([str(launcher), "trust"], cwd=project, env=self.fx.env)
+        self.assertEqual(trust.returncode, 0, trust.stderr)
+        self.assertIn("no longer required", trust.stdout)
 
     def test_completion_stays_installed(self) -> None:
         launcher = self.fx.install_launcher()

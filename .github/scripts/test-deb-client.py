@@ -77,7 +77,7 @@ def ask(root, *args, **kwargs):
 
 def trust(root):
     run(root, 'script', '-qec', './band trust', '/dev/null',
-        input='y\n', contains='checkout trust recorded')
+        input='y\n', contains='checkout trust is no longer required')
 
 
 root = client('commands client')
@@ -99,7 +99,7 @@ ask(root, 'session', contains='Karband session instructions')
 ask(root, 'stage', '01-grill', contains='One model decision')
 ask(root, 'start-work', '--help', contains='Usage: karband start-work')
 expect(git(root, 'branch', '--show-current') == 'develop', 'start-work help switched branches')
-ask(root, 'check-clean', status=None, contains='trust is missing or changed')
+ask(root, 'check-clean', status=None, contains='uncommitted')
 ask(root, 'completion', 'bash', contains='complete')
 ask(root, 'completion', 'zsh', contains='compdef')
 run(root, 'karband', 'completion-install', contains='user completion installed')
@@ -115,7 +115,7 @@ for _ in range(2):
     run(root, sys.executable, '-m', 'py_compile', str(module))
     ask(root, 'check-clean', contains='clean')
 module.write_text('VALUE = 2\n')
-ask(root, 'check-clean', status=1, contains='trust is missing or changed')
+ask(root, 'check-clean', status=1, contains='uncommitted')
 module.write_text('VALUE = 1\n')
 ask(root, 'check-clean', contains='clean')
 command_help = ask(root, contains='Commands:')
@@ -210,7 +210,7 @@ expect(generated.get('model_reasoning_effort') == 'low', 'sync did not project t
 ask(root, 'status', '--work-id', work, '--json', contains=work)
 agent_bytes = agent.read_bytes()
 agent.write_bytes(agent_bytes + b'\n')
-ask(root, 'status', status=1, contains='trust is missing or changed')
+ask(root, 'status', '--work-id', work, '--json', contains=work)
 agent.write_bytes(agent_bytes)
 ask(root, 'status', '--work-id', work, '--json', contains=work)
 ask(root, 'prepare', SKIP_INSTALL='1', contains='Community skills are user-managed')
