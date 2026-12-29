@@ -1,5 +1,5 @@
 # Agent checkpoint
-updated: 2026-12-29T20:27:08+00:00
+updated: 2026-12-29T20:49:02+00:00
 work-id: skill-supply-chain-hardening
 actor: coordinator
 status: waiting
@@ -22,3 +22,7 @@ The named gate still lacks a candidate-bound independent review. The active Engi
 Reproduced the admission blocker at `f36f2e99` in a disposable detached clone. Baseline `./band model validate` passed. A guarded `./band model edit` with an unchanged `ssc-t01-scenario.case` was refused with `EM002_COMMAND`. A separate guarded batch retired that Scenario and staged the ACS test plan. It was refused with `EM001_FLOW_CASE` on the retired Scenario because its source plan digest no longer matched. Both failed edits preserved the model and plan bytes. Exact diagnostics are in `/tmp/karband-admission-probe.B5KXhC7j/`.
 
 The documented migration applies to v1-to-v2, and this model is already v2. A separate Karband tooling change would need to preserve the retired Scenario's exact historical plan binding while admitting the replacement plan and its active bindings. A successor workstream would require explicit authorization to carry over the approved intent and existing evidence. Neither route has been selected. The original accepted-tests ref, TaskGraph and intent approval remain in place.
+
+## Transition and release direction
+
+On 2026-12-30 the user directed “do these and finish the work and release.” The guarded transition is the current path, with a successor available if the transition cannot safely preserve the existing workstream. The separate `agent/guarded-plan-transition` branch has the prepared transition intent and inherited project model plan at `0da8c273`. The intent confirmation for that feature is pending. Continue the advisory workstream through its named verification and acceptance after the transition, and publish through the README's annotated release procedure after the release is verified. Preserve the already approved advisory-skills intent and its confirmation.
