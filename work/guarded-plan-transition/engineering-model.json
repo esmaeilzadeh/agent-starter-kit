@@ -1,14 +1,116 @@
 {
-  "schema": "band-engineering-model/v2",
-  "work_id": "guarded-plan-transition",
-  "revision": 1,
-  "nodes": [
+  "edges": [
     {
-      "id": "purpose",
-      "type": "intent",
-      "title": "guarded plan transition",
-      "lifecycle": "draft"
+      "source": "pt-001",
+      "target": "pt-001-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "pt-002",
+      "target": "pt-002-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "pt-003",
+      "target": "pt-003-scenario",
+      "type": "contains"
+    },
+    {
+      "source": "pt-004",
+      "target": "pt-004-scenario",
+      "type": "contains"
     }
   ],
-  "edges": []
+  "nodes": [
+    {
+      "description": "Keep a workstream and its historical cases intact across a guarded replacement of its unstarted execution plan.",
+      "id": "purpose",
+      "lifecycle": "active",
+      "title": "Replace a reviewed v2 plan while preserving history",
+      "type": "intent"
+    },
+    {
+      "id": "pt-001",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-001",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "Replacement active Scenarios and Tests resolve to the new canonical plan",
+      "type": "requirement"
+    },
+    {
+      "id": "pt-001-scenario",
+      "lifecycle": "draft",
+      "reference": {
+        "id": "PT-001",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A valid v2 model and a superseding specification and test plan",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-002",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-002",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "The operation refuses the requested change",
+      "type": "requirement"
+    },
+    {
+      "id": "pt-002-scenario",
+      "lifecycle": "draft",
+      "reference": {
+        "id": "PT-002",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A stale snapshot or replacement with invalid live bindings",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-003",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-003",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "The current accepted-tests authority and reconciled pending task state identify the replacement",
+      "type": "requirement"
+    },
+    {
+      "id": "pt-003-scenario",
+      "lifecycle": "draft",
+      "reference": {
+        "id": "PT-003",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A reviewed replacement graph and an exact retained checkpoint of entirely unstarted tasks",
+      "type": "scenario"
+    },
+    {
+      "id": "pt-004",
+      "lifecycle": "active",
+      "reference": {
+        "id": "PT-004",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "The command refuses adoption before granting replacement authority",
+      "type": "requirement"
+    },
+    {
+      "id": "pt-004-scenario",
+      "lifecycle": "draft",
+      "reference": {
+        "id": "PT-004",
+        "path": "specs/current/guarded-plan-transition.json"
+      },
+      "title": "A stale or unreviewed replacement, or a prior graph with a live or previously attempted task",
+      "type": "scenario"
+    }
+  ],
+  "revision": 2,
+  "schema": "band-engineering-model/v2",
+  "work_id": "guarded-plan-transition"
 }
