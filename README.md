@@ -234,8 +234,7 @@ Run the following in each clone or worktree of your app.
 ```bash
 cd /path/to/your/app
 karband
-# Confirm the install, then establish trust in your terminal:
-karband trust
+# Confirm the install and rerun your command.
 ```
 
 `karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/band/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked kit files](_band/docs/client-security.md#remove-previously-tracked-band-files)
@@ -251,7 +250,7 @@ Install the newer `.deb` with APT, then run `/usr/bin/karband update` once to up
 
 Run `karband upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `karband upgrade --dry-run` previews the scope; `karband upgrade --prepare` also prepares pinned Community Skills. `karband unbind` removes managed bindings while retaining customizations and work records.
 
-For a project installed with the older Git-based upgrader, run `/usr/bin/karband upgrade` once from the project root. This uses the packaged launcher even if an older `karband` is earlier on your `PATH`. Run `karband trust` again if the launcher reports a changed project identity.
+For a project installed with the older Git-based upgrader, run `/usr/bin/karband upgrade` once from the project root. This uses the packaged launcher even if an older `karband` is earlier on your `PATH`.
 
 <details>
 <summary>Install on other platforms from a reviewed Git release</summary>

@@ -196,8 +196,6 @@ def main() -> int:
         return 0
     if os.environ.get('KARBAND_TRANSACTION_ACTIVE') != '1':
         cmd = [sys.executable, str(RUNTIME / '_band/scripts/write-transaction.py'), 'run', '--root', str(root)]
-        if args.action == 'sync':
-            cmd.append('--refresh-sync-trust')
         scopes = ('.band/binding.json', *INSTRUCTION_FILES, '.agents/band.local') if (
             (root / 'karband').is_file() and (root / '_band/OWNED-PATHS.md').is_file()) else SCOPES
         for path in scopes:

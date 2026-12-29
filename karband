@@ -448,7 +448,7 @@ karband_usage() {
 karband — installed launcher for the Karband
 
 Usage:
-  karband trust                 trust this checkout's executable identity
+  karband trust                 compatibility command
   karband upgrade [--prepare]   refresh bindings; --prepare is a compatibility flag
   karband session               load shared workflow and project customizations
   karband stage <name>          load a shared stage and project customization
@@ -532,8 +532,8 @@ fi
 
 if [[ "$cmd" == "trust" ]]; then
   [[ "$band_repo" -eq 1 ]] || { echo "karband: run trust from a Karband-enabled Git checkout" >&2; exit 1; }
-  karband_project_trust trust
-  exit $?
+  echo "karband: checkout trust is no longer required"
+  exit 0
 fi
 
 if [[ "$cmd" == "completion-install" ]]; then
@@ -572,9 +572,6 @@ if [[ "$band_repo" -eq 1 ]]; then
     if [[ "$cmd" != session && "$cmd" != stage ]]; then
       python3 -c 'import sys; from pathlib import Path; from shared_runtime import binding; binding(Path(sys.argv[1]))' "$git_root"
     fi
-    if [[ "$cmd" != "session" && "$cmd" != "stage" && "$cmd" != "access-check" ]]; then
-      karband_project_trust check || exit $?
-    fi
     export BAND_ROOT="$git_root" BAND_RUNTIME="$KARBAND_DIR"
     cd "$git_root"
     exec "$KARBAND_DIR/band" "$@"
@@ -599,5 +596,5 @@ if [[ ! -f "$git_root/.band/binding.json" ]]; then
   exit 1
 fi
 
-echo "karband: kit added; run karband trust in a terminal before using project commands." >&2
+echo "karband: kit added; rerun your command." >&2
 exit 2
