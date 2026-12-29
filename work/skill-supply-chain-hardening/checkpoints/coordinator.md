@@ -1,5 +1,5 @@
 # Agent checkpoint
-updated: 2026-12-29T19:14:27+00:00
+updated: 2026-12-29T19:18:17+00:00
 work-id: skill-supply-chain-hardening
 actor: coordinator
 status: running
@@ -24,3 +24,7 @@ Continue monitoring the final CheckPlan through its result. If it completes, rec
 ## Recovery fixture recheck
 
 The detached clone included release tags but initially lacked the local `refs/band/accepted-tests/continuation-recovery` reference required by one recovery fixture. The aggregate log records that setup error and the run is continuing through the remaining checks. Fetched the existing `refs/band/accepted-tests/*` and `refs/band/accepted-tests-history/*` refs from the source repository into the disposable clone only. The source workstream authority was untouched. Re-executing the affected case and the complete recovery shell check at the same candidate, with logs `recovery-fixture-recheck.log` and `recovery-suite-recheck.log` under `/tmp/karband-full-checkplan.HSRQQ0A4`. Read both outcomes and the aggregate receipt before choosing additional verification. Preserve the original setup failure in reporting.
+
+## Results retained in the worktree
+
+The affected recovery case passed by itself with the restored ref. The complete recovery suite recheck and the original CheckPlan are continuing. A detached local collector copies the current logs, recovery summary, and exact candidate receipt into `work/skill-supply-chain-hardening/traceability/static-runs/verification-continuation-34d9fa8d/`. Read `status.json` there first when resuming. It updates every ten seconds until both checks have a result or are observed to have exited without one. These local outputs are ignored by Git. The CheckPlan receipt remains separate from named workstream acceptance.
