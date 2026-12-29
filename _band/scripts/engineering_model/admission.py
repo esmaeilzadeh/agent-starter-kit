@@ -195,6 +195,21 @@ def load_published(root, work_id):
     return _load_generation(state, work_id, pointer["generation"])
 
 
+def guarded_predecessor(root, work_id):
+    """Return the verified preimage of the selected guarded edit."""
+    state = _state_directory(root, work_id)
+    pointer = _pointer(state)
+    if pointer is None or 'publication' not in pointer:
+        return None
+    event = _publication(state, pointer['publication'])
+    if event['kind'] != 'guarded-edit' or event['previous_publication'] is None:
+        return None
+    prior = _publication(state, event['previous_publication'])
+    if prior['result_digest'] != event['base_digest']:
+        return None
+    return _load_generation(state, work_id, event['base_digest'])
+
+
 def _load_generation(state, work_id, digest):
     generation = state / "generations" / digest
     manifest = json.loads((generation / "manifest.json").read_bytes())

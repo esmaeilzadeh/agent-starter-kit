@@ -118,13 +118,19 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence,*,replace_u
 
 
 def _publish_unstarted_replacement(root, work_id, contracts, pin, ref, current, commit):
+    from engineering_model.admission import guarded_predecessor
+    from engineering_model.flows import archived_paths
     from inner_loop.checkpoint import CheckpointError, publish, read_checkpoint, restore_cache
+    from inner_loop.graph import validate_graph
     from inner_loop.state import ProtocolViolation, pending_task, require_unstarted_checkpoint
 
     root = Path(root)
     review = pin['plan_review']
     if review.get('graph_digest') != pin['graph_digest']:
         raise Invalid('replacement review must bind the exact graph digest')
+    graph_status = validate_graph(contracts['graph'])
+    if graph_status != 'ok':
+        raise Invalid(f'invalid replacement TaskGraph: {graph_status}')
     previous = review.get('previous_authority')
     checkpoint_sha = review.get('previous_checkpoint')
     if any(not isinstance(sha, str) or len(sha) != 40 or any(c not in '0123456789abcdef' for c in sha)
@@ -158,7 +164,13 @@ def _publish_unstarted_replacement(root, work_id, contracts, pin, ref, current, 
         old = load_accepted(root, work_id, 'HEAD')
         old_tasks = [task['id'] for task in old['graph']['tasks']]
         require_unstarted_checkpoint(root, work_id, old_tasks)
-        from engineering_model.flows import archived_paths
+        predecessor = guarded_predecessor(root, work_id)
+        spec_path, plan_path, graph_path = contract_paths(work_id)
+        if (predecessor is None or predecessor.files.get(graph_path) is None
+                or digest(parse_yaml(predecessor.files[graph_path].decode())) != old['pin']['graph_digest']
+                or digest(predecessor.documents.get(spec_path)) != old['pin']['spec_digest']
+                or digest(predecessor.documents.get(plan_path)) != old['pin']['plan_digest']):
+            raise Invalid('replacement requires the guarded edit of the exact accepted predecessor')
         archive = archived_paths(work_id, old['pin']['plan_digest'])
         if any(digest(json_at(root, sha, path)) != old['pin'][key + '_digest']
                for key, path in zip(('spec', 'plan'), archive)):

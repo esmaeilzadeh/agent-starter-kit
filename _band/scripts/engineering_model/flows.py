@@ -90,6 +90,7 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
         errors.append(item)
 
     selected = {}
+    selected_plans = {}
     for node_id, node in sorted(nodes.items()):
         if node.get("type") != "scenario":
             continue
@@ -126,6 +127,7 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
             error("EM001_FLOW_CASE", path, "selected canonical case is missing or ambiguous", node_id)
             continue
         selected[node_id] = (case["work_id"], case["plan_digest"], case["case_id"])
+        selected_plans[node_id] = plan
         _validate_mappings(plan, plan_path, case["work_id"], actual_digest, root,
                            reference_bytes, error, node_id)
 
@@ -167,9 +169,7 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
             continue
         if (test_work, test_digest, test_case_id) == selected[scenario_id]:
             continue
-        selected_work = selected[scenario_id][0]
-        plan_path = f"work/{selected_work}/test-plan.json"
-        plan = _source(plan_path, root, reference_bytes)
+        plan = selected_plans[scenario_id]
         allowed = False
         if isinstance(plan, dict):
             for mapping in plan.get("flow_mappings", []) if isinstance(plan.get("flow_mappings"), list) else []:

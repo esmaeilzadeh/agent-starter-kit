@@ -168,7 +168,8 @@ Supply every association field, using an empty list for no exclusions.
 
 ## Replace an unstarted v2 plan
 
-Use `./band model edit --replace-plan` with the displayed snapshot digest and
+Admit the validated predecessor with `./band model admit`. Use
+`./band model edit --replace-plan` with that snapshot digest and
 one batch containing the replacement canonical spec JSON and Markdown, test
 plan JSON, and TaskGraph YAML. The semantic commands retire superseded local
 requirements, Scenarios, Tests, and Tasks and add the new live definitions.

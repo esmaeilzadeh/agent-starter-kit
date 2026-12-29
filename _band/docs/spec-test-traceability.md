@@ -43,7 +43,8 @@ commit them on the coordinator branch and independently review the complete
 replacement. In addition to the spec and plan digests, the review names the
 `graph_digest`, `previous_authority` accepted-tests commit, and
 `previous_checkpoint` commit. Use `traceability accept-plan --replace-unstarted`
-with the ordinary review arguments at the exact reviewed `HEAD`.
+with the ordinary review arguments at the exact reviewed `HEAD`. Those documents
+must still match the guarded publication of the accepted predecessor.
 
 The coordinator verifies the retained graph is unstarted, keeps the predecessor
 authority and checkpoint reachable, and publishes the new authority and pending

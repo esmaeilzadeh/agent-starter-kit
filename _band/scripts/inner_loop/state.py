@@ -361,6 +361,20 @@ def cas_apply(root: Path, work_id: str, observed_revision: int, mutator) -> dict
     return doc
 
 
+def _require_reviewed_replacement(root: Path, work_id: str) -> None:
+    if not (root / "work" / work_id / "plan-history").is_dir():
+        return
+    from verification.traceability.contracts import Invalid
+    from verification.traceability.evidence import load_accepted, source_changes
+
+    try:
+        load_accepted(root, work_id, "HEAD", "HEAD")
+        if source_changes(root, work_id):
+            raise Invalid("replacement source has uncommitted changes")
+    except Invalid as exc:
+        raise ProtocolViolation(f"dispatch requires the committed reviewed replacement: {exc}") from exc
+
+
 def spawn_writer(root: Path, work_id: str, task_id: str) -> dict:
     with state_transaction(root, work_id) as doc:
         running = [tid for tid, t in doc["tasks"].items() if t.get("status") == "running"]
@@ -369,6 +383,7 @@ def spawn_writer(root: Path, work_id: str, task_id: str) -> dict:
         task = doc["tasks"][task_id]
         if task["status"] not in ("pending", "ready"):
             raise ProtocolViolation(f"cannot start {task_id}: {task['status']}")
+        _require_reviewed_replacement(root, work_id)
         from inner_loop.attempts import new_attempt
         from inner_loop.local_verifier import pin_for_task
         pin_for_task(root, doc["coordinator_sha"])

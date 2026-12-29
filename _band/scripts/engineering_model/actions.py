@@ -384,6 +384,9 @@ def _archive_retired_plan(root, snapshot, model, changes):
     work_id = snapshot.work_id
     if not schema_matches(model.get("schema"), SCHEMA_V2):
         raise Refused("EM021_PLAN_REPLACEMENT", "plan replacement requires a v2 Engineering Model")
+    published = load_published(root, work_id)
+    if published is None or published.identity != snapshot.identity:
+        raise Refused("EM021_PLAN_REPLACEMENT", "admit the exact predecessor model before replacing its plan")
     spec_path, plan_path, graph_path = contract_paths(work_id)
     markdown_path = f"specs/current/{work_id}.md"
     old = load_accepted(root, work_id, "HEAD")
