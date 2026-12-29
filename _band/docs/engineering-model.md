@@ -166,6 +166,23 @@ model and `subject_snapshot_digest` to the subject owner's captured digest;
 `execution_owner` is either `null` or an existing qualified Task execution alias.
 Supply every association field, using an empty list for no exclusions.
 
+## Replace an unstarted v2 plan
+
+Use `./band model edit --replace-plan` with the displayed snapshot digest and
+one batch containing the replacement canonical spec JSON and Markdown, test
+plan JSON, and TaskGraph YAML. The semantic commands retire superseded local
+requirements, Scenarios, Tests, and Tasks and add the new live definitions.
+Provide distinct product IDs where the definitions change. The editor checks the
+accepted predecessor and exact retained unstarted state, preserves the old
+contract in `work/<id>/plan-history/<plan-digest>/`, and validates both the old
+case bindings and the new live bindings. Retired definitions retain their
+original case and reference fields. A stale or invalid batch leaves the working
+documents and admitted generation intact.
+
+Commit the validated documents and continue through the reviewed coordinator
+operation in [Spec-to-test completion](spec-test-traceability.md#replace-an-unstarted-plan).
+Document staging alone leaves the predecessor execution authority in effect.
+
 ## Cooperating workflow actions
 
 `./band model admit --work-id <id> --action <label> -- <program> <args...>`

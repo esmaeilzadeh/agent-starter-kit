@@ -7,6 +7,7 @@ Conflicting external writes are preserved and block admission.
 from .schema_ids import schema_matches
 import base64
 import ctypes
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -310,7 +311,8 @@ def _result(base, candidate, diagnostics, steps):
             "snapshot": candidate.identity if candidate is not None else None}
 
 
-def edit(root, work_id, expected, proposal, *, selected_task_id=None, selected_execution=None):
+def edit(root, work_id, expected, proposal, *, selected_task_id=None, selected_execution=None,
+         replace_plan=False):
     """Guard a semantic batch plus coordinated canonical document changes.
 
     A callable proposal loader is opened only after pre-validation, so even
@@ -327,6 +329,10 @@ def edit(root, work_id, expected, proposal, *, selected_task_id=None, selected_e
         if not isinstance(files, dict) or (not files and not commands):
             raise Refused("EM002_ACTION", "batch must contain semantic commands or document changes")
         allowed = {f"specs/current/{work_id}.json", f"specs/current/{work_id}.md", f"work/{work_id}/test-plan.json"}
+        if replace_plan:
+            allowed.add(f"work/{work_id}/inner-loop/tasks.yaml")
+            if set(files) != allowed or any(not isinstance(raw, str) for raw in files.values()):
+                raise Refused("EM021_PLAN_REPLACEMENT", "provide the complete replacement spec, plan, and TaskGraph")
         if not set(files) <= allowed:
             raise Refused("EM002_ACTION", "file changes must target the selected workstream's canonical documents")
         changes = {}
@@ -342,10 +348,81 @@ def edit(root, work_id, expected, proposal, *, selected_task_id=None, selected_e
         if not result["valid"]:
             diagnostic = result["diagnostics"][0]
             raise Refused(diagnostic["code"], diagnostic["message"], diagnostic["path"])
+        if replace_plan:
+            _archive_retired_plan(Path(root), snapshot, result["model"], changes)
         changes[snapshot.model_path] = json.dumps(result["model"], ensure_ascii=False, sort_keys=True, indent=2).encode() + b"\n"
         return changes
-    return run_action(root, work_id, expected, action, selected_task_id=selected_task_id,
-                      selected_execution=selected_execution)
+    lock = nullcontext()
+    if replace_plan:
+        from inner_loop.state import state_lock
+        from .validation import SLUG
+
+        if not isinstance(work_id, str) or not SLUG.fullmatch(work_id):
+            return _result(None, None, [Refused("EM007_WORK_ID", "invalid workstream ID").diagnostic], [])
+        lock = state_lock(Path(root), work_id)
+    try:
+        with lock:
+            return run_action(root, work_id, expected, action, selected_task_id=selected_task_id,
+                              selected_execution=selected_execution)
+    except (OSError, RuntimeError) as exc:
+        if not replace_plan:
+            raise
+        return _result(None, None, [Refused("EM021_PLAN_REPLACEMENT", str(exc)).diagnostic], [])
+
+
+def _archive_retired_plan(root, snapshot, model, changes):
+    from inner_loop.graph import validate_graph
+    from inner_loop.state import require_unstarted_checkpoint
+    from inner_loop.yaml_lite import parse_yaml
+    from verification.traceability.contracts import digest
+    from verification.traceability.coverage import validate_plan
+    from verification.traceability.evidence import contract_paths, load_accepted
+    from .flows import archived_paths
+    from .snapshot import decode
+    from .validation import SCHEMA_V2
+
+    work_id = snapshot.work_id
+    if not schema_matches(model.get("schema"), SCHEMA_V2):
+        raise Refused("EM021_PLAN_REPLACEMENT", "plan replacement requires a v2 Engineering Model")
+    spec_path, plan_path, graph_path = contract_paths(work_id)
+    markdown_path = f"specs/current/{work_id}.md"
+    old = load_accepted(root, work_id, "HEAD")
+    new_graph = parse_yaml(changes[graph_path].decode())
+    new_plan, new_spec = decode(changes[plan_path]), decode(changes[spec_path])
+    violations = validate_plan(new_spec, new_plan, new_graph)
+    graph_status = validate_graph(new_graph)
+    if violations or graph_status != "ok":
+        raise Refused("EM021_PLAN_REPLACEMENT", f"invalid replacement plan or TaskGraph: {graph_status}, {violations}")
+    graph = parse_yaml(snapshot.files[graph_path].decode())
+    if (any(digest(snapshot.documents.get(path)) != old["pin"][key + "_digest"]
+            for key, path in (("plan", plan_path), ("spec", spec_path)))
+            or digest(graph) != old["pin"]["graph_digest"]):
+        raise Refused("EM021_PLAN_REPLACEMENT", "working contracts must match the current accepted plan")
+    require_unstarted_checkpoint(root, work_id, (task["id"] for task in graph["tasks"]))
+    old_digest = old["pin"]["plan_digest"]
+    archive_spec, archive_plan = archived_paths(work_id, old_digest)
+    archive_markdown = str(Path(archive_spec).with_suffix(".md"))
+    for path, original in ((archive_spec, spec_path), (archive_plan, plan_path),
+                           (archive_markdown, markdown_path)):
+        raw = snapshot.files.get(original)
+        status, existing = read_input(root, path)
+        if raw is None or (status, existing) not in {("missing", None), ("present", raw)}:
+            raise Refused("EM021_PLAN_REPLACEMENT", "historical contract conflicts or is unavailable", path)
+        changes[path] = raw
+    after = {node["id"]: node for node in model["nodes"]}
+    new_task_ids = {task["id"] for task in new_graph["tasks"]}
+    for before in snapshot.document["nodes"]:
+        selected = after[before["id"]]
+        execution = execution_identity(before)
+        if (execution and execution[0] == work_id and execution[1] not in new_task_ids
+                and selected != dict(before, lifecycle="retired")):
+            raise Refused("EM021_PLAN_REPLACEMENT", "preserve and retire the superseded Task definition", before["id"])
+        ref = before.get("reference") or {}
+        if (before.get("retired_plan") is None and before["type"] in {"requirement", "scenario", "test"}
+                and ref.get("path") in {spec_path, plan_path}):
+            if selected != dict(before, lifecycle="retired"):
+                raise Refused("EM021_PLAN_REPLACEMENT", "preserve and retire the prior local definition", before["id"])
+            selected["retired_plan"] = old_digest
 
 
 def associate_subject(root, work_id, expected, *, subject, contribution, exclusions,

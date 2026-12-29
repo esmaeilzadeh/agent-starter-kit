@@ -70,7 +70,7 @@ def contracts_at(root,work_id,sha):
     return {'spec':spec,'plan':plan,'graph':graph}
 
 
-def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
+def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence,*,replace_unstarted=False):
     if not text(reviewer) or not text(recorded_by) or reviewer==recorded_by:raise Invalid('independent reviewer and coordinator required')
     sha=git(root,'rev-parse','--verify',revision+'^{commit}')
     contracts=contracts_at(root,work_id,sha)
@@ -88,14 +88,6 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
     # cannot advance this ref; only an explicit reviewed accept-plan operation can.
     ref=f'refs/band/accepted-tests/{work_id}'
     previous=subprocess.run(['git','rev-parse','--verify',ref],cwd=root,capture_output=True,text=True).stdout.strip()
-    if previous:
-        history_ref=f'refs/band/accepted-tests-history/{work_id}/{previous}'
-        existing=subprocess.run(['git','rev-parse','--verify',history_ref],cwd=root,
-                                capture_output=True,text=True)
-        if existing.returncode:
-            git(root,'update-ref',history_ref,previous,'0'*40)
-        elif existing.stdout.strip()!=previous:
-            raise Invalid('retained accepted authority reference conflicts with its identity')
     def object_command(args,data):
         proc=subprocess.run(['git',*args],input=data,cwd=root,capture_output=True)
         if proc.returncode:raise Invalid(proc.stderr.decode())
@@ -103,9 +95,90 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
     blob=object_command(['hash-object','-w','--stdin'],json.dumps(doc,sort_keys=True).encode())
     tree=object_command(['mktree'],f'100644 blob {blob}\taccepted.json\n'.encode())
     commit=object_command(['commit-tree',tree,'-p',sha],b'Coordinator accepted reviewed test obligations\n')
-    git(root,'update-ref',ref,commit,previous or '0'*40)
+    if replace_unstarted:
+        _publish_unstarted_replacement(root, work_id, contracts, doc, ref, previous, commit)
+    else:
+        if previous:
+            old_plan = json_at(root, previous, 'accepted.json').get('plan_digest')
+            if old_plan != doc['plan_digest'] and (Path(root) / 'work' / work_id / 'plan-history').is_dir():
+                from engineering_model.flows import archived_paths
+                archive = archived_paths(work_id, old_plan)
+                if archive and (Path(root) / archive[1]).is_file():
+                    raise Invalid('staged plan replacement requires --replace-unstarted')
+            history_ref=f'refs/band/accepted-tests-history/{work_id}/{previous}'
+            existing=subprocess.run(['git','rev-parse','--verify',history_ref],cwd=root,
+                                    capture_output=True,text=True)
+            if existing.returncode:
+                git(root,'update-ref',history_ref,previous,'0'*40)
+            elif existing.stdout.strip()!=previous:
+                raise Invalid('retained accepted authority reference conflicts with its identity')
+        git(root,'update-ref',ref,commit,previous or '0'*40)
     path=Path(root)/'work'/work_id/'traceability-accepted.json';write_json(path,doc)
     return doc
+
+
+def _publish_unstarted_replacement(root, work_id, contracts, pin, ref, current, commit):
+    from inner_loop.checkpoint import CheckpointError, publish, read_checkpoint, restore_cache
+    from inner_loop.state import ProtocolViolation, pending_task, require_unstarted_checkpoint
+
+    root = Path(root)
+    review = pin['plan_review']
+    if review.get('graph_digest') != pin['graph_digest']:
+        raise Invalid('replacement review must bind the exact graph digest')
+    previous = review.get('previous_authority')
+    checkpoint_sha = review.get('previous_checkpoint')
+    if any(not isinstance(sha, str) or len(sha) != 40 or any(c not in '0123456789abcdef' for c in sha)
+           for sha in (previous, checkpoint_sha)):
+        raise Invalid('replacement review must identify the previous authority and checkpoint')
+    sha = pin['contract_sha']
+    branch = f'agent/{work_id}'
+    if (git(root, 'rev-parse', 'HEAD') != sha or git(root, 'symbolic-ref', '--short', 'HEAD') != branch
+            or source_changes(root, work_id)):
+        raise Invalid('replacement requires a clean coordinator branch at the reviewed revision')
+    tasks = {task['id']: pending_task() for task in contracts['graph']['tasks']}
+    try:
+        checkpoint = read_checkpoint(root, work_id)
+        if checkpoint is None:
+            raise Invalid('replacement requires an existing retained checkpoint')
+        if current != previous:
+            # The ref transaction may be durable while the runtime cache and
+            # tracked acceptance snapshot still reflect its predecessor.
+            metadata = json_at(root, checkpoint[0], 'checkpoint.json')
+            if (json_at(root, current, 'accepted.json') != pin or metadata.get('previous_checkpoint') != checkpoint_sha
+                    or checkpoint[1].get('coordinator_sha') != sha or checkpoint[1].get('tasks') != tasks
+                    or git(root, 'rev-parse', f'refs/band/accepted-tests-history/{work_id}/{previous}') != previous):
+                raise Invalid('reviewed predecessor authority does not match current publication')
+            state_path = root/'work'/work_id/'inner-loop/state.json'
+            cached = load(state_path) if state_path.exists() else None
+            if restore_cache(root, work_id, cached) != checkpoint[1]:
+                raise Invalid('replacement cache does not match its retained checkpoint')
+            return
+        if checkpoint[0] != checkpoint_sha:
+            raise Invalid('reviewed predecessor checkpoint changed')
+        old = load_accepted(root, work_id, 'HEAD')
+        old_tasks = [task['id'] for task in old['graph']['tasks']]
+        require_unstarted_checkpoint(root, work_id, old_tasks)
+        from engineering_model.flows import archived_paths
+        archive = archived_paths(work_id, old['pin']['plan_digest'])
+        if any(digest(json_at(root, sha, path)) != old['pin'][key + '_digest']
+               for key, path in zip(('spec', 'plan'), archive)):
+            raise Invalid('replacement must preserve the exact prior specification and plan')
+        next_state = dict(checkpoint[1], tasks=tasks, coordinator_sha=sha,
+                          revision=checkpoint[1]['revision'] + 1)
+        history = f'refs/band/accepted-tests-history/{work_id}/{previous}'
+        exists = subprocess.run(['git', 'rev-parse', '--verify', history], cwd=root, capture_output=True, text=True)
+        history_command = f'create {history} {previous}'
+        if exists.returncode == 0:
+            if exists.stdout.strip() != previous:
+                raise Invalid('retained accepted authority reference conflicts with its identity')
+            history_command = f'verify {history} {previous}'
+        publish(root, work_id, next_state, expected_head=sha, expected_branch=branch,
+                expected_checkpoint=checkpoint_sha, accepted_contract=sha,
+                ref_updates=(f'update {ref} {commit} {previous}', history_command))
+        if restore_cache(root, work_id, checkpoint[1]) != next_state:
+            raise Invalid('replacement cache does not match its retained checkpoint')
+    except (CheckpointError, ProtocolViolation) as exc:
+        raise Invalid(str(exc)) from exc
 
 
 def load_accepted(root,work_id,anchor_sha,candidate_sha=None):
@@ -720,7 +793,7 @@ def source_changes(root,work_id):
                   and not n.startswith((prefix+'evidence/',prefix+'results/',prefix+'.state-')))
 
 
-def accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
+def accept_plan(root,work_id,revision,reviewer,recorded_by,evidence,*,replace_unstarted=False):
     import fcntl,os
     if not slug(work_id):raise Invalid('invalid work_id')
     if os.environ.get('BAND_INNER_LOOP_ROLE')=='worker':raise Invalid('coordinator operation cannot be performed by worker')
@@ -730,4 +803,5 @@ def accept_plan(root,work_id,revision,reviewer,recorded_by,evidence):
         path=directory/'state.json'
         if path.exists() and any(t.get('status')=='running' for t in load(path).get('tasks',{}).values()):
             raise Invalid('cannot amend accepted obligations while a task is running')
-        return _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence)
+        return _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence,
+                            replace_unstarted=replace_unstarted)

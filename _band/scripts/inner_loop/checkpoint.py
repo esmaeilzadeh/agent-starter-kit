@@ -234,7 +234,9 @@ def _is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
 
 
 def publish(root: Path, work_id: str, state: dict, *,
-            expected_head: str | None = None, expected_branch: str | None = None) -> str:
+            expected_head: str | None = None, expected_branch: str | None = None,
+            expected_checkpoint: str | None = None, accepted_contract: str | None = None,
+            ref_updates: tuple[str, ...] = ()) -> str:
     """Publish a complete snapshot using the ref as the transaction commit point.
 
     Caller must hold the work state's lock. The ref compare-and-swap happens
@@ -245,6 +247,10 @@ def publish(root: Path, work_id: str, state: dict, *,
         raise CheckpointError("checkpointing requires a Git worktree or repository")
     ref = _ref(work_id)
     previous = _resolve_ref(root, work_id)
+    if expected_checkpoint is not None and previous != expected_checkpoint:
+        raise CheckpointError("retained checkpoint changed before publication")
+    if ref_updates and expected_head is None:
+        raise CheckpointError("combined publication requires an exact source revision")
     runtime = _runtime_files(root, work_id)
     state_bytes, integrity_authority, integrity_generation = _compact_state(root, work_id, state)
     runtime[f"work/{work_id}/inner-loop/state.json"] = state_bytes
@@ -269,7 +275,7 @@ def publish(root: Path, work_id: str, state: dict, *,
         "generation": int(state.get("revision", 0)),
         "previous_checkpoint": previous,
         "coordinator_sha": state.get("coordinator_sha", ""),
-        "accepted_contract_sha": _contract_sha(root, work_id),
+        "accepted_contract_sha": accepted_contract or _contract_sha(root, work_id),
         "integrity_authority": integrity_authority,
         "integrity_generation": integrity_generation,
         "retained_commits": required,
@@ -306,7 +312,8 @@ def publish(root: Path, work_id: str, state: dict, *,
             "start\n"
             f"verify {branch_ref} {expected_head}\n"
             f"update {ref} {commit} {previous or zero}\n"
-            "prepare\n"
+            + "".join(f"{command}\n" for command in ref_updates)
+            + "prepare\n"
             "commit\n"
         ).encode()
         _git(root, "update-ref", "--stdin", input=transaction)

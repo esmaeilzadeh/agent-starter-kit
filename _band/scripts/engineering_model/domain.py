@@ -143,6 +143,8 @@ def apply_batch(document, commands, *, timestamp=None, changed_references=()):
                 node = command.get("node")
                 if set(command) != {"op", "node"} or not isinstance(node, dict) or not isinstance(node.get("id"), str):
                     raise ValueError("add_node requires a node definition")
+                if "retired_plan" in node:
+                    raise ValueError("retired plan bindings are assigned by the guarded transition")
                 if node["id"] in nodes:
                     raise ValueError("node ID already exists")
                 if node.get("type") == "decision" and (node.get("lifecycle") != "open" or node.get("resolution") is not None or node.get("history")):
