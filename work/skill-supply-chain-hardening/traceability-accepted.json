@@ -1,0 +1,27 @@
+{
+  "schema": "band-accepted-tests/v1",
+  "capability": "band-traceability/v1",
+  "contract_sha": "66017f92f5e95c9a2f8c891ecd31e5743c489d54",
+  "work_id": "skill-supply-chain-hardening",
+  "reviewer": "skill_plan_review",
+  "recorded_by": "codex-coordinator-gpt-6.2-sol",
+  "policy": "_band/policies/delegation.md",
+  "policy_digest": "07931bd191445dcf57dea6009a18a528b41e8180a8d8d5fb16b2df327d8149c6",
+  "plan_review": {
+    "schema": "band-plan-review/v1",
+    "decision": "APPROVED",
+    "reviewer": "skill_plan_review",
+    "reviewer_model": "gpt-6.1-sol",
+    "reviewer_effort": "high",
+    "reviewer_provenance": "Independent Codex session with configured band-07-review role. Separate authenticated identity and effort introspection unavailable.",
+    "contract_sha": "66017f92f5e95c9a2f8c891ecd31e5743c489d54",
+    "spec_digest": "cd4e7cca30dc273a9c93b887bea8b6917f4d640828667239cecf59a38ddc68c4",
+    "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+    "plan_markdown_sha256": "6bca73667d52b5b6923f35199602edeef2d45fbefe3416f476a0339b4362f3c2",
+    "notes": "The tracked plan adds required substitution, inert inspection and staged dispatcher assertions. Case-level review must enforce them."
+  },
+  "plan_review_digest": "655bc1c063a29971c7719a492659c2e144b157ec5811585e008fda1cabb8c790",
+  "spec_digest": "cd4e7cca30dc273a9c93b887bea8b6917f4d640828667239cecf59a38ddc68c4",
+  "plan_digest": "6027d41115910a42fd54a02d9dda5c1f927ec1f7c77c3bef33ab1652d40a2f67",
+  "graph_digest": "13549442f4d8f9b5d8aaf3e270ed79d94f6504b43fc2693303d7df70b52e6cf9"
+}

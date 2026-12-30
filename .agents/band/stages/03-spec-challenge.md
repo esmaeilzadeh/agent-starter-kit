@@ -44,7 +44,6 @@ ESCALATE → investigate missing facts, consult on technical judgment, or ask th
 
 See `_band/policies/workflow.md`. Prepare `spec-challenge.md`. After defaults-OK, do not re-ask a bless unless the challenge **escalates**. Off-path only if they explicitly leave the kit.
 
-When the challenge writes prose, read the prepared `writing-for-agents` skill and follow it in embedded mode (`.agents/skills/writing-for-agents/SKILL.md`; `./band prepare` if missing). Do not apply `humanizer` to the challenge artifact. ADR: `_band/docs/adr/0017-humanizer-docs-specs.md`.
 
 ## Model spawn (required)
 

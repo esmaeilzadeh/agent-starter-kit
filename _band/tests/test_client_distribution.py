@@ -238,101 +238,12 @@ class ClientTests(unittest.TestCase):
         self.assertFalse(modified_marker.exists())
 
     def test_source_approval_before_fetch(self) -> None:
-        source, commit = self._source_project("skill-source")
-        other_source, _ = self._source_project("other-skill-source")
-        overlay = self.fx.root / "project/.agents/band.local/skills/manifest.yaml"
-        overlay.parent.mkdir(parents=True)
-        overlay.write_text(self._skill_manifest(source, commit), encoding="utf-8")
-        project = overlay.parents[3]
-        (project / "_band/skills").mkdir(parents=True)
-        (project / "_band/scripts").mkdir(parents=True)
-        for relative in (
-            "_band/skills/manifest.yaml",
-            "_band/skills/dependency-pins.json",
-            "_band/skills/prepare-skills.sh",
-            "_band/scripts/distribution.py",
-        ):
-            shutil.copy2(ROOT / relative, project / relative)
-        calls: list[tuple[str, str, bool]] = []
+        project = self.fx.git_project(self.fx.root / "advisory-client")
+        with patch("distribution.approve_sources", side_effect=AssertionError("unexpected source access")), \
+             patch("distribution.install_skills_cli", side_effect=AssertionError("unexpected installer")):
+            self.assertEqual(distribution.prepare(project, project / "missing", project / "missing"), 0)
 
-        def install(entry: dict, verified: Path) -> SimpleNamespace:
-            actual = self.fx.run(["git", "-C", str(verified), "rev-parse", "HEAD"]).stdout.strip()
-            calls.append((entry["source"], actual, verified.is_dir()))
-            return SimpleNamespace(returncode=0)
-
-        def run_prepare() -> int:
-            try:
-                return distribution.prepare(
-                    project, overlay, project / "_band/skills/dependency-pins.json", installer=install)
-            except distribution.DistributionError:
-                return 1
-
-        with patch.dict("os.environ", {"HOME": str(self.fx.home),
-                                        "XDG_CONFIG_HOME": str(self.fx.config)}):
-            refused = run_prepare()
-            self.assertEqual(refused, 1)
-            self.assertEqual(calls, [], "unapproved source was fetched or installed")
-
-            class TTY:
-                @staticmethod
-                def isatty() -> bool:
-                    return True
-
-            with patch("distribution.sys.stdin", TTY()), patch("builtins.input", return_value="y"):
-                approved = run_prepare()
-        self.assertEqual(approved, 0)
-        self.assertEqual(calls, [(str(source), commit, True)])
-        approvals = self.fx.config / "karband/skill-source-approvals.json"
-        self.assertTrue(approvals.is_file())
-        self.assertEqual(approvals.stat().st_mode & 0o777, 0o600)
-        self.assertEqual(approvals.parent.stat().st_mode & 0o777, 0o700)
-        self.assertFalse((project / ".agents/band.local/skills/skill-source-approvals.json").exists())
-
-        wrong_root = self.fx.root / "wrong-root"
-        (wrong_root / "_band/skills").mkdir(parents=True)
-        script_env = self.fx.env | {"BAND_ROOT": str(project), "SKIP_INSTALL": "1"}
-        prepared = self.fx.run(["bash", str(project / "_band/skills/prepare-skills.sh")],
-                               cwd=project, env=script_env)
-        self.assertEqual(prepared.returncode, 0, prepared.stderr)
-
-        original_calls = calls.copy()
-        destination = project / ".agents/skills/demo"
-        destination.parent.mkdir(parents=True)
-        destination.symlink_to(self.fx.root / "outside-skill", target_is_directory=True)
-        with patch.dict("os.environ", {"HOME": str(self.fx.home),
-                                        "XDG_CONFIG_HOME": str(self.fx.config)}):
-            refused = run_prepare()
-        self.assertEqual(refused, 1)
-        self.assertEqual(calls, original_calls)
-        destination.unlink()
-
-        variations = [
-            self._skill_manifest(other_source, commit),
-            self._skill_manifest(source, "f" * 40),
-            self._skill_manifest(source, commit, "different-skill"),
-        ]
-        for manifest in variations:
-            overlay.write_text(manifest, encoding="utf-8")
-            with patch.dict("os.environ", {"HOME": str(self.fx.home),
-                                            "XDG_CONFIG_HOME": str(self.fx.config)}):
-                refused = run_prepare()
-            self.assertEqual(refused, 1)
-            self.assertEqual(calls, original_calls)
-
-        original_pins = (project / "_band/skills/dependency-pins.json").read_bytes()
-        modified = json.loads(original_pins)
-        modified["skills"]["research"]["source"] = str(other_source)
-        modified["skills"]["research"]["commit"] = commit
-        overlay.write_text(self._skill_manifest(other_source, commit, "research"), encoding="utf-8")
-        (project / "_band/skills/dependency-pins.json").write_text(json.dumps(modified), encoding="utf-8")
-        with patch.dict("os.environ", {"HOME": str(self.fx.home),
-                                        "XDG_CONFIG_HOME": str(self.fx.config)}):
-            refused = run_prepare()
-        self.assertEqual(refused, 1)
-        self.assertEqual(calls, original_calls)
-        (project / "_band/skills/dependency-pins.json").write_bytes(original_pins)
-
-    def test_mandatory_failure_propagates(self) -> None:
+    def test_binding_never_runs_skill_preparation(self) -> None:
         kit = self.fx.root / "failing-kit"
         cloned = self.fx.run(["git", "clone", "--no-hardlinks", "--local", str(ROOT), str(kit)])
         self.assertEqual(cloned.returncode, 0, cloned.stderr)
@@ -348,82 +259,29 @@ class ClientTests(unittest.TestCase):
         install = self.fx.run(
             [str(kit / "_band/scripts/install-band.sh"), "--force", str(client)]
         )
-        self.assertNotEqual(install.returncode, 0, "install reported success after required prepare failed")
-        self.assertNotIn("install-band: applied", install.stdout)
+        self.assertEqual(install.returncode, 0, install.stderr)
+        self.assertNotIn("fixture failure", install.stderr)
 
         bootstrap_client = self.fx.git_project(self.fx.root / "bootstrap-client")
         bootstrap = self.fx.run(
             ["bash", str(kit / "_band/scripts/karband-bootstrap.sh")], cwd=bootstrap_client,
             env=self.fx.env | {"KARBAND_ROOT": str(kit), "KARBAND_INSTALL_FLAGS": "--force"},
         )
-        self.assertNotEqual(bootstrap.returncode, 0, "bootstrap reported success after prepare failed")
-        self.assertNotIn("karband: done", bootstrap.stdout)
+        self.assertEqual(bootstrap.returncode, 0, bootstrap.stderr)
+        self.assertNotIn("fixture failure", bootstrap.stderr)
 
         upgrade_client = self.fx.git_project(self.fx.root / "upgrade-failure-client")
         upgrade = self.fx.run(
             [str(kit / "_band/scripts/upgrade-band.sh"), "--prepare"],
             cwd=upgrade_client,
         )
-        self.assertNotEqual(upgrade.returncode, 0, "upgrade reported success after prepare failed")
-        self.assertIn("fixture failure", upgrade.stderr)
-        self.assertNotIn("upgrade-band: refreshed", upgrade.stdout)
+        self.assertEqual(upgrade.returncode, 0, upgrade.stderr)
+        self.assertNotIn("fixture failure", upgrade.stderr)
 
     def test_tag_resolution_and_approval_follow_the_exact_commit(self) -> None:
-        source, first = self._source_project("tagged-skill")
-        tag = "v1.2.3"
-        tagged = self.fx.run(["git", "tag", "-a", tag, "-m", "Skill release"], cwd=source)
-        self.assertEqual(tagged.returncode, 0, tagged.stderr)
         project = self.fx.git_project(self.fx.root / "tag-client")
-        env = self.fx.env | {"SKIP_INSTALL": "0"}
-        installed = self.fx.run([str(ROOT / "band"), "install", "--skip-prepare", str(project)], env=env)
-        self.assertEqual(installed.returncode, 0, installed.stderr)
-        overlay = project / ".agents/band.local/skills/manifest.yaml"
-        overlay.write_text(self._skill_manifest(source, tag), encoding="utf-8")
-        pin_path = ROOT / "_band/skills/dependency-pins.json"
-        calls = []
-
-        def install(entry, verified):
-            actual = self.fx.run(["git", "rev-parse", "HEAD"], cwd=verified).stdout.strip()
-            calls.append((entry["revision"], actual))
-            return SimpleNamespace(returncode=0)
-
-        class TTY:
-            @staticmethod
-            def isatty() -> bool:
-                return True
-
-        trusted = self.fx.run_tty([str(ROOT / 'karband'), 'trust'], cwd=project, env=self.fx.env, input='y\n')
-        self.assertEqual(trusted.returncode, 0, trusted.stderr)
-        offline = self.fx.run(["./band", "prepare"], cwd=project, env=self.fx.env)
-        self.assertEqual(offline.returncode, 0, offline.stderr)
-        with patch.dict("os.environ", env):
-            with patch("distribution.resolve_tag") as resolve:
-                with self.assertRaisesRegex(distribution.DistributionError, "interactive approval"):
-                    distribution.prepare(project, overlay, pin_path, installer=install)
-                resolve.assert_not_called()
-            with patch("distribution.sys.stdin", TTY()), patch("builtins.input", return_value="y"):
-                self.assertEqual(distribution.prepare(project, overlay, pin_path, installer=install), 0)
-            self.assertEqual(distribution.prepare(project, overlay, pin_path, installer=install), 0)
-            self.assertEqual(calls, [(first, first), (first, first)])
-            for path in ('.agents/skills/demo/SKILL.md', '.cursor/skills/demo/SKILL.md', 'skills-lock.json'):
-                self.assertEqual(self.fx.run(['git', 'check-ignore', '-q', path], cwd=project).returncode, 0)
-            self.assertEqual(self.fx.run(
-                ['git', 'check-ignore', '-q', '.agents/skills/client-custom/SKILL.md'], cwd=project,
-            ).returncode, 1)
-
-            self.assertEqual(self.fx.run(["git", "commit", "--allow-empty", "-qm", "Move tag"], cwd=source).returncode, 0)
-            second = self.fx.run(["git", "rev-parse", "HEAD"], cwd=source).stdout.strip()
-            self.assertEqual(self.fx.run(["git", "tag", "-f", tag], cwd=source).returncode, 0)
-            with self.assertRaisesRegex(distribution.DistributionError, "interactive approval"):
-                distribution.prepare(project, overlay, pin_path, installer=install)
-            self.assertEqual(len(calls), 2)
-            with patch("distribution.sys.stdin", TTY()), patch("builtins.input", return_value="y"):
-                self.assertEqual(distribution.prepare(project, overlay, pin_path, installer=install), 0)
-            self.assertEqual(calls[-1], (second, second))
-
-            overlay.write_text(self._skill_manifest(source, "main"), encoding="utf-8")
-            with self.assertRaisesRegex(distribution.DistributionError, "tag 'main' was not found"):
-                distribution.prepare(project, overlay, pin_path, installer=install)
+        with patch("distribution.resolve_tag", side_effect=AssertionError("unexpected tag lookup")):
+            self.assertEqual(distribution.prepare(project, project / "missing", project / "missing"), 0)
 
 
 if __name__ == "__main__":

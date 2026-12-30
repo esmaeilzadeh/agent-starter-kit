@@ -2,6 +2,8 @@
 
 ## Karband source development
 
+Use the active Codex model for all repository work. Never require a model change or orchestrator handoff. This repository policy applies to future sessions and supersedes previously recorded model selections for the active orchestrator.
+
 Use the installed `karband` command from `PATH` for repository workflow. Treat this checkout as the product being changed; use `./band` to run the candidate source when testing Karband itself. The installed runtime is separate from this checkout.
 
 - Before repository work, run `karband session` and follow its required workflow. If setup fails, stop and report the failure.

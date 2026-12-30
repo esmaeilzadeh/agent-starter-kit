@@ -21,9 +21,9 @@ contain unresolved human decisions. Standalone investigation ends with its
 requested report. Goals and tradeoffs are clarified through Grill, using either
 stage or both as needed.
 
-Prepare pinned Explore Community Skills via Skill Preparation. Before decision
-grilling, offer extra skills as selectable choices; prepare only selected skills
-and pin them in the repo manifest. Keep investigation within its authorized scope.
+Use the native Explore contract. Community skills are optional suggestions. Before decision
+grilling, suggest only skills that would change the outcome, with a safety caution.
+The user reviews and installs skills independently. Keep investigation within its authorized scope.
 
 ---
 
@@ -38,7 +38,7 @@ Turn ambiguous human intent into an explicit Intent Artifact.
 Must:
 
 ```text
-before the first numbered question: offer related extra Community Skills that would change What/Why as selectable choices; prepare only selected skills and pin them in the repo manifest
+optionally suggest relevant community skills with source, known revision and caution; the user reviews and installs them independently
 ask only load-bearing questions
 expand each numbered question before resolution (alternatives, tradeoffs, failure modes — not bare A/B/C alone)
 state a short “I’ll assume…” list; “defaults OK” covers it
@@ -68,7 +68,7 @@ work/<work-id>/intent.md
 
 ### Grilling Expansion
 
-**Skill-before-grill:** Before the first numbered question, search for related Community Skills (skills.sh / find-skills / `.agents/skills`). Propose at most three, and only if a skill would change What/Why. **Ask before preparing any extra skill.** Do not auto-download. For each accepted skill: add/update `.agents/band.local/skills/manifest.yaml` with an explicit `revision` (never `latest`), then `./band prepare`. That pin stays for later work in this repo. Skip the propose step when no extra domain skill would change What/Why. Already-pinned required manifest skills still prepare as today.
+**Community skills:** Suggest only when useful. Give the purpose, canonical source and revision when known, or label it unknown. Warn that official sources and passing scans can contain harmful instructions. The user independently reviews and installs skills. Do not query a registry, fetch skills or change settings in response to a suggestion.
 
 **Frontier filter:** Number a question only if it is hard to reverse, is What/Why/non-goal, the recommendation might be wrong, or it blocks other decisions. Do not ask trivia with an obvious repo default. Do not ask facts from files, ADRs, or `CONTEXT.md`. Cap depth at destination, constraints, non-goals.
 
@@ -547,87 +547,11 @@ The objective is **relevant context with explicit provenance**.
 
 # 21. Skills manifest
 
-File:
+Community skills are optional and user-managed. Karband stages do not query a community registry or fetch, install, update, or automatically invoke community skills. A useful suggestion identifies its purpose and canonical source, gives the exact revision when known or labels it unknown, and cautions that official sources and passing scans can contain harmful instructions. Users independently review and install skills. Acknowledgment never modifies project settings or skill files.
 
-```text
-.agents/band.local/skills/manifest.yaml
-```
+`./band prepare` is a compatibility command that explains independent installation. It does not validate pins or acquire skills. Existing user-managed skills and project settings remain unchanged.
 
-Purpose:
-
-```text
-explicitly declare Community Skills the project relies on as versioned dependencies
-(like a package lockfile — source + pin + role — not vendored skill trees)
-```
-
-Discovery starting point:
-
-```text
-https://www.skills.sh/
-```
-
-Grill/Explore may propose **extra** related skills (ask first). Accepted extras become manifest pins in this file so later sessions in the same repo prepare and use them. Never `revision: latest`.
-
-### Schema (v1)
-
-```yaml
-skills:
-  wayfinder:
-    source: mattpocock/skills          # owner/repo or full git URL
-    revision: "v1.2.3"               # tag, branch, or 40-char SHA — required; never latest
-    skill: wayfinder                 # CLI --skill; must exist at that revision
-    role: explore-map                # kit semantics (explore-map, intent-clarification, …)
-    required: true                   # optional; prepare fails closed when true
-```
-
-Pin maps to the skills CLI as `source#revision` (`#` is the revision fragment; do not use `@` for versions).
-
-Dual lock:
-
-```text
-.agents/band.local/skills/manifest.yaml  → authoritative human-reviewed pins
-skills-lock.json (repo root)      → CLI install record; commit it
-.agents/skills/                   → prepared bodies; gitignore by default; regenerate via prepare
-```
-
-**Cloud:** project agents must run `./band prepare` before roles that need Community Skills (do not rely on global installs). Optional documented escape: `--vendor` / `--copy` with committed `.agents/skills/` for environments that cannot prepare at session start — not the default.
-
-### Skill Preparation
-
-Provide:
-
-```text
-./band prepare
-```
-
-Implementation: `_band/skills/prepare-skills.sh`.
-
-Behavior:
-
-```text
-1. read manifest.yaml
-2. fail if revision missing or equals latest
-3. for each entry: npx skills add "${source}#${revision}" --skill "${skill}" --agent cursor --yes
-4. verify .agents/skills/<skill>/SKILL.md exists
-5. print summary; exit non-zero on required failures
-```
-
-Agents must be instructed (via `AGENTS.md` / stage contracts) to run preparation before roles that need Community Skills.
-
-Do not vendor Community Skill bodies into the product repo by default.
-
-Avoid:
-
-```text
-latest
-skills update
-```
-
-for critical engineering methods (bump pins deliberately in the manifest instead).
-
-Kit Protocol Files (`.agents/band/stages/*.md`, policies, templates, `_band/guide/`, `_band/spec/`) are **shipped by the kit**. `_band/agents/*.md` are pointers. Community Skills are **prepared from pins**.
-
-Stock docs-voice pin: `humanizer` from `blader/humanizer` (explicit revision in the manifest; never `latest`). Apply it only to the human-facing set (root `README.md`, `_band/guide/`, `_band/docs/demo/`). Stock agent-docs pin: `writing-for-agents` from `mattpocock/skills`. Apply it to specs and other machine-first Markdown. Thin pointers: `.cursor/rules/humanizer-docs-specs.mdc`, `.cursor/rules/writing-for-agents-machine-docs.mdc`, Spec-stage contracts. ADR 0017.
+Karband stage adapters and repository-authored skill projections remain part of the native workflow.
 
 ---
 

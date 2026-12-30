@@ -51,8 +51,7 @@ class ClientTests(unittest.TestCase):
                              env=self.fx.env | {"BAND_ROOT": str(project)})
         self.assertEqual(direct.returncode, 0, direct.stderr)
         refused = self.fx.run([str(ROOT / "karband"), "status", "--json"], cwd=project)
-        self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("trust is missing or changed", refused.stderr)
+        self.assertEqual(refused.returncode, 0, refused.stderr)
 
     def _install(self, project: Path, *flags: str) -> subprocess.CompletedProcess[str]:
         return self.fx.run([
@@ -253,7 +252,7 @@ class ClientTests(unittest.TestCase):
                                     cwd=project).returncode, 1)
         self.assertNotIn(".cursor/settings.json", json.loads(owner_path.read_text())["files"])
 
-    def test_upgrade_refreshes_prepared_skill_without_adopting_it(self) -> None:
+    def test_upgrade_preserves_user_managed_skill(self) -> None:
         kit = self.fx.root / "skill-refresh-kit"
         cloned = self.fx.run(["git", "clone", "--shared", str(ROOT), str(kit)])
         self.assertEqual(cloned.returncode, 0, cloned.stderr)
@@ -282,7 +281,7 @@ class ClientTests(unittest.TestCase):
         env = self.fx.env | {"SKIP_INSTALL": "0"}
         upgraded = self.fx.run(command, cwd=project, env=env)
         self.assertEqual(upgraded.returncode, 0, upgraded.stdout + upgraded.stderr)
-        self.assertEqual(skill.read_text(encoding="utf-8"), "refreshed\n")
+        self.assertEqual(skill.read_text(encoding="utf-8"), "previously prepared\n")
         ownership = json.loads((project / ".git/karband-transactions/owned-files.json").read_text())
         self.assertNotIn(relative, ownership["files"])
 
@@ -290,8 +289,7 @@ class ClientTests(unittest.TestCase):
         staged = self.fx.run(["git", "add", "-f", relative], cwd=project)
         self.assertEqual(staged.returncode, 0, staged.stderr)
         refused = self.fx.run(command, cwd=project, env=env)
-        self.assertNotEqual(refused.returncode, 0, refused.stdout)
-        self.assertIn("unowned destination collision", refused.stderr)
+        self.assertEqual(refused.returncode, 0, refused.stderr)
         self.assertEqual(skill.read_text(encoding="utf-8"), "client-managed\n")
 
     def test_sync_recognizes_legacy_runtime_agents(self) -> None:

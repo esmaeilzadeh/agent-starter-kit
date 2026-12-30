@@ -58,7 +58,7 @@ Given a developer configures a tracker in a fresh project or migrates synthetic 
 Given a client selects a verified kit release or uses the bundled skills and tracker installer, when askIt installs, upgrades or prepares approved dependencies:
 
 - Kit execution requires a verified match to the selected immutable revision.
-- Bundled skill sources resolve to pinned commits and package installers use exact reviewed versions.
+- Bundled skills retain reviewed source commits and match the authenticated release inventory. Any remaining package installer uses an exact reviewed version.
 - New project skill sources require approval before fetch, and mandatory preparation failures propagate.
 
 ### CSH-006 Trusted local verification

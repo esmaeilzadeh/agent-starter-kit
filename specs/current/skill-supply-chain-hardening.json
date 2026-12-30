@@ -1,0 +1,66 @@
+{
+  "schema": "band-spec/v1",
+  "work_id": "skill-supply-chain-hardening",
+  "revision": 1,
+  "criteria": [
+    {
+      "id": "SSH-001",
+      "given": "A verified release contains a selected set of reviewed skill bundles",
+      "when": "A client installs, upgrades or prepares the selected bundles without network access after acquiring the release",
+      "then": [
+        "Native client views route through Karband and only selected verified files and notices are available to that entry point",
+        "Preparation requires no upstream, registry or npm installer access",
+        "TDD contains the current verified Karband override and validation-only mode leaves installed files intact"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-002",
+      "given": "A managed skill has an authenticated inventory",
+      "when": "Karband publishes, reads or admits the skill after a file was removed, added, changed or replaced with a link, or was revoked",
+      "then": [
+        "Admission fails with the affected skill and a repair path",
+        "No instructions or helper are admitted from the rejected tree",
+        "Unrelated client files are preserved and valid restored content is usable",
+        "Managed legacy raw skill views are retired where ownership is established and unowned collisions report how to recover",
+        "A successful managed read or execution consumes the bytes it verified",
+        "A checkout-local change cannot create or replace the trusted approval for an extra skill",
+        "Built-in stages and managed community skill client views call the verified loader and cannot select a stale copy on failure"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-003",
+      "given": "A skill comes from deliberate discovery or an installed release revokes an earlier skill",
+      "when": "An operator imports, updates or attempts to use that skill",
+      "then": [
+        "Karband requires prior source-contact approval and new activation approval when immutable content or provenance changes",
+        "Unreviewed material remains outside active discovery",
+        "A verified revocation blocks use even with earlier local approval",
+        "Normal stages perform no discovery of new community sources",
+        "The installed revocation scope is reported without contacting an external service"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-004",
+      "given": "A reviewed skill contains a harmless helper that probes its execution environment",
+      "when": "Karband inspects a fetched snapshot or runs the helper through its managed execution path",
+      "then": [
+        "Fetched snapshots are inspected offline as data outside discovery with no ambient credentials",
+        "The helper cannot read synthetic credentials or unapproved paths or reach the network",
+        "If isolation is unavailable the helper is not started"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "SSH-005",
+      "given": "A disposable profile has no global OpenSpec installation",
+      "when": "Karband runs stages 02 Spec, 03 Spec Challenge and 04 Spec Change",
+      "then": [
+        "Each stage uses its local specification contract and reads Writing for Agents through the verified entry point without invoking OpenSpec"
+      ],
+      "verification_mode": "tests"
+    }
+  ]
+}

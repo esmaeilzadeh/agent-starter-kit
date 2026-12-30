@@ -97,8 +97,7 @@ One repository-owned canonical task-loop contract owns the semantics. Stage
 contracts and generated bundles reference it. Preparation applies a managed,
 idempotent repository TDD override to the installed skill views used by this
 repository, explicitly superseding the upstream exclusion of refactoring.
-Preserve source/revision pins, do not vendor upstream skill trees, retain
-unrelated upstream skill content, and update both .agents and Cursor skill views.
+Preserve source and revision pins, retain unrelated upstream skill content, and update both .agents and Cursor skill views using the reviewed bundles defined by [skill supply chain hardening](skill-supply-chain-hardening.md).
 The canonical rules apply to Claude, Codex, Cursor, and OpenCode agents.
 
 SKIP_INSTALL=1 remains pin-validation-only and cannot mutate prepared skill files.

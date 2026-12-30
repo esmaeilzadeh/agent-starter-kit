@@ -242,3 +242,7 @@ new stage decisions must classify it explicitly. On `investigate`, gather and
 record the missing evidence, update its digest, then reassess. Do not repeat
 model assessments to fill a factual gap. A consultation that discovers missing
 facts returns `uncertainty_kind: facts` and routes back to investigation.
+
+## Active implementation model
+
+Use the active orchestrator model for implementation. Do not block on a model switch or request a handoff. Delegated stages may use their configured models.

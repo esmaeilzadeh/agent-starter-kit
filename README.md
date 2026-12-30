@@ -202,6 +202,8 @@ Scope changes, destructive data operations, production-impacting actions, contra
 
 ## Install Karband
 
+Use the [latest stable Karband release](https://github.com/esmaeilzadeh/agent-starter-kit/releases/latest) to receive security fixes. For a reproducible install, pin the exact release you reviewed.
+
 ### Debian and Ubuntu
 
 Download `karband_<version>_amd64.deb` for x86-64 systems from the [GitHub Releases page](https://github.com/esmaeilzadeh/agent-starter-kit/releases). In a directory containing that one Karband package, run:
@@ -232,8 +234,7 @@ Run the following in each clone or worktree of your app.
 ```bash
 cd /path/to/your/app
 karband
-# Confirm the install, then establish trust in your terminal:
-karband trust
+# Confirm the install and rerun your command.
 ```
 
 `karband` prompts before binding a repository. The shared Git checkout lives at `${XDG_DATA_HOME:-~/.local/share}/karband/band/`; defaults and scripts stay there. Installing Karband on the system does not activate it in other repositories. Commit the binding (`.band/binding.json`), instructions, native adapters, project settings, and work records. [Remove previously tracked BAND files](_band/docs/client-security.md#remove-previously-tracked-band-files)
@@ -247,9 +248,9 @@ package with `sudo apt install --fix-broken ./karband_<version>_amd64.deb`.
 
 Install the newer `.deb` with APT, then run `/usr/bin/karband update` once to update the shared checkout from its bundled Git release, without network access. Future sessions in all bound projects use that installation. Restart existing sessions after an update. Updates refuse a modified or in-use shared checkout.
 
-Run `karband upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `karband upgrade --dry-run` previews the scope; `karband upgrade --prepare` also prepares pinned Community Skills. `karband unbind` removes managed bindings while retaining customizations and work records.
+Run `karband upgrade` inside an older project to migrate its copied runtime to small bindings. It removes only verified stock/owned files and preserves project settings and modified leftovers. `karband upgrade --dry-run` previews the scope; `karband upgrade --prepare` is a compatibility flag and does not install Community Skills. `karband unbind` removes managed bindings while retaining customizations and work records.
 
-For a project installed with the older Git-based upgrader, run `/usr/bin/karband upgrade` once from the project root. This uses the packaged launcher even if an older `karband` is earlier on your `PATH`. Run `karband trust` again if the launcher reports a changed project identity.
+For a project installed with the older Git-based upgrader, run `/usr/bin/karband upgrade` once from the project root. This uses the packaged launcher even if an older `karband` is earlier on your `PATH`.
 
 <details>
 <summary>Install on other platforms from a reviewed Git release</summary>
@@ -296,11 +297,10 @@ In a bound repository:
 ```bash
 karband session
 karband check-clean
-karband prepare
 karband sync
 ```
 
-`karband prepare` prepares the pinned Community Skills selected by that project.
+Community skills are optional and user-managed. Review their source and content before installing them independently. Official sources and passing scans can still contain harmful instructions.
 `karband sync` refreshes small native adapters, including role/model metadata.
 Shared workflow bodies are loaded on demand; refresh adapters after changing
 project model mappings or shared native model defaults. Existing `./band` callers
@@ -378,7 +378,7 @@ Run `./band --help` for commands and flags. `karband` is the PATH launcher; `./b
 | `./band record-result …` | Record workstream provenance; requires `--commit-sha`. |
 | `./band record-run …` | Record experiment provenance; the SHA must be `HEAD`. |
 | `./band refs` | Look up numeric workflow references and migrate history explicitly. |
-| `./band prepare` | Install pinned Community Skills. |
+| `./band prepare` | Show guidance for independently managing Community Skills. |
 | `./band sync` | Regenerate runtime projections. |
 | `karband install <repo>` | Explicitly bind a repository to the shared installation. |
 | `karband upgrade [--prepare]` | Refresh or migrate repository bindings; preserve project overrides. |

@@ -44,7 +44,6 @@ cancellation deadline. Record clarifying decisions with their evidence; changes
 to approved intent or an existing contract use Spec Change. Off-path applies
 only if the human explicitly leaves the kit.
 
-Before finishing the specification, read the prepared `writing-for-agents` skill and follow it in embedded mode (`.agents/skills/writing-for-agents/SKILL.md`; `./band prepare` if missing). Do not apply `humanizer` to the specification. ADR: `_band/docs/adr/0017-humanizer-docs-specs.md`.
 
 ## E2E
 

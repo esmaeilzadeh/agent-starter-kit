@@ -56,7 +56,7 @@ out="$(KARBAND_ADD_BAND=1 "$KARBAND" status 2>&1)"
 code=$?
 set -e
 [[ "$code" -ne 0 ]]
-printf '%s\n' "$out" | grep -q 'run karband trust'
+printf '%s\n' "$out" | grep -q 'rerun your command'
 [[ -x "$TMP/band" ]]
 [[ ! -d "$TMP/_band" ]]
 [[ -f "$TMP/.band/binding.json" ]]

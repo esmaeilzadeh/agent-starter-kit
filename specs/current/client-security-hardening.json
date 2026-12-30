@@ -1,7 +1,7 @@
 {
   "schema": "ask-spec/v1",
   "work_id": "client-security-hardening",
-  "revision": 2,
+  "revision": 3,
   "criteria": [
     {
       "id": "CSH-001",
@@ -54,7 +54,7 @@
       "when": "AskIt installs, upgrades or prepares approved dependencies",
       "then": [
         "Kit execution requires a verified match to the selected immutable revision",
-        "Bundled skill sources resolve to pinned commits and package installers use exact reviewed versions",
+        "Bundled skills retain reviewed source commits and match the authenticated release inventory. Any remaining package installer uses an exact reviewed version",
         "New project skill sources require approval before fetch, and mandatory preparation failures propagate"
       ],
       "verification_mode": "tests"

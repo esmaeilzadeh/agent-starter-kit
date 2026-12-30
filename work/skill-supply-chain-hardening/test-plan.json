@@ -1,0 +1,455 @@
+{
+  "schema": "band-test-plan/v1",
+  "work_id": "skill-supply-chain-hardening",
+  "spec_digest": "cd4e7cca30dc273a9c93b887bea8b6917f4d640828667239cecf59a38ddc68c4",
+  "obligations": [
+    {
+      "criterion_id": "SSH-001",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "SSH-002",
+      "required_types": [
+        "unit",
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "SSH-003",
+      "required_types": [
+        "unit",
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "SSH-004",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "criterion_id": "SSH-005",
+      "required_types": [
+        "integration",
+        "e2e"
+      ]
+    }
+  ],
+  "runners": [
+    {
+      "id": "test_skill_bundles",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_band/tests",
+        "-p",
+        "test_skill_bundles.py"
+      ]
+    },
+    {
+      "id": "test_skill_routing",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_band/tests",
+        "-p",
+        "test_skill_routing.py"
+      ]
+    },
+    {
+      "id": "test_skill_sources",
+      "adapter": "unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "_band/tests",
+        "-p",
+        "test_skill_sources.py"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "SSC-T01",
+      "criterion_ids": [
+        "SSH-001"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Selected skills retain provenance, notices, exact TDD override, required/optional flags and validation-only behavior"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-001",
+          "checks": [
+            "Selected skills retain provenance, notices, exact TDD override, required/optional flags and validation-only behavior"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_bundles",
+      "case_id": "test_skill_bundles.SkillTests.test_prepare_inventory",
+      "source_paths": [
+        "_band/tests/test_skill_bundles.py"
+      ]
+    },
+    {
+      "id": "SSC-T02",
+      "criterion_ids": [
+        "SSH-001"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Fresh and upgraded clients prepare and use the release bundles with network denied and no npm or upstream Git"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-001",
+          "checks": [
+            "Fresh and upgraded clients prepare and use the release bundles with network denied and no npm or upstream Git"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_routing",
+      "case_id": "test_skill_routing.SkillTests.test_offline_fresh_and_upgrade",
+      "source_paths": [
+        "_band/tests/test_skill_routing.py"
+      ]
+    },
+    {
+      "id": "SSC-T03",
+      "criterion_ids": [
+        "SSH-002"
+      ],
+      "type": "unit",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Validation rejects missing, changed, extra, linked and revoked content and admits verified byte reads"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-002",
+          "checks": [
+            "Validation rejects missing, changed, extra, linked and revoked content and admits verified byte reads"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_bundles",
+      "case_id": "test_skill_bundles.SkillTests.test_verify_inventory",
+      "source_paths": [
+        "_band/tests/test_skill_bundles.py"
+      ]
+    },
+    {
+      "id": "SSC-T04",
+      "criterion_ids": [
+        "SSH-002"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "After preparation each managed reader checks the inventory again and refuses stale fallback or checkout-controlled replacement authority"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-002",
+          "checks": [
+            "After preparation each managed reader checks the inventory again and refuses stale fallback or checkout-controlled replacement authority"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_routing",
+      "case_id": "test_skill_routing.SkillTests.test_admit_after_prepare",
+      "source_paths": [
+        "_band/tests/test_skill_routing.py"
+      ]
+    },
+    {
+      "id": "SSC-T05",
+      "criterion_ids": [
+        "SSH-002"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Upgrade safely retires owned legacy content, preserves unowned files, and reports conflicts, tampering and successful restoration"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-002",
+          "checks": [
+            "Upgrade safely retires owned legacy content, preserves unowned files, and reports conflicts, tampering and successful restoration"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_routing",
+      "case_id": "test_skill_routing.SkillTests.test_preserve_user_files",
+      "source_paths": [
+        "_band/tests/test_skill_routing.py"
+      ]
+    },
+    {
+      "id": "SSC-T06",
+      "criterion_ids": [
+        "SSH-005"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Stages 02 through 04 route Writing for Agents through verified admission and do not resolve OpenSpec"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-005",
+          "checks": [
+            "Stages 02 through 04 route Writing for Agents through verified admission and do not resolve OpenSpec"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_routing",
+      "case_id": "test_skill_routing.SkillTests.test_specification_stages",
+      "source_paths": [
+        "_band/tests/test_skill_routing.py"
+      ]
+    },
+    {
+      "id": "SSC-T07",
+      "criterion_ids": [
+        "SSH-005"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "A clean profile without OpenSpec loads every specification stage through the installed launcher"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-005",
+          "checks": [
+            "A clean profile without OpenSpec loads every specification stage through the installed launcher"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_routing",
+      "case_id": "test_skill_routing.SkillTests.test_clean_profile_without_openspec",
+      "source_paths": [
+        "_band/tests/test_skill_routing.py"
+      ]
+    },
+    {
+      "id": "SSC-T08",
+      "criterion_ids": [
+        "SSH-003"
+      ],
+      "type": "unit",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Protected approval identities bind canonical source, immutable revision and inventory, with installed revocation taking precedence"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-003",
+          "checks": [
+            "Protected approval identities bind canonical source, immutable revision and inventory, with installed revocation taking precedence"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_sources",
+      "case_id": "test_skill_sources.SkillTests.test_bind_approvals_and_revocation",
+      "source_paths": [
+        "_band/tests/test_skill_sources.py"
+      ]
+    },
+    {
+      "id": "SSC-T09",
+      "criterion_ids": [
+        "SSH-003"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Approval before fetch and content review occur independently, ordinary stages do not discover new sources, and installed revocation scope is available offline"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-003",
+          "checks": [
+            "Approval before fetch and content review occur independently, ordinary stages do not discover new sources, and installed revocation scope is available offline"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_sources",
+      "case_id": "test_skill_sources.SkillTests.test_stage_quarantined_import",
+      "source_paths": [
+        "_band/tests/test_skill_sources.py"
+      ]
+    },
+    {
+      "id": "SSC-T10",
+      "criterion_ids": [
+        "SSH-003"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "An operator imports and approves an extra, rejects an unreviewed update and sees revocation from a verified release block prior approval"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-003",
+          "checks": [
+            "An operator imports and approves an extra, rejects an unreviewed update and sees revocation from a verified release block prior approval"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_sources",
+      "case_id": "test_skill_sources.SkillTests.test_activate_reviewed_extra",
+      "source_paths": [
+        "_band/tests/test_skill_sources.py"
+      ]
+    },
+    {
+      "id": "SSC-T11",
+      "criterion_ids": [
+        "SSH-004"
+      ],
+      "type": "integration",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Real isolation denies network, ambient secrets and unapproved filesystem paths while approved input and scratch remain accessible"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-004",
+          "checks": [
+            "Real isolation denies network, ambient secrets and unapproved filesystem paths while approved input and scratch remain accessible"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_sources",
+      "case_id": "test_skill_sources.SkillTests.test_inspect_and_run_isolated",
+      "source_paths": [
+        "_band/tests/test_skill_sources.py"
+      ]
+    },
+    {
+      "id": "SSC-T12",
+      "criterion_ids": [
+        "SSH-004"
+      ],
+      "type": "e2e",
+      "change_kind": "new",
+      "scenario": {
+        "given": "A disposable client and a harmless local fixture with controlled inputs",
+        "when": "The planned Karband entry point runs",
+        "then": [
+          "Public helper command succeeds under supported isolation and refuses to start a helper with a clear error if isolation is unavailable"
+        ]
+      },
+      "expected_assertions": [
+        {
+          "criterion_id": "SSH-004",
+          "checks": [
+            "Public helper command succeeds under supported isolation and refuses to start a helper with a clear error if isolation is unavailable"
+          ]
+        }
+      ],
+      "runner_id": "test_skill_sources",
+      "case_id": "test_skill_sources.SkillTests.test_admit_helper_or_refuse",
+      "source_paths": [
+        "_band/tests/test_skill_sources.py"
+      ]
+    }
+  ],
+  "task_scopes": [
+    {
+      "task_id": "SSC-01",
+      "test_ids": [
+        "SSC-T01",
+        "SSC-T03"
+      ]
+    },
+    {
+      "task_id": "SSC-02",
+      "test_ids": [
+        "SSC-T02",
+        "SSC-T04",
+        "SSC-T05",
+        "SSC-T06",
+        "SSC-T07"
+      ]
+    },
+    {
+      "task_id": "SSC-03",
+      "test_ids": [
+        "SSC-T08",
+        "SSC-T09",
+        "SSC-T10",
+        "SSC-T11",
+        "SSC-T12"
+      ]
+    }
+  ]
+}

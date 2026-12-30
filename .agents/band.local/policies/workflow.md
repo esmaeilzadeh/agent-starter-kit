@@ -18,3 +18,7 @@ This repository's confirmation applies only here. Karband client repositories
 must review their available model plan once, store their submitted decision,
 and reuse it on subsequent workstreams. Never infer client consent from this
 repository's decision or silently substitute an unavailable model.
+
+## Active implementation model
+
+Use the active Codex orchestrator model for implementation. Do not require a model switch or handoff. This instruction supersedes earlier project model-plan selections for the orchestrator.

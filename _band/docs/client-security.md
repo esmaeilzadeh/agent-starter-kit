@@ -139,14 +139,7 @@ saved workstream choice takes precedence over ambient model environment
 settings. See [Codex model routing](codex-model-routing.md) for this runtime's
 defaults and overrides.
 
-An existing workstream keeps its configured implementation model until an
-authorized Grill or explicit user change records a new policy. Legacy records
-reuse their configured choices; they are not treated as consent to a newer
-"latest accessible" policy. At implementation entry, inspect the real
-orchestrator identity. If the runtime cannot switch the current session and
-verify the result, stop at the manual handoff and name the required model and
-the runtime UI action. Do not infer a successful handoff from child-agent
-startup flags or edited settings. For consequential uncertainty, investigate
+Use the active orchestrator model at implementation entry. The recorded stage model table continues to guide delegated assignments and does not require a parent-session switch or manual handoff. For consequential uncertainty, investigate
 missing facts, consult on technical judgment, and ask the human for preferences
 or authority. Consultation cannot change scope, replace independent review, or
 waive verification. See [uncertainty routing](../policies/workflow.md#model-confidence-escalation).

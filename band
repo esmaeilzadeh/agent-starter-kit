@@ -94,11 +94,10 @@ Commands:
 
   upgrade [--prepare]
       Refresh/migrate repository bindings from the shared installation.
-      --prepare   also prepare the project's pinned Community Skills
+      --prepare   compatibility flag; community skills are user-managed
 
   prepare
-      Install pinned Community Skills from .agents/band.local/skills/manifest.yaml. No flags.
-      Env: SKIP_INSTALL=1   validate pins only
+      Explain how to manage Community Skills independently.
 
   setup
       Human-only tracker + MCP wizard. Needs a TTY. Agents must not run this.

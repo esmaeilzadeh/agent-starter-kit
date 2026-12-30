@@ -53,7 +53,7 @@ Turn ambiguous human intent into an explicit Intent Artifact.
 Must:
 
 ```text
-before the first numbered question: offer related extra Community Skills that would change What/Why as selectable choices; prepare only selected skills and pin them in the repo manifest
+optionally suggest a relevant community skill with source, known revision and caution; users review and install independently
 ask only load-bearing questions (hard to reverse, What/Why/non-goal, recommendation might be wrong, or blocks other decisions)
 ask every load-bearing Grill question with selectable answer options and an optional free-text field that can accompany a selected option in the same response; selecting an option must not remove the chance to add context
 use the current runtime's structured choice control only when it is callable for this question and preserves both the selection and added text; otherwise present numbered options and explicitly invite a combined answer such as `2 — <additional context>`
@@ -91,7 +91,7 @@ work/<work-id>/intent.md
 
 ## Grilling Expansion
 
-**Skill-before-grill:** Before the first numbered question, search for related Community Skills (skills.sh / find-skills / `.agents/skills`). Propose at most three, and only if a skill would change What/Why. **Ask before preparing any extra skill.** Do not auto-download. For each accepted skill: add/update `.agents/band.local/skills/manifest.yaml` with an explicit `revision` (never `latest`), then `./band prepare`. That pin stays for later work in this repo. Skip the propose step when no extra domain skill would change What/Why. Already-pinned required manifest skills still prepare as today.
+**Community skill suggestions:** When useful, identify the skill, its purpose, canonical source and exact revision when known; otherwise label the revision unknown. Warn that official sources and passing scans can contain harmful instructions. The user independently reviews and installs it. Do not query registries, fetch skills, modify project settings or install a skill in response to acknowledgment.
 
 **Frontier filter:** Number a question only if it is hard to reverse, is What/Why/non-goal, the recommendation might be wrong, or it blocks other decisions. Do not ask trivia with an obvious repo default. Do not ask facts from files, ADRs, or `CONTEXT.md`. Cap depth at destination, constraints, non-goals.
 
@@ -125,13 +125,13 @@ blocks a saved selection. Record the submitted choice with
 JSON selection table. Keep this model choice separate from intent approval and
 the Accept stage.
 
-Before asking for the intent confirmation, run `python3 _band/scripts/model-decisions.py show --work-id <id> --runtime <runtime>` and present its complete stage table: role, resolved model, source, Review-to-Implement relationship, and implementation update policy. Include saved exact overrides and any legacy choices. For an older workstream without a saved policy, show that its current configured implementor remains in effect until this decision; do not claim it already approved latest-accessible.
+Before asking for the intent confirmation, run `python3 _band/scripts/model-decisions.py show --work-id <id> --runtime <runtime>` and present its complete stage table: role, resolved model, source, Review-to-Implement relationship, and implementation update policy. Include saved exact overrides and any legacy choices. For an older workstream without a saved policy, retain the existing delegated stage settings.
 
-Include the implementation orchestrator model in the displayed plan. Resolve it from the selected runtime's current capability and model catalog at implementation entry, unless the human records an exact implementor override.
+Display the planned stage models and identify the active orchestrator separately. Implementation uses the model already active in the session without a mandatory switch or handoff.
 
 Ask one decision with choices **Confirm model plan** and **Change selected models**, plus optional added text. Confirm accepts the displayed defaults and any existing exact overrides. Change collects all requested stage exceptions and the implementation policy (`latest-accessible` or `exact`) together. Keep this decision separate from intent approval and final Accept. Do not ask per-stage model questions or separate same-family reviewer approval.
 
-After the submitted choice, save the complete decision once with `python3 _band/scripts/model-decisions.py save --work-id <id>` and its JSON input (`runtime`, `risk`, `submission`, `implementation_policy`, and `overrides`). The saved table records every resolved role/model and its source; only submitted exact overrides (and an explicitly exact implementor policy) enter the stage overlay. Defaults remain resolved from the configured roles when later stages run. If the saved exact model is unavailable or a real capability/scope question blocks execution, ask only for that missing decision and retain the existing choices.
+After the submitted choice, save the complete decision once with `python3 _band/scripts/model-decisions.py save --work-id <id>` and its JSON input (`runtime`, `risk`, `submission`, `implementation_policy`, and `overrides`). The saved table records every resolved role/model and its source; only submitted exact overrides (and an explicitly exact implementor policy) enter the stage overlay. Defaults remain resolved from the configured roles when later stages run. If a saved delegated-stage model is unavailable or a real capability/scope question blocks its assignment, resolve that assignment without requiring an orchestrator switch.
 
 ## E2E
 

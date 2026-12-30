@@ -170,9 +170,6 @@ exec karband "$@"
     rule.write_text('---\ndescription: Required Karband workflow\nalwaysApply: true\n---\n\n' + MARKER + '\n\nBefore any repository work, run `karband session` and follow its required workflow; stop and report setup failure if it fails.\n')
     sync(root)
     update_ignores(root, RUNTIME)
-    if prepare:
-        subprocess.run(['bash', str(RUNTIME / '_band/skills/prepare-skills.sh')],
-                       env=dict(os.environ, BAND_ROOT=str(root), BAND_RUNTIME=str(RUNTIME)), check=True)
 
 
 def main() -> int:
@@ -199,8 +196,6 @@ def main() -> int:
         return 0
     if os.environ.get('KARBAND_TRANSACTION_ACTIVE') != '1':
         cmd = [sys.executable, str(RUNTIME / '_band/scripts/write-transaction.py'), 'run', '--root', str(root)]
-        if args.action == 'sync':
-            cmd.append('--refresh-sync-trust')
         scopes = ('.band/binding.json', *INSTRUCTION_FILES, '.agents/band.local') if (
             (root / 'karband').is_file() and (root / '_band/OWNED-PATHS.md').is_file()) else SCOPES
         for path in scopes:
@@ -211,8 +206,6 @@ def main() -> int:
             if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', work_id):
                 raise ValueError('invalid BAND_WORK_ID')
             cmd += ['--input-path', f'work/{work_id}/models.yaml']
-        if not args.skip_prepare and args.action != 'uninstall':
-            cmd += ['--refresh-prepared-skills']
         cmd += ['--', sys.executable, str(Path(__file__).resolve()), args.action, '--root', '{target}']
         if args.skip_prepare:
             cmd += ['--skip-prepare']
