@@ -1,0 +1,8 @@
+{
+  "schema": "band-intent-confirmation/v1",
+  "work_id": "guarded-plan-transition",
+  "scope": "complete-intent-and-assumptions",
+  "prompt": "Do you approve the complete intent and every listed assumption as written?",
+  "intent_sha256": "09f1e322fc091e3f089a9404a29d194fedb9387467377052d92dc8d77317cdd6",
+  "human_response": "approved"
+}

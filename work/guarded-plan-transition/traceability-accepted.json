@@ -1,0 +1,22 @@
+{
+  "schema": "band-accepted-tests/v1",
+  "capability": "band-traceability/v1",
+  "contract_sha": "420ea1c3f34648bf908ffa996bf0dac06e619e46",
+  "work_id": "guarded-plan-transition",
+  "reviewer": "transition_spec_challenge",
+  "recorded_by": "coordinator",
+  "policy": "_band/policies/delegation.md",
+  "policy_digest": "07931bd191445dcf57dea6009a18a528b41e8180a8d8d5fb16b2df327d8149c6",
+  "plan_review": {
+    "decision": "APPROVED",
+    "reviewer": "transition_spec_challenge",
+    "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+    "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+    "graph_digest": "63f65a8809244872a4be9cfb8cf01af87327d94406a59f6fa5160c14b66e779a",
+    "assessment": "All four public CLI cases map to the accepted criteria, task scope, and active model bindings. The repository plan validator returned no violations and the graph validator returned ok."
+  },
+  "plan_review_digest": "7d1bd3f31edd3510b6a95d5ed0b198a254d9de61c663aacb4e34854104b356f1",
+  "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+  "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+  "graph_digest": "63f65a8809244872a4be9cfb8cf01af87327d94406a59f6fa5160c14b66e779a"
+}

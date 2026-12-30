@@ -22,6 +22,7 @@ def main(argv=None):
         q=sub.add_parser(name);q.add_argument('work_id');q.add_argument('--candidate-sha');q.add_argument('--anchor-sha');q.add_argument('--revision',default='HEAD')
         if name=='accept-plan':
             q.add_argument('--reviewer',required=True);q.add_argument('--recorded-by',required=True);q.add_argument('--evidence',required=True)
+            q.add_argument('--replace-unstarted',action='store_true')
         if name=='record-review':
             q.add_argument('--recorded-by',required=True);q.add_argument('--evidence',required=True)
             q.add_argument('--scope',choices=['task','workstream'],default='workstream');q.add_argument('--task-id')
@@ -86,7 +87,9 @@ def execute(args,root):
     anchor=git(root,'rev-parse','--verify',(args.anchor_sha or 'HEAD')+'^{commit}')
     if os.environ.get('BAND_INNER_LOOP_ROLE')=='worker' and args.command in {'accept-plan','record-review','record-result'}:raise Invalid('coordinator operation cannot be performed by worker')
     if args.command=='validate-plan':doc=contracts_at(root,args.work_id,args.revision)
-    elif args.command=='accept-plan':doc=accept_plan(root,args.work_id,args.revision,args.reviewer,args.recorded_by,args.evidence)
+    elif args.command=='accept-plan':
+        doc=accept_plan(root,args.work_id,args.revision,args.reviewer,args.recorded_by,args.evidence,
+                        replace_unstarted=args.replace_unstarted)
     elif args.command=='record-review':
         review=getattr(args,'_review_document',None)
         if review is None:review=load(root/args.evidence)

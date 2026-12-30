@@ -1,0 +1,49 @@
+{
+  "schema": "band-spec/v1",
+  "work_id": "guarded-plan-transition",
+  "revision": 1,
+  "criteria": [
+    {
+      "id": "PT-001",
+      "given": "A valid v2 model and a superseding specification and test plan",
+      "when": "The coordinator stages the guarded document transition",
+      "then": [
+        "Replacement active Scenarios and Tests resolve to the new canonical plan",
+        "Retired nodes retain their original identities and exact historical case and reference bindings",
+        "The earlier specification and plan remain inspectable by exact identity"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "PT-002",
+      "given": "A stale snapshot or replacement with invalid live bindings",
+      "when": "The coordinator attempts the guarded document transition",
+      "then": [
+        "The operation refuses the requested change",
+        "The working documents, admitted generation, and accepted-tests authority retain their prior values"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "PT-003",
+      "given": "A reviewed replacement graph and an exact retained checkpoint of entirely unstarted tasks",
+      "when": "The coordinator admits the replacement execution plan",
+      "then": [
+        "The current accepted-tests authority and reconciled pending task state identify the replacement",
+        "The prior accepted contract and checkpoint remain reachable and unchanged",
+        "Replacement tasks are eligible only after the documents, acceptance, and checkpoint agree"
+      ],
+      "verification_mode": "tests"
+    },
+    {
+      "id": "PT-004",
+      "given": "A stale or unreviewed replacement, or a prior graph with a live or previously attempted task",
+      "when": "The coordinator attempts the execution plan transition",
+      "then": [
+        "The command refuses adoption before granting replacement authority",
+        "The retained prior authority and checkpoint are preserved"
+      ],
+      "verification_mode": "tests"
+    }
+  ]
+}

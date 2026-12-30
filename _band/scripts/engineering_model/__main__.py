@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     edit_parser.add_argument("--work-id", required=True)
     edit_parser.add_argument("--expected", required=True, help="complete displayed input digest")
     edit_parser.add_argument("--batch", required=True, help="JSON proposal file")
+    edit_parser.add_argument("--replace-plan", action="store_true", help="stage a replacement of an unstarted v2 plan")
     watch_parser = commands.add_parser("watch", help="validate external saves with native observation and freshness fallback")
     watch_parser.add_argument("--work-id", required=True)
     watch_parser.add_argument("--once", action="store_true")
@@ -115,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"valid": False, "diagnostics": [{"code": "EM007_OBSERVER", "path": "$", "message": str(exc)}]}))
             return 1
     if args.command == "edit":
-        result = edit(root, args.work_id, args.expected, lambda: decode(Path(args.batch).read_bytes()))
+        result = edit(root, args.work_id, args.expected, lambda: decode(Path(args.batch).read_bytes()),
+                      replace_plan=args.replace_plan)
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0 if result["valid"] else 1
     if args.command == "validate":

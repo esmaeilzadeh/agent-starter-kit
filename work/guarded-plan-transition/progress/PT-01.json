@@ -1,0 +1,310 @@
+{
+  "attempt_history": [],
+  "attempt_id": "PT-01:attempt-1",
+  "checkpoint_sha": "530f6cdb96a07a1d986535bcd7636bdf53c71e6b",
+  "integration": {
+    "candidate_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+    "result": "pass",
+    "resulting_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+    "traceability_run_ids": [
+      "3254d85335e2427a90a391a825cb4c16"
+    ],
+    "tree_sha": "5fd9005587320509f4fd1aa7fd56062c0ab79e4c"
+  },
+  "recovery": [],
+  "reviews": [
+    {
+      "base_sha": "3722692e3794086c1025ff7b471567805985afee",
+      "boundary": "ok",
+      "candidate_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+      "evidence": "work/guarded-plan-transition/inner-loop/evidence/pt-01-review-e7a06316.md",
+      "evidence_digest": "a11821259d4f10f9896dc61670f47c0aa7e3681d387e6d003a26af4db036741f",
+      "policy_digest": "07931bd191445dcf57dea6009a18a528b41e8180a8d8d5fb16b2df327d8149c6",
+      "result_digest": "3d07b6d41cda0560f4c58b98b4c616ae2a1df2c66823bbd0e6c239084ff55e53",
+      "reviewer": "transition_spec_challenge",
+      "verdict": "APPROVED"
+    }
+  ],
+  "runs": [
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "a5714a6739727af6aa205c9297f468728e941e09",
+      "cases": [
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "a5714a6739727af6aa205c9297f468728e941e09",
+          "test_id": "PT-E03"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "a5714a6739727af6aa205c9297f468728e941e09",
+          "test_id": "PT-E02"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "a5714a6739727af6aa205c9297f468728e941e09",
+          "test_id": "PT-E04"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "a5714a6739727af6aa205c9297f468728e941e09",
+          "test_id": "PT-E01"
+        }
+      ],
+      "digest": "024467b694259eb7b0effb208a5f97754cdd392e3d259aacb79d0bcc925cc893",
+      "phase": "red",
+      "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+      "run_id": "4d2289d72b1f484693b10653739a77be",
+      "scope": "task",
+      "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+      "task_id": "PT-01"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "fbcd601d6dd51ce84510039de9312b336a1a6f25",
+      "cases": [
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "fbcd601d6dd51ce84510039de9312b336a1a6f25",
+          "test_id": "PT-E03"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "fbcd601d6dd51ce84510039de9312b336a1a6f25",
+          "test_id": "PT-E02"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "fbcd601d6dd51ce84510039de9312b336a1a6f25",
+          "test_id": "PT-E04"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "fbcd601d6dd51ce84510039de9312b336a1a6f25",
+          "test_id": "PT-E01"
+        }
+      ],
+      "digest": "ee23b3a5f629c619a11b9cd0c6df53a682cceacb9b3fc7cc0fef6501380ae027",
+      "phase": "final_green",
+      "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+      "run_id": "9a7f44ae72564b9fbdd3377ed5353d03",
+      "scope": "task",
+      "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+      "task_id": "PT-01"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "7abd0cf976ad434facf5ab283b5eb0e350502e32",
+      "cases": [
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "7abd0cf976ad434facf5ab283b5eb0e350502e32",
+          "test_id": "PT-E03"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "7abd0cf976ad434facf5ab283b5eb0e350502e32",
+          "test_id": "PT-E02"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "7abd0cf976ad434facf5ab283b5eb0e350502e32",
+          "test_id": "PT-E04"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "7abd0cf976ad434facf5ab283b5eb0e350502e32",
+          "test_id": "PT-E01"
+        }
+      ],
+      "digest": "e4ad059b5045028d6d66c57139bce8aa7c4370c7525030427adf7224301f4414",
+      "phase": "red",
+      "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+      "run_id": "54f09bd6f9b348a79335b9d20566b9a8",
+      "scope": "task",
+      "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+      "task_id": "PT-01"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "1702b78d4a42217c0b394ef2f756d4be49aaaf2b",
+      "cases": [
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1702b78d4a42217c0b394ef2f756d4be49aaaf2b",
+          "test_id": "PT-E03"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "1702b78d4a42217c0b394ef2f756d4be49aaaf2b",
+          "test_id": "PT-E02"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1702b78d4a42217c0b394ef2f756d4be49aaaf2b",
+          "test_id": "PT-E04"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "1702b78d4a42217c0b394ef2f756d4be49aaaf2b",
+          "test_id": "PT-E01"
+        }
+      ],
+      "digest": "93736d55aca5f73144fec238ae91650acc91bdc842f4e5f3e659180928db2cd5",
+      "phase": "red",
+      "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+      "run_id": "f415e3296c4a42c386a27bbf37d43a03",
+      "scope": "task",
+      "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+      "task_id": "PT-01"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "be27bf7ad75545e8978d13dbb8e2d06915eaae8b",
+      "cases": [
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "be27bf7ad75545e8978d13dbb8e2d06915eaae8b",
+          "test_id": "PT-E03"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "be27bf7ad75545e8978d13dbb8e2d06915eaae8b",
+          "test_id": "PT-E02"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "be27bf7ad75545e8978d13dbb8e2d06915eaae8b",
+          "test_id": "PT-E04"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+          "failure_kind": "behavior_assertion",
+          "outcome": "failed",
+          "source_sha": "be27bf7ad75545e8978d13dbb8e2d06915eaae8b",
+          "test_id": "PT-E01"
+        }
+      ],
+      "digest": "b6d6bfc90a7a244291a6f9d356d72527fa238b9a36b503df7810bb016c96b831",
+      "phase": "red",
+      "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+      "run_id": "6703f382956f4fe1adb491587fd195e7",
+      "scope": "task",
+      "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+      "task_id": "PT-01"
+    },
+    {
+      "attribution": "attempt-recorded",
+      "candidate_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+      "cases": [
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_accepts_reviewed_graph_and_preserves_checkpoint",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+          "test_id": "PT-E03"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_invalid_or_stale_document_replacement",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+          "test_id": "PT-E02"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_refuses_unreviewed_or_started_graph",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+          "test_id": "PT-E04"
+        },
+        {
+          "case_id": "_band.tests.test_guarded_plan_transition.GuardedPlanTransitionTests.test_stages_valid_replacement_and_resolves_history",
+          "failure_kind": null,
+          "outcome": "passed",
+          "source_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+          "test_id": "PT-E01"
+        }
+      ],
+      "digest": "99b613689647665438ab47fea3b1d2b6e8868b123d7fdce8c82308a716621de3",
+      "phase": "final_green",
+      "plan_digest": "3d8f32068b0c791d16564b5af5cd860e4597278134adeb6db7d3cb2544ed444e",
+      "run_id": "3254d85335e2427a90a391a825cb4c16",
+      "scope": "task",
+      "spec_digest": "0c17eef270c61105230e0639cdcde455e5a96d88cad8bdef8f9932cbb8e774bd",
+      "task_id": "PT-01"
+    }
+  ],
+  "schema": "band-task-milestone/v1",
+  "source_base_sha": "3722692e3794086c1025ff7b471567805985afee",
+  "source_candidate_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+  "status": "integrated",
+  "submissions": [
+    {
+      "base_sha": "3722692e3794086c1025ff7b471567805985afee",
+      "candidate_sha": "e7a063166ddfd4e4f933d3bde1110f8d3e95439c",
+      "notes_sha256": "64081b3a8402760376e5ca475562a018c5f01c62d868705c97518d9e3fb15b15",
+      "sha256": "3d07b6d41cda0560f4c58b98b4c616ae2a1df2c66823bbd0e6c239084ff55e53",
+      "tdd": {
+        "green": {
+          "continuity_reference_sha256": null,
+          "exit_code": 0
+        },
+        "red": {
+          "continuity_reference_sha256": null,
+          "exit_code": 1
+        }
+      }
+    }
+  ],
+  "supporting_artifacts": [
+    {
+      "path": "work/guarded-plan-transition/inner-loop/evidence/pt-01-review-e7a06316.md",
+      "sha256": "a11821259d4f10f9896dc61670f47c0aa7e3681d387e6d003a26af4db036741f"
+    },
+    {
+      "path": "work/guarded-plan-transition/inner-loop/results/PT-01.json",
+      "sha256": "3d07b6d41cda0560f4c58b98b4c616ae2a1df2c66823bbd0e6c239084ff55e53"
+    }
+  ],
+  "task_id": "PT-01",
+  "work_id": "guarded-plan-transition"
+}

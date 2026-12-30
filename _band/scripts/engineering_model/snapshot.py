@@ -17,6 +17,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from .validation import RULES_VERSION, SLUG, validate
+from .flows import archived_paths
 from .passages import (HEADING_DISCOVERY_VERSION, PLAN_TASK_DISCOVERY_VERSION,
                        RULES_VERSION as PASSAGE_RULES_VERSION, resolve)
 
@@ -88,6 +89,9 @@ def referenced_paths(document):
                 owner = execution["work_id"]
                 if SLUG.fullmatch(owner):
                     paths.add(f"work/{owner}/engineering-model.json")
+            archive = archived_paths(document.get("work_id"), node.get("retired_plan"))
+            if archive:
+                paths.update(archive)
             case = node.get("case")
             if (node.get("type") == "scenario" and isinstance(case, dict)
                     and isinstance(case.get("work_id"), str) and SLUG.fullmatch(case["work_id"])):

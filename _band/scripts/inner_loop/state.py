@@ -276,6 +276,42 @@ def state_transaction(root: Path, work_id: str, observed_revision: int | None = 
         )
 
 
+def pending_task() -> dict:
+    return {
+        "status": "pending",
+        "base_sha": "",
+        "task_branch": "",
+        "result_path": "",
+        "boundary_reject": None,
+        "review_round": 0,
+        "debug_round": 0,
+        "evidence": {},
+        "attempt_number": 0,
+        "attempt_id": "",
+        "accepted_plan_ref": "",
+        "accepted_plan_digest": "",
+        "attempt_started_revision": None,
+        "attempt_history": [],
+    }
+
+
+def require_unstarted_checkpoint(root: Path, work_id: str, task_ids) -> tuple:
+    """Require exact retained state and pristine pending tasks under the state lock."""
+    from inner_loop.checkpoint import read_checkpoint
+
+    checkpoint = read_checkpoint(root, work_id)
+    path = state_path(root, work_id)
+    if checkpoint is None or path.is_symlink() or not path.is_file():
+        raise ProtocolViolation("replacement requires the retained checkpoint and its exact state cache")
+    state = checkpoint[1]
+    if json.loads(path.read_bytes()) != state:
+        raise ProtocolViolation("replacement requires state cache to match the retained checkpoint")
+    if (set(state.get("tasks", {})) != set(task_ids)
+            or any(task != pending_task() for task in state["tasks"].values())):
+        raise ProtocolViolation("replacement requires an entirely unstarted task graph")
+    return checkpoint
+
+
 def cas_init(root: Path, work_id: str, task_ids: list[str], coordinator_sha: str = "") -> dict:
     _require_coordinator()
     doc = {
@@ -285,22 +321,7 @@ def cas_init(root: Path, work_id: str, task_ids: list[str], coordinator_sha: str
         "coordinator_sha": coordinator_sha,
         "coordinator_branch": f"agent/{work_id}",
         "tasks": {
-            tid: {
-                "status": "pending",
-                "base_sha": "",
-                "task_branch": "",
-                "result_path": "",
-                "boundary_reject": None,
-                "review_round": 0,
-                "debug_round": 0,
-                "evidence": {},
-                "attempt_number": 0,
-                "attempt_id": "",
-                "accepted_plan_ref": "",
-                "accepted_plan_digest": "",
-                "attempt_started_revision": None,
-                "attempt_history": [],
-            }
+            tid: pending_task()
             for tid in task_ids
         },
     }
@@ -340,6 +361,20 @@ def cas_apply(root: Path, work_id: str, observed_revision: int, mutator) -> dict
     return doc
 
 
+def _require_reviewed_replacement(root: Path, work_id: str) -> None:
+    if not (root / "work" / work_id / "plan-history").is_dir():
+        return
+    from verification.traceability.contracts import Invalid
+    from verification.traceability.evidence import load_accepted, source_changes
+
+    try:
+        load_accepted(root, work_id, "HEAD", "HEAD")
+        if source_changes(root, work_id):
+            raise Invalid("replacement source has uncommitted changes")
+    except Invalid as exc:
+        raise ProtocolViolation(f"dispatch requires the committed reviewed replacement: {exc}") from exc
+
+
 def spawn_writer(root: Path, work_id: str, task_id: str) -> dict:
     with state_transaction(root, work_id) as doc:
         running = [tid for tid, t in doc["tasks"].items() if t.get("status") == "running"]
@@ -348,6 +383,7 @@ def spawn_writer(root: Path, work_id: str, task_id: str) -> dict:
         task = doc["tasks"][task_id]
         if task["status"] not in ("pending", "ready"):
             raise ProtocolViolation(f"cannot start {task_id}: {task['status']}")
+        _require_reviewed_replacement(root, work_id)
         from inner_loop.attempts import new_attempt
         from inner_loop.local_verifier import pin_for_task
         pin_for_task(root, doc["coordinator_sha"])

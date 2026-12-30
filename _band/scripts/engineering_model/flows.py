@@ -9,6 +9,14 @@ _SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
 
+def archived_paths(work_id, digest):
+    if (not isinstance(work_id, str) or not _SLUG.fullmatch(work_id)
+            or not isinstance(digest, str) or not _DIGEST.fullmatch(digest)):
+        return None
+    base = f"work/{work_id}/plan-history/{digest}"
+    return f"{base}/spec.json", f"{base}/test-plan.json"
+
+
 def _decode(raw):
     if raw is None:
         return None
@@ -82,6 +90,7 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
         errors.append(item)
 
     selected = {}
+    selected_plans = {}
     for node_id, node in sorted(nodes.items()):
         if node.get("type") != "scenario":
             continue
@@ -100,6 +109,12 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
             error("EM001_FLOW_CASE", path, "case identity has an invalid work ID, digest, or case ID", node_id)
             continue
         plan_path = f"work/{case['work_id']}/test-plan.json"
+        if node.get("retired_plan") is not None:
+            archive = archived_paths(case["work_id"], node["retired_plan"])
+            if case["work_id"] != work_id or not archive:
+                error("EM001_FLOW_CASE", path, "retired case must select a local archived plan", node_id)
+                continue
+            plan_path = archive[1]
         plan = _source(plan_path, root, reference_bytes)
         actual_digest = _digest(plan) if isinstance(plan, dict) else None
         if (not isinstance(plan, dict) or plan.get("work_id") != case["work_id"]
@@ -112,6 +127,7 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
             error("EM001_FLOW_CASE", path, "selected canonical case is missing or ambiguous", node_id)
             continue
         selected[node_id] = (case["work_id"], case["plan_digest"], case["case_id"])
+        selected_plans[node_id] = plan
         _validate_mappings(plan, plan_path, case["work_id"], actual_digest, root,
                            reference_bytes, error, node_id)
 
@@ -131,6 +147,13 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
         if test_path != test_plan_path:
             error("EM001_FLOW_COVERAGE", "$.edges", "Test source path does not match its qualified source work", test_id, scenario_id)
             continue
+        retired_plan = nodes[test_id].get("retired_plan")
+        if retired_plan is not None:
+            archive = archived_paths(test_work, retired_plan)
+            if test_work != work_id or not archive:
+                error("EM001_FLOW_COVERAGE", "$.edges", "retired Test must select a local archived plan", test_id, scenario_id)
+                continue
+            test_plan_path = archive[1]
         test_plan = _source(test_plan_path, root, reference_bytes) if test_plan_path else None
         test_digest = _digest(test_plan) if isinstance(test_plan, dict) else None
         if isinstance(test_plan, dict) and test_plan.get("work_id") != test_work:
@@ -146,9 +169,7 @@ def flow_diagnostics(document, nodes, edges, root, work_id, reference_bytes):
             continue
         if (test_work, test_digest, test_case_id) == selected[scenario_id]:
             continue
-        selected_work = selected[scenario_id][0]
-        plan_path = f"work/{selected_work}/test-plan.json"
-        plan = _source(plan_path, root, reference_bytes)
+        plan = selected_plans[scenario_id]
         allowed = False
         if isinstance(plan, dict):
             for mapping in plan.get("flow_mappings", []) if isinstance(plan.get("flow_mappings"), list) else []:

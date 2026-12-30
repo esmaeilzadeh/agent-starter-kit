@@ -247,7 +247,7 @@ def _validate_v2(document: object, root: str | Path, work_id: str, *, reference_
                  reference_indexes=None) -> list[dict]:
     """Validate the v2 relationship graph and its qualified aliases."""
     from .identities import identity_diagnostics
-    from .flows import flow_diagnostics
+    from .flows import _digest, _source, archived_paths, flow_diagnostics
 
     errors: list[dict] = []
     if document.get("work_id") != work_id:
@@ -265,6 +265,7 @@ def _validate_v2(document: object, root: str | Path, work_id: str, *, reference_
         errors.append(_diagnostic("EM001_SCHEMA", "$.edges", "edges must be an array")); edges = []
     by_id: dict[str, dict] = {}
     id_paths: dict[str, str] = {}
+    verified_archives = {}
     for index, node in enumerate(nodes):
         path = f"$.nodes[{index}]"
         if not isinstance(node, dict):
@@ -281,6 +282,8 @@ def _validate_v2(document: object, root: str | Path, work_id: str, *, reference_
         allowed = {"id", "type", "title", "lifecycle", "description", "context", "source_context"}
         if node_type in {"requirement", "scenario", "test", "test_run", "evidence", "implementation"}:
             allowed.add("reference")
+        if node_type in {"requirement", "scenario", "test"} and node.get("lifecycle") == "retired":
+            allowed.add("retired_plan")
         if node_type == "decision": allowed |= {"options", "resolution", "history"}
         if node_type == "task": allowed.add("execution")
         if node_type == "scenario": allowed.add("case")
@@ -295,6 +298,23 @@ def _validate_v2(document: object, root: str | Path, work_id: str, *, reference_
             errors.append(_diagnostic("EM001_LIFECYCLE", f"{path}.lifecycle", "invalid lifecycle for node type", node_id))
         if node_type == "decision": errors.extend(_decision_diagnostics(node, path, node_id))
         errors.extend(_v2_metadata_diagnostics(node, path, node_id))
+        archive = None
+        if "retired_plan" in node and "retired_plan" in allowed:
+            identity = node["retired_plan"]
+            archive = archived_paths(work_id, identity)
+            canonical = (f"work/{work_id}/test-plan.json" if node_type == "test"
+                         else f"specs/current/{work_id}.json")
+            if archive and identity not in verified_archives:
+                spec, plan = (_source(item, root, reference_bytes) for item in archive)
+                verified_archives[identity] = (isinstance(spec, dict) and isinstance(plan, dict)
+                    and spec.get("work_id") == plan.get("work_id") == work_id
+                    and _digest(plan) == identity and _digest(spec) == plan.get("spec_digest"))
+            reference = node.get("reference")
+            if (not archive or not verified_archives[identity] or not isinstance(reference, dict)
+                    or reference.get("path") != canonical):
+                errors.append(_diagnostic("EM001_PLAN_HISTORY", f"{path}.retired_plan",
+                                          "retired definition requires its exact local archived contract", node_id))
+                archive = None
         if node_type == "implementation":
             _validate_reference(node, path, node_id, node_type, root, work_id, errors,
                                 reference_bytes, reference_indexes)
@@ -309,11 +329,11 @@ def _validate_v2(document: object, root: str | Path, work_id: str, *, reference_
             normalized = dict(node)
             normalized["reference"] = {key: reference[key] for key in ("path", "id") if key in reference}
             _validate_reference(normalized, path, node_id, node_type, root, work_id, errors,
-                                reference_bytes, reference_indexes)
+                                reference_bytes, reference_indexes, archive=archive)
         elif node_type in {"requirement", "scenario", "test", "test_run", "evidence"}:
             # In v2 a draft Scenario can omit its canonical case/reference.
             _validate_reference(node, path, node_id, node_type, root, work_id, errors,
-                                reference_bytes, reference_indexes)
+                                reference_bytes, reference_indexes, archive=archive)
 
     intents = [identity for identity, node in by_id.items() if node.get("type") == "intent"]
     if len(intents) > 1:
@@ -509,7 +529,7 @@ def _utc_timestamp(value) -> bool:
 
 def _validate_reference(node: dict, node_path: str, node_id: str, node_type: str,
                         root: str | Path, work_id: str, errors: list[dict], reference_bytes=None,
-                        reference_indexes=None) -> None:
+                        reference_indexes=None, *, archive=None) -> None:
     reference = node.get("reference")
     required = node.get("lifecycle") != "draft" if node_type in {"requirement", "scenario"} else True
     if reference is None:
@@ -567,6 +587,9 @@ def _validate_reference(node: dict, node_path: str, node_id: str, node_type: str
         elif not resolved.is_file():
             errors.append(_diagnostic("EM001_REFERENCE_MISSING", f"{node_path}.reference.path",
                                       "implementation source is unavailable", node_id))
+    if archive is not None:
+        raw_path = archive[1 if node_type == "test" else 0]
+        resolved = repository / raw_path
     if node_type in {"requirement", "scenario"} and "id" in reference:
         _check_id(resolved, reference["id"], "criteria", node_path, node_id, errors,
                   captured=reference_bytes, relative=raw_path, index_cache=reference_indexes)

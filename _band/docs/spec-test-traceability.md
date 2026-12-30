@@ -36,6 +36,23 @@ continues to own static checks. The Python package
 Use `_band/templates/{spec,test-plan,test-review,test-results,completion}.json`
 for shapes. EXAMPLE values are explanatory; they are never execution evidence.
 
+## Replace an unstarted plan
+
+After staging the [guarded replacement documents](engineering-model.md#replace-an-unstarted-v2-plan),
+commit them on the coordinator branch and independently review the complete
+replacement. In addition to the spec and plan digests, the review names the
+`graph_digest`, `previous_authority` accepted-tests commit, and
+`previous_checkpoint` commit. Use `traceability accept-plan --replace-unstarted`
+with the ordinary review arguments at the exact reviewed `HEAD`. Those documents
+must still match the guarded publication of the accepted predecessor.
+
+The coordinator verifies the retained graph is unstarted, keeps the predecessor
+authority and checkpoint reachable, and publishes the new authority and pending
+checkpoint in one Git ref transaction. Commit the updated acceptance snapshot
+before dispatch. If interrupted after the ref transaction, retry with the same
+review and unchanged source to restore the retained runtime cache and acceptance
+snapshot. Previously attempted graphs require their existing recovery procedure.
+
 ## Implement and review
 
 Before production changes, commit the failing behavior test and run:
