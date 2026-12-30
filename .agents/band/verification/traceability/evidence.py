@@ -99,12 +99,13 @@ def _accept_plan(root,work_id,revision,reviewer,recorded_by,evidence,*,replace_u
         _publish_unstarted_replacement(root, work_id, contracts, doc, ref, previous, commit)
     else:
         if previous:
-            old_plan = json_at(root, previous, 'accepted.json').get('plan_digest')
-            if old_plan != doc['plan_digest'] and (Path(root) / 'work' / work_id / 'plan-history').is_dir():
-                from engineering_model.flows import archived_paths
-                archive = archived_paths(work_id, old_plan)
-                if archive and (Path(root) / archive[1]).is_file():
-                    raise Invalid('staged plan replacement requires --replace-unstarted')
+            if (Path(root) / 'work' / work_id / 'plan-history').is_dir():
+                old_plan = json_at(root, previous, 'accepted.json').get('plan_digest')
+                if old_plan != doc['plan_digest']:
+                    from engineering_model.flows import archived_paths
+                    archive = archived_paths(work_id, old_plan)
+                    if archive and (Path(root) / archive[1]).is_file():
+                        raise Invalid('staged plan replacement requires --replace-unstarted')
             history_ref=f'refs/band/accepted-tests-history/{work_id}/{previous}'
             existing=subprocess.run(['git','rev-parse','--verify',history_ref],cwd=root,
                                     capture_output=True,text=True)
